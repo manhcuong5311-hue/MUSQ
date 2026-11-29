@@ -304,6 +304,7 @@ strings with "Tuỳ chọn" (×2) and "khoẻ" (×1) were brought in line the sa
 | serving / piece (generic count) | phần / cái |
 | %@ times (a multiple, VoiceOver) | %@ lần |
 | glass (of water), cup, bottle | ly, cốc, chai |
+| bottle styles (the bottle shelf, also an unnamed bottle's name): Glass / Bottle / Tumbler / Paper cup / Shaker / Mug | Ly / Chai / Ly giữ nhiệt / Cốc giấy / Bình lắc / Cốc sứ (never a bare "Cốc" for Mug: "ly" and "cốc" are the same vessel in different regions, so "Ly 250 ml" beside "Cốc 350 ml" wouldn't tell the styles apart) |
 | calories / kcal | calo / kcal (the unit kcal always stays kcal) |
 | protein / carbs / fat (macro) / fibre / sugar | đạm / tinh bột / chất béo / chất xơ / đường |
 | macros | macro (loanword, no plural; MACRO in upper case) |
