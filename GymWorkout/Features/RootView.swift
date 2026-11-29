@@ -188,6 +188,10 @@ struct RootView: View {
         // and sizes itself on iPad as the flows' own do.
         .inAppCameraDemo()
         #endif
+        // My meals' popup from a hold on the big button, and its toast, over
+        // every tab (2026-11-29, SavedMealsPopup.swift); inside the
+        // `.environment` calls below, which it reads.
+        .savedMealsPopupHost()
         .animation(.easeInOut(duration: 0.35), value: store.profile == nil)
         .environment(\.dsLayout, layout)
         .environment(\.dsChrome, chrome)
@@ -263,7 +267,7 @@ struct RootView: View {
             Group {
                 switch request {
                 case .scan: MealScanSheet()
-                case .log: QuickLogSheet(kind: .food)
+                case .log, .saveMeal: QuickLogSheet(kind: .food, savesMealOnOpen: request == .saveMeal)
                 case .signIn: AISignInPrompt { primaryAction.resumesScan = true }
                 case .consent: AIConsentSheet(feature: .meal) { primaryAction.resumesScan = true }
                 }
@@ -317,6 +321,9 @@ struct RootView: View {
         .onChange(of: tab == .friends && FriendsInbox.shared.banner != nil) { _, onFriendsWithBanner in
             if onFriendsWithBanner { FriendsInbox.shared.clearDelivered() }
         }
+        // A tab change (a notification or a link followed) takes My meals'
+        // popup down: it points at the old tab's button.
+        .onChange(of: tab) { _, _ in primaryAction.showsMyMeals = false }
         // A tapped notification picks the tab; one tapped before launch
         // is waiting when the view first appears.
         .onChange(of: NudgeRouter.shared.pending) { _, _ in followNudge() }
@@ -364,7 +371,9 @@ struct RootView: View {
     @ViewBuilder
     private var friendNudgeBanner: some View {
         let inbox = FriendsInbox.shared
-        if store.profile != nil, tab != .friends, let nudge = inbox.banner {
+        // Not over My meals' popup, which is modal: it waits until the
+        // popup closes (its own 5 s start then).
+        if store.profile != nil, tab != .friends, !primaryAction.showsMyMeals, let nudge = inbox.banner {
             NudgeBanner(nudge: nudge, onNudgeBack: nil, nudgedBack: false,
                         onDismiss: { inbox.dismissBanner() })
                 .contentShape(Rectangle())

@@ -1741,7 +1741,8 @@ struct MealEditSheet: View {
     var body: some View {
         MealPhotoSheetLayout(photo: photo, closeLabel: String(localized: "Cancel"), onClose: { dismiss() }) {
             MealResultHeader(title: $title, foods: foods, date: $date, latest: max(Date(), meal.date),
-                             confidence: confidence, showsTypedBadge: meal.source == .manual)
+                             confidence: confidence,
+                             showsTypedBadge: meal.source == .manual && !daily.isLoggedFromSavedMeal(meal))
             if !Calendar.current.isDate(date, inSameDayAs: meal.date) {
                 Text(String(localized: "Moves to \(date.formatted(.dateTime.weekday(.abbreviated).day().month(.abbreviated))) when saved.",
                             comment: "Meal editor: the meal's day was changed; the new day: Moves to Sat, 21 Nov when saved."))
@@ -1769,6 +1770,9 @@ struct MealEditSheet: View {
                     .foregroundStyle(DS.silver.opacity(0.6))
                     .fixedSize(horizontal: false, vertical: true)
             }
+            // My meals (2026-11-29): save it to log again with a tap, or the
+            // saved meal it was logged from (`MealEditorSavedMealRow`).
+            MealEditorSavedMealRow(meal: meal, title: title, foods: foods, slot: slot, photo: photo)
             if foods.isEmpty {
                 Text("Every food is removed: saving now deletes this meal.",
                      comment: "Meal editor: all the foods were taken out")

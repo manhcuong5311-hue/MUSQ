@@ -96,6 +96,8 @@ struct TabBarView: View {
                         .padding(.trailing, 20)
                 }
             }
+            // My meals' toast rides above the rest and the ad.
+            .savedMealsChromeAnchor()
         } else {
             VStack(spacing: 0) {
                 // Every tab root carries the bar, so the running rest rides on it
@@ -106,6 +108,7 @@ struct TabBarView: View {
                 if showsAd { AdBanner() }
                 bar
             }
+            .savedMealsChromeAnchor()
         }
     }
 
@@ -311,15 +314,28 @@ final class TabPrimaryAction {
         }
     }
 
-    /// What the root presents.
+    /// What the root presents. `saveMeal` (2026-11-29): the quick log's
+    /// Food tab with the saved meal editor open over it (My meals' popup
+    /// with nothing saved yet).
     enum Request: Identifiable, Equatable {
-        case scan, log, signIn, consent
+        case scan, log, signIn, consent, saveMeal
         var id: Self { self }
     }
 
     var request: Request?
     /// Signed in or agreed in a gate sheet: the scan opens once it has closed.
     @ObservationIgnored var resumesScan = false
+
+    // My meals (2026-11-29, SavedMealsPopup.swift): the popup a hold on the
+    // big button opens, the button's frame in the window it points at, the
+    // tops of the bars at the foot of the screen (its toast rides above
+    // them, never on the ad), the tops of the ad banners showing (the popup
+    // sits above them), and that toast after a meal logged from it.
+    var showsMyMeals = false
+    var buttonFrame: CGRect = .zero
+    var chromeTops: [UUID: CGFloat] = [:]
+    var adTops: [UUID: CGFloat] = [:]
+    var mealToast: SavedMealToast?
 
     /// "Scan" while the tier has meal scans and today's aren't used up.
     @MainActor
@@ -380,7 +396,17 @@ private struct TabPrimarySlot: View {
         // as a meal window opens or closes, like the food card's tiles.
         TimelineView(.everyMinute) { context in
             TabPrimaryButton(mode: TabPrimaryAction.mode(purchases), mealTime: isMealTime(at: context.date),
-                             breathes: breathes, action: { primary.tap(purchases) })
+                             breathes: breathes, holdOpen: primary.showsMyMeals,
+                             focusMovesOn: primary.mealToast != nil || primary.request != nil || paywall?.reason != nil,
+                             onHold: daily == nil ? nil : {
+                                 // My meals' popup, unless a sheet or the paywall is up.
+                                 primary.openMyMeals(blocked: paywall?.reason != nil || todaySheetUp)
+                             },
+                             action: { primary.tap(purchases) })
+        }
+        // Where the popup points (SavedMealsPopup.swift).
+        .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { frame in
+            if primary.buttonFrame != frame { primary.buttonFrame = frame }
         }
         .onReceive(NotificationCenter.default.publisher(for: .NSCalendarDayChanged).receive(on: RunLoop.main)) { _ in
             dayTick += 1
@@ -404,6 +430,7 @@ private struct TabPrimarySlot: View {
     /// bar (the scan or log it opens, the paywall, one of Today's sheets).
     private var breathes: Bool {
         !reduceMotion && scenePhase == .active && primary.request == nil && paywall?.reason == nil && !todaySheetUp
+            && !primary.showsMyMeals
     }
 }
 
@@ -414,12 +441,32 @@ struct TabPrimaryButton: View {
     var mealTime = false
     /// May move now; otherwise a steady, slightly larger button.
     var breathes = false
+    /// My meals' popup is up (2026-11-29): a hold that ended off the button
+    /// is forgotten once it closes, and VoiceOver comes back to the button
+    /// unless the popup closed into something VoiceOver goes to instead
+    /// (`focusMovesOn`: its toast's Undo after a meal logged, the quick log,
+    /// the paywall).
+    var holdOpen = false
+    var focusMovesOn = false
+    /// A press and hold of about 0.4 s (2026-11-29, My meals): opens the
+    /// saved meals' popup; true when it opened, and then the touch that held
+    /// it never also taps. Also the button's "My meals" VoiceOver action.
+    var onHold: (() -> Bool)? = nil
     var action: () -> Void
 
     @State private var taps = 0
+    @State private var holds = 0
+    /// A hold opened the popup: the release that ends it isn't a tap.
+    @State private var held = false
+    @Environment(\.accessibilityVoiceOverEnabled) private var voiceOver
+    @AccessibilityFocusState private var voiceOverFocus: Bool
 
     var body: some View {
         Button {
+            if held {
+                held = false
+                return
+            }
             taps += 1
             action()
         } label: {
@@ -444,8 +491,30 @@ struct TabPrimaryButton: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
+        .simultaneousGesture(LongPressGesture(minimumDuration: 0.4).onEnded { _ in
+            guard let onHold, onHold() else { return }
+            held = true
+            holds += 1
+        }, including: onHold == nil ? .subviews : .all)
+        .onChange(of: holdOpen) { _, open in
+            guard !open else { return }
+            held = false
+            if voiceOver && !focusMovesOn {
+                Task {
+                    try? await Task.sleep(for: .milliseconds(350))
+                    voiceOverFocus = true
+                }
+            }
+        }
+        .accessibilityFocused($voiceOverFocus)
         .accessibilityLabel(mode.spoken)
         .accessibilityValue(mealTime ? String(localized: "Meal time", comment: "VoiceOver: the tab bar's big Log or Scan button while it breathes, at a meal's time that isn't logged yet") : "")
+        .accessibilityActions {
+            if let onHold {
+                Button(SavedMealsPopupText.myMeals) { _ = onHold() }
+            }
+        }
         .sensoryFeedback(.impact(weight: .medium), trigger: taps)
+        .sensoryFeedback(.impact(weight: .medium), trigger: holds)
     }
 }

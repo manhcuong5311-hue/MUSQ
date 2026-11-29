@@ -49,6 +49,9 @@ struct FriendsView: View {
                         bottomActions
                         TabBarView(selection: $tab)
                     }
+                    // My meals' toast rides above the sign-in or photo
+                    // buttons too, not over them (SavedMealsPopup.swift).
+                    .savedMealsChromeAnchor()
                 }
                 .overlay(alignment: .bottom) {
                     if let toast {

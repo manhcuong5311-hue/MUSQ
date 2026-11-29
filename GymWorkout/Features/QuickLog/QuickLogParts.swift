@@ -237,12 +237,15 @@ extension MealEntry {
 /// "TYPED" beside a meal the user typed in; a scanned meal has no badge.
 /// Shown only where meals can be scanned (`AIService.isLive`): without the
 /// scan every meal is `.manual`, spoken ones too, so the badge would tell
-/// nothing apart.
+/// nothing apart. Nor on a meal logged from My meals (`fromSavedMeal`,
+/// 2026-11-29, `DailyStore.isLoggedFromSavedMeal`): it's kept as `.manual`,
+/// but the member tapped their own meal's card, they didn't type it.
 struct MealSourceBadge: View {
     var source: MealEntry.Source
+    var fromSavedMeal = false
 
     var body: some View {
-        if source == .manual, AIService.isLive {
+        if source == .manual, !fromSavedMeal, AIService.isLive {
             Text(String(localized: "TYPED", comment: "Badge on a meal the user typed in rather than scanned; a small capsule beside its name, keep it short"))
                 .font(.mono(9, .semibold))
                 .trackingEm(0.08, size: 9)
@@ -257,19 +260,35 @@ struct MealSourceBadge: View {
     }
 }
 
-/// One of today's meals in the quick log: name, time, macros and energy.
+/// One of today's meals in the quick log: its picture when it has one, name,
+/// time, macros and energy. The picture as the Food page's rows show it
+/// (`MealPhotoStore`): a scanned meal's, or the copy of its photo a meal
+/// logged from one of My meals got (QA 2026-11-29: a card's meal came into
+/// TODAY as words only).
 struct QuickLogMealRow: View {
     var meal: MealEntry
 
+    /// For whether it came from one of My meals; optional for previews.
+    @Environment(DailyStore.self) private var daily: DailyStore?
+
     var body: some View {
         HStack(alignment: .center, spacing: 10) {
+            if let thumb = MealPhotoStore.photo(for: meal.id) {
+                Image(uiImage: thumb)
+                    .resizable()
+                    .scaledToFill()
+                    .frame(width: 44, height: 44)
+                    .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+                    .accessibilityHidden(true)
+            }
             VStack(alignment: .leading, spacing: 3) {
                 HStack(spacing: 6) {
                     Text(meal.title.isEmpty ? String(localized: "Meal") : meal.title)
                         .font(.ui(15.5, .semibold))
                         .foregroundStyle(DS.silver)
                         .lineLimit(2)
-                    MealSourceBadge(source: meal.source)
+                    MealSourceBadge(source: meal.source,
+                                    fromSavedMeal: daily?.isLoggedFromSavedMeal(meal) ?? (meal.savedMealID != nil))
                 }
                 Text(meal.detailLine)
                     .font(.ui(12.5))

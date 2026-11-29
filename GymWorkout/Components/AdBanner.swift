@@ -29,6 +29,8 @@ struct AdBanner: View {
             BannerHost(banner: banner)
                 .frame(height: ads.bannerHeight)
                 .frame(maxWidth: .infinity)
+                // My meals' popup sits above it (SavedMealsPopup.swift).
+                .savedMealsAdAnchor()
                 // Clear space from the rest timer's buttons above, so a tap
                 // meant for them can't land on the ad.
                 .padding(.top, 6)
@@ -47,6 +49,7 @@ struct AdBanner: View {
             if ads.showsBanner, let banner = ads.banner {
                 BannerHost(banner: banner)
                     .frame(width: layout.isRegular ? max(0, slotWidth) : nil, height: ads.bannerHeight)
+                    .savedMealsAdAnchor()
                     .frame(maxWidth: .infinity)
                     .padding(.top, layout.isRegular ? 8 : 6)
                     .padding(.bottom, layout.isRegular ? 8 : 0)

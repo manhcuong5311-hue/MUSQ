@@ -157,6 +157,9 @@ struct TodayView: View {
                     TabBarView(selection: $tab, showsAd: false)
                         .environment(\.todaySheetUp, sheetUp)
                 }
+                // My meals' toast rides above the ad and the dock, like
+                // water's (SavedMealsPopup.swift).
+                .savedMealsChromeAnchor()
             }
             .statusBarScrim()
             .toolbar(.hidden, for: .navigationBar)
@@ -264,6 +267,10 @@ struct TodayView: View {
             }
             await PillarDemo.scrollIfAsked()
         }
+        // `-presets.demo`, `-presets.editor [edit]`, `-presets.selftest`
+        // (2026-11-29, My meals): seeds, the editor, the rules' self-test
+        // (SavedMealsDemo.swift).
+        .savedMealsDemo()
         #endif
         .sheet(isPresented: $showsBalance, onDismiss: runAfterBalance) {
             // Worked out again here, so the sheet follows what changes under it.

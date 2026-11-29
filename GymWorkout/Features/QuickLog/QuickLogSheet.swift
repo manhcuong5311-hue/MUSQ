@@ -47,6 +47,14 @@
 //  A meal logged here stamps its tile on Today's food card once the sheet
 //  is down (`TodayFoodCard`).
 //
+//  2026-11-29, My meals (the owner's layout "A · Thẻ ảnh", SavedMeals/):
+//  on the Food tab, between the say/type card and TODAY while nothing is
+//  typed, said or put together, the saved meals as photo cards in a row
+//  that scrolls sideways, a tap logging one (Undo in the toast takes back
+//  exactly that meal); THIS MEAL can "Also save to My meals" as it's
+//  logged. The tab bar's popup sends "Save a meal" here with the editor
+//  open (`savesMealOnOpen`).
+//
 
 import SwiftUI
 import UIKit
@@ -60,17 +68,21 @@ struct QuickLogSheet: View {
     /// The meal of the day a meal logged here goes in (2026-11-28: a tile
     /// on Today's food card); nil, the time's.
     private let slot: MealSlot?
+    /// My meals' popup with nothing saved (2026-11-29): the saved meal
+    /// editor opens over the Food tab as the sheet comes up.
+    private let savesMealOnOpen: Bool
     /// The presenting window's tier: the sheet's own is resolved inside.
     @Environment(\.dsLayout) private var layout
 
-    init(kind: QuickLogKind, listensOnOpen: Bool = false, slot: MealSlot? = nil) {
+    init(kind: QuickLogKind, listensOnOpen: Bool = false, slot: MealSlot? = nil, savesMealOnOpen: Bool = false) {
         _kind = State(initialValue: kind)
         self.listensOnOpen = listensOnOpen
         self.slot = slot
+        self.savesMealOnOpen = savesMealOnOpen
     }
 
     var body: some View {
-        QuickLogContent(kind: $kind, listensOnOpen: listensOnOpen, slot: slot)
+        QuickLogContent(kind: $kind, listensOnOpen: listensOnOpen, slot: slot, savesMealOnOpen: savesMealOnOpen)
             .dsLayoutRoot()
             .background(DS.ink.ignoresSafeArea())
             // Outside the layout root: sized by the window it opens over.
@@ -89,6 +101,7 @@ private struct QuickLogContent: View {
     var listensOnOpen = false
     /// The meal of the day its meals go in; nil, the time's.
     var slot: MealSlot? = nil
+    var savesMealOnOpen = false
 
     @Environment(DailyStore.self) private var daily
     @Environment(WorkoutStore.self) private var store
@@ -171,6 +184,14 @@ private struct QuickLogContent: View {
     @State private var heardFood = false
     /// Bumped as foods go into the meal, for the haptic.
     @State private var foodsAdded = 0
+
+    // My meals (2026-11-29, SavedMeals/): the editor and the manage list
+    // open, THIS MEAL's "Also save to My meals", and a meal just saved here
+    // (first in the row, "Add photo" on its card while it has none).
+    @State private var savedMealEdit: SavedMealEdit?
+    @State private var managesSavedMeals = false
+    @State private var alsoSavesMeal = false
+    @State private var justSavedMealID: UUID?
 
     @State private var lastAdd: LastAdd?
     /// Bumped on every add, for the haptic.
@@ -256,6 +277,17 @@ private struct QuickLogContent: View {
         .sheet(item: $bottleEdit) { edit in
             WaterBottleEditor(edit: edit)
                 .environment(daily)
+        }
+        // My meals' editor and list (SavedMealsRow.swift); a meal saved new
+        // goes first in the row.
+        .savedMealSheets(edit: $savedMealEdit, manages: $managesSavedMeals) { saved in
+            justSavedMealID = saved.id
+        }
+        // My meals' popup with nothing saved: straight into the editor.
+        .task {
+            guard savesMealOnOpen else { return }
+            do { try await Task.sleep(for: .milliseconds(450)) } catch { return }
+            savedMealEdit = .new(contextSlot: SavedMealSuggestions.targetSlot(sheetSlot: slot, meals: daily.meals))
         }
         // A swipe down doesn't drop a meal that isn't logged, or foods
         // found and not added: Done asks.
@@ -435,7 +467,8 @@ private struct QuickLogContent: View {
                 .overlay(alignment: .leading) {
                     if typesExamples {
                         TypingPlaceholder(phrases: QuickLogText.mealExamples,
-                                          paused: foodSearch != nil || editingMeal != nil || confirmsClose)
+                                          paused: foodSearch != nil || editingMeal != nil || confirmsClose
+                                              || savedMealEdit != nil || managesSavedMeals)
                             .font(.ui(16))
                             .foregroundStyle(DS.silver.opacity(0.35))
                     }
@@ -1234,6 +1267,26 @@ private struct QuickLogContent: View {
             }
         }
         if !mealFoods.isEmpty { mealSection }
+        // My meals (2026-11-29, the owner's layout A): the saved meals as
+        // photo cards, a tap logging one, while nothing is typed, said or
+        // being put together.
+        if !hasFoodWords, mealFoods.isEmpty, !isListening {
+            SavedMealsSection(sheetSlot: slot, pinned: justSavedMealID,
+                              onLogged: { entry in
+                                  focus = nil
+                                  showAdded(LastAdd(target: .savedMeal(entry.id),
+                                                    text: String(localized: "Logged \(entry.title)", comment: "Quick log toast: Logged Chicken rice")),
+                                            clearsPhrase: false)
+                              },
+                              onEdit: { edit in
+                                  focus = nil
+                                  open { savedMealEdit = edit }
+                              },
+                              onManage: {
+                                  focus = nil
+                                  open { managesSavedMeals = true }
+                              })
+        }
         // Opened from a meal's tile with nothing in it yet: yesterday's,
         // one tap to log again.
         if let slot, !hasFoodWords, mealFoods.isEmpty, daily.meals(on: Date(), slot: slot).isEmpty,
@@ -1639,6 +1692,11 @@ private struct QuickLogContent: View {
                         .foregroundStyle(DS.silver.opacity(0.6))
                         .fixedSize(horizontal: false, vertical: true)
                 }
+                // My meals (2026-11-29): logged and saved in one go; "In My
+                // meals" for foods saved already.
+                SavedMealAlsoSaveRow(isOn: $alsoSavesMeal,
+                                     alreadySaved: SavedMealSuggestions.savedMeal(matching: mealFoods.map(\.logged),
+                                                                                  in: daily.savedMeals))
                 WideButton(title: String(localized: "Log meal"), prominent: true, fontSize: 16, verticalPadding: 14,
                            cornerRadius: 14) { logMeal() }
                     .confirmationDialog(String(localized: "Some foods found still need their calories",
@@ -1975,16 +2033,29 @@ private struct QuickLogContent: View {
         let title = typed.isEmpty ? QuickLogText.mealTitle(mealFoods) : typed
         let meal = MealEntry(date: min(eatenAt ?? Date(), Date()), title: title, items: mealFoods.map(\.logged),
                              source: .manual, slot: slot)
+        var saved: SavedMeal?
         withAnimation {
             daily.addMeal(meal)
+            // "Also save to My meals" (2026-11-29): saved under the meal's
+            // name, linked to it, first in the row; not again when these
+            // foods are saved already (the switch said "In My meals").
+            if alsoSavesMeal, SavedMealSuggestions.savedMeal(matching: meal.items, in: daily.savedMeals) == nil,
+               let logged = daily.meals.first(where: { $0.id == meal.id }) {
+                saved = daily.saveMeal(logged, name: title)
+            }
             mealFoods = []
             mealTitle = ""
             eatenAt = nil
         }
+        alsoSavesMeal = false
+        if let saved { justSavedMealID = saved.id }
         note = nil
         // Words typed for the next meal stay in the field.
-        showAdded(LastAdd(target: .meal(meal.id), text: String(localized: "Logged \(title)", comment: "Quick log toast: Logged Chicken rice")),
-                  clearsPhrase: false)
+        let text = saved == nil
+            ? String(localized: "Logged \(title)", comment: "Quick log toast: Logged Chicken rice")
+            : String(localized: "Logged \(title) · Saved to My meals",
+                     comment: "Quick log toast after Log meal with Also save to My meals on: Logged Chicken rice · Saved to My meals")
+        showAdded(LastAdd(target: .meal(meal.id), text: text, savedMealID: saved?.id), clearsPhrase: false)
     }
 
     /// Done: with a meal not logged yet, or foods found and not added, asks
@@ -2001,7 +2072,7 @@ private struct QuickLogContent: View {
     private func deleteMeal(_ id: UUID) {
         withAnimation { daily.deleteMeal(id: id) }
         MealPhotoStore.delete(for: id)
-        if lastAdd?.target == .meal(id) { lastAdd = nil }
+        if lastAdd?.target == .meal(id) || lastAdd?.target == .savedMeal(id) { lastAdd = nil }
     }
 
     // MARK: Shared pieces
@@ -2142,6 +2213,17 @@ private struct QuickLogContent: View {
                     mealTitle = meal.title == QuickLogText.mealTitle(foods) ? "" : meal.title
                     eatenAt = abs(meal.date.timeIntervalSince(add.at)) < 60 ? nil : meal.date
                 }
+                // Saved with it ("Also save to My meals"): the save goes
+                // too, and the switch is back on for the next Log meal.
+                if let saved = add.savedMealID {
+                    daily.deleteSavedMeal(id: saved)
+                    if justSavedMealID == saved { justSavedMealID = nil }
+                    alsoSavesMeal = true
+                }
+            case .savedMeal(let id):
+                // A card's tap (My meals): exactly that meal and its photo
+                // copy, nothing back in the meal being put together.
+                daily.undoMeal(id: id)
             }
             lastAdd = nil
         }
@@ -2163,8 +2245,9 @@ private struct ReadNote: Equatable {
 
 /// The last thing added, for the toast's Undo.
 private struct LastAdd: Identifiable, Equatable {
+    /// `savedMeal`: a meal logged from one of My meals' cards (2026-11-29).
     enum Target: Equatable {
-        case water(UUID), walk(UUID), meal(UUID)
+        case water(UUID), walk(UUID), meal(UUID), savedMeal(UUID)
     }
 
     let id = UUID()
@@ -2172,6 +2255,9 @@ private struct LastAdd: Identifiable, Equatable {
     var text: String
     /// When it was added.
     var at = Date()
+    /// The saved meal made with it ("Also save to My meals"), which its
+    /// Undo takes back too.
+    var savedMealID: UUID? = nil
 }
 
 /// The food search, open: to add a food to the meal, or in place of a food

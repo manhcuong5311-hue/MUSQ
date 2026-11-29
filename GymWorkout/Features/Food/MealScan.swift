@@ -297,6 +297,9 @@ extension AIGate: Identifiable {
 private struct MealRow: View {
     var meal: MealEntry
 
+    /// For whether it came from one of My meals; optional for previews.
+    @Environment(DailyStore.self) private var daily: DailyStore?
+
     var body: some View {
         HStack(alignment: .center, spacing: 10) {
             // The scanned meal's small picture, when one was kept.
@@ -315,7 +318,8 @@ private struct MealRow: View {
                         .foregroundStyle(DS.silver)
                         .lineLimit(2)
                     // A meal typed in by hand says so (see QuickLogSheet).
-                    MealSourceBadge(source: meal.source)
+                    MealSourceBadge(source: meal.source,
+                                    fromSavedMeal: daily?.isLoggedFromSavedMeal(meal) ?? (meal.savedMealID != nil))
                 }
                 // A typed meal without macros shows its time only, not "P 0 g".
                 Text(meal.detailLine)

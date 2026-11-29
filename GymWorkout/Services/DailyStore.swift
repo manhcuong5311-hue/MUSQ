@@ -27,6 +27,11 @@
 //  - Bottles (2026-11-29, the bottle shelf): the member's own, up to six,
 //    one of them the default Today's dock logs (`WaterBottle`). A file from
 //    before them turns its water buttons into bottles once, on load.
+//  - My meals (2026-11-29): meals saved to log again with a tap, up to 30
+//    in the member's order (`SavedMeal`), read meal by meal; their photos
+//    stay on the device (`SavedMealPhotoStore`). A meal logged from one
+//    keeps its id (`MealEntry.savedMealID`), which the suggestions' habits
+//    are read from (`SavedMealSuggestions`).
 //
 
 import Foundation
@@ -56,6 +61,9 @@ final class DailyStore {
     /// (`WaterBottle.normalized`). They replace the water buttons, which
     /// became bottles once (`WaterBottle.migrated`).
     private(set) var waterBottles: [WaterBottle] = WaterBottle.migrated(from: DailyStore.defaultWaterPresets)
+    /// My meals (2026-11-29), in the member's order: at most 30, each with
+    /// foods (`SavedMeal.normalized`). See the extension at the end.
+    private(set) var savedMeals: [SavedMeal] = []
     var checkInReminder = CheckInReminder() {
         didSet { if checkInReminder != oldValue && !isLoading { save(); refreshRemindersSoon() } }
     }
@@ -448,6 +456,9 @@ final class DailyStore {
         meal.source = logged.source
         meal.confidence = logged.confidence
         meal.aiNote = logged.aiNote
+        // The saved meal it was logged from, or was saved as while the
+        // editor was open (`linkMeals`): edits never undo that.
+        meal.savedMealID = logged.savedMealID
         meal.items = edited.items.map { item in
             guard let before = loggedItems[item.id] else { return item }
             var item = item
@@ -477,14 +488,16 @@ final class DailyStore {
 
     /// The day before's meal of that kind, as one meal to log again ("Same
     /// as yesterday"): its foods together, under their names joined; nil
-    /// when none was logged.
+    /// when none was logged. Yesterday's one meal logged from a saved meal
+    /// stays that saved meal's (My meals' habits count it).
     func yesterdaysMeal(_ slot: MealSlot, before day: Date) -> MealEntry? {
         guard let yesterday = calendar.date(byAdding: .day, value: -1, to: day) else { return nil }
         let logged = meals(on: yesterday, slot: slot)
         guard !logged.isEmpty else { return nil }
         let title = logged.map(\.title).filter { !$0.isEmpty }.joined(separator: " + ")
         return MealEntry(date: day, title: title, items: logged.flatMap(\.items),
-                         source: logged.contains { $0.source == .photo } ? .photo : .manual, slot: slot)
+                         source: logged.contains { $0.source == .photo } ? .photo : .manual, slot: slot,
+                         savedMealID: logged.count == 1 ? logged[0].savedMealID : nil)
     }
 
     /// Logs a copy of a meal (yesterday's, from `yesterdaysMeal`) as eaten
@@ -685,6 +698,9 @@ final class DailyStore {
         /// The bottle shelf (2026-11-29), read bottle by bottle
         /// (`WaterBottleList`); absent in older files.
         var waterBottles: WaterBottleList?
+        /// My meals (2026-11-29), read meal by meal (`SavedMealList`);
+        /// absent in older files, and ignored by older builds.
+        var savedMeals: SavedMealList?
     }
 
     static var defaultFileURL: URL {
@@ -737,8 +753,15 @@ final class DailyStore {
             item.day = DayKey.normalized(item.day, calendar: calendar)
             return item
         }.sorted { $0.day < $1.day }
+        savedMeals = SavedMeal.normalized(snapshot.savedMeals?.meals ?? [])
         isLoading = false
         if migratesBottles { save() }
+        // Photos no saved meal uses any more (a crash mid-save, a restored
+        // log), once the file has read.
+        if fileURL == Self.defaultFileURL, !savedMeals.isEmpty {
+            let kept = Set(savedMeals.compactMap(\.photoID))
+            Task.detached(priority: .background) { SavedMealPhotoStore.prune(keeping: kept) }
+        }
     }
 
     private func save() {
@@ -747,7 +770,8 @@ final class DailyStore {
                                 checkIns: checkIns, sleepEstimates: sleepEstimates, stepEntries: stepEntries,
                                 pausedWeeks: pausedWeeks.sorted(), waterPresets: waterPresets,
                                 checkInReminder: checkInReminder, bedtimeReminder: bedtimeReminder,
-                                sleepLogs: sleepLogs, waterBottles: WaterBottleList(waterBottles))
+                                sleepLogs: sleepLogs, waterBottles: WaterBottleList(waterBottles),
+                                savedMeals: SavedMealList(savedMeals))
         do {
             try FileManager.default.createDirectory(at: fileURL.deletingLastPathComponent(),
                                                     withIntermediateDirectories: true)
@@ -755,6 +779,150 @@ final class DailyStore {
         } catch {
             assertionFailure("Couldn't save the daily log: \(error)")
         }
+    }
+}
+
+// MARK: - My meals (2026-11-29)
+
+/// My meals' storage and logging (`SavedMeal`), in this file for the
+/// store's private save. The suggestions, the fit against the plan and the
+/// offer to save a meal logged again and again are `SavedMealSuggestions`.
+extension DailyStore {
+    /// Room for another saved meal (30 at most).
+    var canAddSavedMeal: Bool { savedMeals.count < SavedMeal.maxCount }
+
+    func savedMeal(id: UUID) -> SavedMeal? {
+        savedMeals.first { $0.id == id }
+    }
+
+    /// Puts a saved meal in My meals, first by default: a new one is where
+    /// the eye is until the member moves it. One whose id is already there
+    /// gets a new id. Returns it as saved; nil, and nothing added, at 30 or
+    /// with no foods.
+    @discardableResult
+    func addSavedMeal(_ meal: SavedMeal, at index: Int = 0) -> SavedMeal? {
+        guard canAddSavedMeal, !meal.items.isEmpty else { return nil }
+        var meal = meal
+        if savedMeals.contains(where: { $0.id == meal.id }) { meal.id = UUID() }
+        if meal.name.count > SavedMeal.nameLimit { meal.name = String(meal.name.prefix(SavedMeal.nameLimit)) }
+        savedMeals.insert(meal, at: min(max(index, 0), savedMeals.count))
+        savedMealsChanged()
+        return meal
+    }
+
+    /// The editor's changes to a saved meal: its name, foods, usual meal
+    /// and photo; when it was made stays. A replaced or removed photo's file
+    /// goes. Nothing for a meal no longer saved, or with no foods left.
+    func updateSavedMeal(_ meal: SavedMeal) {
+        guard !meal.items.isEmpty, let index = savedMeals.firstIndex(where: { $0.id == meal.id }) else { return }
+        let before = savedMeals[index]
+        var meal = meal
+        meal.createdAt = before.createdAt
+        savedMeals[index] = meal
+        if let old = before.photoID, old != meal.photoID { SavedMealPhotoStore.delete(id: old) }
+        savedMealsChanged()
+    }
+
+    /// Takes a saved meal out of My meals, with its photo. Meals already
+    /// logged from it stay in the log with their own photo copies; their
+    /// link to it reads as none from then on (no habit, no "In My meals").
+    func deleteSavedMeal(id: UUID) {
+        guard let index = savedMeals.firstIndex(where: { $0.id == id }) else { return }
+        let meal = savedMeals.remove(at: index)
+        if let photo = meal.photoID { SavedMealPhotoStore.delete(id: photo) }
+        savedMealsChanged()
+    }
+
+    /// The manage list's drag, as `List`'s `onMove` gives it.
+    func moveSavedMeals(fromOffsets source: IndexSet, toOffset destination: Int) {
+        let moving = source.sorted().filter { savedMeals.indices.contains($0) }.map { savedMeals[$0] }
+        guard !moving.isEmpty else { return }
+        var rest = savedMeals.enumerated().filter { !source.contains($0.offset) }.map(\.element)
+        let insertAt = destination - source.filter { $0 < destination }.count
+        rest.insert(contentsOf: moving, at: min(max(insertAt, 0), rest.count))
+        savedMeals = rest
+        savedMealsChanged()
+    }
+
+    /// Logs a saved meal as a new meal eaten at `date`: its name, its foods
+    /// at `scale` times their portions (½, 1½ or 2 from a card's menu,
+    /// scaled as the meal editor scales them, `SavedMealPortions`) with new
+    /// ids, a copy of its photo under the new meal's id, and its id
+    /// (`MealEntry.savedMealID`, which the habits are read from). The meal
+    /// of the day is `slot` (the tile the quick log came from, or "Log as"
+    /// in a card's menu), else the one it's time for (`addMeal`): the saved
+    /// meal's usual meal never overrides the time. Returns the meal as
+    /// logged, its meal of the day set, for the toast's Undo (`undoMeal`).
+    @discardableResult
+    func logSavedMeal(_ saved: SavedMeal, slot: MealSlot? = nil, scale: Double = 1, at date: Date = Date()) -> MealEntry {
+        let items = SavedMealPortions.scaled(saved.items, by: scale).map { item -> MealEntry.Item in
+            var item = item
+            item.id = UUID()
+            return item
+        }
+        let meal = MealEntry(date: date, title: saved.displayName, items: items, source: .manual, slot: slot,
+                             savedMealID: saved.id)
+        addMeal(meal)
+        SavedMealPhotoStore.copy(saved.photoID, toMeal: meal.id)
+        return meals.first { $0.id == meal.id } ?? meal
+    }
+
+    /// Saves a meal (logged, or about to be) to My meals in one go, as the
+    /// quick log's "Also save to My meals" does: its name (or `name`), its
+    /// foods at their portions, its meal of the day as the usual one and a
+    /// copy of its photo, first in the row; the meal, once in the log,
+    /// counts as logged from it. Nil, and nothing saved, at 30 or with no
+    /// foods.
+    @discardableResult
+    func saveMeal(_ meal: MealEntry, name: String? = nil) -> SavedMeal? {
+        var saved = SavedMeal(from: meal, name: name)
+        saved.photoID = SavedMealPhotoStore.adopt(mealPhotoOf: meal.id)
+        guard let added = addSavedMeal(saved) else {
+            if let photo = saved.photoID { SavedMealPhotoStore.delete(id: photo) }
+            return nil
+        }
+        linkMeals([meal.id], to: added.id)
+        return added
+    }
+
+    /// Meals in the log that count as logged from a saved meal from now on:
+    /// the one it was saved from, the repeats an offer found. Ids not in
+    /// the log are passed over.
+    func linkMeals(_ ids: some Sequence<UUID>, to savedID: UUID) {
+        let ids = Set(ids)
+        var changed = false
+        for index in meals.indices where ids.contains(meals[index].id) && meals[index].savedMealID != savedID {
+            meals[index].savedMealID = savedID
+            changed = true
+        }
+        if changed { save() }
+    }
+
+    /// Whether a meal was logged from one of My meals (a card's tap, the tab
+    /// bar's popup), which wears no TYPED badge: the member tapped their own
+    /// meal, they didn't type it. A meal typed or scanned and then saved
+    /// (THIS MEAL's "Also save to My meals", the meal editor's "Save to My
+    /// meals") or linked by an offer carries the saved meal's id too, so the
+    /// habits count it, but it was in the log before that saved meal was
+    /// made, and keeps its badge (QA 2026-11-29: a typed meal saved as it was
+    /// logged lost its TYPED). Read to the second, as daily.json keeps the
+    /// times. A saved meal since deleted: as logged from it, as before.
+    func isLoggedFromSavedMeal(_ meal: MealEntry) -> Bool {
+        guard let id = meal.savedMealID else { return false }
+        guard let saved = savedMeal(id: id) else { return true }
+        return meal.date.timeIntervalSince1970.rounded(.down) > saved.createdAt.timeIntervalSince1970.rounded(.down)
+    }
+
+    /// Takes back a meal just logged (a toast's Undo): exactly that meal,
+    /// and its photo copy.
+    func undoMeal(id: UUID) {
+        deleteMeal(id: id)
+        MealPhotoStore.delete(for: id)
+    }
+
+    private func savedMealsChanged() {
+        savedMeals = SavedMeal.normalized(savedMeals)
+        save()
     }
 }
 

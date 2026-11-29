@@ -394,9 +394,12 @@ struct TodayFoodCard: View {
     }
 
     /// A sheet is up over Today: one of its own, the card's snack editor,
-    /// the tab bar's scan or log, or the paywall.
+    /// the tab bar's scan or log, My meals' popup (a meal logged from it
+    /// stamps its tile once it has closed, not under its dim with a second
+    /// haptic, review 2026-11-29), or the paywall.
     private var covered: Bool {
-        todaySheetUp || editingMeal != nil || primaryAction?.request != nil || paywall?.reason != nil
+        todaySheetUp || editingMeal != nil || primaryAction?.request != nil || primaryAction?.showsMyMeals == true
+            || paywall?.reason != nil
     }
 
     /// The moment the focus and the tiles are worked out for (never earlier

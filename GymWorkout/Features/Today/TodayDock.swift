@@ -198,7 +198,7 @@ struct TodayDock: View {
     /// nothing over it.
     private var mayCelebrate: Bool {
         scenePhase == .active && isShown && !todaySheetUp
-            && primaryAction?.request == nil && paywall?.reason == nil
+            && primaryAction?.request == nil && primaryAction?.showsMyMeals != true && paywall?.reason == nil
     }
 
     /// Last night against the goal: Apple Health's night, else the one

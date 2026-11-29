@@ -137,6 +137,12 @@ struct MealEntry: Codable, Hashable, Identifiable {
     /// meal editor takes it again when the time is changed and the picker
     /// wasn't touched.
     var slot: MealSlot? = nil
+    /// The saved meal it was logged from (2026-11-29, My meals, `SavedMeal`):
+    /// the habits the suggestions learn are read from these, so an undo or a
+    /// deleted meal takes its log out of them at once. Nil in meals from
+    /// before, in meals logged any other way, and read leniently (one of
+    /// another type reads as none).
+    var savedMealID: UUID? = nil
 
     /// The meal of the day it counts as: its own, or the time's.
     var mealSlot: MealSlot { slot ?? .inferred(at: date) }
@@ -259,6 +265,7 @@ extension MealEntry {
         memberNote = (try? container.decodeIfPresent(String.self, forKey: .memberNote)) ?? nil
         // A value a later build adds reads as none: the time says.
         slot = (try? container.decodeIfPresent(MealSlot.self, forKey: .slot)) ?? nil
+        savedMealID = (try? container.decodeIfPresent(UUID.self, forKey: .savedMealID)) ?? nil
     }
 
     /// Where a saved meal came from, never failing the meal: none (or null)

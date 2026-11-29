@@ -76,6 +76,10 @@ enum InAppCamera {
         /// head-to-toe outline, the front camera first, the flip and the
         /// self-timer.
         case selfie
+        /// A saved meal's photo (2026-11-29, My meals): a square card with a
+        /// dashed frame (the cards show a square), the back camera and the
+        /// flash.
+        case savedMeal = "meal"
 
         var id: Self { self }
 
@@ -86,6 +90,9 @@ enum InAppCamera {
                               comment: "Today: a short chip that opens the meal scan (Pro); also the scan sheet's title")
             case .friends: return String(localized: "Share a photo")
             case .selfie: return String(localized: "Your goal photo")
+            case .savedMeal:
+                return String(localized: "Photo of your meal",
+                              comment: "Camera sheet's title when taking the photo of a saved meal (My meals)")
             }
         }
 
@@ -101,6 +108,9 @@ enum InAppCamera {
                 // No-break spaces keep "head to toe" on one line when it wraps.
                 return String(localized: "Stand back so your whole body is in the frame, head\u{00A0}to\u{00A0}toe",
                               comment: "Camera sheet of the goal photo's selfie, a full-body photo: the short hint under the camera, which shows a dashed outline of a standing person. No-break spaces keep head to toe together")
+            case .savedMeal:
+                return String(localized: "Fit your plate in the square",
+                              comment: "Camera sheet of a saved meal's photo (My meals): the short hint under the camera, which shows a dashed square")
             }
         }
 
@@ -109,7 +119,7 @@ enum InAppCamera {
         var aspect: CGFloat {
             switch self {
             case .mealScan: return 4 / 5
-            case .friends: return 1
+            case .friends, .savedMeal: return 1
             case .selfie: return 2 / 3
             }
         }
@@ -117,8 +127,8 @@ enum InAppCamera {
         var startPosition: AVCaptureDevice.Position { self == .selfie ? .front : .back }
 
         /// The control right of the shutter: the front/back flip, or (the meal
-        /// scan) the flash.
-        var usesFlip: Bool { self != .mealScan }
+        /// scan, a saved meal's photo) the flash.
+        var usesFlip: Bool { self != .mealScan && self != .savedMeal }
 
         /// The self-timer chip in the header: the selfie only, a full-body
         /// shot taken with the phone propped up.
@@ -1615,6 +1625,12 @@ private struct InAppCameraGuide: View {
                     .frame(width: width, height: figure)
                     .position(x: width / 2, y: height * 0.06 + figure / 2)
                     .shadow(color: .black.opacity(0.25), radius: 2, y: 1)
+            case .savedMeal:
+                // A saved meal's photo: a dashed frame, as its card shows it.
+                RoundedRectangle(cornerRadius: 16, style: .circular)
+                    .stroke(.white.opacity(0.6), style: StrokeStyle(lineWidth: 1.5, dash: [6, 7]))
+                    .padding(width * 0.07)
+                    .shadow(color: .black.opacity(0.3), radius: 3, y: 1)
             case .friends:
                 EmptyView()
             }
@@ -1783,7 +1799,7 @@ private struct InAppCameraShutterStyle: ButtonStyle {
 /// camera, a photo in its place, a forced access state, and the sheet
 /// opened at launch.
 enum InAppCameraDebug {
-    /// `-camera.demo scan|friends|selfie`.
+    /// `-camera.demo scan|friends|selfie|meal` (meal: a saved meal's photo).
     static let demo: InAppCamera.Kind? = value(after: "-camera.demo").flatMap(InAppCamera.Kind.init(rawValue:))
 
     /// `-camera.autoshoot`.
@@ -1840,7 +1856,7 @@ enum InAppCameraDebug {
             }
             let glyph: String?
             switch kind {
-            case .mealScan: glyph = "fork.knife"
+            case .mealScan, .savedMeal: glyph = "fork.knife"
             case .friends: glyph = "dumbbell.fill"
             case .selfie: glyph = nil
             }
