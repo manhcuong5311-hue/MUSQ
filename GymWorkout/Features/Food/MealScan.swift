@@ -424,6 +424,12 @@ struct MealScanSheet: View {
     @State private var foods: [MealReviewFood] = []
     @State private var confidence = "medium"
     @State private var aiNote = ""
+    /// The note came with the result just read, so it writes itself out
+    /// (2026-11-29, `RevealText`) the first time it's on screen; back from
+    /// "Fix with AI" without a new read, it shows whole.
+    @State private var noteWritesOut = false
+    /// Bumped by every read, so a new note is a new write-out.
+    @State private var noteRead = 0
     @State private var remaining: Int?
     @State private var showsSignIn = false
     @State private var showsPro = false
@@ -592,28 +598,42 @@ struct MealScanSheet: View {
     }
 
     /// While the photo is read: the heading and the shapes of the foods to
-    /// come (the photo above shimmers).
+    /// come, with the loading shimmer's one soft light crossing them all
+    /// (2026-11-29), as one crosses the photo above.
     private var reading: some View {
         VStack(alignment: .leading, spacing: 14) {
             Text("Reading your meal…")
                 .font(.ui(26, .bold))
                 .foregroundStyle(DS.silver)
                 .accessibilityAddTraits(.isHeader)
+            readingRows(solid: false)
+                .shimmer { readingRows(solid: true) }
+                .accessibilityHidden(true)
+        }
+    }
+
+    /// Three foods to come: a round picture, a name over a shorter line, the
+    /// numbers on the right, each on a faint card. Drawn `solid` (black, no
+    /// cards) they're the shimmer's mask, so the light shows on the shapes
+    /// alone.
+    private func readingRows(solid: Bool) -> some View {
+        let shape = { (opacity: Double) -> Color in solid ? Color.black : DS.silver.opacity(opacity) }
+        return VStack(alignment: .leading, spacing: 14) {
             ForEach(0..<3, id: \.self) { index in
                 HStack(spacing: 12) {
-                    Circle().fill(DS.silver.opacity(0.08)).frame(width: 46, height: 46)
+                    Circle().fill(shape(0.08)).frame(width: 46, height: 46)
                     VStack(alignment: .leading, spacing: 8) {
-                        Capsule().fill(DS.silver.opacity(0.1)).frame(width: index == 1 ? 110 : 150, height: 14)
-                        Capsule().fill(DS.silver.opacity(0.07)).frame(width: 80, height: 12)
+                        Capsule().fill(shape(0.1)).frame(width: index == 1 ? 110 : 150, height: 14)
+                        Capsule().fill(shape(0.07)).frame(width: 80, height: 12)
                     }
                     Spacer(minLength: 0)
-                    RoundedRectangle(cornerRadius: 12, style: .continuous).fill(DS.silver.opacity(0.07))
+                    RoundedRectangle(cornerRadius: 12, style: .continuous).fill(shape(0.07))
                         .frame(width: 72, height: 40)
                 }
                 .padding(12)
-                .background(RoundedRectangle(cornerRadius: 20, style: .continuous).fill(DS.silver.opacity(0.035)))
+                .background(RoundedRectangle(cornerRadius: 20, style: .continuous)
+                    .fill(solid ? Color.clear : DS.silver.opacity(0.035)))
             }
-            .accessibilityHidden(true)
         }
     }
 
@@ -629,7 +649,9 @@ struct MealScanSheet: View {
             VStack(alignment: .leading, spacing: 8) {
                 if !aiNote.isEmpty {
                     Label {
-                        Text(aiNote).fixedSize(horizontal: false, vertical: true)
+                        RevealText(aiNote, animates: noteWritesOut, onFinish: { noteWritesOut = false })
+                            .fixedSize(horizontal: false, vertical: true)
+                            .id(noteRead)
                     } icon: {
                         Image(systemName: "sparkles").accessibilityHidden(true)
                     }
@@ -929,6 +951,8 @@ struct MealScanSheet: View {
         foods = scan.items.map { MealReviewFood(scanned: $0, table: .shared, tableVersion: scan.tableVersion, locale: locale) }
         confidence = scan.confidence
         aiNote = scan.note
+        noteWritesOut = !scan.note.isEmpty
+        noteRead &+= 1
         phase = .review
     }
 

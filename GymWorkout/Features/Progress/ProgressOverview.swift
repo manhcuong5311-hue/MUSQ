@@ -368,15 +368,33 @@ struct WeekRecapCard: View {
 
 // MARK: - Weekly volume
 
+/// The weeks' volume as bars, this week's in activation orange, over the
+/// dashed average of the weeks before it. The bars grow from zero the
+/// first time the chart comes into sight (2026-11-29, owner-approved with
+/// the app's other motion), the average fading in as they arrive; on the
+/// phone the card sits below the fold, so it grows where it's seen. All of
+/// it is simply there under Reduce Motion, and VoiceOver's summary never
+/// waits for it.
 struct WeeklyVolumeChart: View {
     let weeks: [ProgressInsights.Week]
     let unit: WeightUnit
     /// Beside the consistency grid on iPad the chart grows to the row's height.
     var fillsHeight = false
 
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    /// The bars have grown to their weeks' volumes.
+    @State private var grown = false
+    /// The average line has faded in after them.
+    @State private var showsAverage = false
+
     var body: some View {
         let earlier = weeks.dropLast().map(\.volume).filter { $0 > 0 }
         let avg = earlier.isEmpty ? 0 : earlier.reduce(0, +) / Double(earlier.count)
+        let full = grown || reduceMotion
+        let averageShown = showsAverage || reduceMotion
+        // The tallest week, held in the chart unseen so the y axis stands
+        // where the full bars put it while they grow.
+        let top = weeks.map { unit.fromKilograms($0.volume) }.max() ?? 0
         VStack(alignment: .leading, spacing: 12) {
             HStack(alignment: .firstTextBaseline) {
                 SectionEyebrow(text: String(localized: "WEEKLY VOLUME",
@@ -389,20 +407,24 @@ struct WeeklyVolumeChart: View {
             Chart {
                 ForEach(weeks) { week in
                     BarMark(x: .value("Week", week.start, unit: .weekOfYear),
-                            y: .value("Volume", unit.fromKilograms(week.volume)))
+                            y: .value("Volume", full ? unit.fromKilograms(week.volume) : 0))
                         .foregroundStyle(week.id == weeks.last?.id ? DS.activation : DS.silver.opacity(0.28))
                         .clipShape(RoundedRectangle(cornerRadius: 3, style: .continuous))
                 }
                 if avg > 0 {
                     RuleMark(y: .value("Average", unit.fromKilograms(avg)))
-                        .foregroundStyle(DS.silver.opacity(0.45))
+                        .foregroundStyle(DS.silver.opacity(averageShown ? 0.45 : 0))
                         .lineStyle(StrokeStyle(lineWidth: 1, dash: [3, 3]))
                         .annotation(position: .top, alignment: .leading) {
                             Text("avg \(StatTile.compact(unit.fromKilograms(avg)))",
                                  comment: "Weekly volume chart: the average line's label")
                                 .font(.mono(9, .semibold))
-                                .foregroundStyle(DS.silver.opacity(0.5))
+                                .foregroundStyle(DS.silver.opacity(averageShown ? 0.5 : 0))
                         }
+                }
+                if top > 0 {
+                    RuleMark(y: .value("Volume", top))
+                        .foregroundStyle(Color.clear)
                 }
             }
             .chartXAxis {
@@ -423,12 +445,29 @@ struct WeeklyVolumeChart: View {
                 }
             }
             .frame(minHeight: 150, idealHeight: 150, maxHeight: fillsHeight ? .infinity : 150)
+            .onFirstSight { grow() }
+            .task(id: grown) { await fadeInAverage() }
             .accessibilityElement()
             .accessibilityLabel(spoken(avg: avg))
         }
         .frame(maxWidth: .infinity, maxHeight: fillsHeight ? .infinity : nil, alignment: .topLeading)
         .padding(16)
         .background(RoundedRectangle(cornerRadius: 20, style: .continuous).fill(DS.surfaceAlt))
+    }
+
+    /// In sight: the bars grow from zero in 0.8 s, easing out. Set at once
+    /// under Reduce Motion, so turning it off later never empties the chart.
+    private func grow() {
+        guard !grown else { return }
+        withAnimation(reduceMotion ? nil : .easeOut(duration: 0.8)) { grown = true }
+    }
+
+    /// The average line, faded in as the bars arrive; at once when cut
+    /// short or under Reduce Motion.
+    private func fadeInAverage() async {
+        guard grown, !showsAverage else { return }
+        if !reduceMotion { try? await Task.sleep(for: .milliseconds(450)) }
+        withAnimation(reduceMotion || Task.isCancelled ? nil : .easeOut(duration: 0.35)) { showsAverage = true }
     }
 
     private func spoken(avg: Double) -> String {

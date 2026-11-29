@@ -16,6 +16,11 @@
 //  (`initialQuestion`): it waits in the field, with a note that it holds
 //  the user's Balance numbers, until the user edits or sends it themselves.
 //
+//  A new answer writes itself out (2026-11-29, `RevealText`): word by word,
+//  2.5 s at most, a tap showing it all, shown from its start. Only an
+//  answer that arrives while the chat is open; the history, and an answer
+//  that landed while the sheet was closed, show whole.
+//
 
 import SwiftUI
 
@@ -89,6 +94,12 @@ struct CoachChatView: View {
     /// the note under the field shows only then.
     @State private var prefilled: String?
     @State private var didPrefill = false
+    /// When this chat opened: an answer newer than this has just arrived
+    /// and writes itself out; older ones are history.
+    @State private var openedAt = Date()
+    /// Answers that have written out (or were tapped whole), so a bubble
+    /// the lazy stack builds again doesn't write a second time.
+    @State private var writtenOut: Set<UUID> = []
 
     init(initialQuestion: String? = nil) {
         self.initialQuestion = initialQuestion
@@ -296,7 +307,7 @@ struct CoachChatView: View {
             }
         case .assistant:
             let text = Self.rendered(message.content)
-            Text(text)
+            RevealText(text, animates: writesOut(message), onFinish: { _ = writtenOut.insert(message.id) })
                 .font(.ui(15))
                 .lineSpacing(3)
                 .foregroundStyle(DS.silver)
@@ -319,6 +330,12 @@ struct CoachChatView: View {
                 .accessibilityLabel(String(localized: "MUSQ: \(String(text.characters))", comment: "VoiceOver: the coach's answer"))
                 .accessibilityAction(named: String(localized: "Report this answer")) { report(message) }
         }
+    }
+
+    /// An answer that arrived while this chat was open and hasn't written
+    /// itself out yet.
+    private func writesOut(_ message: CoachChatMessage) -> Bool {
+        message.role == .assistant && message.date > openedAt && !writtenOut.contains(message.id)
     }
 
     /// Reports an answer by email to MUSQ, with its text below room for the
@@ -610,18 +627,24 @@ struct CoachChatView: View {
 
     private func scrollToEnd(_ proxy: ScrollViewProxy, animated: Bool = true) {
         let target: AnyHashable?
+        var anchor = UnitPoint.bottom
         if chat.sending {
             target = "thinking"
         } else if notice != nil {
             target = "problem"
         } else {
-            target = chat.messages.last.map { AnyHashable($0.id) }
+            let last = chat.messages.last
+            target = last.map { AnyHashable($0.id) }
+            // An answer writing itself out is shown from its start, where the
+            // words begin; a short one still stops at the end, where the
+            // scroll view runs out.
+            if let last, writesOut(last) { anchor = .top }
         }
         guard let target else { return }
         if animated {
-            withAnimation(.easeOut(duration: 0.25)) { proxy.scrollTo(target, anchor: .bottom) }
+            withAnimation(.easeOut(duration: 0.25)) { proxy.scrollTo(target, anchor: anchor) }
         } else {
-            proxy.scrollTo(target, anchor: .bottom)
+            proxy.scrollTo(target, anchor: anchor)
         }
     }
 }

@@ -16,6 +16,9 @@
 //  2026-11-28: the Overview card's rings (Balance's Rings look) push each
 //  pillar's page, whose "Ask AI to improve" fills the chat like the Food
 //  page's questions do.
+//  2026-11-29: those pages zoom out of the card that opened them and back
+//  into it (`MotionKit`), and the dock and the food card play their success
+//  moments (water reached, a meal stamped, all three meals in).
 //
 
 import Combine
@@ -74,6 +77,13 @@ struct TodayView: View {
     /// A pillar's page (2026-11-28, "Sương núi"), pushed from a ring on the
     /// Overview card or the coach line under the rings.
     @State private var openPillar: BalancePillar?
+    /// The stack's zoom (2026-11-29, `MotionKit`): the Food page opens out
+    /// of the food card's header and a pillar's page out of its scene tile
+    /// on the Overview card, each shrinking back into it.
+    @Namespace private var zoomSpace
+    /// The food card's and the dock's success moments, played in turn
+    /// (`TodayMoments`).
+    @State private var moments = TodayMoments()
     /// Bumped at midnight and whenever the app comes back, so the tab moves
     /// to the new day even if nothing else changed.
     @State private var clock = 0
@@ -140,6 +150,8 @@ struct TodayView: View {
                     AdBanner()
                         .padding(.bottom, 10)
                     TodayDock(metrics: metrics, actions: actions)
+                        // Water's bounce waits for Today's sheets to close.
+                        .environment(\.todaySheetUp, sheetUp)
                     // The big button breathes with the food card, and holds
                     // still under Today's sheets too.
                     TabBarView(selection: $tab, showsAd: false)
@@ -148,18 +160,29 @@ struct TodayView: View {
             }
             .statusBarScrim()
             .toolbar(.hidden, for: .navigationBar)
+            // Each page zooms out of its card when a tap on that card opened
+            // it (`ZoomButton`, `zoomDestination`); opened any other way (the
+            // journey's meals, the Your day sheet, the coach line under the
+            // rings), with the card out of sight, or with Reduce Motion, it
+            // slides in.
             .navigationDestination(isPresented: $showsFood) {
                 FoodView(metrics: TodayMetrics(store: store, daily: daily, plan: plan, now: Date(), health: health),
                          plan: plan,
                          onAsk: CoachChat.isAvailable ? { chat = ChatRequest(question: $0) } : nil)
+                    .zoomDestination(id: TodayFoodCard.zoomID)
             }
             // A pillar's page, like the Food page: its "Ask AI to improve"
-            // puts the question in the chat's field, never sends it.
+            // puts the question in the chat's field, never sends it. It
+            // zooms out of its tile on the Overview card when that tile was
+            // tapped.
             .navigationDestination(item: $openPillar) { pillar in
                 PillarPageView(pillar: pillar,
                                onAsk: CoachChat.isAvailable ? { chat = ChatRequest(question: $0) } : nil)
+                    .zoomDestination(id: pillar)
             }
         }
+        .environment(moments)
+        .zoomScope(zoomSpace)
         .tint(DS.silver)
         // "Set training days" on the Goal page opens the same profile editor.
         .goalLauncher(goalLauncher, onEditSchedule: { editsProfile = true })

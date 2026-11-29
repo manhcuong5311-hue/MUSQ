@@ -121,6 +121,10 @@ struct MuscleProgressView: View {
             .toolbar(.hidden, for: .navigationBar)
         }
         .environment(router)
+        // A new record's confetti over the group lists "View Exercises"
+        // pushes here, where sets are ticked as on Train (2026-11-29,
+        // `SetLogging.celebrateRecord`).
+        .confettiHost()
         .tint(DS.silver)
         .goalLauncher(goalLauncher)
     }

@@ -33,6 +33,12 @@ final class TrainRouter {
 }
 
 extension View {
+    /// The tab's pages. An exercise's sets and its 3D trainer zoom out of
+    /// the exercise's row on the group's list when a tap on the row opened
+    /// them (2026-11-29, `MotionKit`): the row's `ZoomButton` carries the
+    /// route its tap pushes (`MusclePresetView`), so the trainer opened from
+    /// the exercise's own page slides in as before, as do the other pages.
+    /// Without a zoom on the stack (Progress) none zoom.
     func trainDestinations() -> some View {
         navigationDestination(for: TrainRoute.self) { route in
             switch route {
@@ -42,9 +48,11 @@ extension View {
                 // Pushed on every device; only the iPad preset screen embeds
                 // it as a pane instead, without a route.
                 ExerciseDetailView(workoutExerciseID: id, presentation: .pushed)
+                    .zoomDestination(id: route)
             case .trainer(let name):
                 if let exercise = ExerciseCatalog.exercise(named: name) {
                     Exercise3DView(exercise: exercise)
+                        .zoomDestination(id: route)
                 }
             case .session(let id):
                 SessionHistoryView(sessionID: id)

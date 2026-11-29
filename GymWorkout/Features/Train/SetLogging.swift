@@ -54,15 +54,40 @@ enum ExerciseRest: Int, CaseIterable, Identifiable {
 
 enum SetLogging {
     /// After a set was ticked or unticked: starts the rest after one marked
-    /// done today, and completes the exercise once every set is done.
-    /// True when that just completed it.
+    /// done today, celebrates one that set a record, and completes the
+    /// exercise once every set is done. True when that just completed it.
     @discardableResult
     static func afterToggle(exerciseID: UUID, setID: UUID, store: WorkoutStore, restTimer: RestTimer) -> Bool {
         restTimer.startIfDone(exerciseID: exerciseID, setID: setID, store: store)
+        celebrateRecord(exerciseID: exerciseID, setID: setID, store: store)
         guard let exercise = store.exercise(id: exerciseID), !exercise.isCompleted,
               !exercise.sets.isEmpty, exercise.sets.allSatisfy(\.isCompleted) else { return false }
         store.completeExercise(id: exerciseID)
         return true
+    }
+
+    /// A set just marked done that is a new record: a light burst of
+    /// confetti and its success haptic over the tab's stack (`ConfettiCenter`,
+    /// `confettiHost`, owner-approved 2026-11-29). Kept rare, so it stays a
+    /// moment: the set carries the row's "PR" tag
+    /// (`PerformanceHistory.recordSetIDs`) and also beats the best of every
+    /// other day (`beatsOtherDays`), so a first workout's ramp (40×10,
+    /// 50×8, 60×6) and each extra rep on today's own best don't burst; and
+    /// it plays once per exercise in a session (`SuccessMoments`, by the
+    /// workout exercise's id), so a run of records bursts once and an
+    /// untick and tick doesn't play it twice. Every tick reaches here (the
+    /// rows, the list's Done set bar, a hold's timer, the Live Activity);
+    /// the host plays only a burst that's fresh while the app is active.
+    /// Called inside the tick's own handler, before SwiftUI looks at the
+    /// Done set bar's haptic, which then gives way to the burst's
+    /// (`ConfettiCenter.isFresh`): one success haptic for a record.
+    private static func celebrateRecord(exerciseID: UUID, setID: UUID, store: WorkoutStore) {
+        guard let exercise = store.exercise(id: exerciseID),
+              exercise.sets.contains(where: { $0.id == setID && $0.isCompleted }),
+              PerformanceHistory.recordSetIDs(for: exercise.exerciseName, in: store.sessions).contains(setID),
+              PerformanceHistory.beatsOtherDays(setID, of: exercise.exerciseName, in: store.sessions),
+              SuccessMoments.claim(.record, id: exerciseID) else { return }
+        ConfettiCenter.shared.fire()
     }
 
     /// After a set was deleted: the exercise is complete once what's left
@@ -361,7 +386,12 @@ struct SetLoggingBar: View {
             }
             .buttonStyle(.plain)
             .disabled(!enabled)
-            .sensoryFeedback(.success, trigger: done) { old, new in new > old }
+            // A set that is a new record has the burst's haptic instead,
+            // a beat later with the confetti, so the two never stack
+            // (`SetLogging.celebrateRecord`).
+            .sensoryFeedback(trigger: done) { old, new in
+                new > old && !ConfettiCenter.shared.isFresh ? .success : nil
+            }
         }
         .padding(.horizontal, layout.isRegular ? 20 : DS.Metric.gutter)
         .padding(.top, 10)

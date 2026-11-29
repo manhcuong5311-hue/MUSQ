@@ -28,6 +28,13 @@
 //    days" once the user is paging back past their data.
 //  - VoiceOver reads the chart as one element: the days shown, the average,
 //    your range and the latest value.
+//  - The chart draws in (2026-11-29, owner-approved with the app's other
+//    motion) each time one first comes into sight: on the page, and on a
+//    new tab, range or stretch. The line is revealed left to right under a
+//    mask in 1.1 s, easing out, while the axes stay put; your range, the
+//    plan's line and the average fade in as it arrives, and the last
+//    point's dot pops in at the end. All of it is simply there under Reduce
+//    Motion, and VoiceOver's reading never waits for it.
 //
 
 import Charts
@@ -556,6 +563,21 @@ private struct PillarChartPlot: View {
 
     @Environment(\.colorScheme) private var scheme
     @Environment(\.dynamicTypeSize) private var typeSize
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    /// The draw-in, once this chart first comes into sight (`drawIn`): how
+    /// far the line has drawn, 0 to 1, left to right…
+    @State private var drawn: CGFloat = 0
+    /// …your range, the plan's line and the average fading in after it…
+    @State private var guides: Double = 0
+    /// …and the last point's dot popping in at the end.
+    @State private var dotIn = false
+    /// It has come into sight: starts the draw-in.
+    @State private var seen = false
+
+    /// How far the line layer's mask reaches past the plot, so the line's
+    /// round ends and a point on the plot's edge are never cut.
+    private static let bleed: CGFloat = 6
 
     init(pillar: BalancePillar, series: PillarSeries, endsToday: Bool) {
         self.pillar = pillar
@@ -592,26 +614,31 @@ private struct PillarChartPlot: View {
         let latest = values.last
         let average = series.average
         let shift = labelShift(latest: latest, average: average, last: last)
+        // The draw-in's stages; under Reduce Motion all of it is there.
+        let guide = reduceMotion ? 1 : guides
+        let reveal = reduceMotion ? 1 : drawn
+        let dotShown = reduceMotion || dotIn
         return Chart {
             if let band = series.range {
                 RectangleMark(xStart: .value("Start", first), xEnd: .value("End", last),
                               yStart: .value("Low", band.lowerBound), yEnd: .value("High", band.upperBound))
-                    .foregroundStyle(PillarChartInk.band.opacity(scheme == .dark ? 0.16 : 0.10))
+                    .foregroundStyle(PillarChartInk.band.opacity((scheme == .dark ? 0.16 : 0.10) * guide))
                     .cornerRadius(3)
             }
             if let target = series.target, series.kind != .score {
                 RuleMark(y: .value("Target", target))
-                    .foregroundStyle(PillarChartInk.target)
+                    .foregroundStyle(PillarChartInk.target.opacity(guide))
                     .lineStyle(StrokeStyle(lineWidth: 1))
                     .annotation(position: .top, alignment: .leading, spacing: 2) {
                         Text(verbatim: targetLabel(target))
                             .font(.ui(10 * s, .medium))
                             .foregroundStyle(PillarChartInk.axis)
+                            .opacity(guide)
                     }
             }
             if let average {
                 RuleMark(y: .value("Average", average))
-                    .foregroundStyle(PillarChartInk.average)
+                    .foregroundStyle(PillarChartInk.average.opacity(guide))
                     .lineStyle(StrokeStyle(lineWidth: 1, dash: [3, 3]))
                     // In the right gutter, at the line's end; stepped off it
                     // when the last point sits on it.
@@ -621,24 +648,7 @@ private struct PillarChartPlot: View {
                             .font(.ui(10 * s, .semibold))
                             .foregroundStyle(PillarChartInk.line)
                             .offset(y: shift)
-                    }
-            }
-            ForEach(values) { point in
-                LineMark(x: .value("Day", point.day), y: .value(series.title, point.value),
-                         series: .value("Run", point.run))
-                    .foregroundStyle(PillarChartInk.line)
-                    .lineStyle(StrokeStyle(lineWidth: 1.8, lineCap: .round, lineJoin: .round))
-                    .interpolationMethod(.monotone)
-            }
-            ForEach(lonely) { point in
-                PointMark(x: .value("Day", point.day), y: .value(series.title, point.value))
-                    .symbolSize(18)
-                    .foregroundStyle(PillarChartInk.line)
-            }
-            if let latest {
-                PointMark(x: .value("Day", latest.day), y: .value(series.title, latest.value))
-                    .symbol {
-                        PillarChartDot(color: dotColor(latest))
+                            .opacity(guide)
                     }
             }
         }
@@ -671,9 +681,82 @@ private struct PillarChartPlot: View {
                 }
             }
         }
+        // The line and the last point's dot ride over the plot, laid exactly
+        // on it, so the line can draw in under a mask while the axes and
+        // the guides stay where they are; the dot over the line, as before.
+        .chartOverlay { proxy in
+            GeometryReader { geo in
+                if let plot = proxy.plotFrame {
+                    let frame = geo[plot]
+                    lineLayer(first: first, last: last)
+                        .frame(width: frame.width, height: frame.height)
+                        .mask(alignment: .leading) {
+                            Rectangle()
+                                .frame(width: (frame.width + Self.bleed * 2) * reveal,
+                                       height: frame.height + Self.bleed * 2)
+                                .offset(x: -Self.bleed)
+                        }
+                        .position(x: frame.midX, y: frame.midY)
+                    if let latest, let point = proxy.position(for: (x: latest.day, y: latest.value)) {
+                        PillarChartDot(color: dotColor(latest))
+                            .scaleEffect(dotShown ? 1 : 0.2)
+                            .opacity(dotShown ? 1 : 0)
+                            .position(x: frame.minX + point.x, y: frame.minY + point.y)
+                    }
+                }
+            }
+            .allowsHitTesting(false)
+        }
+        .onFirstSight { seen = true }
+        .task(id: seen) { await drawIn() }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(spokenLabel)
         .accessibilityValue(spokenValue)
+    }
+
+    /// The line, broken where days have nothing, and the lone days' dots: a
+    /// chart of its own with the same scales and no axes, so its plot is its
+    /// whole frame, laid over the main chart's plot (`chart`).
+    private func lineLayer(first: Date, last: Date) -> some View {
+        Chart {
+            ForEach(values) { point in
+                LineMark(x: .value("Day", point.day), y: .value(series.title, point.value),
+                         series: .value("Run", point.run))
+                    .foregroundStyle(PillarChartInk.line)
+                    .lineStyle(StrokeStyle(lineWidth: 1.8, lineCap: .round, lineJoin: .round))
+                    .interpolationMethod(.monotone)
+            }
+            ForEach(lonely) { point in
+                PointMark(x: .value("Day", point.day), y: .value(series.title, point.value))
+                    .symbolSize(18)
+                    .foregroundStyle(PillarChartInk.line)
+            }
+        }
+        .chartXScale(domain: first...last)
+        .chartYScale(domain: series.domain)
+        .chartXAxis(.hidden)
+        .chartYAxis(.hidden)
+        .chartLegend(.hidden)
+    }
+
+    /// Once in sight: the line across in 1.1 s, easing out; the guides
+    /// fading in as it arrives; the dot popping in at the end. Under Reduce
+    /// Motion everything is set at once, so turning it off later never
+    /// leaves the chart half drawn; cut short (the page closes), it ends
+    /// where it would have.
+    private func drawIn() async {
+        guard seen, drawn == 0 else { return }
+        guard !reduceMotion else {
+            drawn = 1
+            guides = 1
+            dotIn = true
+            return
+        }
+        withAnimation(.easeOut(duration: 1.1)) { drawn = 1 }
+        try? await Task.sleep(for: .milliseconds(800))
+        withAnimation(Task.isCancelled ? nil : .easeOut(duration: 0.4)) { guides = 1 }
+        try? await Task.sleep(for: .milliseconds(250))
+        withAnimation(Task.isCancelled ? nil : .spring(response: 0.35, dampingFraction: 0.6)) { dotIn = true }
     }
 
     // MARK: Pieces

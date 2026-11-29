@@ -46,6 +46,13 @@ struct ExerciseDetailView: View {
     /// How to Perform's rows opened to their full text: step indexes, and
     /// form cues from 1000.
     @State private var openRows: Set<Int> = []
+    /// Still on its stack (`gestureClose`).
+    @Environment(\.isPresented) private var isPresented
+    /// Left by one of its own controls: the back, which counts the ad
+    /// moment itself, or one with none (Log Sets, the fallback's close).
+    @State private var leftByControl = false
+    /// Taken off the stack by iOS as it happened (`gestureClose`).
+    @State private var popped = false
 
     private var isEmbedded: Bool {
         if case .embedded = presentation { return true }
@@ -66,6 +73,19 @@ struct ExerciseDetailView: View {
         // Under the rest, in the thumb's reach.
         .safeAreaInset(edge: .bottom, spacing: 0) { logSetsBar }
         .modifier(PushedBackShortcuts(action: backShortcut))
+        .onChange(of: isPresented) { _, presented in popped = !presented }
+        .onDisappear(perform: gestureClose)
+    }
+
+    /// Opened out of its row with a zoom (2026-11-29, `MotionKit`), the page
+    /// can also be closed by the zoom's own swipe down or pinch, which its
+    /// back never hears: counted here, as it leaves, as the same moment an
+    /// ad may follow. Only a page iOS took off the stack (not one covered by
+    /// a pushed page or left with its tab) and not one its own controls
+    /// closed.
+    private func gestureClose() {
+        guard case .pushed = presentation, popped, !leftByControl else { return }
+        ads.moment(.exerciseClosed)
     }
 
     @ViewBuilder
@@ -97,6 +117,7 @@ struct ExerciseDetailView: View {
                           symbol: "list.bullet",
                           done: item.completedSets.count, total: item.sets.count) {
                 // Mid-workout: no ad moment on the way back to the sets.
+                leftByControl = true
                 dismiss()
             }
         }
@@ -133,6 +154,7 @@ struct ExerciseDetailView: View {
 
     /// The header's back: pops, and is the moment an ad may follow.
     private func back() {
+        leftByControl = true
         dismiss()
         ads.moment(.exerciseClosed)
     }
@@ -140,6 +162,7 @@ struct ExerciseDetailView: View {
     /// Leaves the screen without the ad moment: the "no longer in the
     /// workout" fallback.
     private func close() {
+        leftByControl = true
         switch presentation {
         case .pushed: dismiss()
         case .embedded(let onClose, _): onClose()

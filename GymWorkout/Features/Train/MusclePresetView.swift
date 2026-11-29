@@ -760,7 +760,9 @@ struct MusclePresetView: View {
     private func rowHeader(_ exercise: WorkoutExercise) -> some View {
         let regular = layout.isRegular
         return HStack(spacing: 8) {
-            Button {
+            // The page a tap pushes opens out of the row and shrinks back
+            // into it (2026-11-29, `MotionKit`).
+            ZoomButton(id: tapRoute(exercise), cornerRadius: 16) {
                 open(exercise)
             } label: {
                 let safetyNote = safetyCaution(for: exercise)
@@ -1292,6 +1294,14 @@ struct MusclePresetView: View {
             level = store.suggestedLevel
             if !isPlanned { preview = store.preview(group, level: level) }
         }
+    }
+
+    /// The page a tap on the row pushes (`open`): its 3D trainer before the
+    /// list is on the day, its sets after. The row is that page's zoom tile
+    /// (2026-11-29, `trainDestinations`); in the split, where a planned row
+    /// opens in place, nothing is pushed and the mark goes unused.
+    private func tapRoute(_ exercise: WorkoutExercise) -> TrainRoute {
+        isPlanned ? .exercise(exercise.id) : .trainer(exerciseName: exercise.exerciseName)
     }
 
     private func open(_ exercise: WorkoutExercise) {

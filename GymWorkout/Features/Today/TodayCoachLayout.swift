@@ -173,11 +173,28 @@ struct TodayCoachLayout: View {
 /// show the waking day's meals (`WakingDay`), so a dinner logged after
 /// midnight stays with its evening instead of ticking the next day's tile;
 /// the energy line above stays the calendar day's, like the Food page.
+///
+/// 2026-11-29 (owner-approved motion, `MotionKit`): the Food page zooms out
+/// of the header and back into it. A meal logged while the card is up (from
+/// a tile's quick log, the dock, the tab bar's Log, the scan) stamps its
+/// tile once the card is seen again: the check draws in and the tile pops
+/// gently, 1.0 to 1.06 and back, with a success haptic, once per new meal
+/// (meals already there when the card first appears never stamp). The stamp
+/// that brings in the day's third main meal leads into the three tiles
+/// popping one after another, with the haptic, once a day
+/// (`SuccessMoments`). Nothing plays until most of the tiles' row is in
+/// view, with nothing over Today and the app active (the breathing needs
+/// only some of the card); the dock's water bounce waits for these moments
+/// and follows them by a beat (`TodayMoments`). Reduce Motion keeps the
+/// tiles still and the check whole, and the haptics stay.
 struct TodayFoodCard: View {
     var metrics: TodayMetrics
     var action: () -> Void
     /// Opens the quick log on a meal of the day.
     var logMeal: (MealSlot) -> Void = { _ in }
+
+    /// The card's place in Today's zoom: the Food page's tile is its header.
+    static let zoomID = "today.food"
 
     @Environment(DailyStore.self) private var daily
     @Environment(\.colorScheme) private var scheme
@@ -189,12 +206,35 @@ struct TodayFoodCard: View {
     @Environment(\.todaySheetUp) private var todaySheetUp
     @Environment(TabPrimaryAction.self) private var primaryAction: TabPrimaryAction?
     @Environment(Paywall.self) private var paywall: Paywall?
+    /// Today's success moments in turn: the card's go before the dock's
+    /// water bounce (`TodayMoments`).
+    @Environment(TodayMoments.self) private var moments: TodayMoments?
     /// A snack opened to change or delete.
     @State private var editingMeal: MealEntry?
-    /// Today scrolled to the card (any of it showing).
+    /// Today scrolled to the card (any of it showing): enough to breathe.
     @State private var isOnScreen = true
+    /// The three tiles themselves in view (most of their row), which a
+    /// stamp or their pop waits for: the card's top edge peeking out, or
+    /// only its snacks showing, isn't seeing the moment.
+    @State private var tilesInView = true
     /// Today itself on screen: false under the Food page or a pillar's page.
     @State private var isShown = false
+    /// The main meals the card has shown, so a meal logged since stamps its
+    /// tile; nil until the card first appears.
+    @State private var seenMeals: Set<UUID>?
+    /// Meals logged since, not stamped yet.
+    @State private var unstamped: Set<UUID> = []
+    /// Tiles with such a meal, waiting for the card to be seen to stamp:
+    /// their check isn't drawn yet.
+    @State private var waitingStamps: Set<MealSlot> = []
+    /// Bumped per tile as it stamps (its pop), and once a stamp for its
+    /// success haptic.
+    @State private var stamps: [MealSlot: Int] = [:]
+    @State private var stampHaptics = 0
+    /// The three tiles' pop when the day's main meals are all in, and its
+    /// wait for the card to be seen.
+    @State private var ripple = 0
+    @State private var rippleWaiting = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
@@ -214,6 +254,7 @@ struct TodayFoodCard: View {
                             tile(slot, meals: meals.filter { $0.mealSlot == slot }, focused: focus == .meal(slot))
                         }
                     }
+                    .onScrollVisibilityChange(threshold: 0.8) { tilesInView = $0 }
                     // A snack logged just after midnight counts on the
                     // calendar day too, where the energy line has it.
                     snacks(daily.meals.filter { meal in
@@ -229,11 +270,119 @@ struct TodayFoodCard: View {
         .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous)
             .strokeBorder(DS.silver.opacity(scheme == .dark ? 0.08 : 0.04), lineWidth: 1))
         .onScrollVisibilityChange(threshold: 0.05) { isOnScreen = $0 }
-        .onAppear { isShown = true }
-        .onDisappear { isShown = false }
+        .onAppear {
+            isShown = true
+            // What's logged as the card first appears is already seen.
+            if seenMeals == nil { seenMeals = Set(tileMeals.values.joined()) }
+        }
+        .onDisappear {
+            isShown = false
+            moments?.foodQueued = false
+        }
         .sheet(item: $editingMeal) { meal in
             MealEditSheet(meal: meal)
                 .environment(daily)
+        }
+        // A meal logged under a sheet or a pushed page waits; its tile
+        // stamps once the card is seen (`playStamps`).
+        .onChange(of: tileMeals) { _, now in noteNewMeals(now) }
+        .task(id: StampMoment(waiting: waitingStamps, ripple: rippleWaiting, canPlay: mayCelebrate)) {
+            await playStamps()
+        }
+        // The dock's water bounce waits while a moment here is about to
+        // play, and follows it by a beat (`TodayMoments`).
+        .onChange(of: (!waitingStamps.isEmpty || rippleWaiting) && mayCelebrate, initial: true) { _, queued in
+            moments?.foodQueued = queued
+        }
+        .sensoryFeedback(.success, trigger: stampHaptics)
+        .sensoryFeedback(.success, trigger: ripple)
+        #if DEBUG
+        // `-motion.demo stamp|meals3` (2026-11-29): the last logged tile
+        // (breakfast's with none) stamps, or the three tiles pop, once after
+        // launch as soon as the card is in view, for screenshots
+        // (`MotionDemo`). A stamp on a day with all three meals in leads
+        // into their pop as a real one would, the first time that day.
+        .task {
+            if MotionDemo.take(.stamp) {
+                let tiles = tileMeals
+                waitingStamps.insert(MealSlot.main.last { !(tiles[$0] ?? []).isEmpty } ?? .breakfast)
+            } else if MotionDemo.take(.meals3) {
+                rippleWaiting = true
+            }
+        }
+        #endif
+    }
+
+    // MARK: Stamps
+
+    /// What the stamps' wait starts over on.
+    private struct StampMoment: Equatable {
+        var waiting: Set<MealSlot>
+        var ripple: Bool
+        var canPlay: Bool
+    }
+
+    /// A moment may play now: the app active, the tiles in view and Today
+    /// on screen with nothing over it. Reduce Motion doesn't stop it (the
+    /// haptic stays), it only keeps the tiles still.
+    private var mayCelebrate: Bool {
+        scenePhase == .active && tilesInView && isShown && !covered
+    }
+
+    /// The main meals in the tiles now, by tile: the waking day's, as the
+    /// tiles show them.
+    private var tileMeals: [MealSlot: [UUID]] {
+        let day = MealSchedule.shared.wakingDay(containing: clock(at: Date()))
+        var tiles: [MealSlot: [UUID]] = [:]
+        for meal in day.meals(daily.meals) where MealSlot.main.contains(meal.mealSlot) {
+            tiles[meal.mealSlot, default: []].append(meal.id)
+        }
+        return tiles
+    }
+
+    /// A tile with a meal the card hasn't seen waits to stamp. A meal taken
+    /// back before its stamp (the quick log's Undo, a delete) takes the
+    /// stamp with it, so a tile whose other meals stay doesn't stamp for it.
+    private func noteNewMeals(_ now: [MealSlot: [UUID]]) {
+        guard let seen = seenMeals else { return }
+        let all = Set(now.values.joined())
+        unstamped.formUnion(all.subtracting(seen))
+        unstamped.formIntersection(all)
+        waitingStamps = Set(MealSlot.main.filter { slot in
+            (now[slot] ?? []).contains { unstamped.contains($0) }
+        })
+        seenMeals = seen.union(all)
+    }
+
+    /// A moment after the card is seen (about as long as a sheet takes to
+    /// go down, and never within `TodayMoments.gap` of the dock's water
+    /// bounce), the waiting tiles stamp: each check draws in as it stops
+    /// waiting (`DrawnCheck`) and its tile pops, with one success haptic.
+    /// The stamp that finds all three main meals in leads instead into the
+    /// three tiles' pop, a beat later, once per waking day (the day the
+    /// tiles show, so a dinner logged after midnight counts for its
+    /// evening), which has the haptic.
+    private func playStamps() async {
+        guard mayCelebrate, !waitingStamps.isEmpty || rippleWaiting else { return }
+        do { try await Task.sleep(for: moments?.wait(0.45) ?? .milliseconds(450)) } catch { return }
+        guard !waitingStamps.isEmpty else {
+            rippleWaiting = false
+            ripple += 1
+            moments?.played()
+            return
+        }
+        let day = MealSchedule.shared.wakingDay(containing: clock(at: Date()))
+        let tiles = tileMeals
+        let allThree = MealSlot.main.allSatisfy { !(tiles[$0] ?? []).isEmpty }
+        for slot in waitingStamps { stamps[slot, default: 0] += 1 }
+        unstamped = []
+        waitingStamps = []
+        if allThree, SuccessMoments.claim(.meals, on: day.midnight) {
+            // This wait starts over on it, for the pop's own beat.
+            rippleWaiting = true
+        } else {
+            stampHaptics += 1
+            moments?.played()
         }
     }
 
@@ -266,7 +415,9 @@ struct TodayFoodCard: View {
     private var header: some View {
         let eaten = daily.eaten(on: metrics.now)
         let meals = daily.meals(on: metrics.now).count
-        return Button(action: action) {
+        // The Food page opens out of the header and shrinks back into it
+        // when a tap here opened it (2026-11-29, `MotionKit`).
+        return ZoomButton(id: Self.zoomID, cornerRadius: 14, action: action) {
             VStack(alignment: .leading, spacing: 10) {
                 HStack(spacing: 12) {
                     StyledSymbol(name: "fork.knife", size: 15, weight: .bold)
@@ -326,8 +477,8 @@ struct TodayFoodCard: View {
                 if logged {
                     HStack(spacing: 3) {
                         Text("\(kcal.formatted()) kcal", comment: "Food card: what a logged meal of the day adds up to: 650 kcal")
-                        Image(systemName: "checkmark")
-                            .font(.system(size: 9.5, weight: .heavy))
+                        // Drawn in as the tile stamps; whole otherwise.
+                        DrawnCheck(size: 9.5, weight: .heavy, waiting: waitingStamps.contains(slot))
                     }
                     .font(.ui(12, .semibold))
                     .monospacedDigit()
@@ -358,6 +509,10 @@ struct TodayFoodCard: View {
             .contentShape(shape)
         }
         .buttonStyle(.plain)
+        // A new meal's stamp, and the three tiles' pop one after another
+        // once the day's main meals are all in (`playStamps`).
+        .successPop(trigger: stamps[slot] ?? 0)
+        .successPop(trigger: ripple, delay: Double(MealSlot.main.firstIndex(of: slot) ?? 0) * 0.08)
         .modifier(MealFocusBreathing(isFocused: isNow, moves: breathes))
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(logged

@@ -12,6 +12,9 @@
 //  trade the chips and the level menu for a filter rail down the leading
 //  side. The filtering itself is shared, so every layout counts the same.
 //
+//  An exercise's 3D trainer zooms out of the row or card tapped and back
+//  into it on Back (2026-11-29, owner-approved motion, `MotionKit`).
+//
 
 import SwiftUI
 
@@ -31,6 +34,9 @@ struct ExerciseLibraryView: View {
     @State private var level: Difficulty?
     @State private var query = ""
     @State private var path: [Exercise] = []
+    /// The stack's zoom (2026-11-29, `MotionKit`): an exercise's 3D trainer
+    /// opens out of its row (its card on iPad) and shrinks back into it.
+    @Namespace private var zoomSpace
     @FocusState private var searchFocused: Bool
     /// The grid's scroll view, for its column count; zero until measured.
     @State private var gridWidth: CGFloat = 0
@@ -153,9 +159,11 @@ struct ExerciseLibraryView: View {
             }
             .navigationDestination(for: Exercise.self) { exercise in
                 Exercise3DView(exercise: exercise)
+                    .zoomDestination(id: exercise.id)
             }
             .toolbar(.hidden, for: .navigationBar)
         }
+        .zoomScope(zoomSpace)
         .tint(DS.silver)
         .sheet(isPresented: $showGearSetup) {
             EquipmentSetupView()
@@ -515,7 +523,8 @@ struct ExerciseLibraryView: View {
 
     /// A phone row; a dimmed one still opens, so the lift can be studied.
     private func row(_ exercise: Exercise, dimmed: Bool) -> some View {
-        Button {
+        // Its 3D trainer opens out of the row (`MotionKit`).
+        ZoomButton(id: exercise.id, cornerRadius: 14) {
             path.append(exercise)
         } label: {
             ExerciseRow(exercise: exercise, isSaved: store.isSaved(exercise.name),
@@ -908,7 +917,8 @@ struct ExerciseLibraryView: View {
 
     private func card(_ exercise: Exercise, dimmed: Bool = false) -> some View {
         let isSaved = store.isSaved(exercise.name)
-        return Button {
+        // Its 3D trainer opens out of the card (`MotionKit`).
+        return ZoomButton(id: exercise.id, cornerRadius: 20) {
             path.append(exercise)
         } label: {
             ExerciseCard(exercise: exercise, isSaved: isSaved, caution: store.safety.tag(for: exercise.name))

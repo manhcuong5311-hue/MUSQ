@@ -105,12 +105,10 @@ struct MealPhotoSheetLayout<Content: View, Bottom: View>: View {
                     if isReading {
                         MealShimmer()
                             .clipShape(RoundedRectangle(cornerRadius: 28, style: .continuous))
-                        VStack(spacing: 10) {
-                            ProgressView().tint(.white)
-                            Text("Reading your meal…")
-                                .font(.ui(16, .semibold))
-                                .foregroundStyle(.white)
-                        }
+                        // The light says it's busy (2026-11-29): no spinner.
+                        Text("Reading your meal…")
+                            .font(.ui(16, .semibold))
+                            .foregroundStyle(.white)
                     }
                 }
                 .shadow(color: .black.opacity(0.35), radius: 20, y: 10)
@@ -187,29 +185,16 @@ struct MealSheetCloseButton: View {
     }
 }
 
-/// A light sweeping over the photo while it's read; still under Reduce
-/// Motion.
+/// A light sweeping over the photo while it's read, in place of a spinner
+/// (owner-approved motion 2026-11-29): the app's shared shimmer
+/// (`ShimmerBand`), on the same beat as the skeleton rows under it, still
+/// under Reduce Motion and paused off screen and in the background.
 struct MealShimmer: View {
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @State private var moves = false
-
     var body: some View {
-        GeometryReader { proxy in
-            ZStack {
-                Color.black.opacity(0.4)
-                if !reduceMotion {
-                    LinearGradient(colors: [.clear, .white.opacity(0.28), .clear], startPoint: .leading, endPoint: .trailing)
-                        .frame(width: proxy.size.width * 0.6)
-                        .offset(x: moves ? proxy.size.width * 0.8 : -proxy.size.width * 0.8)
-                }
-            }
-        }
-        .allowsHitTesting(false)
-        .accessibilityHidden(true)
-        .onAppear {
-            guard !reduceMotion else { return }
-            withAnimation(.linear(duration: 1.4).repeatForever(autoreverses: false)) { moves = true }
-        }
+        Color.black.opacity(0.4)
+            .overlay { ShimmerBand(highlight: .white.opacity(0.28)) }
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
     }
 }
 

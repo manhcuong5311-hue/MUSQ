@@ -97,6 +97,28 @@ enum PerformanceHistory {
         return ids
     }
 
+    /// Whether the completed set `setID` beats the best set of its kind on
+    /// every other day the exercise was done: a record against the history,
+    /// not against the lighter sets before it today, the bar a new record's
+    /// confetti asks for (`SetLogging.celebrateRecord`, 2026-11-29). False
+    /// when no other day has a set of its kind (a first time is a baseline,
+    /// as in `recordSetIDs`). Later days count too, so a set logged into a
+    /// past day doesn't pass for a record a later day has already beaten.
+    static func beatsOtherDays(_ setID: UUID, of name: String, in sessions: [WorkoutSession]) -> Bool {
+        let logged = completedSets(of: name, in: sessions)
+        guard let target = logged.first(where: { $0.set.id == setID }) else { return false }
+        let (kind, score) = score(target.set, measure: target.entry.setMeasure)
+        let best = logged.lazy
+            .filter { $0.entry.day != target.entry.day }
+            .compactMap { logged -> Double? in
+                let (other, value) = Self.score(logged.set, measure: logged.entry.setMeasure)
+                return other == kind ? value : nil
+            }
+            .max()
+        guard let best else { return false }
+        return score > best
+    }
+
     /// Every exercise with completed sets, most recently done first.
     static func records(in sessions: [WorkoutSession]) -> [ExerciseRecord] {
         let names = Set(sessions.flatMap { $0.exercises.filter { !$0.completedSets.isEmpty }.map(\.exerciseName) })

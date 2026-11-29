@@ -18,6 +18,11 @@
 //  calm rest card with Train anyway; a day with nothing set falls back to
 //  the recovery-based planner, as before.
 //
+//  2026-11-29 (owner-approved motion, `MotionKit`): an exercise's sets and
+//  its 3D trainer zoom out of the exercise's row; a set that beats every
+//  earlier one plays a light burst of confetti over the tab; finishing the
+//  workout pops its mark.
+//
 
 import StoreKit
 import SwiftUI
@@ -32,6 +37,9 @@ struct TrainView: View {
     @Environment(\.requestReview) private var requestReview
     @Environment(\.dsLayout) private var layout
     @State private var router = TrainRouter()
+    /// The stack's zoom (2026-11-29, `MotionKit`): an exercise's sets and
+    /// its 3D trainer open out of the exercise's row on the group's list.
+    @Namespace private var zoomSpace
     @State private var selectedDay = Calendar.current.startOfDay(for: Date())
     /// The day the screen last took for today, so a return after midnight
     /// can tell the day has changed under it.
@@ -99,6 +107,10 @@ struct TrainView: View {
             .toolbar(.hidden, for: .navigationBar)
         }
         .environment(router)
+        .zoomScope(zoomSpace)
+        // A new record's confetti, over the list and every page pushed on
+        // it (2026-11-29, `SetLogging.celebrateRecord`).
+        .confettiHost()
         .tint(DS.silver)
         .sheet(item: $infoGroup) { group in
             if let record = store.recoveryRecords(at: referenceTime)[group] {
@@ -666,7 +678,7 @@ struct TrainView: View {
 
             if store.canLog(on: selectedDay) {
                 if session.completedAt != nil {
-                    completedLine
+                    completedLine(session)
                         .font(.ui(13, .semibold))
                         .foregroundStyle(DS.silver.opacity(0.7))
                         .frame(maxWidth: .infinity)
@@ -728,9 +740,12 @@ struct TrainView: View {
         })
     }
 
-    private var completedLine: some View {
+    /// "✓ Workout completed · recovery updated", where Complete Workout was:
+    /// the mark pops in as the workout is finished (`FinishMark`).
+    private func completedLine(_ session: WorkoutSession) -> some View {
         HStack(spacing: 6) {
             Image(systemName: "checkmark.circle.fill")
+                .modifier(FinishMark(sessionID: session.id, completedAt: session.completedAt))
             Text("Workout completed · recovery updated")
         }
     }
@@ -800,7 +815,7 @@ struct TrainView: View {
 
             if store.canLog(on: selectedDay) {
                 if session.completedAt != nil {
-                    completedLine
+                    completedLine(session)
                         .font(.ui(14, .semibold))
                         .foregroundStyle(DS.silver.opacity(0.7))
                         .padding(.top, 4)
@@ -1066,6 +1081,40 @@ private extension View {
     /// `transform` on iPad only; on iPhone the view is left exactly as it is.
     @ViewBuilder func onPad<V: View>(@ViewBuilder _ transform: (Self) -> V) -> some View {
         if DS.isPad { transform(self) } else { self }
+    }
+}
+
+/// The finished workout's mark (2026-11-29, a success moment, `MotionKit`):
+/// as Complete Workout turns into "Workout completed", the check pops in,
+/// from a little smaller to a little larger and settling, with a success
+/// haptic. Once per workout (`SuccessMoments`) and only just after it was
+/// completed, so a later look at the day, or at a past one, shows it still.
+/// Reduce Motion keeps the mark still and the haptic.
+private struct FinishMark: ViewModifier {
+    let sessionID: UUID
+    let completedAt: Date?
+
+    @State private var pops = 0
+
+    func body(content: Content) -> some View {
+        content
+            .successPop(trigger: pops, peak: 1.22, from: 0.55)
+            .sensoryFeedback(.success, trigger: pops)
+            .onAppear {
+                guard let completedAt, Date().timeIntervalSince(completedAt) < 20,
+                      SuccessMoments.claim(.workout, id: sessionID) else { return }
+                pops += 1
+            }
+            #if DEBUG
+            // `-motion.demo workout` (2026-11-29): the mark pops once after
+            // launch, on a day Train shows finished, for screenshots
+            // (`MotionDemo`); nothing is remembered.
+            .task {
+                guard MotionDemo.take(.workout) else { return }
+                do { try await Task.sleep(for: .milliseconds(900)) } catch { return }
+                pops += 1
+            }
+            #endif
     }
 }
 

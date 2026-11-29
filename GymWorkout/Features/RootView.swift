@@ -229,6 +229,18 @@ struct RootView: View {
         .task {
             if ProcessInfo.processInfo.arguments.contains("-meal.selftest") { MealSchedule.checkOnce() }
         }
+        // `-motion.demo confetti|stamp|water|meals3|workout` (2026-11-29):
+        // that success moment plays once after launch, for screenshots
+        // (`MotionDemo`). This turns to its tab and fires the confetti over
+        // Train; the stamp, the three meals, the water and the workout's
+        // mark are played by the card, the dock and Train themselves.
+        .task {
+            guard let demo = MotionDemo.requested else { return }
+            tab = demo.tab
+            guard MotionDemo.take(.confetti) else { return }
+            try? await Task.sleep(for: .milliseconds(1_200))
+            ConfettiCenter.shared.fire()
+        }
         #endif
         .sheet(item: $paywall.reason) { reason in
             PremiumView(reason: reason, profile: store.profile)

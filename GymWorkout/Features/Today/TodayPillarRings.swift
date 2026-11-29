@@ -15,6 +15,9 @@
 //    art as the page it opens, in a rounded tile, the ring on a white disc
 //    like the page's, the name on the scene's fog. As the card scrolls into
 //    view the three count up one after another, Train, Eat, Sleep.
+//  - The page a tile opens zooms out of the tile and back into it on Back
+//    (2026-11-29, `MotionKit`); so does the page the coach line opens, out
+//    of that pillar's tile just above it.
 //
 //  - It is Balance's Rings look (Settings › Balance), the default for anyone
 //    who never picked one; `TodayCoachLayout` draws it in place of
@@ -159,7 +162,9 @@ struct TodayPillarRings: View {
         let band = PillarBand(score: score.score)
         let scale = ringScale
         let shape = RoundedRectangle(cornerRadius: 18, style: .continuous)
-        return Button { onOpenPillar(score.pillar) } label: {
+        // The pillar's page opens out of its scene and shrinks back into
+        // it when a tap here opened it (2026-11-29, `MotionKit`).
+        return ZoomButton(id: score.pillar, cornerRadius: 18) { onOpenPillar(score.pillar) } label: {
             ZStack(alignment: .top) {
                 PillarTileArt(pillar: score.pillar)
                 // The scene's fog thickening into the card, the name's ground.

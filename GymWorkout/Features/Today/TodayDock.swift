@@ -8,6 +8,15 @@
 //  their logs, the mic opens the quick log already listening, and "Your
 //  day" opens the full day panel. Vivid colours, one per habit.
 //
+//  2026-11-29 (owner-approved motion, `MotionKit`): when the day's water
+//  target is reached, the water button bounces once with a success haptic,
+//  once a day (`SuccessMoments`). Reached under a sheet (the quick log's
+//  water, the Your day panel) or a pushed page, it waits until the dock is
+//  seen again, and after a meal's stamp on the food card when one is about
+//  to play (`TodayMoments`); Reduce Motion keeps the button still and the
+//  haptic. The button stays at full strength until its bounce has played,
+//  then fades back with its check like every done habit.
+//
 
 import SwiftUI
 
@@ -16,19 +25,47 @@ struct TodayDock: View {
     var actions: TodayActions
 
     @Environment(\.dsChrome) private var windowChrome
+    @Environment(\.scenePhase) private var scenePhase
+    /// One of Today's sheets is up (`TodayView`); the root's scan or log
+    /// sheet and the paywall are read from their own objects.
+    @Environment(\.todaySheetUp) private var todaySheetUp
+    @Environment(TabPrimaryAction.self) private var primaryAction: TabPrimaryAction?
+    @Environment(Paywall.self) private var paywall: Paywall?
+    /// Today's success moments in turn: the food card's go first
+    /// (`TodayMoments`).
+    @Environment(TodayMoments.self) private var moments: TodayMoments?
     /// Bumped on each glass, for the haptic.
     @State private var glasses = 0
+    /// The water target reached and its bounce not played yet: it waits for
+    /// the dock to be seen.
+    @State private var waterWaiting = false
+    /// Bumped as the water button bounces, with its success haptic.
+    @State private var waterBounce = 0
+    /// The bounce playing: the button keeps its full strength until it ends.
+    @State private var waterSettling = false
+    /// Today itself on screen: false under the Food page or a pillar's page.
+    @State private var isShown = false
 
     static let mic = DS.activation
 
     var body: some View {
         let glass = metrics.waterPresets.first ?? 250
+        let reached = metrics.waterCounts && metrics.waterReached
         HStack(alignment: .top, spacing: 0) {
             DockButton(symbol: "drop.fill", title: String(localized: "+\(glass) ml", comment: "Adds a glass of water: +250 ml"),
                        tint: TodayTone.water,
                        progress: metrics.waterCounts ? metrics.waterProgress : nil,
-                       done: metrics.waterCounts && metrics.waterReached) {
+                       // Faded back only once the target's bounce has
+                       // played, so the bounce isn't on a dimmed button.
+                       done: reached && !waterWaiting && !waterSettling,
+                       bounce: waterBounce) {
                 glasses += 1
+                // The glass that reaches the target: its bounce is due from
+                // the same tap, so the button never starts fading first.
+                if metrics.waterCounts, !metrics.waterReached, metrics.waterMl + glass >= metrics.waterTarget,
+                   !SuccessMoments.hasPlayed(.water) {
+                    waterWaiting = true
+                }
                 actions.addWater(glass)
             } onHold: {
                 actions.quickLog(.water)
@@ -83,6 +120,59 @@ struct TodayDock: View {
                 .ignoresSafeArea(edges: windowChrome.isSidebar ? .bottom : [])
         }
         .sensoryFeedback(.increase, trigger: glasses)
+        .sensoryFeedback(.success, trigger: waterBounce)
+        .onAppear { isShown = true }
+        .onDisappear { isShown = false }
+        // The target reached (not at launch, where it may already be): the
+        // bounce waits for the dock to be seen, unless it played today. A
+        // glass taken back before then takes it back too.
+        .onChange(of: reached) { old, reached in
+            if reached && !old && !SuccessMoments.hasPlayed(.water) { waterWaiting = true }
+            if !reached {
+                waterWaiting = false
+                waterSettling = false
+            }
+        }
+        .task(id: waterWaiting && reached && mayCelebrate && !(moments?.foodQueued ?? false)) {
+            guard waterWaiting, reached, mayCelebrate, !(moments?.foodQueued ?? false) else { return }
+            // After the glass's own tick and the ring filling, and a beat
+            // after a stamp on the food card (`TodayMoments`).
+            do { try await Task.sleep(for: moments?.wait(0.35) ?? .milliseconds(350)) } catch { return }
+            guard SuccessMoments.claim(.water) else {
+                withAnimation(.easeOut(duration: 0.25)) { waterWaiting = false }
+                return
+            }
+            waterBounce += 1
+            moments?.played()
+            waterSettling = true
+            waterWaiting = false
+        }
+        // The bounce over (0.16 s up, about 0.4 s to settle), the button
+        // fades back with its check.
+        .task(id: waterSettling) {
+            guard waterSettling else { return }
+            try? await Task.sleep(for: .milliseconds(650))
+            withAnimation(.easeOut(duration: 0.3)) { waterSettling = false }
+        }
+        #if DEBUG
+        // `-motion.demo water` (2026-11-29): the water button bounces once
+        // after launch, at full strength and then fading back as the real
+        // one does, for screenshots (`MotionDemo`); nothing is remembered.
+        .task {
+            guard MotionDemo.take(.water) else { return }
+            do { try await Task.sleep(for: .milliseconds(1_200)) } catch { return }
+            waterSettling = true
+            waterBounce += 1
+            moments?.played()
+        }
+        #endif
+    }
+
+    /// The bounce may play now: the app active and Today on screen with
+    /// nothing over it.
+    private var mayCelebrate: Bool {
+        scenePhase == .active && isShown && !todaySheetUp
+            && primaryAction?.request == nil && paywall?.reason == nil
     }
 
     /// Last night against the goal: Apple Health's night, else the one
@@ -122,6 +212,8 @@ private struct DockButton: View {
     /// Logged for today: the button fades back with a check, so the eye
     /// goes to what's left (owner, 2026-11-28). Still tappable.
     var done = false
+    /// Bumped to bounce the disc once (water reached, 2026-11-29).
+    var bounce = 0
     var action: () -> Void
     var onHold: (() -> Void)? = nil
 
@@ -165,6 +257,7 @@ private struct DockButton: View {
             }
             .opacity(done ? 0.45 : 1)
             .scaleEffect(pressed ? 0.92 : 1)
+            .successPop(trigger: bounce, peak: 1.16, settle: .bouncy)
             Text(title)
                 .font(.ui(11, .semibold))
                 .monospacedDigit()

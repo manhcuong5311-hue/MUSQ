@@ -33,6 +33,12 @@
 //  now cover worked glutes whole, so the fabric over them takes their paint
 //  instead (`ShortsGluteZone`).
 //
+//  While a model loads (2026-11-29, owner-approved with the app's other
+//  motion): a faint rounded placeholder where the lifter will stand, a soft
+//  light crossing it (`ShimmerBand`), where a spinner used to turn; it fades
+//  out as the model fades in. Under Reduce Motion the placeholder stays
+//  still and the model simply appears.
+//
 
 import SwiftUI
 import RealityKit
@@ -109,6 +115,7 @@ struct USDZViewport: View {
 
     @Environment(\.modelPlaybackActive) private var playbackAllowed
     @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     /// Between `onAppear` and `onDisappear`.
     @State private var onScreen = false
     /// The looping clips' controllers, paused and resumed together.
@@ -260,8 +267,8 @@ struct USDZViewport: View {
 
             switch status {
             case .loading:
-                ProgressView()
-                    .tint(DS.silver.opacity(0.4))
+                ModelLoadingFigure()
+                    .transition(.opacity)
             case .failed(let message):
                 VStack(spacing: 8) {
                     SectionEyebrow(text: "MODEL FAILED TO LOAD", size: 9, em: 0.11)
@@ -275,6 +282,9 @@ struct USDZViewport: View {
                 EmptyView()
             }
         }
+        // The loading figure gives way to the model in one soft fade rather
+        // than the model popping in; at once under Reduce Motion.
+        .animation(reduceMotion ? nil : .easeOut(duration: 0.35), value: status == .ready)
         // The drag lives on the container, not on the RealityView: a hit-
         // testable shape over the whole viewport receives every swipe
         // regardless of how RealityView routes touches internally.
@@ -699,6 +709,92 @@ struct USDZViewport: View {
         content.add(Self.directional(intensity: 3_200, from: [-1.4, 1.6, 1.8]))
         content.add(Self.directional(intensity: 900, from: [1.8, 0.4, 1.2]))
         addRims(to: content)
+    }
+}
+
+/// While a model loads: a faint placeholder where the lifter will stand,
+/// with a soft light crossing it (`ShimmerBand`). It sits on the grey
+/// studio ground in either appearance, so its light is one soft white. The
+/// light crosses the placeholder's own frame, not the stage's: across the
+/// whole stage it was over the narrow block for a fifth of each pass, and a
+/// load of about a second mostly showed a still box. VoiceOver hears that
+/// the model is loading, as it heard the spinner this replaced.
+private struct ModelLoadingFigure: View {
+    /// The placeholder's outline: the plain rounded block the owner approved
+    /// ("a rounded placeholder"), until they pick between it and the two
+    /// figures (`ModelLoadingFigureShape.Silhouette`).
+    private let silhouette = ModelLoadingFigureShape.Silhouette.block
+
+    var body: some View {
+        let figure = ModelLoadingFigureShape(silhouette: silhouette)
+        GeometryReader { proxy in
+            let bounds = figure.path(in: CGRect(origin: .zero, size: proxy.size)).boundingRect
+            ZStack {
+                figure.fill(DS.silver.opacity(0.07))
+                if !bounds.isEmpty {
+                    ShimmerBand(highlight: .white.opacity(0.22))
+                        .frame(width: bounds.width, height: bounds.height)
+                        .position(x: bounds.midX, y: bounds.midY)
+                        .clipShape(figure)
+                }
+            }
+        }
+        .allowsHitTesting(false)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text("Loading the 3D model",
+                                 comment: "VoiceOver: the placeholder shown while an exercise's 3D model loads"))
+    }
+}
+
+/// Where a standing model is on the stage, sized by the stage. Nonisolated,
+/// since SwiftUI asks a shape for its path off the main actor.
+nonisolated private struct ModelLoadingFigureShape: Shape {
+    nonisolated enum Silhouette {
+        /// One rounded block over the lifter's place.
+        case block
+        /// A head over a rounded body.
+        case figure
+        /// A head, shouldered body and two legs.
+        case person
+    }
+
+    var silhouette: Silhouette
+
+    func path(in rect: CGRect) -> Path {
+        let height = rect.height
+        var path = Path()
+        switch silhouette {
+        case .block:
+            let width = rect.width * 0.46
+            path.addRoundedRect(in: CGRect(x: rect.midX - width / 2, y: rect.minY + height * 0.12,
+                                           width: width, height: height * 0.7),
+                                cornerSize: CGSize(width: width * 0.16, height: width * 0.16), style: .continuous)
+        case .figure:
+            let head = height * 0.09
+            let width = min(height * 0.17, rect.width * 0.42)
+            let headTop = rect.minY + height * 0.13
+            let bodyTop = headTop + head + height * 0.025
+            path.addEllipse(in: CGRect(x: rect.midX - head / 2, y: headTop, width: head, height: head))
+            path.addRoundedRect(in: CGRect(x: rect.midX - width / 2, y: bodyTop, width: width, height: height * 0.5),
+                                cornerSize: CGSize(width: width / 2, height: width / 2), style: .continuous)
+        case .person:
+            let head = height * 0.085
+            let headTop = rect.minY + height * 0.12
+            let torsoTop = headTop + head + height * 0.018
+            let torsoWidth = min(height * 0.2, rect.width * 0.5)
+            let torsoHeight = height * 0.27
+            let legWidth = torsoWidth * 0.36
+            path.addEllipse(in: CGRect(x: rect.midX - head / 2, y: headTop, width: head, height: head))
+            path.addRoundedRect(in: CGRect(x: rect.midX - torsoWidth / 2, y: torsoTop, width: torsoWidth, height: torsoHeight),
+                                cornerSize: CGSize(width: torsoWidth * 0.32, height: torsoWidth * 0.32), style: .continuous)
+            for side: CGFloat in [-1, 1] {
+                path.addRoundedRect(in: CGRect(x: rect.midX + side * torsoWidth * 0.24 - legWidth / 2,
+                                               y: torsoTop + torsoHeight - height * 0.03,
+                                               width: legWidth, height: height * 0.28),
+                                    cornerSize: CGSize(width: legWidth / 2, height: legWidth / 2), style: .continuous)
+            }
+        }
+        return path
     }
 }
 

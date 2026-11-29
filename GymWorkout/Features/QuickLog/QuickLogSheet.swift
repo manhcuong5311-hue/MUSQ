@@ -36,6 +36,13 @@
 //  Every add can be undone from the toast for about five seconds. The mic
 //  listens in the app's language (`VoiceInput.appLocale`).
 //
+//  2026-11-29 (owner-approved motion, `MotionKit`): while the Food field is
+//  empty and the mic is off, example meals type out and delete in turn
+//  until the member types or speaks; the foods read from the words arrive
+//  one after another with their calories counting up, and their total too.
+//  A meal logged here stamps its tile on Today's food card once the sheet
+//  is down (`TodayFoodCard`).
+//
 
 import SwiftUI
 import UIKit
@@ -86,11 +93,15 @@ private struct QuickLogContent: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.openURL) private var openURL
     @Environment(\.accessibilityVoiceOverEnabled) private var voiceOver
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     // Voice and typing
     @State private var voice = VoiceInput()
     @State private var phrase = ""
     @State private var note: ReadNote?
+    /// The examples typed in the empty Food field (2026-11-29,
+    /// `showsExamples`) stop for good once the member types or speaks.
+    @State private var examplesDone = false
     /// Whether the mic should be on. False once it is let go or tapped off,
     /// so a mic that only becomes ready after that stops at once.
     @State private var wantsListening = false
@@ -119,6 +130,11 @@ private struct QuickLogContent: View {
     @State private var lastAnnounced: String?
     /// The foods those words hold, as the member has them now.
     @State private var drafts: [QuickFoodDraft] = []
+    /// The foods new in the latest reading, in the order read (2026-11-29):
+    /// their rows arrive one after another and their calories count up
+    /// (`MotionKit`). A food read again, or one read anew in a row that was
+    /// already there, isn't in it.
+    @State private var arrivals: [UUID: Int] = [:]
     /// Drafts the member changed, kept while the words are typed around
     /// them (`QuickFoodDraft.merge`), until the words are cleared.
     @State private var changedDrafts: [QuickFoodDraft] = []
@@ -244,6 +260,8 @@ private struct QuickLogContent: View {
         // at once when they're done (Return, the mic).
         .task(id: kind == .food ? FoodWords(text: phrase, submitted: isSubmitted) : nil) { await readFood() }
         .onChange(of: phrase) { _, words in
+            // Words in, typed, pasted or heard: the examples have done their job.
+            if !words.isEmpty { examplesDone = true }
             guard kind == .food else { return }
             // Return in the growing field is done, not a new line; lines
             // pasted in stay apart as foods.
@@ -380,15 +398,27 @@ private struct QuickLogContent: View {
 
     private var phraseField: some View {
         let hasText = !phrase.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+        let typesExamples = showsExamples
         return HStack(spacing: 4) {
             // On Food the field grows to show a long meal said in full (a
-            // Return there is read as done, in `onChange(of: phrase)`).
-            TextField(examplePrompt, text: $phrase, axis: kind == .food ? .vertical : .horizontal)
+            // Return there is read as done, in `onChange(of: phrase)`). While
+            // the examples type over it, its own prompt steps aside; it stays
+            // the field's VoiceOver label.
+            TextField(examplePrompt, text: $phrase, prompt: typesExamples ? Text(verbatim: "") : nil,
+                      axis: kind == .food ? .vertical : .horizontal)
                 .lineLimit(1...4)
                 // A new field when the axis changes.
                 .id(kind == .food)
                 .font(.ui(16))
                 .foregroundStyle(DS.silver)
+                .overlay(alignment: .leading) {
+                    if typesExamples {
+                        TypingPlaceholder(phrases: QuickLogText.mealExamples,
+                                          paused: foodSearch != nil || editingMeal != nil || confirmsClose)
+                            .font(.ui(16))
+                            .foregroundStyle(DS.silver.opacity(0.35))
+                    }
+                }
                 .focused($focus, equals: .phrase)
                 // Food names, with or without their diacritics, as typed.
                 .autocorrectionDisabled(kind == .food)
@@ -432,6 +462,17 @@ private struct QuickLogContent: View {
         .background(RoundedRectangle(cornerRadius: 13, style: .continuous).fill(DS.silver.opacity(0.06)))
         .overlay(RoundedRectangle(cornerRadius: 13, style: .continuous)
             .strokeBorder(DS.silver.opacity(focus == .phrase ? 0.4 : 0.10), lineWidth: 1))
+    }
+
+    /// The Food field's typed examples (owner-approved 2026-11-29,
+    /// `TypingPlaceholder`): "1 bowl of beef pho and 2 eggs", "chicken rice
+    /// and iced tea", "a Greek yogurt", typed out and deleted in turn while
+    /// the field is empty and the mic is off, until the member types or
+    /// speaks. Not with Reduce Motion or VoiceOver, nor when the sheet opened
+    /// listening (the dock's mic): the plain prompt then.
+    private var showsExamples: Bool {
+        kind == .food && phrase.isEmpty && !examplesDone && !isListening && !voice.isStopping
+            && !reduceMotion && !voiceOver && !listensOnOpen
     }
 
     private var examplePrompt: String {
@@ -585,6 +626,7 @@ private struct QuickLogContent: View {
     private func startListening() {
         focus = nil
         note = nil
+        examplesDone = true
         wantsListening = true
         Task {
             await voice.start(locale: VoiceInput.appLocale)
@@ -1357,6 +1399,8 @@ private struct QuickLogContent: View {
             // By id, so a row that's going away never writes past the end.
             ForEach(drafts) { draft in
                 draftRow(binding(for: draft))
+                    // A food just read slides in after the one before it.
+                    .arrives(order: arrivals[draft.id])
                     .listRowBackground(DS.surface)
             }
             if let waterRead {
@@ -1380,9 +1424,17 @@ private struct QuickLogContent: View {
                     .listRowBackground(DS.surface)
             }
         } header: {
-            // Their energy once every food has its calories.
-            sectionHeader(String(localized: "FOODS FOUND", comment: "Quick log food: the foods read from the words typed or said"),
-                          trailing: ready ? String(localized: "\(kcal.formatted()) kcal", comment: "Energy eaten today: 1,240 kcal") : nil)
+            // Their energy once every food has its calories: counting up
+            // from 0 as the foods first arrive, landing with the last of
+            // them, and on to each new total after.
+            sectionHeader(String(localized: "FOODS FOUND", comment: "Quick log food: the foods read from the words typed or said")) {
+                if ready {
+                    CountUpText(kcal, fromZero: !arrivals.isEmpty,
+                                delay: Double(max(arrivals.count - 1, 0)) * MotionKit.stagger + 0.1, duration: 0.7) { total in
+                        String(localized: "\(total.formatted()) kcal", comment: "Energy eaten today: 1,240 kcal")
+                    }
+                }
+            }
         } footer: {
             Text(drafts.isEmpty
                  ? String(localized: "Water and walks have tabs of their own; they don't go in a meal.",
@@ -1414,8 +1466,10 @@ private struct QuickLogContent: View {
             Menu {
                 draftMenu(value)
             } label: {
+                // Just read: its calories count up as its row arrives.
                 QuickFoodTableLabel(food: food, caption: value.caption, locale: foodLocale,
-                                    withWords: value.parsed.grams == nil)
+                                    withWords: value.parsed.grams == nil,
+                                    arrivalDelay: arrivals[value.id].map { Double($0) * MotionKit.stagger })
                     .accessibilityElement(children: .combine)
             }
             .menuOrder(.fixed)
@@ -1692,6 +1746,7 @@ private struct QuickLogContent: View {
         }
         // Foods left out stay out while the words up to them do.
         leftOut.removeAll { !words.hasPrefix($0.wordsUpToIt) }
+        let before = drafts
         withAnimation(.easeOut(duration: 0.15)) {
             otherReading = nil
             foodReading = reading
@@ -1713,6 +1768,8 @@ private struct QuickLogContent: View {
             waterRead = water.isEmpty ? nil : (water, min(max(ml, 1), 5_000))
             drafts = QuickFoodDraft.merge(kept, into: drafts, changed: changedDrafts)
         }
+        // In the same update as the rows, so each new one is made arriving.
+        noteArrivals(since: before)
         // A field of a row that went away lets go of the keyboard.
         switch focus {
         case .draftName(let id), .draftKcal(let id), .draftGrams(let id):
@@ -1721,6 +1778,27 @@ private struct QuickLogContent: View {
             break
         }
         announce(readingSummary)
+    }
+
+    /// The foods a reading added after the rows already there, in the order
+    /// read (2026-11-29): they arrive one after another, 0.12 s apart, their
+    /// calories counting up, and the total after them. A food read again
+    /// keeps its row, and one read anew where a row already was (a word
+    /// typed on, "1 bowl" becoming "1 bowl of pho") changes in place, so
+    /// typing a meal out never replays a row; said in one go (the mic), the
+    /// foods arrive one by one. With VoiceOver they're simply there, and the
+    /// reading's summary says them (`announce`).
+    private func noteArrivals(since before: [QuickFoodDraft]) {
+        guard !voiceOver else {
+            arrivals = [:]
+            return
+        }
+        let old = Set(before.map(\.id))
+        var fresh: [UUID: Int] = [:]
+        for (index, draft) in drafts.enumerated() where index >= before.count && !old.contains(draft.id) {
+            fresh[draft.id] = fresh.count
+        }
+        arrivals = fresh
     }
 
     /// The table's plain water, said without calories.
@@ -1763,6 +1841,7 @@ private struct QuickLogContent: View {
         otherReading = nil
         waterRead = nil
         drafts = []
+        arrivals = [:]
         changedDrafts = []
         leftOut = []
         submittedWords = nil
@@ -1931,6 +2010,16 @@ private struct QuickLogContent: View {
     }
 
     private func sectionHeader(_ title: String, trailing: String? = nil) -> some View {
+        sectionHeader(title) {
+            if let trailing {
+                Text(trailing)
+            }
+        }
+    }
+
+    /// A section's mono title with what goes on its right (a total, a count
+    /// counting up) in the header's number style.
+    private func sectionHeader<Accessory: View>(_ title: String, @ViewBuilder accessory: () -> Accessory) -> some View {
         HStack(alignment: .firstTextBaseline) {
             Text(title)
                 .font(.mono(10.5, .semibold))
@@ -1938,12 +2027,10 @@ private struct QuickLogContent: View {
                 .foregroundStyle(DS.silver.opacity(0.6))
                 .accessibilityAddTraits(.isHeader)
             Spacer(minLength: 8)
-            if let trailing {
-                Text(trailing)
-                    .font(.ui(13, .semibold))
-                    .monospacedDigit()
-                    .foregroundStyle(DS.silver.opacity(0.7))
-            }
+            accessory()
+                .font(.ui(13, .semibold))
+                .monospacedDigit()
+                .foregroundStyle(DS.silver.opacity(0.7))
         }
         .textCase(nil)
     }

@@ -330,22 +330,43 @@ private struct PillarPageBody: View, Equatable {
         .frame(maxWidth: .infinity)
     }
 
-    /// Two short sentences, each on its own line, 22 pt bold.
+    /// Two short sentences, each on its own line, 22 pt bold. The first time
+    /// a pillar's page opens in a session they write themselves out
+    /// (2026-11-29, `RevealText`), the second line after the first, as the
+    /// ring draws in; every later open shows them whole.
     private func coach(_ page: PillarPage, scale s: CGFloat) -> some View {
-        VStack(alignment: .leading, spacing: 0) {
-            ForEach(Array(page.coachLines.enumerated()), id: \.offset) { _, line in
-                Text(verbatim: Self.keepingLastWordsTogether(line))
-                    .font(.ui(22 * s, .bold))
-                    .tracking(-0.3)
-                    .cssLineHeight(22 * s, 1.25)
-                    .foregroundStyle(DS.silver)
-                    .fixedSize(horizontal: false, vertical: true)
+        CoachLines(pillar: pillar, lines: page.coachLines.map { Self.keepingLastWordsTogether($0) }, scale: s)
+    }
+
+    /// The coach lines (`coach`): one write-out across both, starting 0.35 s
+    /// in with the hero ring, at the reveal's pace for the two together; a
+    /// tap on either shows both whole. VoiceOver reads both at once.
+    private struct CoachLines: View {
+        let pillar: BalancePillar
+        let lines: [String]
+        let scale: CGFloat
+
+        @State private var skipped = false
+
+        var body: some View {
+            let s = scale
+            let timing = RevealPace.sequence(lines, after: 0.35)
+            VStack(alignment: .leading, spacing: 0) {
+                ForEach(Array(lines.enumerated()), id: \.offset) { index, line in
+                    RevealText(line, animates: !skipped, once: "pillar.coach.\(pillar.rawValue).\(index)",
+                               delay: timing.delays[index], pace: timing.pace, onSkip: { skipped = true })
+                        .font(.ui(22 * s, .bold))
+                        .tracking(-0.3)
+                        .cssLineHeight(22 * s, 1.25)
+                        .foregroundStyle(DS.silver)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
             }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.horizontal, 4)
+            .padding(.top, 2)
+            .accessibilityElement(children: .combine)
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.horizontal, 4)
-        .padding(.top, 2)
-        .accessibilityElement(children: .combine)
     }
 
     /// The two cards side by side and the same height; stacked at the

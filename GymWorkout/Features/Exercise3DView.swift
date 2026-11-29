@@ -38,6 +38,12 @@ struct Exercise3DView: View {
     @Environment(Ads.self) private var ads
     @Environment(Purchases.self) private var purchases
     @Environment(Paywall.self) private var paywall
+    /// Still on its stack (`gestureClose`).
+    @Environment(\.isPresented) private var isPresented
+    /// Left by its own back, which counts the ad moment itself.
+    @State private var leftByBack = false
+    /// Taken off the stack by iOS as it happened (`gestureClose`).
+    @State private var popped = false
 
     @State private var sheet: SheetKind?
     @State private var cueID: String
@@ -145,6 +151,19 @@ struct Exercise3DView: View {
             applyFreeLimits()
         }
         .onChange(of: purchases.isPremium) { applyFreeLimits() }
+        .onChange(of: isPresented) { _, presented in popped = !presented }
+        .onDisappear(perform: gestureClose)
+    }
+
+    /// Opened out of its row with a zoom (2026-11-29, `MotionKit`), the
+    /// trainer can also be closed by the zoom's own swipe down or pinch,
+    /// which its back never hears: counted here, as it leaves, as the same
+    /// moment an ad may follow. Only a page iOS took off the stack (not one
+    /// covered by a pushed page or left with its tab) and not one its back
+    /// closed.
+    private func gestureClose() {
+        guard popped, !leftByBack else { return }
+        ads.moment(.exerciseClosed)
     }
 
     // MARK: - Compact
@@ -248,6 +267,7 @@ struct Exercise3DView: View {
     }
 
     private func back() {
+        leftByBack = true
         dismiss()
         ads.moment(.exerciseClosed)
     }
@@ -271,7 +291,7 @@ struct Exercise3DView: View {
 
     private var header: some View {
         HStack(spacing: 12) {
-            CircleIconButton(action: { dismiss(); ads.moment(.exerciseClosed) }) {
+            CircleIconButton(action: back) {
                 Image(systemName: "chevron.left")
                     .font(.system(size: 14, weight: .semibold))
                     .foregroundStyle(DS.silver)

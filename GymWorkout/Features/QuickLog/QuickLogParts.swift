@@ -11,6 +11,9 @@
 //  a food's name, or each food a phrase holds, read by `FoodPhraseParser`)
 //  and a food read before it goes into the meal (`QuickFoodDraft`).
 //
+//  2026-11-29: the Food field's typed examples (`QuickLogText.mealExamples`)
+//  and a food's calories counting up as it arrives (`QuickFoodTableLabel`).
+//
 
 import SwiftUI
 
@@ -581,6 +584,11 @@ struct QuickFoodTableLabel: View {
     /// The amount in pieces or servings before the grams; not when grams
     /// were said ("200 g · 302 kcal", not "≈ 1¾ pieces · 200 g").
     var withWords = true
+    /// A food that just arrived from the words (2026-11-29, `MotionKit`):
+    /// its calories count up from 0 this long after the reading, as its row
+    /// slides in. Nil shows them at once; a later change of amount counts
+    /// from the old figure either way.
+    var arrivalDelay: Double? = nil
 
     var body: some View {
         HStack(alignment: .center, spacing: 10) {
@@ -588,10 +596,13 @@ struct QuickFoodTableLabel: View {
                 Text(food.name)
                     .font(.ui(15, .semibold))
                     .foregroundStyle(DS.silver)
-                Text(verbatim: QuickLogText.amount(food, locale: locale, withWords: withWords))
-                    .font(.ui(12.5))
-                    .monospacedDigit()
-                    .foregroundStyle(DS.silver.opacity(0.6))
+                CountUpText(food.logged.kcal, fromZero: arrivalDelay != nil,
+                            delay: (arrivalDelay ?? 0) + 0.1) { kcal in
+                    QuickLogText.amount(food, locale: locale, withWords: withWords, kcal: kcal)
+                }
+                .font(.ui(12.5))
+                .monospacedDigit()
+                .foregroundStyle(DS.silver.opacity(0.6))
                 Text(verbatim: caption)
                     .font(.ui(12))
                     .foregroundStyle(DS.silver.opacity(0.45))
@@ -642,20 +653,35 @@ enum QuickLogText {
 
     /// "2 eggs · 100 g · 155 kcal", "1 bowl · 674 g · 477 kcal": a food's
     /// amount as it would go into the meal; "200 g · 302 kcal" without the
-    /// words.
-    static func amount(_ food: MealReviewFood, locale: String, withWords: Bool = true) -> String {
+    /// words. `kcal` in place of the food's own, for its calories counting
+    /// up as it arrives (`QuickFoodTableLabel`).
+    static func amount(_ food: MealReviewFood, locale: String, withWords: Bool = true, kcal: Int? = nil) -> String {
         let logged = food.logged
+        let energy = kcal ?? logged.kcal
         let words = withWords || logged.grams == 0 ? food.amountWords(locale: locale) : nil
         switch (words, logged.grams > 0) {
         case (let words?, true):
-            return String(localized: "\(words) · \(logged.grams) g · \(logged.kcal) kcal", comment: "A scanned food: 1 bowl · 200 g · 260 kcal")
+            return String(localized: "\(words) · \(logged.grams) g · \(energy) kcal", comment: "A scanned food: 1 bowl · 200 g · 260 kcal")
         case (let words?, false):
-            return String(localized: "\(words) · \(logged.kcal) kcal", comment: "A food by amount: 1 bowl · 459 kcal")
+            return String(localized: "\(words) · \(energy) kcal", comment: "A food by amount: 1 bowl · 459 kcal")
         case (nil, true):
-            return String(localized: "\(logged.grams) g · \(logged.kcal) kcal", comment: "Quick log food: a food's grams and energy: 200 g · 330 kcal")
+            return String(localized: "\(logged.grams) g · \(energy) kcal", comment: "Quick log food: a food's grams and energy: 200 g · 330 kcal")
         case (nil, false):
-            return String(localized: "\(logged.kcal) kcal", comment: "A food's energy: 459 kcal")
+            return String(localized: "\(energy) kcal", comment: "A food's energy: 459 kcal")
         }
+    }
+
+    /// The Food field's placeholder examples (owner-approved 2026-11-29),
+    /// typed out and deleted in turn while the field is empty
+    /// (`TypingPlaceholder`): meals said the way the app reads them, in the
+    /// app's language.
+    static var mealExamples: [String] {
+        [String(localized: "1 bowl of beef pho and 2 eggs",
+                comment: "Quick log Food tab: an example meal typed out in the empty field, then deleted. Vietnamese: “1 tô phở bò và 2 quả trứng”. Keep it a phrase the app reads in that language"),
+         String(localized: "chicken rice and iced tea",
+                comment: "Quick log Food tab: an example meal typed out in the empty field, then deleted. Vietnamese: “cơm gà và trà đá”. Keep it a phrase the app reads in that language"),
+         String(localized: "a Greek yogurt",
+                comment: "Quick log Food tab: an example meal typed out in the empty field, then deleted. Vietnamese: “1 hộp sữa chua Hy Lạp”. Keep it a phrase the app reads in that language")]
     }
 
     /// The name a meal takes when none is typed: its food; "Beef pho +
