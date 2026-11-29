@@ -364,19 +364,56 @@ private struct TabPrimarySlot: View {
     @AppStorage(MealScanQuota.dayKey) private var quotaDay = ""
     @AppStorage(MealScanQuota.remainingKey) private var quotaLeft = -1
     @State private var dayTick = 0
+    /// For the meal it's time for (2026-11-29): optional, so the bar still
+    /// draws where a preview leaves the stores out.
+    @Environment(DailyStore.self) private var daily: DailyStore?
+    @Environment(Paywall.self) private var paywall: Paywall?
+    @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    /// One of Today's sheets is up over the bar (`TodayView`).
+    @Environment(\.todaySheetUp) private var todaySheetUp
 
     var body: some View {
         // Read so a change redraws the button; `mode` reads the store itself.
         let _ = (quotaDay, quotaLeft, dayTick)
-        TabPrimaryButton(mode: TabPrimaryAction.mode(purchases), action: { primary.tap(purchases) })
-            .onReceive(NotificationCenter.default.publisher(for: .NSCalendarDayChanged).receive(on: RunLoop.main)) { _ in
-                dayTick += 1
-            }
+        // A tick at each minute, so the button starts and stops breathing
+        // as a meal window opens or closes, like the food card's tiles.
+        TimelineView(.everyMinute) { context in
+            TabPrimaryButton(mode: TabPrimaryAction.mode(purchases), mealTime: isMealTime(at: context.date),
+                             breathes: breathes, action: { primary.tap(purchases) })
+        }
+        .onReceive(NotificationCenter.default.publisher(for: .NSCalendarDayChanged).receive(on: RunLoop.main)) { _ in
+            dayTick += 1
+        }
+    }
+
+    /// It's a meal's time and it isn't logged yet: the food card's tile (or
+    /// its snack button) breathes, and so does this button, on every tab
+    /// (owner 2026-11-29), by the same rule (`MealSchedule.focus`).
+    private func isMealTime(at date: Date) -> Bool {
+        guard let daily else { return false }
+        var now = date
+        #if DEBUG
+        // `-meal.clock HH:MM`, as the food card reads it.
+        if let pretend = MealSchedule.pretendClock(on: now) { now = pretend }
+        #endif
+        return MealSchedule.shared.focus(at: now, meals: daily.meals) != nil
+    }
+
+    /// May move now: motion allowed, the app active, and nothing over the
+    /// bar (the scan or log it opens, the paywall, one of Today's sheets).
+    private var breathes: Bool {
+        !reduceMotion && scenePhase == .active && primary.request == nil && paywall?.reason == nil && !todaySheetUp
     }
 }
 
 struct TabPrimaryButton: View {
     var mode: TabPrimaryAction.Mode
+    /// A meal's time and not logged (`TabPrimarySlot`): the round button
+    /// breathes in step with the food card's tile (`MealFocusBreathing`).
+    var mealTime = false
+    /// May move now; otherwise a steady, slightly larger button.
+    var breathes = false
     var action: () -> Void
 
     @State private var taps = 0
@@ -395,6 +432,7 @@ struct TabPrimaryButton: View {
                     // buttons, for a calmer, premium look (owner 2026-11-28).
                     .background(Circle().fill(DS.silver))
                     .shadow(color: .black.opacity(0.25), radius: 8, y: 3)
+                    .modifier(MealFocusBreathing(isFocused: mealTime, moves: breathes))
                 Text(mode.title)
                     .font(.ui(10.5, .bold))
                     .foregroundStyle(DS.silver)
@@ -407,6 +445,7 @@ struct TabPrimaryButton: View {
         }
         .buttonStyle(.plain)
         .accessibilityLabel(mode.spoken)
+        .accessibilityValue(mealTime ? String(localized: "Meal time", comment: "VoiceOver: the tab bar's big Log or Scan button while it breathes, at a meal's time that isn't logged yet") : "")
         .sensoryFeedback(.impact(weight: .medium), trigger: taps)
     }
 }

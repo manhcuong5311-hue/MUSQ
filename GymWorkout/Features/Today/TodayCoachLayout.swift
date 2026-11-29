@@ -162,7 +162,17 @@ struct TodayCoachLayout: View {
 /// eaten against the plan on a thin energy bar (a tap opens the Food page),
 /// then the day's breakfast, lunch and dinner as tiles ready to log, and the
 /// snacks the member adds under them. A tile shows what's logged in it, or
-/// a share of the plan as a guide; the meal it's time for stands out.
+/// a share of the plan as a guide.
+///
+/// 2026-11-29, style B: the one thing it's time for — a meal's tile, or the
+/// snack button — breathes, a little larger with the pink border, by the
+/// member's own meal times (`MealSchedule.focus`, from when they wake and
+/// sleep). The focus moves on by itself as the clock crosses a window's
+/// edge, and the breathing stops while the card is off screen, under a
+/// pushed page or a sheet, or the app isn't active. The tiles and snacks
+/// show the waking day's meals (`WakingDay`), so a dinner logged after
+/// midnight stays with its evening instead of ticking the next day's tile;
+/// the energy line above stays the calendar day's, like the Food page.
 struct TodayFoodCard: View {
     var metrics: TodayMetrics
     var action: () -> Void
@@ -171,28 +181,85 @@ struct TodayFoodCard: View {
 
     @Environment(DailyStore.self) private var daily
     @Environment(\.colorScheme) private var scheme
+    @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.dsLayout) private var layout
+    /// One of Today's sheets is up (`TodayView`); the root's scan or log
+    /// sheet and the paywall are read from their own objects.
+    @Environment(\.todaySheetUp) private var todaySheetUp
+    @Environment(TabPrimaryAction.self) private var primaryAction: TabPrimaryAction?
+    @Environment(Paywall.self) private var paywall: Paywall?
     /// A snack opened to change or delete.
     @State private var editingMeal: MealEntry?
+    /// Today scrolled to the card (any of it showing).
+    @State private var isOnScreen = true
+    /// Today itself on screen: false under the Food page or a pillar's page.
+    @State private var isShown = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             header
-            HStack(spacing: 8) {
-                ForEach(MealSlot.main) { slot in
-                    tile(slot)
+            // A tick at each minute moves the focus across a window's edge
+            // while Today stays open.
+            TimelineView(.everyMinute) { context in
+                let now = clock(at: context.date)
+                let focus = MealSchedule.shared.focus(at: now, meals: daily.meals)
+                let day = MealSchedule.shared.wakingDay(containing: now)
+                let meals = day.meals(daily.meals)
+                VStack(alignment: .leading, spacing: 12) {
+                    // Wider apart on iPad, where a tile is twice as wide and
+                    // its breath grows twice as far.
+                    HStack(spacing: layout.value(8, 16)) {
+                        ForEach(MealSlot.main) { slot in
+                            tile(slot, meals: meals.filter { $0.mealSlot == slot }, focused: focus == .meal(slot))
+                        }
+                    }
+                    // A snack logged just after midnight counts on the
+                    // calendar day too, where the energy line has it.
+                    snacks(daily.meals.filter { meal in
+                        meal.mealSlot == .snack
+                            && (day.range.contains(meal.date) || Calendar.current.isDate(meal.date, inSameDayAs: now))
+                    }, focused: focus == .snack)
                 }
             }
-            snacks
         }
         .padding(14)
         .background(RoundedRectangle(cornerRadius: 18, style: .continuous).fill(DS.surface)
             .shadow(color: .black.opacity(scheme == .dark ? 0 : 0.05), radius: 12, y: 4))
         .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous)
             .strokeBorder(DS.silver.opacity(scheme == .dark ? 0.08 : 0.04), lineWidth: 1))
+        .onScrollVisibilityChange(threshold: 0.05) { isOnScreen = $0 }
+        .onAppear { isShown = true }
+        .onDisappear { isShown = false }
         .sheet(item: $editingMeal) { meal in
             MealEditSheet(meal: meal)
                 .environment(daily)
         }
+    }
+
+    /// The focus may breathe now: motion allowed, the app active and the
+    /// card in view, with no sheet over it. Otherwise it holds still (a
+    /// steady, slightly larger tile with Reduce Motion), costing no frames.
+    private var breathes: Bool {
+        !reduceMotion && scenePhase == .active && isOnScreen && isShown && !covered
+    }
+
+    /// A sheet is up over Today: one of its own, the card's snack editor,
+    /// the tab bar's scan or log, or the paywall.
+    private var covered: Bool {
+        todaySheetUp || editingMeal != nil || primaryAction?.request != nil || paywall?.reason != nil
+    }
+
+    /// The moment the focus and the tiles are worked out for (never earlier
+    /// than the render's own time, in case the tick lags a return to the
+    /// app).
+    private func clock(at date: Date) -> Date {
+        var now = max(date, metrics.now)
+        #if DEBUG
+        // `-meal.clock HH:MM`: that time today.
+        if let pretend = MealSchedule.pretendClock(on: now) { now = pretend }
+        #endif
+        return now
     }
 
     /// The day's energy against the plan; opens the Food page.
@@ -235,13 +302,14 @@ struct TodayFoodCard: View {
         .accessibilityHint(String(localized: "Opens your food: energy, macros and meals", comment: "VoiceOver hint on Today's food card"))
     }
 
-    /// A meal of the day: what's logged in it (a tap adds more), or "Log"
-    /// with the plan's share for it as a guide.
-    private func tile(_ slot: MealSlot) -> some View {
-        let meals = daily.meals(on: metrics.now, slot: slot)
+    /// A meal of the day: what's logged in it (`meals`, the waking day's;
+    /// a tap adds more), or "Log" with the plan's share for it as a guide.
+    /// `focused`: the meal it's time for, which breathes and says so to
+    /// VoiceOver; a logged tile never does.
+    private func tile(_ slot: MealSlot, meals: [MealEntry], focused: Bool) -> some View {
         let kcal = meals.reduce(0) { $0 + $1.kcal }
         let logged = !meals.isEmpty
-        let isNow = !logged && MealSlot.current(at: metrics.now) == slot
+        let isNow = focused && !logged
         let guide = metrics.calories.map { Int((Double($0) * slot.share / 5).rounded()) * 5 }
         let shape = RoundedRectangle(cornerRadius: 14, style: .continuous)
         return Button { logMeal(slot) } label: {
@@ -290,10 +358,13 @@ struct TodayFoodCard: View {
             .contentShape(shape)
         }
         .buttonStyle(.plain)
+        .modifier(MealFocusBreathing(isFocused: isNow, moves: breathes))
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(logged
             ? String(localized: "\(slot.title), \(kcal.formatted()) kcal logged", comment: "VoiceOver: a logged meal of the day: Lunch, 650 kcal logged")
             : String(localized: "\(slot.title), not logged yet", comment: "VoiceOver: a meal of the day not logged: Dinner, not logged yet"))
+        // The breathing shows the meal it's time for; VoiceOver says it.
+        .accessibilityValue(isNow ? String(localized: "Time for it now", comment: "VoiceOver: the meal it's time for on Today's food card, the tile that breathes") : "")
         .accessibilityHint(logged
             ? String(localized: "Adds more food to it", comment: "VoiceOver hint on a logged meal tile on Today")
             : String(localized: "Logs it", comment: "VoiceOver hint on a meal tile not logged yet on Today"))
@@ -301,49 +372,144 @@ struct TodayFoodCard: View {
     }
 
     /// The day's snacks, each opening to change or delete, and the button
-    /// that adds one.
-    private var snacks: some View {
-        let snacks = daily.meals(on: metrics.now, slot: .snack)
-        return ScrollView(.horizontal, showsIndicators: false) {
-            HStack(spacing: 6) {
-                ForEach(snacks) { meal in
-                    Button { editingMeal = meal } label: {
-                        HStack(spacing: 5) {
-                            Text(meal.title.isEmpty ? String(localized: "Snack", comment: "Meal of the day: a snack between meals") : meal.title)
-                                .lineLimit(1)
-                                .frame(maxWidth: 140, alignment: .leading)
-                                .fixedSize(horizontal: true, vertical: false)
-                            Text(meal.kcal.formatted())
-                                .monospacedDigit()
-                                .foregroundStyle(DS.silver.opacity(0.55))
+    /// that adds one, which breathes in a snack window (`focused`). The row
+    /// scrolls to the button when it takes the focus, so a few logged
+    /// snacks never push it out of sight, and clips at the card's padding
+    /// with room around the chips for the breath.
+    private func snacks(_ snacks: [MealEntry], focused: Bool) -> some View {
+        ScrollViewReader { proxy in
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 6) {
+                    ForEach(snacks) { meal in
+                        Button { editingMeal = meal } label: {
+                            HStack(spacing: 5) {
+                                Text(meal.title.isEmpty ? String(localized: "Snack", comment: "Meal of the day: a snack between meals") : meal.title)
+                                    .lineLimit(1)
+                                    .frame(maxWidth: 140, alignment: .leading)
+                                    .fixedSize(horizontal: true, vertical: false)
+                                Text(meal.kcal.formatted())
+                                    .monospacedDigit()
+                                    .foregroundStyle(DS.silver.opacity(0.55))
+                            }
+                            .font(.ui(12.5, .semibold))
+                            .foregroundStyle(DS.silver)
+                            .padding(.horizontal, 11)
+                            .frame(height: 32)
+                            .background(Capsule().fill(DS.silver.opacity(0.06)))
+                            .contentShape(Capsule())
                         }
-                        .font(.ui(12.5, .semibold))
-                        .foregroundStyle(DS.silver)
-                        .padding(.horizontal, 11)
-                        .frame(height: 32)
-                        .background(Capsule().fill(DS.silver.opacity(0.06)))
-                        .contentShape(Capsule())
+                        .buttonStyle(.plain)
+                        .accessibilityLabel(String(localized: "Snack, \(meal.title), \(meal.kcal.formatted()) kcal",
+                                                   comment: "VoiceOver: a snack logged today: Snack, Yogurt, 120 kcal"))
+                        .accessibilityHint(String(localized: "Opens it to change or delete", comment: "VoiceOver hint on a logged meal on Today"))
+                    }
+                    Button { logMeal(.snack) } label: {
+                        Label(String(localized: "Snack", comment: "Food card: adds a snack"), systemImage: "plus")
+                            .font(.ui(12.5, .semibold))
+                            .foregroundStyle(focused ? FoodPalette.energyEnd : DS.silver.opacity(0.7))
+                            .padding(.horizontal, 12)
+                            .frame(height: 32)
+                            .overlay(Capsule().strokeBorder(focused ? FoodPalette.energyEnd.opacity(0.75) : DS.silver.opacity(0.25),
+                                                            style: StrokeStyle(lineWidth: focused ? 1.5 : 1, dash: focused ? [] : [4, 3])))
+                            .contentShape(Capsule())
                     }
                     .buttonStyle(.plain)
-                    .accessibilityLabel(String(localized: "Snack, \(meal.title), \(meal.kcal.formatted()) kcal",
-                                               comment: "VoiceOver: a snack logged today: Snack, Yogurt, 120 kcal"))
-                    .accessibilityHint(String(localized: "Opens it to change or delete", comment: "VoiceOver hint on a logged meal on Today"))
+                    .modifier(MealFocusBreathing(isFocused: focused, moves: breathes))
+                    .accessibilityLabel(String(localized: "Add a snack", comment: "VoiceOver: the food card's snack button"))
+                    .accessibilityValue(focused ? String(localized: "Snack time", comment: "VoiceOver: the food card's snack button while it breathes, in a snack window") : "")
+                    .id(Self.addSnackID)
                 }
-                Button { logMeal(.snack) } label: {
-                    Label(String(localized: "Snack", comment: "Food card: adds a snack"), systemImage: "plus")
-                        .font(.ui(12.5, .semibold))
-                        .foregroundStyle(DS.silver.opacity(0.7))
-                        .padding(.horizontal, 12)
-                        .frame(height: 32)
-                        .overlay(Capsule().strokeBorder(DS.silver.opacity(0.25), style: StrokeStyle(lineWidth: 1, dash: [4, 3])))
-                        .contentShape(Capsule())
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel(String(localized: "Add a snack", comment: "VoiceOver: the food card's snack button"))
+            }
+            // Clipped at the card's padding (the chips used to run over its
+            // border), with 4 pt around the chips for the breath; the
+            // negative padding keeps them lined up with the tiles.
+            .contentMargins(.horizontal, 4, for: .scrollContent)
+            .contentMargins(.vertical, 3, for: .scrollContent)
+            .padding(.horizontal, -4)
+            .padding(.vertical, -3)
+            .onAppear {
+                if focused { proxy.scrollTo(Self.addSnackID, anchor: .trailing) }
+            }
+            .onChange(of: focused) { _, now in
+                if now { withAnimation(.easeInOut(duration: 0.35)) { proxy.scrollTo(Self.addSnackID, anchor: .trailing) } }
             }
         }
-        .scrollClipDisabled()
     }
+
+    /// The snack button's place in its row, to scroll to.
+    private static let addSnackID = "today.food.addSnack"
+}
+
+/// Style B, "breathing" (owner, 2026-11-29): the food card's one focus — a
+/// meal's tile or the snack button — is a little larger and breathes
+/// slowly, 1.02 to 1.07 and back about every 2.6 s, eased at both ends (a
+/// sine), drawn above its neighbours so the larger size never covers a
+/// border. The first breath eases in from the size it had (full size when
+/// the focus arrives, the steady size when the card comes back into view);
+/// while it may not move (Reduce Motion, off screen, under a pushed page or
+/// a sheet, the app not active) it holds a steady 1.045 and asks for no
+/// frames. Losing the focus eases it back to full size.
+/// - The breath follows the clock, not its own start (owner 2026-11-29: the
+///   tab bar's Log button breathes with the tile), so every focus on screen
+///   is in step: the tile and the big button swell and settle together.
+struct MealFocusBreathing: ViewModifier {
+    var isFocused: Bool
+    /// The focus may move now (`TodayFoodCard.breathes`).
+    var moves: Bool
+
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    /// When the breathing began, and the size it began from.
+    @State private var since = Date()
+    @State private var from: CGFloat = 1
+
+    /// The steady size, and how far a breath goes either side of it.
+    static let rest: CGFloat = 1.045
+    static let depth: CGFloat = 0.025
+    /// One breath in and out, in seconds.
+    static let period: TimeInterval = 2.6
+    /// How long the first breath takes to reach its full depth.
+    static let easeIn: TimeInterval = 0.8
+
+    func body(content: Content) -> some View {
+        TimelineView(.animation(minimumInterval: 1.0 / 30, paused: !(isFocused && moves))) { timeline in
+            content.scaleEffect(scale(at: timeline.date))
+        }
+        .zIndex(isFocused ? 1 : 0)
+        .animation(reduceMotion ? nil : .easeInOut(duration: 0.4), value: isFocused)
+        .animation(reduceMotion ? nil : .easeOut(duration: 0.3), value: moves)
+        .onChange(of: isFocused) { _, focused in
+            if focused { start(from: 1) }
+        }
+        .onChange(of: moves) { _, moving in
+            if moving && isFocused { start(from: Self.rest) }
+        }
+    }
+
+    private func start(from size: CGFloat) {
+        since = Date()
+        from = size
+    }
+
+    /// Full size without the focus, the steady size while still, else the
+    /// breath at `date`, eased in from where it began (a smoothstep).
+    private func scale(at date: Date) -> CGFloat {
+        guard isFocused else { return 1 }
+        guard moves else { return Self.rest }
+        let elapsed = max(0, date.timeIntervalSince(since))
+        // The phase of the clock itself, shared by every breathing focus.
+        let phase = date.timeIntervalSinceReferenceDate.truncatingRemainder(dividingBy: Self.period) / Self.period
+        let breath = Self.rest + Self.depth * CGFloat(sin(2 * Double.pi * phase))
+        let x = CGFloat(min(1, elapsed / Self.easeIn))
+        let ramp = x * x * (3 - 2 * x)
+        return from + (breath - from) * ramp
+    }
+}
+
+extension EnvironmentValues {
+    /// True while one of Today's own sheets is up over it (`TodayView`): the
+    /// food card's focus then holds still, asking for no frames (review,
+    /// 2026-11-29).
+    @Entry var todaySheetUp: Bool = false
 }
 
 /// A card that shows one line — its glyph, name and number — and opens on

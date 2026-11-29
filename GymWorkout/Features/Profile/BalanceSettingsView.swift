@@ -435,16 +435,13 @@ struct BalanceSettingsView: View {
     /// hour: the same rule as `BalanceScore.bedtime`, so the reminder and
     /// Balance's "Lights out by…" agree.
     private var suggestedBedtime: (hour: Int, minute: Int, wake: Int, sleep: Int, measured: Bool) {
-        let calendar = Calendar.current
-        let wakes = health.nights.suffix(7)
-            .map { calendar.component(.hour, from: $0.end) * 60 + calendar.component(.minute, from: $0.end) }
-            .sorted()
-        let wake = wakes.isEmpty ? 6 * 60 + 30 : wakes[wakes.count / 2]
+        let usual = SleepTimes.usualWake(health.nights.suffix(7), calendar: .current)
+        let wake = usual ?? 6 * 60 + 30
         let sleep = max(health.sleepGoalMinutes, 420)
         var bed = wake - sleep
         if bed < 0 { bed += 24 * 60 }
         bed = bed / 15 * 15
-        return (bed / 60, bed % 60, wake, sleep, !wakes.isEmpty)
+        return (bed / 60, bed % 60, wake, sleep, usual != nil)
     }
 
     private var checkInTime: Binding<Date> {

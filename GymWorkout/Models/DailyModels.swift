@@ -131,8 +131,11 @@ struct MealEntry: Codable, Hashable, Identifiable {
     var memberNote: String?
     /// Which meal of the day it is (2026-11-28, the Today food card's
     /// breakfast, lunch and dinner tiles and its snacks). Nil in meals from
-    /// before, and in ones logged without a tile (the scan, the Food page):
-    /// `mealSlot` then reads it from the time.
+    /// before 2026-11-29: `mealSlot` then reads it from the time. Since
+    /// then a meal logged without a tile (the scan, the Food page) gets the
+    /// one the member's meal times give (`DailyStore.addMeal`), and the
+    /// meal editor takes it again when the time is changed and the picker
+    /// wasn't touched.
     var slot: MealSlot? = nil
 
     /// The meal of the day it counts as: its own, or the time's.
@@ -173,16 +176,13 @@ enum MealSlot: String, Codable, CaseIterable, Identifiable, Hashable {
         }
     }
 
-    /// The main meal it's time for, to stand out on the card: breakfast
-    /// from 4 to 11, lunch to 3 pm, dinner from then to 11 pm; none
-    /// overnight.
+    /// The main meal whose window the time is in, by the member's own meal
+    /// times (`MealSchedule`, 2026-11-29: from when they wake and sleep;
+    /// 5:00-9:30, 11:00-14:00 and 17:00-21:00 with no data); none between
+    /// meals and overnight. The Eat page's protein tip names it. (Today's
+    /// food card goes further: `MealSchedule.focus` picks what breathes.)
     static func current(at date: Date, calendar: Calendar = .current) -> MealSlot? {
-        switch calendar.component(.hour, from: date) {
-        case 4..<11: .breakfast
-        case 11..<15: .lunch
-        case 15..<23: .dinner
-        default: nil
-        }
+        MealSchedule.shared.mainMeal(at: date, calendar: calendar)
     }
 
     /// The share of the day's calories suggested for it (owner-approved
@@ -561,6 +561,27 @@ struct SleepLog: Codable, Hashable, Identifiable {
     /// The day the user woke up, as a `DayKey` ("2026-11-27").
     var day: String
     var minutes: Int
+    /// When the user woke, in minutes after midnight (2026-11-29, the sleep
+    /// log's "Woke at"): with `minutes` it gives the bedtime too, and two of
+    /// them in 14 days set the meal times when Apple Health has no nights
+    /// (`MealSchedule`). Nil in logs from before and when not given.
+    var wakeMinutes: Int? = nil
+}
+
+extension SleepLog {
+    /// Written out for `wakeMinutes`, which logs from before 2026-11-29
+    /// don't have and a later build might save in another shape: anything
+    /// but a whole number reads as none, so the night still reads (and
+    /// DailyStore never sets the whole daily.json aside over it). What the
+    /// log needs stays strict, as the synthesized decoder had it. In an
+    /// extension, so the memberwise initializer stays.
+    init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        id = try container.decode(UUID.self, forKey: .id)
+        day = try container.decode(String.self, forKey: .day)
+        minutes = try container.decode(Int.self, forKey: .minutes)
+        wakeMinutes = (try? container.decodeIfPresent(Int.self, forKey: .wakeMinutes)) ?? nil
+    }
 }
 
 extension SleepEstimate.Band {

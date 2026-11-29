@@ -592,11 +592,16 @@ struct HealthSettingsView: View {
     /// sleep reaches it: a Balance question the user includes it in, which
     /// then stays in the chat (kept out of backups) until cleared. What's
     /// saved follows `AppleHealth`: the goals and the switch always, the
-    /// step band only while the switch is on.
+    /// step band only while the switch is on; and `MealSchedule`'s usual
+    /// wake-up and bedtime worked out from the nights (2026-11-29), which
+    /// time the meal reminders and quiet hours, until 30 days without new
+    /// nights or Health is disconnected.
     private var privacyText: String {
         AIService.isLive
-            ? String(localized: "MUSQ only reads from Apple Health and never writes to it. What it reads stays on this \(DS.deviceNoun): the readings aren't saved in MUSQ's files or your backups, and they're never sent to MUSQ or advertisers. The one exception is yours to make: if you include your sleep in a question about your Balance, those sleep numbers go to the AI coach, through MUSQ's server and OpenAI, with that question and the next ones in the chat, and stay in the chat on this \(DS.deviceNoun), never in backups, until you clear it. Your step and sleep goals and the calorie-plan switch are kept with your other settings, and, only while your steps set the plan, the activity level they last set.")
-            : String(localized: "MUSQ only reads from Apple Health and never writes to it. What it reads stays on this \(DS.deviceNoun): the readings are never saved in MUSQ's files, so they aren't in your backups, and they're never sent to MUSQ or advertisers. Your step and sleep goals and the calorie-plan switch are kept with your other settings, and, only while your steps set the plan, the activity level they last set.")
+            ? String(localized: "MUSQ only reads from Apple Health and never writes to it. What it reads stays on this \(DS.deviceNoun): the readings aren't saved in MUSQ's files or your backups, and they're never sent to MUSQ or advertisers. The one exception is yours to make: if you include your sleep in a question about your Balance, those sleep numbers go to the AI coach, through MUSQ's server and OpenAI, with that question and the next ones in the chat, and stay in the chat on this \(DS.deviceNoun), never in backups, until you clear it. Your step and sleep goals and the calorie-plan switch are kept with your other settings, and, only while your steps set the plan, the activity level they last set. So are the usual wake-up and bedtime your recent nights give, which time the meal reminders and quiet hours, until 30 days pass without new nights.",
+                     comment: "Apple Health settings: privacy paragraph when the AI coach is live; the device noun (iPhone or iPad) twice")
+            : String(localized: "MUSQ only reads from Apple Health and never writes to it. What it reads stays on this \(DS.deviceNoun): the readings are never saved in MUSQ's files, so they aren't in your backups, and they're never sent to MUSQ or advertisers. Your step and sleep goals and the calorie-plan switch are kept with your other settings, and, only while your steps set the plan, the activity level they last set. So are the usual wake-up and bedtime your recent nights give, which time the meal reminders and quiet hours, until 30 days pass without new nights.",
+                     comment: "Apple Health settings: privacy paragraph; the device noun (iPhone or iPad)")
     }
 
     // MARK: - Pieces

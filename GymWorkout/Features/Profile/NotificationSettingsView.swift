@@ -5,8 +5,9 @@
 //  Profile › Settings › Notifications (2026-11-27): the nudges (see
 //  `Nudges.swift`), each type on or off, with the permission ask at the
 //  bottom where the thumb is when notifications aren't allowed yet. The
-//  rules sit in one footnote: three a day at most, never 22:30-7:30, and
-//  everything worked out on the phone. DEBUG builds also show how often
+//  rules sit in one footnote: three a day at most, never in quiet hours
+//  (22:30-7:30, or around the member's own sleep once it's known,
+//  2026-11-29), and everything worked out on the phone. DEBUG builds also show how often
 //  each type went out and was opened.
 //
 
@@ -112,13 +113,25 @@ struct NotificationSettingsView: View {
             .background(RoundedRectangle(cornerRadius: layout.cardRadius, style: .continuous).fill(DS.surfaceAlt))
             .opacity(isAllowed && optedIn ? 1 : 0.55)
 
-            Text("At most 3 a day, never between 10:30 pm and 7:30 am. Worked out on your phone from what you log; nothing is sent anywhere.")
+            Text(quietFootnote)
                 .font(.ui(layout.value(11.5, 13)))
                 .cssLineHeight(layout.value(11.5, 13), 1.45)
                 .foregroundStyle(DS.silver.opacity(0.5))
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.horizontal, 4)
         }
+    }
+
+    /// The rules in one line, with this member's quiet hours tonight
+    /// (2026-11-29: from half an hour before the usual bedtime to a quarter
+    /// hour after tomorrow's usual wake-up, 22:30-7:30 until those are
+    /// known).
+    private var quietFootnote: String {
+        let quiet = NudgePlanner.quietHours(MealSchedule.shared.pattern, after: Date(), calendar: .current)
+        let start = TodayView.time(quiet.start / 60, quiet.start % 60)
+        let end = TodayView.time(quiet.end / 60, quiet.end % 60)
+        return String(localized: "At most 3 a day, never between \(start) and \(end). Worked out on your phone from what you log; nothing is sent anywhere.",
+                      comment: "Notification settings footnote; the quiet hours' start and end: never between 10:30 PM and 7:30 AM")
     }
 
     /// Nudges from friends (Friends tab): a notification when the app
@@ -204,7 +217,7 @@ private struct NudgeToggleRow: View {
                         .font(.ui(layout.value(14.5, 16), .semibold))
                         .foregroundStyle(DS.silver)
                         .fixedSize(horizontal: false, vertical: true)
-                    Text(kind.detail)
+                    Text(kind.detail(for: MealSchedule.shared.times))
                         .font(.ui(layout.value(12, 13.5)))
                         .foregroundStyle(DS.silver.opacity(0.5))
                         .fixedSize(horizontal: false, vertical: true)

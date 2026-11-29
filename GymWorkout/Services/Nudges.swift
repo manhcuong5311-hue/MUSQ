@@ -12,21 +12,34 @@
 //    days never; the profile's weekdays without a schedule), 15 min before
 //    the user's usual start (the median first-set time of recent sessions,
 //    18:00 without enough of them), unless that day already has sets.
-//  - Behind: 21:00 today, what is still open (water short of the target,
-//    dinner not logged, the planned workout), or protein short of the plan.
-//  - Proud: the morning after a record set; and a streak milestone of days
+//  - Behind: 90 min before the usual bedtime, kept between 19:00 and 21:30
+//    and clear of quiet hours (21:00 with no sleep data), what is still
+//    open (water short of the target, dinner not logged once its window
+//    has opened, the planned workout), or protein short of the plan.
+//  - Proud: the morning after a record set (8:30, or a quarter hour after
+//    quiet hours end for a late riser); and a streak milestone of days
 //    with anything logged, kept alive in the evening.
 //  - Curious: Sunday 17:00, the week's workouts and volume (the Goal
 //    check-in keeps 19:00).
-//  - Meal times: 12:15 and 19:15 while nothing was logged for that meal, for
-//    members who log meals at all (no nagging people who never do).
+//  - Meal times (2026-11-29: timed to when the member wakes and sleeps,
+//    `MealSchedule`): breakfast 75 min after the usual wake-up (never
+//    sooner than 15 min after quiet hours), lunch 75 min into its window,
+//    dinner 135 min into its window (7:45, 12:15 and 19:15 with no data),
+//    each while that meal isn't logged in that waking day, for members who
+//    log meals at all (no nagging people who never do). Each day is timed
+//    by its own wake-up and bedtime (weekday or weekend, review 2026-11-29
+//    pm), and a late dinner's nudge after midnight is laid again by the
+//    plans made after midnight.
 //
-//  Rules: at most three a day across types (those already delivered today
-//  count), never in quiet hours (22:30-7:30), each type can be turned off in
-//  Profile › Notifications. Laid for today and tomorrow and re-laid when the
-//  app opens or goes to the background, under ids starting "nudge." so
-//  DailyStore's ("water.", "weighin", "balance.") and the Goal's ("goal.")
-//  are never touched. A nudge carries its route; tapping it sets
+//  Rules: at most three a day across types, by the day each goes off
+//  (those already delivered today count), never in quiet hours (half an
+//  hour before the usual bedtime to a quarter hour after the next day's
+//  usual wake-up once those are known, 22:30-7:30 until then), each type
+//  can be turned off in Profile › Notifications. Laid for today and
+//  tomorrow (and what's left of yesterday's waking day after midnight) and
+//  re-laid when the app opens or goes to the background, under ids starting
+//  "nudge." so DailyStore's ("water.", "weighin", "balance.") and the
+//  Goal's ("goal.") are never touched. A nudge carries its route; tapping it sets
 //  `NudgeRouter.shared.pending` for the root view. Sent and opened counts
 //  per type stay in UserDefaults on the device (shown in DEBUG builds).
 //
@@ -54,13 +67,21 @@ nonisolated enum NudgeKind: String, CaseIterable, Identifiable, Sendable {
         }
     }
 
-    var detail: String {
+    /// What the settings row says it does; the evening nudge with its time
+    /// for this member's bedtime (`NudgePlanner.behindMinute`).
+    @MainActor
+    func detail(for times: WakeTimes) -> String {
         switch self {
         case .training: return String(localized: "On training days, around the time you usually start.")
-        case .behind: return String(localized: "At 9 pm, only if water, a meal or protein is still short.")
+        case .behind:
+            let minute = SleepTimes.wrap(NudgePlanner.behindMinute(times))
+            let time = TodayView.time(minute / 60, minute % 60)
+            return String(localized: "At \(time), only if water, a meal or protein is still short.",
+                          comment: "Notification settings: the evening nudge, at a time 90 min before the usual bedtime: At 9:00 PM, only if…")
         case .proud: return String(localized: "The morning after a new record, and on streak days.")
         case .recap: return String(localized: "Sunday afternoon: your week in one line.")
-        case .meals: return String(localized: "Lunch and dinner, only if you haven't logged them.")
+        case .meals: return String(localized: "Breakfast, lunch and dinner, timed to when you wake and sleep, only if you haven't logged them.",
+                                   comment: "Notification settings: what the meal-time nudges do")
         }
     }
 
@@ -173,6 +194,10 @@ struct NudgeInputs {
     var meals: [MealEntry]
     var weights: [WeightEntry]
     var waterTarget: Int
+    /// When the member usually wakes and sleeps, weekdays and weekends apart
+    /// (`MealSchedule`): each day's meal nudges, evening nudge and quiet
+    /// hours follow that day's times.
+    var pattern: SleepPattern
 
     init(store: WorkoutStore, daily: DailyStore) {
         sessions = store.sessions
@@ -183,6 +208,12 @@ struct NudgeInputs {
         meals = daily.meals
         weights = daily.weights
         waterTarget = daily.waterTarget
+        pattern = MealSchedule.shared.pattern
+    }
+
+    /// The times of the waking day that starts on `day`.
+    func times(for day: Date, calendar: Calendar) -> WakeTimes {
+        pattern.times(for: day, calendar: calendar)
     }
 
     /// The saved files, decoded without the stores (which would set an
@@ -210,14 +241,19 @@ struct NudgeInputs {
         if workouts.recompGoal == true { profile?.goal = .recomp }
         let daily = (try? Data(contentsOf: DailyStore.defaultFileURL))
             .flatMap { try? decoder.decode(Daily.self, from: $0) }
+        // The wake and bed times the last refresh kept (never a Health
+        // reading), or the defaults (also after a move to another time
+        // zone the app hasn't seen yet).
         return NudgeInputs(sessions: workouts.sessions, profile: profile, experience: workouts.experience,
                            unit: workouts.unit ?? .kg, water: daily?.water ?? [], meals: daily?.meals ?? [],
                            weights: daily?.weights ?? [],
-                           waterTarget: daily?.waterTargetOverride ?? DailyStore.waterTarget(for: profile))
+                           waterTarget: daily?.waterTargetOverride ?? DailyStore.waterTarget(for: profile),
+                           pattern: MealSchedule.saved())
     }
 
     init(sessions: [WorkoutSession], profile: UserProfile?, experience: TrainingExperience, unit: WeightUnit,
-         water: [WaterEntry], meals: [MealEntry], weights: [WeightEntry], waterTarget: Int) {
+         water: [WaterEntry], meals: [MealEntry], weights: [WeightEntry], waterTarget: Int,
+         pattern: SleepPattern = .defaults) {
         self.sessions = sessions
         self.profile = profile
         self.experience = experience
@@ -226,6 +262,7 @@ struct NudgeInputs {
         self.meals = meals
         self.weights = weights
         self.waterTarget = waterTarget
+        self.pattern = pattern
     }
 }
 
@@ -246,21 +283,85 @@ enum NudgePlanner {
     static let dailyCap = 3
     static let streakMilestones: Set<Int> = [3, 7, 14, 21, 30, 50, 75, 100, 150, 200, 365]
 
-    /// 22:30-7:30, in minutes of the day.
-    static func isQuiet(_ date: Date, calendar: Calendar) -> Bool {
-        let parts = calendar.dateComponents([.hour, .minute], from: date)
-        let minutes = (parts.hour ?? 0) * 60 + (parts.minute ?? 0)
-        return minutes >= 22 * 60 + 30 || minutes < 7 * 60 + 30
+    /// The quiet hours of the night after the waking day that starts on
+    /// `day`, in minutes of the day, from `start` up to `end` (across
+    /// midnight when `end` is the smaller): half an hour before that day's
+    /// usual bedtime to a quarter hour after the next day's usual wake-up
+    /// once those are known (2026-11-29), 22:30-7:30 until then.
+    static func quietHours(_ pattern: SleepPattern, after day: Date, calendar: Calendar) -> (start: Int, end: Int) {
+        guard pattern.isLearned else { return (22 * 60 + 30, 7 * 60 + 30) }
+        let next = calendar.date(byAdding: .day, value: 1, to: calendar.startOfDay(for: day)) ?? day
+        return (SleepTimes.wrap(pattern.times(for: day, calendar: calendar).bed - 30),
+                SleepTimes.wrap(pattern.times(for: next, calendar: calendar).wake + 15))
+    }
+
+    /// Whether a moment falls in quiet hours: the night it's in, each night
+    /// running from its waking day's bedtime to the next day's wake-up (a
+    /// Friday night ends at the weekend wake-up), or 22:30-7:30 on the
+    /// clock with no sleep data.
+    static func isQuiet(_ date: Date, calendar: Calendar, pattern: SleepPattern = .defaults) -> Bool {
+        guard pattern.isLearned else {
+            let minutes = SleepTimes.minuteOfDay(date, calendar: calendar)
+            return minutes >= 22 * 60 + 30 || minutes < 7 * 60 + 30
+        }
+        let today = calendar.startOfDay(for: date)
+        return (-2...0).contains { offset in
+            guard let day = calendar.date(byAdding: .day, value: offset, to: today),
+                  let next = calendar.date(byAdding: .day, value: 1, to: day),
+                  let start = MealWindows.date(pattern.times(for: day, calendar: calendar).bed - 30, after: day, calendar: calendar),
+                  let end = MealWindows.date(pattern.times(for: next, calendar: calendar).wake + 15, after: next, calendar: calendar)
+            else { return false }
+            return date >= start && date < end
+        }
+    }
+
+    /// When quiet hours end on the morning of a waking day, in its minutes:
+    /// a quarter hour after the usual wake-up, 7:30 with no sleep data.
+    static func quietEndMinute(_ times: WakeTimes) -> Int {
+        times.isLearned ? times.wake + 15 : 7 * 60 + 30
+    }
+
+    /// The meal nudges' times in minutes of the waking day (past 1,440 is
+    /// the next calendar day, for a night-shift dinner): breakfast 75 min
+    /// after the usual wake-up but never sooner than 15 min after quiet
+    /// hours, lunch 75 min into its window, dinner 135 min into its window.
+    /// 7:45, 12:15 and 19:15 with no sleep data.
+    static func mealNudgeMinutes(_ times: WakeTimes) -> (breakfast: Int, lunch: Int, dinner: Int) {
+        let windows = times.windows
+        return (max(times.wake + 75, quietEndMinute(times) + 15), windows.lunch.start + 75, windows.dinner.start + 135)
+    }
+
+    /// The evening "behind" nudge: 90 min before the usual bedtime, kept
+    /// between 19:00 and 21:30 and at least 45 min before bedtime, so quiet
+    /// hours (from 30 min before) never swallow it; 21:00 with no sleep
+    /// data. An early bed (19:15) gets it at 18:30.
+    static func behindMinute(_ times: WakeTimes) -> Int {
+        let latest = min(21 * 60 + 30, times.bed - 45)
+        return min(max(times.bed - 90, min(19 * 60, latest)), latest)
+    }
+
+    /// Whether a meal of the day is logged for the waking day that starts
+    /// on `day` (`WakingDay`: halfway through the night before to halfway
+    /// through the night after), so a night-shift dinner after midnight
+    /// still counts for its shift, and last night's late dinner never
+    /// counts as today's.
+    static func hasLogged(_ slot: MealSlot, _ inputs: NudgeInputs, day: Date, calendar: Calendar) -> Bool {
+        let range = inputs.pattern.wakingDay(startingOn: day, calendar: calendar).range
+        return inputs.meals.contains { $0.mealSlot == slot && range.contains($0.date) }
     }
 
     static func plan(_ inputs: NudgeInputs, enabled: Set<NudgeKind>, firedToday: Int,
                      now: Date = Date(), calendar: Calendar = .current) -> [PlannedNudge] {
         guard inputs.profile != nil, !enabled.isEmpty else { return [] }
         let today = calendar.startOfDay(for: now)
-        var result: [PlannedNudge] = []
-        for offset in 0...1 {
+        var candidates: [PlannedNudge] = []
+        for offset in -1...1 {
             guard let day = calendar.date(byAdding: .day, value: offset, to: today) else { continue }
-            var candidates: [PlannedNudge] = []
+            // Yesterday's waking day only for a meal nudge timed past
+            // midnight (a late or night-shift dinner): the rest of it is
+            // over, and the plan made before midnight was removed with it.
+            if enabled.contains(.meals) { candidates += meals(inputs, day: day, calendar: calendar) }
+            guard offset >= 0 else { continue }
             if enabled.contains(.training), let item = training(inputs, day: day, calendar: calendar) {
                 candidates.append(item)
             }
@@ -271,19 +372,21 @@ enum NudgePlanner {
                 if let item = record(inputs, day: day, calendar: calendar) { candidates.append(item) }
                 if let item = streak(inputs, day: day, now: now, calendar: calendar) { candidates.append(item) }
             }
-            if enabled.contains(.meals) { candidates += meals(inputs, day: day, calendar: calendar) }
             if enabled.contains(.recap), let item = recap(inputs, day: day, calendar: calendar) {
                 candidates.append(item)
             }
-            let room = dailyCap - (offset == 0 ? firedToday : 0)
-            guard room > 0 else { continue }
-            let picked = candidates
-                .filter { $0.fire > now && !isQuiet($0.fire, calendar: calendar) }
-                .sorted { ($0.priority, $0.fire) < ($1.priority, $1.fire) }
-                .prefix(room)
-            result += picked.sorted { $0.fire < $1.fire }
         }
-        return result
+        // Three a day by the day each goes off (a dinner nudge after
+        // midnight takes a place in the next day's three), today's less
+        // those already sent.
+        let open = candidates.filter { $0.fire > now && !isQuiet($0.fire, calendar: calendar, pattern: inputs.pattern) }
+        var result: [PlannedNudge] = []
+        for (day, items) in Dictionary(grouping: open, by: { calendar.startOfDay(for: $0.fire) }) {
+            let room = dailyCap - (day == today ? firedToday : 0)
+            guard room > 0 else { continue }
+            result += items.sorted { ($0.priority, $0.fire) < ($1.priority, $1.fire) }.prefix(room)
+        }
+        return result.sorted { $0.fire < $1.fire }
     }
 
     // MARK: Training time
@@ -357,8 +460,11 @@ enum NudgePlanner {
 
     // MARK: Behind
 
+    /// 90 min before the day's usual bedtime, kept between 19:00 and 21:30
+    /// (`behindMinute`; 21:00 with no sleep data).
     static func behind(_ inputs: NudgeInputs, day: Date, calendar: Calendar) -> PlannedNudge? {
-        guard let fire = calendar.date(bySettingHour: 21, minute: 0, second: 0, of: day),
+        let times = inputs.times(for: day, calendar: calendar)
+        guard let fire = MealWindows.date(behindMinute(times), after: day, calendar: calendar),
               let weekAgo = calendar.date(byAdding: .day, value: -7, to: day) else { return nil }
         let todaysMeals = inputs.meals.filter { calendar.isDate($0.date, inSameDayAs: day) }
 
@@ -394,12 +500,13 @@ enum NudgePlanner {
                 onlyFood = false
             }
         }
-        // Dinner, for members who log meals.
-        if inputs.meals.contains(where: { $0.date >= weekAgo }) {
-            let afternoon = calendar.date(bySettingHour: 15, minute: 0, second: 0, of: day) ?? day
-            if !todaysMeals.contains(where: { $0.date >= afternoon }) {
-                items.append(String(localized: "dinner", comment: "Nudge list item: log dinner"))
-            }
+        // Dinner, for members who log meals: the day's dinner (2026-11-29:
+        // a meal counts by its meal of the day, so a snack isn't dinner),
+        // once its window has opened (a night shift's comes after midnight).
+        let dinnerOpens = MealWindows.date(times.windows.dinner.start, after: day, calendar: calendar) ?? fire
+        if inputs.meals.contains(where: { $0.date >= weekAgo }), dinnerOpens <= fire,
+           !hasLogged(.dinner, inputs, day: day, calendar: calendar) {
+            items.append(String(localized: "dinner", comment: "Nudge list item: log dinner"))
         }
         // The planned workout.
         if let weekdays = inputs.profile?.weekdays, weekdays.contains(calendar.component(.weekday, from: day)),
@@ -420,12 +527,15 @@ enum NudgePlanner {
 
     // MARK: Proud
 
-    /// The morning after a day with a record set: the heaviest record of it.
+    /// The morning after a day with a record set: the heaviest record of it,
+    /// at 8:30, or a quarter hour after quiet hours end for someone who
+    /// wakes later (2026-11-29), so their quiet hours don't swallow it.
     static func record(_ inputs: NudgeInputs, day: Date, calendar: Calendar) -> PlannedNudge? {
         guard let previous = calendar.date(byAdding: .day, value: -1, to: day),
               let session = inputs.sessions.first(where: { calendar.isDate($0.day, inSameDayAs: previous) }),
               session.hasCompletedSets,
-              let fire = calendar.date(bySettingHour: 8, minute: 30, second: 0, of: day) else { return nil }
+              let fire = MealWindows.date(max(8 * 60 + 30, quietEndMinute(inputs.times(for: day, calendar: calendar)) + 15),
+                                          after: day, calendar: calendar) else { return nil }
         var best: (name: String, set: WorkoutSet, timed: Bool)?
         for exercise in session.exercises where !exercise.completedSets.isEmpty {
             let ids = PerformanceHistory.recordSetIDs(for: exercise.exerciseName, in: inputs.sessions)
@@ -493,26 +603,24 @@ enum NudgePlanner {
 
     // MARK: Meals
 
+    /// Breakfast, lunch and dinner at the member's own times for that day
+    /// (`mealNudgeMinutes`, 2026-11-29), each while that meal isn't logged
+    /// in the day's waking day; breakfast ranks with lunch.
     static func meals(_ inputs: NudgeInputs, day: Date, calendar: Calendar) -> [PlannedNudge] {
         guard let twoWeeksAgo = calendar.date(byAdding: .day, value: -14, to: day),
               inputs.meals.contains(where: { $0.date >= twoWeeksAgo }) else { return [] }
-        let todays = inputs.meals.filter { calendar.isDate($0.date, inSameDayAs: day) }
-        var result: [PlannedNudge] = []
-        if todays.isEmpty, let fire = calendar.date(bySettingHour: 12, minute: 15, second: 0, of: day) {
-            result.append(PlannedNudge(kind: .meals, fire: fire,
-                                       title: String(localized: "Lunch?", comment: "Nudge title at lunch time"),
-                                       body: String(localized: "Log it in one tap.", comment: "Meal-time nudge body"),
-                                       route: .food, priority: 4))
+        let minutes = mealNudgeMinutes(inputs.times(for: day, calendar: calendar))
+        let body = String(localized: "Log it in one tap.", comment: "Meal-time nudge body")
+        let times: [(slot: MealSlot, minute: Int, title: String, priority: Int)] = [
+            (.breakfast, minutes.breakfast, String(localized: "Breakfast?", comment: "Nudge title at breakfast time"), 4),
+            (.lunch, minutes.lunch, String(localized: "Lunch?", comment: "Nudge title at lunch time"), 4),
+            (.dinner, minutes.dinner, String(localized: "Dinner?", comment: "Nudge title at dinner time"), 5),
+        ]
+        return times.compactMap { item in
+            guard !hasLogged(item.slot, inputs, day: day, calendar: calendar),
+                  let fire = MealWindows.date(item.minute, after: day, calendar: calendar) else { return nil }
+            return PlannedNudge(kind: .meals, fire: fire, title: item.title, body: body, route: .food, priority: item.priority)
         }
-        if let afternoon = calendar.date(bySettingHour: 15, minute: 0, second: 0, of: day),
-           !todays.contains(where: { $0.date >= afternoon }),
-           let fire = calendar.date(bySettingHour: 19, minute: 15, second: 0, of: day) {
-            result.append(PlannedNudge(kind: .meals, fire: fire,
-                                       title: String(localized: "Dinner?", comment: "Nudge title at dinner time"),
-                                       body: String(localized: "Log it in one tap.", comment: "Meal-time nudge body"),
-                                       route: .food, priority: 5))
-        }
-        return result
     }
 
     // MARK: Curious

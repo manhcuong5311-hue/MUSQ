@@ -338,7 +338,16 @@ final class DailyStore {
 
     // MARK: - Meals
 
+    /// A meal logged without a meal of the day (the scan, the quick log
+    /// from the dock or the Food page) takes the one the member's own meal
+    /// times give its time (2026-11-29, `MealSchedule.slot`), so it lands
+    /// in the tile they expect; meals saved before keep reading their time
+    /// (`MealEntry.mealSlot`).
     func addMeal(_ meal: MealEntry) {
+        var meal = meal
+        if meal.slot == nil {
+            meal.slot = MealSchedule.shared.slot(forMealAt: meal.date, among: meals, calendar: calendar)
+        }
         meals.append(meal)
         meals.sort { $0.date < $1.date }
         save()
@@ -482,13 +491,14 @@ final class DailyStore {
     static let sleepLogRange = 30...(16 * 60)
 
     /// Logs the night the user woke from on `day` (logging again replaces
-    /// it). Balance's estimate for that night follows, so its Sleep pillar
-    /// reads the same night.
-    func logSleep(minutes: Int, on day: Date = Date()) {
+    /// it), with when they woke if given (minutes after midnight; the meal
+    /// times learn from it, `MealSchedule`). Balance's estimate for that
+    /// night follows, so its Sleep pillar reads the same night.
+    func logSleep(minutes: Int, wakeMinutes: Int? = nil, on day: Date = Date()) {
         let minutes = min(max(minutes, Self.sleepLogRange.lowerBound), Self.sleepLogRange.upperBound)
         let key = DayKey.make(day, calendar: calendar)
         sleepLogs.removeAll { $0.day == key }
-        sleepLogs.append(SleepLog(day: key, minutes: minutes))
+        sleepLogs.append(SleepLog(day: key, minutes: minutes, wakeMinutes: wakeMinutes.flatMap { (0..<1_440).contains($0) ? $0 : nil }))
         sleepLogs.sort { $0.day < $1.day }
         sleepEstimates.removeAll { $0.day == key }
         sleepEstimates.append(SleepEstimate(day: key, band: SleepEstimate.Band(minutes: minutes)))

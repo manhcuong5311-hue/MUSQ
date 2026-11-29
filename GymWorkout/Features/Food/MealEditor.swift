@@ -1711,6 +1711,10 @@ struct MealEditSheet: View {
     @State private var date: Date
     /// Which meal of the day it is (2026-11-28): its own, or the time's.
     @State private var slot: MealSlot
+    /// The member picked the meal of the day here (2026-11-29): until then
+    /// a changed time picks it again, by the member's meal times, so a meal
+    /// the app slotted at its save time follows the time it's moved to.
+    @State private var slotTouched = false
     @State private var foods: [MealReviewFood]
     /// The foods as they opened, to tell whether anything has changed.
     @State private var openedFoods: [MealReviewFood]
@@ -1745,13 +1749,19 @@ struct MealEditSheet: View {
                     .foregroundStyle(DS.silver.opacity(0.65))
                     .fixedSize(horizontal: false, vertical: true)
             }
-            Picker(String(localized: "Meal", comment: "Meal editor: which meal of the day it is"), selection: $slot) {
+            Picker(String(localized: "Meal", comment: "Meal editor: which meal of the day it is"),
+                   selection: Binding(get: { slot }, set: { slot = $0; slotTouched = true })) {
                 ForEach(MealSlot.allCases) { slot in
                     Text(slot.title).tag(slot)
                 }
             }
             .pickerStyle(.segmented)
             .accessibilityLabel(String(localized: "Meal of the day", comment: "VoiceOver: the meal editor's breakfast, lunch, dinner or snack picker"))
+            .onChange(of: date) { _, moved in
+                guard !slotTouched else { return }
+                slot = moved == meal.date ? meal.mealSlot
+                    : MealSchedule.shared.slot(forMealAt: moved, among: daily.meals.filter { $0.id != meal.id })
+            }
             MealItemsEditor(foods: $foods, locale: locale, showsTotals: false, search: $search)
             if meal.source == .photo, keepsScannedFoods, let note = meal.aiNote, !note.isEmpty {
                 Text(note)
@@ -1828,9 +1838,10 @@ struct MealEditSheet: View {
         let typed = title.trimmingCharacters(in: .whitespacesAndNewlines)
         edited.title = typed.isEmpty ? QuickLogText.mealTitle(foods) : typed
         edited.date = date
-        // Picked: kept as the meal's own; left as it was: as it was (none
-        // stays none, read from the time).
-        edited.slot = slot == meal.mealSlot ? meal.slot : slot
+        // Picked, or taken again for a new time: kept as the meal's own;
+        // left as it was at the same time: as it was (none stays none, read
+        // from the time).
+        edited.slot = slot == meal.mealSlot && date == meal.date ? meal.slot : slot
         edited.items = foods.map(\.logged)
         withAnimation { _ = daily.updateMeal(edited) }
         dismiss()

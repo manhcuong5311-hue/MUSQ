@@ -13,6 +13,7 @@
 //  the original path untouched.
 //
 
+import Combine
 import SwiftUI
 
 struct RootView: View {
@@ -116,6 +117,15 @@ struct RootView: View {
         }
     }
 
+    /// The meal times again (2026-11-29, `MealSchedule`): from Apple Health's
+    /// nights, the sleep log's wake-ups or the wind-down reminder. When they
+    /// move, the meal nudges and quiet hours are re-laid with them.
+    private func refreshMealSchedule() {
+        if MealSchedule.shared.refresh(daily: daily, health: health) {
+            NudgeScheduler.shared.replanSoon()
+        }
+    }
+
     /// Switches to the tab a tapped notification points at.
     private func followNudge() {
         guard store.profile != nil, let route = NudgeRouter.shared.consume() else { return }
@@ -211,6 +221,14 @@ struct RootView: View {
         .task {
             if PillarDemo.requested != nil { tab = .today }
         }
+        // `-meal.selftest` (2026-11-29): the meal times checked against the
+        // owner's approved windows, focus rule and nudge times once a launch
+        // (`MealSchedule.selfTest`); a failure stops a debug build.
+        // `-meal.clock HH:MM` and `-meal.schedule HH:MM-HH:MM` show any
+        // moment and any wake-bed pair on the food card.
+        .task {
+            if ProcessInfo.processInfo.arguments.contains("-meal.selftest") { MealSchedule.checkOnce() }
+        }
         #endif
         .sheet(item: $paywall.reason) { reason in
             PremiumView(reason: reason, profile: store.profile)
@@ -256,6 +274,8 @@ struct RootView: View {
                 // Water reminders run a day ahead: lay the next ones.
                 daily.refreshRemindersSoon()
                 relayGoal()
+                // A new day may be of the other kind (weekday or weekend).
+                refreshMealSchedule()
                 Task {
                     await health.syncAccess()
                     await health.refresh()
@@ -270,6 +290,10 @@ struct RootView: View {
             }
         }
         .onChange(of: daily.stepEntries) { _, _ in health.manualStepsChanged() }
+        // The meal times follow each Health read (nights or none), a sleep
+        // logged or changed, the wind-down reminder, the sleep goal, a new
+        // time zone and the launch (`refreshMealSchedule`).
+        .modifier(MealScheduleTriggers(daily: daily, health: health, refresh: refreshMealSchedule))
         .onChange(of: tab == .friends && FriendsInbox.shared.banner != nil) { _, onFriendsWithBanner in
             if onFriendsWithBanner { FriendsInbox.shared.clearDelivered() }
         }
@@ -286,9 +310,11 @@ struct RootView: View {
         // the goal made or deleted (reviews: check-in not re-laid, GOAL-9).
         .onChange(of: goalInputs) { _, _ in relayGoal() }
         .onReceive(NotificationCenter.default.publisher(for: .NSCalendarDayChanged)) { _ in
-            // Today's activity and the widgets move to the new day.
+            // Today's activity and the widgets move to the new day; the meal
+            // times take the new day's kind (weekday or weekend).
             LiveActivityManager.shared.requestSync()
             Task { await health.refresh() }
+            refreshMealSchedule()
         }
         #if DEBUG
         // `-health.seed`: fills the Simulator's Health with 30 days of
@@ -411,4 +437,28 @@ private struct GoalInputs: Equatable {
     var weekdays: [Int]?
     var daysPerWeek: Int?
     var hasGoal: Bool
+}
+
+/// What RootView re-learns the meal times on (`MealSchedule`, 2026-11-29):
+/// the launch, each Health read (nights or none), a sleep logged or
+/// changed, the wind-down reminder, the sleep goal and a new time zone (the
+/// times learned on another clock are dropped until nights slept here
+/// count). A modifier of its own, so the root's long chain still
+/// type-checks.
+private struct MealScheduleTriggers: ViewModifier {
+    let daily: DailyStore
+    let health: AppleHealth
+    let refresh: () -> Void
+
+    func body(content: Content) -> some View {
+        content
+            .task { refresh() }
+            .onChange(of: health.lastRefresh) { _, _ in refresh() }
+            .onChange(of: daily.sleepLogs) { _, _ in refresh() }
+            .onChange(of: daily.bedtimeReminder) { _, _ in refresh() }
+            .onChange(of: health.sleepGoalMinutes) { _, _ in refresh() }
+            .onReceive(NotificationCenter.default.publisher(for: .NSSystemTimeZoneDidChange).receive(on: RunLoop.main)) { _ in
+                refresh()
+            }
+    }
 }

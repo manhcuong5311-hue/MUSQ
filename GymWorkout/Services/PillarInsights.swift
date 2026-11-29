@@ -995,13 +995,10 @@ private struct SleepFacts {
         }
         shortStreak = streak
 
-        let wakes = input.nights.suffix(7).map { cal.component(.hour, from: $0.end) * 60 + cal.component(.minute, from: $0.end) }
-            .sorted()
-        wake = wakes.isEmpty ? nil : wakes[wakes.count / 2]
-        // Counted from noon, so 23:30 and 00:30 sit an hour apart.
-        let beds = input.nights.suffix(7).map { (cal.component(.hour, from: $0.start) * 60 + cal.component(.minute, from: $0.start) + 720) % 1_440 }
-            .sorted()
-        usualBed = beds.isEmpty ? nil : (beds[beds.count / 2] + 720) % 1_440
+        // Circular medians (`SleepTimes`, shared with the meal times), so
+        // 23:30 and 00:30 sit an hour apart.
+        wake = SleepTimes.usualWake(input.nights.suffix(7), calendar: cal)
+        usualBed = SleepTimes.usualBed(input.nights.suffix(7), calendar: cal)
         bedtime = BalanceScore.bedtime(input)
         cutting = input.plan?.effectiveGoal == .loseWeight
         reminderOn = daily.bedtimeReminder.isOn

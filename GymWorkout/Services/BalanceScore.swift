@@ -923,10 +923,7 @@ enum BalanceScore {
     /// Usual wake time (median of the last 7 measured wake-ups, else 6:30)
     /// minus the sleep goal.
     static func bedtime(_ input: BalanceInputs) -> (hour: Int, minute: Int) {
-        let cal = input.calendar
-        let wakes = input.nights.suffix(7).map { cal.component(.hour, from: $0.end) * 60 + cal.component(.minute, from: $0.end) }
-            .sorted()
-        let wake = wakes.isEmpty ? 6 * 60 + 30 : wakes[wakes.count / 2]
+        let wake = SleepTimes.usualWake(input.nights.suffix(7), calendar: input.calendar) ?? 6 * 60 + 30
         var bed = wake - max(input.sleepGoalMinutes, 420)
         if bed < 0 { bed += 24 * 60 }
         // Round to the quarter hour before.

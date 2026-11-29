@@ -105,6 +105,7 @@ struct TodayView: View {
                 DS.ink.ignoresSafeArea()
                 ScrollView(showsIndicators: false) {
                     TodayCoachLayout(metrics: metrics, plan: plan, actions: actions, balance: balance, journey: journey)
+                        .environment(\.todaySheetUp, sheetUp)
                         .dsReadable(720)
                         .dsGutter()
                         .padding(.top, layout.value(12, 20))
@@ -139,7 +140,10 @@ struct TodayView: View {
                     AdBanner()
                         .padding(.bottom, 10)
                     TodayDock(metrics: metrics, actions: actions)
+                    // The big button breathes with the food card, and holds
+                    // still under Today's sheets too.
                     TabBarView(selection: $tab, showsAd: false)
+                        .environment(\.todaySheetUp, sheetUp)
                 }
             }
             .statusBarScrim()
@@ -210,6 +214,13 @@ struct TodayView: View {
             guard ProcessInfo.processInfo.arguments.contains("-coach.open") else { return }
             try? await Task.sleep(for: .seconds(1))
             if chat == nil { chat = ChatRequest(question: nil) }
+        }
+        // `-sleeplog.open` (2026-11-29): the sleep log opens a second after
+        // launch, at its first height, so its "Woke at" row can be shot.
+        .task {
+            guard ProcessInfo.processInfo.arguments.contains("-sleeplog.open") else { return }
+            try? await Task.sleep(for: .seconds(1))
+            showsSleepLog = true
         }
         // `-pillar.demo sleep|eat|train` (2026-11-29): that pillar's page is
         // pushed once after launch, for screenshots (RootView turns to Today).
@@ -342,6 +353,15 @@ struct TodayView: View {
         case ask(String)
         /// Notifications are off: the alert can't show over the sheet.
         case deniedNote
+    }
+
+    /// One of Today's sheets is up (2026-11-29 review): the food card's
+    /// breathing holds still under it (`todaySheetUp`).
+    private var sheetUp: Bool {
+        showsWeightLog || showsWaterSettings || showsPlan || editsProfile || showsWeightHistory || showsWeighInTime
+            || chat != nil || showsBalance || showsCheckIn || showsSleepEstimate || quickLogRequest != nil
+            || showsYourDay || showsSleepLog || showsReminders
+            || goalLauncher.showsGoal || goalLauncher.showsSetup || goalLauncher.gate != nil
     }
 
     /// What the candidate layouts can ask for; the sheets stay here.
