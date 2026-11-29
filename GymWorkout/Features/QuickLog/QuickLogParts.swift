@@ -3,8 +3,9 @@
 //  GymWorkout
 //
 //  The pieces of the quick log (2026-11-22): reading a phrase into the open
-//  tab, the hold-or-tap mic, the number fields, the water buttons, and the
-//  meal row with its "Typed" badge that Today's meals list shares.
+//  tab, the hold-or-tap mic, the number fields, and the meal row with its
+//  "Typed" badge that Today's meals list shares. The water buttons gave way
+//  to the bottle shelf on 2026-11-29 (`WaterShelf`).
 //
 //  Food by words (2026-11-23, owner-approved): what the Food tab makes of
 //  the words in its field (`QuickFoodReading`: the food table's matches for
@@ -215,51 +216,6 @@ struct QuickNumberRow: View {
                              maxValue: maxValue, fieldWidth: 68, focus: focus, field: field,
                              accessibilityTitle: required ? spoken : String(localized: "\(spoken), optional",
                                                                             comment: "VoiceOver: a number field that can be left empty; its title (Grams of Phở, optional)"))
-        }
-    }
-}
-
-// MARK: - Water buttons
-
-/// A saved water amount: tap logs it at once; press and hold (or VoiceOver's
-/// actions) removes it, while more than one is left.
-struct QuickLogPresetChip: View {
-    var ml: Int
-    var canRemove: Bool
-    var onTap: () -> Void
-    var onRemove: () -> Void
-
-    var body: some View {
-        Button(action: onTap) {
-            HStack(spacing: 4) {
-                Image(systemName: "plus")
-                    .font(.system(size: 11, weight: .bold))
-                Text(DailyStore.litres(ml))
-                    .font(.ui(15, .semibold))
-                    .monospacedDigit()
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.8)
-            }
-            .foregroundStyle(DS.silver)
-            .frame(maxWidth: .infinity)
-            .frame(height: 44)
-            .background(Capsule().fill(DS.silver.opacity(0.07)))
-            .overlay(Capsule().strokeBorder(DS.silver.opacity(0.10), lineWidth: 1))
-            .contentShape(Capsule())
-        }
-        .buttonStyle(.plain)
-        .dsHover(.highlight)
-        .contextMenu {
-            if canRemove {
-                Button(String(localized: "Remove this button"), systemImage: "minus.circle", role: .destructive,
-                       action: onRemove)
-            }
-        }
-        .accessibilityLabel(QuickLogText.addWater(ml))
-        .accessibilityActions {
-            if canRemove {
-                Button(String(localized: "Remove this button"), action: onRemove)
-            }
         }
     }
 }

@@ -1073,9 +1073,10 @@ struct DayPanel: View {
 
     // MARK: Rows
 
-    /// The ring, name and amount open the water log (a custom amount, the
-    /// preset buttons, today's glasses); the chips add the user's presets.
-    /// Each add's Undo is the tab's toast, the same on every layout.
+    /// The ring, name and amount open the water log (the bottle shelf, a
+    /// custom amount, today's glasses); the chips add the default bottle and
+    /// the next one on the shelf (2026-11-29). Each add's Undo is the tab's
+    /// toast, the same on every layout.
     private var waterRow: some View {
         let litres = Double(metrics.waterMl) / 1_000
         return row(ring: RingGlyph(progress: Double(metrics.waterMl) / Double(max(metrics.waterTarget, 1)),
@@ -1093,9 +1094,9 @@ struct DayPanel: View {
             }
         } trailing: {
             HStack(spacing: 6) {
-                ForEach(Array(metrics.waterPresets.prefix(2).enumerated()), id: \.offset) { index, ml in
-                    QuickChip(title: "+\(ml)", filled: index == 0 && fills(.water)) { actions.addWater(ml) }
-                        .accessibilityLabel(String(localized: "Add \(ml) ml", comment: "Adds water: Add 250 ml"))
+                ForEach(Array(metrics.quickBottles.enumerated()), id: \.element.id) { index, bottle in
+                    QuickChip(title: "+\(bottle.ml)", filled: index == 0 && fills(.water)) { actions.addWater(bottle.ml) }
+                        .accessibilityLabel(WaterShelfText.addSpoken(bottle))
                 }
             }
         }

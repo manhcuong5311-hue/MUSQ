@@ -245,6 +245,13 @@ struct TodayView: View {
             try? await Task.sleep(for: .seconds(1))
             showsSleepLog = true
         }
+        // `-water.demo [editor]` (2026-11-29): the quick log opens on its
+        // Water tab, the bottle shelf, a second after launch (`WaterDemo`).
+        .task {
+            guard WaterDemo.takeShelf() else { return }
+            try? await Task.sleep(for: .seconds(1))
+            if quickLogRequest == nil { quickLogRequest = QuickLogRequest(kind: .water) }
+        }
         // `-pillar.demo sleep|eat|train` (2026-11-29): that pillar's page is
         // pushed once after launch, for screenshots (RootView turns to Today).
         // `-pillar.scroll <points>` then scrolls that page, or Today itself
@@ -727,9 +734,10 @@ struct TodayView: View {
                 ProgressBar(value: Double(metrics.waterMl) / Double(max(metrics.waterTarget, 1)),
                             color: TodayPalette.water)
                 HStack(spacing: 8) {
-                    ForEach(Array(metrics.waterPresets.prefix(2).enumerated()), id: \.offset) { index, ml in
-                        PillButton(title: String(localized: "+\(ml) ml", comment: "Adds a glass of water: +250 ml"),
-                                   prominent: index == 0) { addWater(ml) }
+                    ForEach(Array(metrics.quickBottles.enumerated()), id: \.element.id) { index, bottle in
+                        PillButton(title: String(localized: "+\(bottle.ml) ml", comment: "Adds a glass of water: +250 ml"),
+                                   prominent: index == 0) { addWater(bottle.ml) }
+                            .accessibilityLabel(WaterShelfText.addSpoken(bottle))
                     }
                     if metrics.waterMl > 0 {
                         PillButton(title: String(localized: "Undo")) { actions.undoWater() }
@@ -1022,8 +1030,10 @@ struct TodayMetrics {
     var carbs: Int?
     var waterMl: Int
     var waterTarget: Int
-    /// The water buttons, in ml (`DailyStore.waterPresets`, the user's to change).
-    var waterPresets: [Int]
+    /// The member's own bottles (2026-11-29, `DailyStore.waterBottles`), and
+    /// the default one Today's dock and one-tap water rows log.
+    var waterBottles: [WaterBottle]
+    var defaultBottle: WaterBottle
     /// What an even pace across the reminder window would have reached by
     /// now; only while water reminders are on (the window is the user's
     /// own), and never with a heart or kidney condition (the amount is the
@@ -1192,8 +1202,8 @@ struct TodayMetrics {
         // From the profile directly, so a new profile shows its own target
         // on the first render.
         waterTarget = daily.waterTargetOverride ?? DailyStore.waterTarget(for: store.profile)
-        let presets = daily.waterPresets.filter { $0 > 0 }
-        waterPresets = presets.isEmpty ? DailyStore.defaultWaterPresets : presets
+        waterBottles = daily.waterBottles
+        defaultBottle = daily.defaultBottle
         waterReminderOn = daily.waterReminder.isOn
         weighInReminderOn = daily.weighInReminder.isOn
         let minutesNow = calendar.component(.hour, from: now) * 60 + calendar.component(.minute, from: now)
@@ -1377,6 +1387,15 @@ struct TodayMetrics {
     var workoutCounts: Bool { setsPlanned > 0 || (isTrainingDay && state != .recovering) }
     /// The week's goal for "2 of 4": never less than what's been done.
     var weekGoal: Int { max(weekPlanned, weekDone) }
+
+    /// The default bottle and the next one on the shelf of another size:
+    /// the one-tap water chips of the Your day row and the water card. Two
+    /// bottles can share a size, and two chips adding the same amount would
+    /// read as one twice.
+    var quickBottles: [WaterBottle] {
+        let other = waterBottles.first { $0.id != defaultBottle.id && $0.ml != defaultBottle.ml }
+        return [defaultBottle] + (other.map { [$0] } ?? [])
+    }
 
     /// Water, workout and weigh-in, 0…1 each, for the hero.
     var waterProgress: Double { min(1, Double(waterMl) / Double(max(waterTarget, 1))) }

@@ -8,6 +8,11 @@
 //  their logs, the mic opens the quick log already listening, and "Your
 //  day" opens the full day panel. Vivid colours, one per habit.
 //
+//  2026-11-29 (the bottle shelf, `WaterShelf`): the water button is the
+//  member's default bottle, its size and glyph ("+750 ml"); a tap logs it,
+//  and pressing and holding lists the other bottles and "Custom amount…",
+//  which opens the quick log's Water tab.
+//
 //  2026-11-29 (owner-approved motion, `MotionKit`): when the day's water
 //  target is reached, the water button bounces once with a success haptic,
 //  once a day (`SuccessMoments`). Reached under a sheet (the quick log's
@@ -49,31 +54,40 @@ struct TodayDock: View {
     static let mic = DS.activation
 
     var body: some View {
-        let glass = metrics.waterPresets.first ?? 250
+        let bottle = metrics.defaultBottle
+        let others = metrics.waterBottles.filter { $0.id != bottle.id }
         let reached = metrics.waterCounts && metrics.waterReached
         HStack(alignment: .top, spacing: 0) {
-            DockButton(symbol: "drop.fill", title: String(localized: "+\(glass) ml", comment: "Adds a glass of water: +250 ml"),
+            // The default bottle (2026-11-29): its size and glyph; press and
+            // hold for the other bottles and any other amount.
+            DockButton(symbol: "drop.fill", bottle: bottle.style,
+                       title: String(localized: "+\(bottle.ml) ml", comment: "Adds a glass of water: +250 ml"),
                        tint: TodayTone.water,
                        progress: metrics.waterCounts ? metrics.waterProgress : nil,
                        // Faded back only once the target's bounce has
                        // played, so the bounce isn't on a dimmed button.
                        done: reached && !waterWaiting && !waterSettling,
-                       bounce: waterBounce) {
-                glasses += 1
-                // The glass that reaches the target: its bounce is due from
-                // the same tap, so the button never starts fading first.
-                if metrics.waterCounts, !metrics.waterReached, metrics.waterMl + glass >= metrics.waterTarget,
-                   !SuccessMoments.hasPlayed(.water) {
-                    waterWaiting = true
-                }
-                actions.addWater(glass)
-            } onHold: {
-                actions.quickLog(.water)
+                       bounce: waterBounce,
+                       menu: others.map { other in
+                           DockMenuItem(title: WaterShelfText.menuItem(other),
+                                        image: WaterBottleMenuImage.image(other.style)) { addWater(other.ml) }
+                       } + [DockMenuItem(title: TodayWaterText.custom, image: Image(systemName: "slider.horizontal.3")) {
+                           actions.quickLog(.water)
+                       }]) {
+                addWater(bottle.ml)
             }
-            .accessibilityLabel(String(localized: "Add \(glass) ml", comment: "Adds water: Add 250 ml"))
+            .accessibilityLabel(WaterShelfText.addSpoken(bottle))
             .accessibilityValue("\(DailyStore.litres(metrics.waterMl)) / \(DailyStore.litres(metrics.waterTarget))")
-            .accessibilityHint(String(localized: "Press and hold for another amount", comment: "Dock water button hint"))
-            .accessibilityAction(named: TodayWaterText.custom) { actions.quickLog(.water) }
+            .accessibilityHint(others.isEmpty
+                               ? String(localized: "Press and hold for another amount", comment: "Dock water button hint")
+                               : String(localized: "Press and hold for your other bottles",
+                                        comment: "Dock water button hint: pressing and holding lists the member's other water bottles"))
+            .accessibilityActions {
+                ForEach(others) { other in
+                    Button(WaterShelfText.addSpoken(other)) { addWater(other.ml) }
+                }
+                Button(TodayWaterText.custom) { actions.quickLog(.water) }
+            }
 
             DockButton(symbol: "figure.walk", title: String(localized: "Walk", comment: "Dock: log a walk"),
                        tint: JourneyPalette.walk,
@@ -168,6 +182,18 @@ struct TodayDock: View {
         #endif
     }
 
+    /// Logs a bottle from the button or its menu, with the glass's tick.
+    private func addWater(_ ml: Int) {
+        glasses += 1
+        // The glass that reaches the target: its bounce is due from the
+        // same tap, so the button never starts fading first.
+        if metrics.waterCounts, !metrics.waterReached, metrics.waterMl + ml >= metrics.waterTarget,
+           !SuccessMoments.hasPlayed(.water) {
+            waterWaiting = true
+        }
+        actions.addWater(ml)
+    }
+
     /// The bounce may play now: the app active and Today on screen with
     /// nothing over it.
     private var mayCelebrate: Bool {
@@ -200,10 +226,21 @@ struct TodayDock: View {
     }
 }
 
+/// One entry of a dock button's press-and-hold menu (the water button's
+/// other bottles, 2026-11-29).
+private struct DockMenuItem: Identifiable {
+    let id = UUID()
+    var title: String
+    var image: Image
+    var action: () -> Void
+}
+
 /// One round dock button: a tinted disc with its glyph (a progress ring
 /// around it where there's a goal), a short name under it.
 private struct DockButton: View {
     var symbol: String
+    /// Drawn in place of the symbol: the default water bottle's glyph.
+    var bottle: WaterBottle.Style? = nil
     var title: String
     var tint: Color
     var progress: Double? = nil
@@ -214,11 +251,12 @@ private struct DockButton: View {
     var done = false
     /// Bumped to bounce the disc once (water reached, 2026-11-29).
     var bounce = 0
+    /// What pressing and holding offers (the water button's other bottles
+    /// and any other amount); none, no menu.
+    var menu: [DockMenuItem] = []
     var action: () -> Void
-    var onHold: (() -> Void)? = nil
 
     @ScaledMetric(relativeTo: .body) private var disc: CGFloat = 52
-    @State private var pressed = false
 
     var body: some View {
         let face = VStack(spacing: 5) {
@@ -229,8 +267,15 @@ private struct DockButton: View {
                     Ring(progress: progress, color: tint, lineWidth: 3)
                         .padding(1.5)
                 }
-                StyledSymbol(name: symbol, size: disc * 0.38)
-                    .foregroundStyle(filled ? Color.white : tint)
+                if let bottle {
+                    // The size the drawn icons take (`StyledSymbol`).
+                    WaterBottleGlyph(style: bottle)
+                        .frame(width: disc * 0.38 * 1.25, height: disc * 0.38 * 1.25)
+                        .foregroundStyle(filled ? Color.white : tint)
+                } else {
+                    StyledSymbol(name: symbol, size: disc * 0.38)
+                        .foregroundStyle(filled ? Color.white : tint)
+                }
             }
             .frame(width: min(disc, 64), height: min(disc, 64))
             .overlay(alignment: .topTrailing) {
@@ -256,7 +301,6 @@ private struct DockButton: View {
                 }
             }
             .opacity(done ? 0.45 : 1)
-            .scaleEffect(pressed ? 0.92 : 1)
             .successPop(trigger: bounce, peak: 1.16, settle: .bouncy)
             Text(title)
                 .font(.ui(11, .semibold))
@@ -269,18 +313,28 @@ private struct DockButton: View {
         .contentShape(Rectangle())
 
         Group {
-            if let onHold {
-                face
-                    .onTapGesture { action() }
-                    .onLongPressGesture(minimumDuration: 0.45, pressing: { isDown in
-                        withAnimation(.easeOut(duration: 0.12)) { pressed = isDown }
-                    }, perform: onHold)
-                    .accessibilityElement(children: .ignore)
-                    .accessibilityAddTraits(.isButton)
-                    .accessibilityAction { action() }
-            } else {
+            if menu.isEmpty {
                 Button(action: action) { face }
                     .buttonStyle(DockPressStyle())
+                    .accessibilityElement(children: .ignore)
+            } else {
+                // A tap logs; pressing and holding lifts the button with
+                // its menu over it. VoiceOver gets the same as actions on
+                // the button (where it's used).
+                Button(action: action) { face }
+                    .buttonStyle(DockPressStyle())
+                    .contentShape(.contextMenuPreview, RoundedRectangle(cornerRadius: 18, style: .continuous))
+                    .contextMenu {
+                        ForEach(menu) { item in
+                            Button(action: item.action) {
+                                Label {
+                                    Text(item.title)
+                                } icon: {
+                                    item.image
+                                }
+                            }
+                        }
+                    }
                     .accessibilityElement(children: .ignore)
             }
         }

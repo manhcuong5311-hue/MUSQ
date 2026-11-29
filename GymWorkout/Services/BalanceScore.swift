@@ -886,7 +886,7 @@ enum BalanceScore {
                     let left = input.daily.waterTarget - input.daily.waterDrunk(on: input.now)
                     guard input.waterCounts, left > 0 else { continue }
                     return BalanceAction(pillar: .eat, text: String(localized: "\(DailyStore.litres(left)) of water to go today."),
-                                         kind: .addWater(input.daily.waterPresets.first ?? 250))
+                                         kind: .addWater(input.daily.defaultBottle.ml))
                 }
             }
             return BalanceAction(pillar: .eat, text: String(localized: "Check in this evening."), kind: .checkIn)

@@ -24,6 +24,9 @@
 //  - Check-ins, sleep estimates and paused weeks belong to calendar days,
 //    so they are kept by day key ("2026-11-22"), not by instant: a
 //    time-zone change doesn't move them a day.
+//  - Bottles (2026-11-29, the bottle shelf): the member's own, up to six,
+//    one of them the default Today's dock logs (`WaterBottle`). A file from
+//    before them turns its water buttons into bottles once, on load.
 //
 
 import Foundation
@@ -48,10 +51,11 @@ final class DailyStore {
     /// Weeks left out of Balance (sick, travel, deload), by the day key of
     /// the week's first day.
     private(set) var pausedWeeks: Set<String> = []
-    /// The water buttons, in ml (two by default; the user can change them).
-    var waterPresets: [Int] = DailyStore.defaultWaterPresets {
-        didSet { if waterPresets != oldValue && !isLoading { save() } }
-    }
+    /// The member's own bottles (2026-11-29, the bottle shelf), in their
+    /// order: at most six, exactly one of them the default, never none
+    /// (`WaterBottle.normalized`). They replace the water buttons, which
+    /// became bottles once (`WaterBottle.migrated`).
+    private(set) var waterBottles: [WaterBottle] = WaterBottle.migrated(from: DailyStore.defaultWaterPresets)
     var checkInReminder = CheckInReminder() {
         didSet { if checkInReminder != oldValue && !isLoading { save(); refreshRemindersSoon() } }
     }
@@ -59,7 +63,9 @@ final class DailyStore {
         didSet { if bedtimeReminder != oldValue && !isLoading { save(); refreshRemindersSoon() } }
     }
 
-    static let defaultWaterPresets = [250, 500]
+    /// The water buttons a new member had before the bottle shelf, and the
+    /// two bottles one starts with now: a glass and a bottle.
+    static let defaultWaterPresets = WaterBottle.starterSizes
     /// What a custom water amount can be, in ml.
     static let waterAmountRange = 50...1_500
     /// The user's own target in millilitres; nil follows the profile.
@@ -150,6 +156,71 @@ final class DailyStore {
         let loggedDays = Set(window.map { calendar.startOfDay(for: $0.date) }).count
         guard loggedDays > 0 else { return 0 }
         return window.reduce(0) { $0 + $1.ml } / loggedDays
+    }
+
+    // MARK: - Bottles
+
+    /// The bottle Today's dock and its one-tap rows log.
+    var defaultBottle: WaterBottle {
+        waterBottles.first(where: \.isDefault) ?? waterBottles.first ?? WaterBottle.migrated(from: [])[0]
+    }
+
+    /// Room for another bottle (six at most).
+    var canAddBottle: Bool { waterBottles.count < WaterBottle.maxCount }
+
+    /// The bottles' sizes, the default first, each once: for code that needs
+    /// only the millilitres (the water buttons of builds before the shelf).
+    var waterPresets: [Int] {
+        var seen = Set<Int>()
+        return ([defaultBottle] + waterBottles.filter { !$0.isDefault }).map(\.ml).filter { seen.insert($0).inserted }
+    }
+
+    func bottle(id: UUID) -> WaterBottle? {
+        waterBottles.first { $0.id == id }
+    }
+
+    /// Puts a new bottle at the end of the shelf; one marked default takes
+    /// over from the old default. False, and nothing added, at six.
+    @discardableResult
+    func addBottle(_ bottle: WaterBottle) -> Bool {
+        guard canAddBottle else { return false }
+        var bottle = bottle
+        if waterBottles.contains(where: { $0.id == bottle.id }) { bottle.id = UUID() }
+        if bottle.isDefault {
+            for index in waterBottles.indices { waterBottles[index].isDefault = false }
+        }
+        waterBottles.append(bottle)
+        bottlesChanged()
+        return true
+    }
+
+    /// The editor's changes to a bottle on the shelf: its name, size, style
+    /// and colour. Which bottle is the default stays (`makeDefaultBottle`).
+    func updateBottle(_ bottle: WaterBottle) {
+        guard let index = waterBottles.firstIndex(where: { $0.id == bottle.id }) else { return }
+        var bottle = bottle
+        bottle.isDefault = waterBottles[index].isDefault
+        waterBottles[index] = bottle
+        bottlesChanged()
+    }
+
+    /// Takes a bottle off the shelf; the last one stays. Without the
+    /// default, the first bottle left becomes it.
+    func deleteBottle(id: UUID) {
+        guard waterBottles.count > 1, let index = waterBottles.firstIndex(where: { $0.id == id }) else { return }
+        waterBottles.remove(at: index)
+        bottlesChanged()
+    }
+
+    func makeDefaultBottle(id: UUID) {
+        guard waterBottles.contains(where: { $0.id == id }) else { return }
+        for index in waterBottles.indices { waterBottles[index].isDefault = waterBottles[index].id == id }
+        bottlesChanged()
+    }
+
+    private func bottlesChanged() {
+        waterBottles = WaterBottle.normalized(waterBottles)
+        save()
     }
 
     // MARK: - Weight
@@ -603,11 +674,17 @@ final class DailyStore {
         /// Day keys; the first builds of 2026-11-22 saved instants, which
         /// decode as ISO 8601 strings and are turned into keys on load.
         var pausedWeeks: [String]?
+        /// The water buttons before the bottle shelf; since 2026-11-29 the
+        /// bottles' sizes, still written so an older build keeps its
+        /// buttons, and read only by a file without bottles.
         var waterPresets: [Int]?
         var checkInReminder: CheckInReminder?
         var bedtimeReminder: BedtimeReminder?
         /// Nights logged by hand (2026-11-27); absent in older files.
         var sleepLogs: [SleepLog]?
+        /// The bottle shelf (2026-11-29), read bottle by bottle
+        /// (`WaterBottleList`); absent in older files.
+        var waterBottles: WaterBottleList?
     }
 
     static var defaultFileURL: URL {
@@ -643,7 +720,16 @@ final class DailyStore {
         }.sorted { $0.day < $1.day }
         stepEntries = (snapshot.stepEntries ?? []).sorted { $0.date < $1.date }
         pausedWeeks = Set((snapshot.pausedWeeks ?? []).map { DayKey.normalized($0, calendar: calendar) })
-        if let presets = snapshot.waterPresets, !presets.isEmpty { waterPresets = presets }
+        // The bottles; a file from before the shelf (or one whose bottles
+        // all failed to read) turns its water buttons into bottles, saved
+        // at once below so it happens once.
+        var migratesBottles = false
+        if let saved = snapshot.waterBottles?.bottles, !saved.isEmpty {
+            waterBottles = WaterBottle.normalized(saved)
+        } else {
+            waterBottles = WaterBottle.migrated(from: snapshot.waterPresets ?? Self.defaultWaterPresets)
+            migratesBottles = true
+        }
         checkInReminder = snapshot.checkInReminder ?? CheckInReminder()
         bedtimeReminder = snapshot.bedtimeReminder ?? BedtimeReminder()
         sleepLogs = (snapshot.sleepLogs ?? []).map { item in
@@ -652,6 +738,7 @@ final class DailyStore {
             return item
         }.sorted { $0.day < $1.day }
         isLoading = false
+        if migratesBottles { save() }
     }
 
     private func save() {
@@ -660,7 +747,7 @@ final class DailyStore {
                                 checkIns: checkIns, sleepEstimates: sleepEstimates, stepEntries: stepEntries,
                                 pausedWeeks: pausedWeeks.sorted(), waterPresets: waterPresets,
                                 checkInReminder: checkInReminder, bedtimeReminder: bedtimeReminder,
-                                sleepLogs: sleepLogs)
+                                sleepLogs: sleepLogs, waterBottles: WaterBottleList(waterBottles))
         do {
             try FileManager.default.createDirectory(at: fileURL.deletingLastPathComponent(),
                                                     withIntermediateDirectories: true)

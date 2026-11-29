@@ -397,13 +397,16 @@ struct WeightLogSheet: View {
     }
 }
 
-/// The water target and the reminders' window.
+/// The water target, the member's bottles (2026-11-29) and the reminders'
+/// window.
 struct WaterSettingsSheet: View {
     var recommended: Int
 
     @Environment(DailyStore.self) private var daily
     @Environment(\.dismiss) private var dismiss
     @State private var showsDenied = false
+    /// A bottle open in its editor (`WaterBottlesSection`).
+    @State private var bottleEdit: WaterBottleEdit?
 
     var body: some View {
         @Bindable var daily = daily
@@ -424,6 +427,7 @@ struct WaterSettingsSheet: View {
                 } footer: {
                     Text("EFSA's adequate intake is about 2.0 L of water a day for women and 2.5 L for men, food included, and more in pregnancy and while breastfeeding. Training and heat add to it, so MUSQ sets that much as your drinks target. With a heart or kidney condition, ask your doctor: some need to limit fluids.")
                 }
+                WaterBottlesSection(edit: $bottleEdit)
                 Section {
                     Toggle(String(localized: "Reminders"), isOn: Binding(get: { daily.waterReminder.isOn },
                                                                          set: { setReminder($0) }))
@@ -457,6 +461,10 @@ struct WaterSettingsSheet: View {
                 Button("OK", role: .cancel) {}
             } message: {
                 Text("Turn on notifications for MUSQ in iOS Settings to get reminders.")
+            }
+            .sheet(item: $bottleEdit) { edit in
+                WaterBottleEditor(edit: edit)
+                    .environment(daily)
             }
         }
     }

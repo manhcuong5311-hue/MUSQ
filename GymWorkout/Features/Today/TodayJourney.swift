@@ -497,9 +497,10 @@ struct JourneyDayPanel: View {
                                    comment: "Journey panel: what's done, for VoiceOver"))
     }
 
-    /// A big row that does the action at once (water) or opens where it's done.
+    /// A big row that does the action at once (water: the default bottle) or
+    /// opens where it's done.
     private func actionRow(_ item: JourneyItem) -> some View {
-        let glass = metrics.waterPresets.first ?? 250
+        let glass = metrics.defaultBottle.ml
         return Button {
             switch item {
             case .water: actions.addWater(glass)

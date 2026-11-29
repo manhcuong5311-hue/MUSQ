@@ -304,9 +304,9 @@ struct TodayMealsBlock: View {
 
 /// The words the water pieces share.
 enum TodayWaterText {
-    /// VoiceOver hint where a tap opens the water log.
+    /// VoiceOver hint where a tap opens the water log (the bottle shelf).
     static var opensLog: String {
-        String(localized: "Opens your water log: a custom amount and today's glasses",
+        String(localized: "Opens your water log: your bottles, another amount and today's glasses",
                comment: "VoiceOver hint on Today's water")
     }
 
@@ -1447,8 +1447,8 @@ enum TodayHealthText {
 
 // MARK: - Reminders
 
-/// The water target and both reminders in one place, for layouts that fold
-/// them into a single row.
+/// The water target, the member's bottles (2026-11-29) and both reminders
+/// in one place, for layouts that fold them into a single row.
 struct RemindersSheet: View {
     /// The profile's recommended water target, in millilitres.
     var recommended: Int
@@ -1456,6 +1456,8 @@ struct RemindersSheet: View {
     @Environment(DailyStore.self) private var daily
     @Environment(\.dismiss) private var dismiss
     @State private var showsDenied = false
+    /// A bottle open in its editor (`WaterBottlesSection`).
+    @State private var bottleEdit: WaterBottleEdit?
 
     var body: some View {
         @Bindable var daily = daily
@@ -1478,6 +1480,7 @@ struct RemindersSheet: View {
                 } footer: {
                     Text("EFSA's adequate intake is about 2.0 L of water a day for women and 2.5 L for men, food included, and more in pregnancy and while breastfeeding. Training and heat add to it, so MUSQ sets that much as your drinks target. With a heart or kidney condition, ask your doctor: some need to limit fluids.")
                 }
+                WaterBottlesSection(edit: $bottleEdit)
                 Section {
                     Toggle(String(localized: "Water reminders"),
                            isOn: Binding(get: { daily.waterReminder.isOn }, set: { set(water: $0) }))
@@ -1522,6 +1525,10 @@ struct RemindersSheet: View {
                 Button("OK", role: .cancel) {}
             } message: {
                 Text("Turn on notifications for MUSQ in iOS Settings to get reminders.")
+            }
+            .sheet(item: $bottleEdit) { edit in
+                WaterBottleEditor(edit: edit)
+                    .environment(daily)
             }
         }
     }

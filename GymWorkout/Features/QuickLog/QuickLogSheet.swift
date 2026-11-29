@@ -3,16 +3,20 @@
 //  GymWorkout
 //
 //  Logging water, a walk or a meal by voice or by typing (2026-11-22). One
-//  sheet, three tabs. At the top, a mic (iOS 26: heard on the device by
+//  sheet, three tabs. At the top (on Water, under the bottle shelf, which
+//  leads that tab), a mic (iOS 26: heard on the device by
 //  `VoiceInput`, nothing recorded or sent) and a text field that reads the
 //  same phrases, so on older iOS the keyboard's own mic does the listening.
 //  What was heard only fills in the form below: nothing is logged until the
 //  user taps Add.
 //
-//  - Water: any amount on a slider (50 ml to 1.5 L, in 50s), the water
-//    buttons (a tap logs one; the amount on the slider can be saved as a
-//    button, up to four; press and hold one to remove it), and today's
-//    glasses, swipe to delete.
+//  - Water: the bottle shelf (2026-11-29, the owner's layout "A · Kệ bình",
+//    `WaterShelf`): today's water filling a big bottle, and the member's own
+//    bottles, a tap logging one (press and hold for part of it, to edit it,
+//    make it the default or delete it; up to six), first on the tab. Under
+//    it the say/type card, then any other amount
+//    on a slider (50 ml to 1.5 L, in 50s; what's said or typed fills it in),
+//    which can be saved as a bottle, and today's glasses, swipe to delete.
 //  - Walk: for walks without the phone or a Watch, in minutes (100 steps a
 //    minute) or steps. Kept in MUSQ's own log, never written to Apple
 //    Health. Its energy is an estimate (`WalkSuggestion`), shown only and
@@ -89,7 +93,6 @@ private struct QuickLogContent: View {
     @Environment(DailyStore.self) private var daily
     @Environment(WorkoutStore.self) private var store
     @Environment(AppleHealth.self) private var health
-    @Environment(\.dsLayout) private var layout
     @Environment(\.dismiss) private var dismiss
     @Environment(\.openURL) private var openURL
     @Environment(\.accessibilityVoiceOverEnabled) private var voiceOver
@@ -113,6 +116,9 @@ private struct QuickLogContent: View {
 
     // Water
     @State private var waterMl = 250
+    /// A bottle open in the editor (2026-11-29): one on the shelf, or a new
+    /// one (the shelf's "Add bottle", "Save … as a bottle").
+    @State private var bottleEdit: WaterBottleEdit?
     // Walk
     @State private var walkMode: WalkMode = .minutes
     @State private var walkMinutes: Int? = 30
@@ -170,7 +176,6 @@ private struct QuickLogContent: View {
     /// Bumped on every add, for the haptic.
     @State private var addCount = 0
 
-    private static let maxPresets = 4
     /// A press on the mic this long is a hold: letting go stops it.
     private static let holdSeconds: TimeInterval = 0.5
 
@@ -178,6 +183,11 @@ private struct QuickLogContent: View {
         NavigationStack {
             List {
                 kindPicker
+                // The bottle shelf leads its tab: a tap on a bottle is the
+                // tab's one-tap log, so its tiles sit on the first screen of
+                // a small phone and above the Undo toast. The words under it
+                // fill in any other amount.
+                if kind == .water { waterShelfSection }
                 voiceSection
                 // Why a swipe down stays: the meal on the Food tab.
                 if kind != .food, hasUnloggedFood { unloggedMealRow }
@@ -243,6 +253,10 @@ private struct QuickLogContent: View {
                 picked(food, for: search.draftID)
             }
         }
+        .sheet(item: $bottleEdit) { edit in
+            WaterBottleEditor(edit: edit)
+                .environment(daily)
+        }
         // A swipe down doesn't drop a meal that isn't logged, or foods
         // found and not added: Done asks.
         .interactiveDismissDisabled(hasUnloggedFood)
@@ -297,6 +311,13 @@ private struct QuickLogContent: View {
         }
         #if DEBUG
         .onAppear(perform: applyLaunchPreview)
+        // `-water.demo editor` (2026-11-29): the bottle editor opens on the
+        // default bottle once the shelf is up (`WaterDemo`).
+        .task {
+            guard kind == .water, WaterDemo.takeEditor() else { return }
+            do { try await Task.sleep(for: .milliseconds(900)) } catch { return }
+            bottleEdit = WaterBottleEdit(bottle: daily.defaultBottle, isNew: false)
+        }
         #endif
         .sensoryFeedback(.success, trigger: addCount)
         .sensoryFeedback(.selection, trigger: foodsAdded)
@@ -841,36 +862,55 @@ private struct QuickLogContent: View {
 
     // MARK: Water
 
+    /// The bottle shelf (2026-11-29, `WaterShelf`), the Water tab's first
+    /// section, above the say/type card: today's water in the big bottle
+    /// and the member's bottles, a tap logging one.
+    private var waterShelfSection: some View {
+        Section {
+            WaterShelf(drunk: daily.waterDrunk(on: Date()), target: daily.waterTarget, showsTarget: showsWaterTarget,
+                       onLog: { bottle, ml in
+                           addWater(ml, text: ml == bottle.ml ? WaterShelfText.added(bottle) : nil)
+                       },
+                       onEdit: { bottle in
+                           open {
+                               bottleEdit = bottle.map { WaterBottleEdit(bottle: $0, isNew: false) }
+                                   ?? WaterBottleEdit.new(among: daily.waterBottles)
+                           }
+                       })
+                .padding(.vertical, 12)
+                .listRowBackground(DS.surface)
+        } footer: {
+            Text("Tap a bottle to log it. Press and hold one to log part of it, change it or make it the default.",
+                 comment: "Quick log water footer, under the member's bottles")
+                .font(.ui(12.5))
+                .foregroundStyle(DS.silver.opacity(0.55))
+        }
+    }
+
+    /// Under the shelf and the say/type card: any other amount (the slider,
+    /// filled in by what's said or typed), which can be saved as a bottle,
+    /// and today's glasses.
     @ViewBuilder
     private var waterSections: some View {
         Section {
             VStack(alignment: .leading, spacing: 14) {
                 HStack(alignment: .firstTextBaseline, spacing: 10) {
                     Image(systemName: "drop.fill")
-                        .font(.system(size: 18, weight: .semibold))
+                        .font(.system(size: 16, weight: .semibold))
                         .foregroundStyle(TodayTone.water)
                         .accessibilityHidden(true)
                     let parts = Self.waterParts(waterMl)
-                    BigValue(value: parts.value, unit: parts.unit, size: 34)
+                    BigValue(value: parts.value, unit: parts.unit, size: 26)
                 }
                 waterSlider
-                presetGrid
-                savePresetRow
                 WideButton(title: QuickLogText.addWater(waterMl), prominent: true, fontSize: 16, verticalPadding: 14,
                            cornerRadius: 14) { addWater(waterMl) }
+                saveBottleRow
             }
             .padding(.vertical, 8)
             .listRowBackground(DS.surface)
-        } footer: {
-            // Past two buttons, which of them Today shows (the first two).
-            Text(daily.waterPresets.count > 2
-                 ? String(localized: "A tap on a button logs it at once. Press and hold one to remove it. The first two are also on Today.",
-                          comment: "Quick log water footer with three or four buttons: Today shows only the first two")
-                 : daily.waterPresets.count > 1
-                 ? String(localized: "A tap on a button logs it at once. Press and hold one to remove it.")
-                 : String(localized: "A tap on a button logs it at once."))
-                .font(.ui(12.5))
-                .foregroundStyle(DS.silver.opacity(0.55))
+        } header: {
+            sectionHeader(String(localized: "OTHER AMOUNT", comment: "Quick log water: any amount on a slider, under the member's bottles"))
         }
         todayWaterSection
     }
@@ -895,45 +935,24 @@ private struct QuickLogContent: View {
         .accessibilityValue(DailyStore.litres(waterMl))
     }
 
-    /// One row of buttons; four go two by two on the phone.
-    private var presetGrid: some View {
-        let presets = daily.waterPresets
-        let rows = presets.count == 4 && !layout.isRegular ? [Array(presets[0..<2]), Array(presets[2..<4])] : [presets]
-        return VStack(spacing: 8) {
-            ForEach(rows.indices, id: \.self) { index in
-                HStack(spacing: 8) {
-                    ForEach(rows[index], id: \.self) { ml in
-                        QuickLogPresetChip(ml: ml, canRemove: presets.count > 1,
-                                           onTap: { addWater(ml) }, onRemove: { removePreset(ml) })
-                    }
-                }
-            }
-        }
-    }
-
+    /// The slider's amount as a new bottle, in the editor, while no bottle
+    /// holds it and there's room for one (`WaterShelf` says when there isn't).
     @ViewBuilder
-    private var savePresetRow: some View {
-        let presets = daily.waterPresets
-        if !presets.contains(waterMl) && DailyStore.waterAmountRange.contains(waterMl) {
-            if presets.count < Self.maxPresets {
-                Button {
-                    savePreset(waterMl)
-                } label: {
-                    Label(String(localized: "Save \(DailyStore.litres(waterMl)) as a button",
-                                 comment: "Adds the slider's water amount to the water buttons"),
-                          systemImage: "plus.circle")
-                        .font(.ui(13.5, .semibold))
-                        .foregroundStyle(DS.silver.opacity(0.8))
-                        .frame(minHeight: 44)
-                        .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-            } else {
-                Text("Up to \(Self.maxPresets) buttons. Press and hold one to remove it, then save this one.")
-                    .font(.ui(12.5))
-                    .foregroundStyle(DS.silver.opacity(0.55))
-                    .fixedSize(horizontal: false, vertical: true)
+    private var saveBottleRow: some View {
+        if WaterBottle.editorSizes.contains(waterMl), daily.canAddBottle,
+           !daily.waterBottles.contains(where: { $0.ml == waterMl }) {
+            Button {
+                open { bottleEdit = WaterBottleEdit.new(ml: waterMl, among: daily.waterBottles) }
+            } label: {
+                Label(String(localized: "Save \(DailyStore.litres(waterMl)) as a bottle",
+                             comment: "Quick log water: opens the bottle editor with the slider's amount as a new bottle"),
+                      systemImage: "plus.circle")
+                    .font(.ui(13.5, .semibold))
+                    .foregroundStyle(DS.silver.opacity(0.8))
+                    .frame(minHeight: 44)
+                    .contentShape(Rectangle())
             }
+            .buttonStyle(.plain)
         }
     }
 
@@ -979,34 +998,22 @@ private struct QuickLogContent: View {
                 String(localized: "L", comment: "Unit: litres, beside a water amount (1.25 L)"))
     }
 
-    private func addWater(_ ml: Int, clearsPhrase: Bool = true) {
+    /// Logs water and offers its Undo; `text` in place of the toast's own
+    /// words (a whole bottle: "Added Gym bottle · 750 ml").
+    private func addWater(_ ml: Int, clearsPhrase: Bool = true, text: String? = nil) {
         guard ml > 0 else { return }
         let now = Date()
         let before = Set(daily.entries(on: now).map(\.id))
         withAnimation { daily.addWater(ml, at: now) }
         guard let added = daily.entries(on: now).first(where: { !before.contains($0.id) }) else { return }
         showAdded(LastAdd(target: .water(added.id),
-                          text: String(localized: "Added \(DailyStore.litres(ml)) of water", comment: "Quick log toast")),
+                          text: text ?? String(localized: "Added \(DailyStore.litres(ml)) of water", comment: "Quick log toast")),
                   clearsPhrase: clearsPhrase)
     }
 
     private func deleteWater(_ id: UUID) {
         withAnimation { daily.deleteWater(id: id) }
         if lastAdd?.target == .water(id) { lastAdd = nil }
-    }
-
-    /// A new button goes last, in the user's order: Today shows the first
-    /// two, so they never change under the user's thumb.
-    private func savePreset(_ ml: Int) {
-        guard !daily.waterPresets.contains(ml), daily.waterPresets.count < Self.maxPresets else { return }
-        withAnimation(.easeOut(duration: 0.2)) { daily.waterPresets.append(ml) }
-        AccessibilityNotification.Announcement(String(localized: "Saved \(DailyStore.litres(ml)) as a button")).post()
-    }
-
-    private func removePreset(_ ml: Int) {
-        // At least one button stays.
-        guard daily.waterPresets.count > 1 else { return }
-        withAnimation(.easeOut(duration: 0.2)) { daily.waterPresets.removeAll { $0 == ml } }
     }
 
     // MARK: Walk
