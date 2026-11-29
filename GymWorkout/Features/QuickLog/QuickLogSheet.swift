@@ -55,6 +55,12 @@
 //  logged. The tab bar's popup sends "Save a meal" here with the editor
 //  open (`savesMealOnOpen`).
 //
+//  2026-11-29, the tabs (the owner's mockup "B · Ô nổi",
+//  `QuickLogTabTiles`): Water, Walk and Food are three raised tiles with
+//  deep icons, pinned right under the title (the segmented switch they
+//  replace sat below the List's top margin, far from it); the tile picked
+//  lifts and its icon acts once.
+//
 
 import SwiftUI
 import UIKit
@@ -197,13 +203,17 @@ private struct QuickLogContent: View {
     /// Bumped on every add, for the haptic.
     @State private var addCount = 0
 
+    /// How far in from the List's edges its cards sit, measured on the
+    /// say/type card (on every tab), so the tab tiles pinned over the List
+    /// line up with them.
+    @State private var cardInset: CGFloat = 16
+
     /// A press on the mic this long is a hold: letting go stops it.
     private static let holdSeconds: TimeInterval = 0.5
 
     var body: some View {
         NavigationStack {
             List {
-                kindPicker
                 // The bottle shelf leads its tab: a tap on a bottle is the
                 // tab's one-tap log, so its tiles sit on the first screen of
                 // a small phone and above the Undo toast. The words under it
@@ -220,14 +230,31 @@ private struct QuickLogContent: View {
             }
             .listStyle(.insetGrouped)
             .listSectionSpacing(16)
+            // The first card close under the tabs pinned over the List.
+            .contentMargins(.top, QuickLogTabTiles.listTopMargin, for: .scrollContent)
             .scrollContentBackground(.hidden)
             .scrollDismissesKeyboard(.interactively)
+            .coordinateSpace(.named(QuickLogTabTiles.listSpace))
+            // A List of its own for each tab, so every tab opens at its top:
+            // with the tabs pinned they're picked from anywhere down the
+            // List, which would otherwise keep its place, opening the next
+            // tab halfway down or under the tiles. The tabs swap with a short
+            // crossfade (`pick`); the tiles, outside it, keep their state.
+            .id(kind)
+            // The tabs, pinned right under the title, the rows scrolling
+            // under them; inside the iPad column, so they line up with the
+            // cards.
+            .safeAreaInset(edge: .top, spacing: 0) {
+                QuickLogTabTiles(selection: kind, sideInset: cardInset, playsOnOpen: !savesMealOnOpen) { pick($0) }
+            }
             .dsReadable(DS.Layout.columnWidth)
             .background(DS.ink.ignoresSafeArea())
             .safeAreaInset(edge: .bottom, spacing: 0) { toast }
             .navigationTitle(kind == .food && slot != nil ? slot!.title
                              : String(localized: "Quick log", comment: "Sheet title: log water, a walk or a meal"))
             .navigationBarTitleDisplayMode(.inline)
+            // Clear over the tiles' ground, which reaches up under it.
+            .quickLogClearBar()
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
                     Button(String(localized: "Done")) { close() }
@@ -357,23 +384,8 @@ private struct QuickLogContent: View {
 
     // MARK: Tabs
 
-    private var kindPicker: some View {
-        let options: [(value: QuickLogKind, title: String)] = [
-            (.water, String(localized: "WATER", comment: "Quick log tab: one of three segments side by side, keep it short")),
-            (.steps, String(localized: "WALK", comment: "Quick log tab: one of three segments side by side, keep it short")),
-            (.food, String(localized: "FOOD", comment: "Quick log tab: one of three segments side by side, keep it short")),
-        ]
-        return Section {
-            MonoSegmentedControl(options: options,
-                                 selection: Binding(get: { kind }, set: { pick($0) }),
-                                 fontSize: 11, itemPaddingV: 9, fillsWidth: true)
-                .frame(maxWidth: .infinity)
-                .listRowBackground(Color.clear)
-                .listRowInsets(EdgeInsets())
-                .listRowSeparator(.hidden)
-        }
-    }
-
+    /// The one way to switch tabs (the tiles, `QuickLogTabTiles`, and the
+    /// "meal on the Food tab" row).
     private func pick(_ new: QuickLogKind) {
         guard new != kind else { return }
         focus = nil
@@ -435,7 +447,8 @@ private struct QuickLogContent: View {
                 voiceStatus
             }
             .padding(.vertical, 6)
-            .listRowBackground(DS.surface)
+            // On every tab: where the cards sit, for the tab tiles.
+            .listRowBackground(DS.surface.quickLogCardInset { cardInset = $0 })
         }
     }
 
