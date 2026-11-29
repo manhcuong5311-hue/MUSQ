@@ -8,16 +8,25 @@
 //  the training volume target and the Eat colour. Saved with the settings;
 //  observed, so every screen follows a change at once.
 //
+//  2026-11-28 (owner-approved, "A · 3 vòng ngang"): a fourth look, Rings —
+//  Today's Overview card, Train, Eat and Sleep as three rings that each
+//  open their pillar's page. It is the default for anyone who never picked
+//  a look; a stored pick stays as it was.
+//
 
 import SwiftUI
 
 enum BalanceStyle: String, CaseIterable, Identifiable {
+    /// Today's Overview card (`TodayPillarRings`): a ring a pillar, each
+    /// opening its page. First, so Settings shows it first; the default.
+    case rings
     case bars, triangle, ring
 
     var id: String { rawValue }
 
     var title: String {
         switch self {
+        case .rings: return String(localized: "Rings", comment: "Balance card style: three rings side by side, one a pillar (not the one-ring style)")
         case .bars: return String(localized: "Bars", comment: "Balance card style")
         case .triangle: return String(localized: "Triangle", comment: "Balance card style")
         case .ring: return String(localized: "Ring", comment: "Balance card style")
@@ -26,6 +35,8 @@ enum BalanceStyle: String, CaseIterable, Identifiable {
 
     var detail: String {
         switch self {
+        case .rings: return String(localized: "Three rings, Train, Eat and Sleep: tap one for its page.",
+                                   comment: "Balance settings: what the Rings card style shows")
         case .bars: return String(localized: "Three bars with what's behind each — the easiest to read.")
         case .triangle: return String(localized: "One corner per pillar: a weak one pulls its corner in.")
         case .ring: return String(localized: "One ring in three parts, your Balance in the middle.")
@@ -105,7 +116,11 @@ final class BalanceSettings {
 
     private init() {
         let d = UserDefaults.standard
-        style = d.string(forKey: Keys.style).flatMap(BalanceStyle.init(rawValue:)) ?? .bars
+        // Rings for anyone who never picked a look (2026-11-28); a stored
+        // pick, bars included, is kept. Read through the standard defaults,
+        // so a launch argument `-balance.style rings` (or bars, triangle,
+        // ring) shows that look for screenshots without touching the pick.
+        style = d.string(forKey: Keys.style).flatMap(BalanceStyle.init(rawValue:)) ?? .rings
         showsOnToday = d.object(forKey: Keys.showsOnToday) as? Bool ?? true
         scoresEat = d.object(forKey: Keys.scoresEat) as? Bool ?? true
         scoresSleep = d.object(forKey: Keys.scoresSleep) as? Bool ?? true

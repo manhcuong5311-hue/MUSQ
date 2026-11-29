@@ -3,8 +3,9 @@
 //  GymWorkout
 //
 //  Profile › Settings › Balance (2026-11-22, owner-approved), pushed like
-//  Apple Health: the card's look (bars, triangle or ring — the owner left
-//  it to users) and whether it shows on Today, which parts are scored, the
+//  Apple Health: the card's look (rings, bars, triangle or ring — the owner
+//  left it to users; rings, Today's Overview card, since 2026-11-28 and the
+//  default) and whether it shows on Today, which parts are scored, the
 //  training volume target, the Eat colour, the two Balance reminders (both
 //  off until turned on), pausing this week, and how the score is worked
 //  out, in plain words with its sources.
@@ -87,8 +88,10 @@ struct BalanceSettingsView: View {
 
     // MARK: - Card style
 
-    /// The three looks side by side, each drawn small; a tap picks one and
-    /// every Balance card follows at once. Showing it on Today sits under them.
+    /// The four looks side by side, each drawn small — Rings (Today's
+    /// Overview card, the default since 2026-11-28) first; a tap picks one
+    /// and every Balance card follows at once. Showing it on Today sits
+    /// under them.
     private var styleSection: some View {
         @Bindable var balance = BalanceSettings.shared
         return section("CARD STYLE") {
@@ -615,16 +618,38 @@ struct BalanceSettingsView: View {
 // MARK: - Style swatches
 
 /// A small drawing of each Balance look, with sample values: the pillar
-/// colours on the pillar marks only, the number silver.
+/// colours on the pillar marks only, the number silver. Rings is the
+/// exception, as on Today: its arcs take the band colours (good, a warning,
+/// low), so the swatch shows what the colours mean there.
 private struct BalanceStyleSwatchGlyph: View {
     var style: BalanceStyle
 
     private static let values: [CGFloat] = [0.85, 0.55, 0.7]
     private var tones: [Color] { [BalanceTone.train, BalanceTone.eat, BalanceTone.sleep] }
+    /// Rings' sample: Train good, Eat a warning, Sleep low, as in the
+    /// approved mockup (78, 56, 35).
+    private static let ringSamples: [(value: CGFloat, band: PillarBand)] = [(0.78, .good), (0.56, .warning), (0.35, .low)]
 
     var body: some View {
         Group {
             switch style {
+            case .rings:
+                HStack(spacing: 3) {
+                    ForEach(0..<3, id: \.self) { index in
+                        let sample = Self.ringSamples[index]
+                        ZStack {
+                            Circle()
+                                .stroke(DS.silver.opacity(0.12), lineWidth: 3)
+                            Circle()
+                                .trim(from: 0, to: sample.value)
+                                .stroke(PillarPalette.tone(sample.band), style: StrokeStyle(lineWidth: 3, lineCap: .round))
+                                .rotationEffect(.degrees(-90))
+                        }
+                        .padding(1.5)
+                        .frame(width: 13, height: 13)
+                    }
+                }
+                .frame(width: 45, height: 40)
             case .bars:
                 VStack(alignment: .leading, spacing: 5) {
                     ForEach(0..<3, id: \.self) { index in

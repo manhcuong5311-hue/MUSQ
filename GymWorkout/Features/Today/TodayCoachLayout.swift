@@ -11,6 +11,9 @@
 //  studio poster, raised panel, open sections. 2026-11-22: Balance's card
 //  under the panel, the quick log's "Log" in the panel's header, and the
 //  water row opens the water log (custom amount, today's glasses).
+//  2026-11-28: with Balance's Rings look (the default) that card is the
+//  Overview card instead (`TodayPillarRings`): three rings that open their
+//  pillar's page, and one coach line about the weakest.
 //
 
 import SwiftUI
@@ -32,6 +35,9 @@ struct TodayCoachLayout: View {
 
     @Environment(WorkoutStore.self) private var store
     @Environment(DailyStore.self) private var daily
+    /// For the Overview card's coach line (sleep comes from it); optional,
+    /// as on Balance's card, so the layout still draws where it's left out.
+    @Environment(AppleHealth.self) private var health: AppleHealth?
     @AppStorage(TodayNotices.healthInviteKey) private var healthInviteDismissed = false
     @AppStorage(TodayNotices.goalInviteKey) private var goalInviteDismissed = false
     /// The water-reminders offer closed for good (the Your day sheet still
@@ -82,7 +88,19 @@ struct TodayCoachLayout: View {
                     WeightOpenSection(plan: plan, tone: TodayTone.violet, coachLine: true, actions: actions, showsHead: false)
                 }
                 if let balance {
-                    BalanceCard(balance: balance, onAction: actions.balanceAction, onOpen: actions.openBalance)
+                    // Rings (2026-11-28, the default look): the Overview
+                    // card, each ring opening its pillar's page, no chips
+                    // under its line (owner 2026-11-29: meals are logged
+                    // from the Food card's tiles); the other looks stay
+                    // Balance's own card.
+                    if BalanceSettings.shared.style == .rings {
+                        let input = BalanceBuilder.todayInputs(store: store, daily: daily, health: health, now: metrics.now)
+                        TodayPillarRings(balance: balance,
+                                         coachLine: input.flatMap { PillarPages.todayCoachLine(balance, input: $0) },
+                                         onOpenPillar: actions.openPillar, onOpenBalance: actions.openBalance)
+                    } else {
+                        BalanceCard(balance: balance, onAction: actions.balanceAction, onOpen: actions.openBalance)
+                    }
                 }
             }
             .padding(.top, 16)

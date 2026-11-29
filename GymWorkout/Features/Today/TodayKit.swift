@@ -59,6 +59,9 @@ struct TodayActions {
     var balanceAction: (BalanceAction) -> Void = { _ in }
     /// Opens Balance's sheet: the pillars, what's behind them, Ask MUSQ.
     var openBalance: () -> Void = {}
+    /// Pushes a pillar's page (2026-11-28, "Sương núi"): a ring on the
+    /// Overview card, or the coach line under the rings.
+    var openPillar: (BalancePillar) -> Void = { _ in }
     /// Opens the goal (2026-11-23): the Goal page, or the goal photo setup
     /// when there is none yet.
     var openGoal: () -> Void = {}

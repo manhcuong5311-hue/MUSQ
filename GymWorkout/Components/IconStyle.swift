@@ -43,6 +43,14 @@ enum IconStyle: String, CaseIterable {
         "bolt.fill": "protein",
         "takeoutbag.and.cup.and.straw.fill": "carbs",
         "leaf.fill": "fiber",
+        // The pillar pages' four (2026-11-29): moon, clock, cup and stars,
+        // drawn in the set's 24-grid duotone manner for the approved
+        // mockups (misty_pages/gen_pages.py), as the set's own weren't
+        // shipped yet; same names, so the set's own can replace them.
+        "moon.fill": "moon",
+        "clock.fill": "clock",
+        "trophy.fill": "cup",
+        "sparkles": "stars",
     ]
 }
 

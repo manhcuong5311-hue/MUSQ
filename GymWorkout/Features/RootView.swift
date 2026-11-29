@@ -203,6 +203,14 @@ struct RootView: View {
             stretchDemo = StretchCatalog.stretch(id: UserDefaults.standard.string(forKey: "stretch.id")
                                                  ?? "standing-quad-stretch")
         }
+        // `-pillar.demo sleep|eat|train` (2026-11-29): Today opens with that
+        // pillar's page pushed, for screenshots. This turns to Today; Today
+        // pushes the page once (`PillarDemo`). `-balance.style rings` shows
+        // the Overview card under any stored pick (`BalanceSettings` reads
+        // it with the other defaults).
+        .task {
+            if PillarDemo.requested != nil { tab = .today }
+        }
         #endif
         .sheet(item: $paywall.reason) { reason in
             PremiumView(reason: reason, profile: store.profile)

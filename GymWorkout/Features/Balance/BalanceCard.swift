@@ -110,6 +110,28 @@ enum BalanceKit {
         }
     }
 
+    /// Each pillar's chip on Today (`invitation`, a scored Eat's check-in
+    /// held to the evening), left out when `lever` already offers the same,
+    /// so a pillar never has two. Balance's card and Today's Overview card
+    /// both show them.
+    static func offers(_ balance: Balance, today input: BalanceInputs?, health: AppleHealth?,
+                       lever: BalanceAction?) -> [BalancePillar: BalanceAction] {
+        var chips: [BalancePillar: BalanceAction] = [:]
+        for score in balance.pillars {
+            guard let offer = invitation(for: score, today: input, health: health, eveningOnly: true),
+                  offer.buttonTitle != nil,
+                  !(lever?.pillar == offer.pillar && lever?.kind == offer.kind) else { continue }
+            chips[score.pillar] = offer
+        }
+        return chips
+    }
+
+    /// The lever's action, once Balance has a number and the week isn't
+    /// paused: what Balance's card ends on.
+    static func leverAction(_ balance: Balance) -> BalanceAction? {
+        !balance.paused && balance.score != nil ? balance.action : nil
+    }
+
     /// VoiceOver for one pillar: "Sleep, 64 of 100. 6 h 12 a night. Your lever."
     static func spoken(_ score: PillarScore, isLever: Bool, paused: Bool) -> String {
         var parts: [String] = []
@@ -224,9 +246,12 @@ struct BalanceCard: View {
     @Environment(AppleHealth.self) private var health: AppleHealth?
     @Environment(WorkoutStore.self) private var store: WorkoutStore?
 
-    /// The triangle and the ring need all three scored.
+    /// The triangle and the ring need all three scored. Rings is Today's
+    /// own card (`TodayPillarRings`, which `TodayCoachLayout` draws in this
+    /// card's place); should this card ever be asked for it, it shows bars.
     private var style: BalanceStyle {
         let picked = BalanceSettings.shared.style
+        if picked == .rings { return .bars }
         return picked != .bars && balance.scored.count < 3 ? .bars : picked
     }
 
@@ -235,7 +260,7 @@ struct BalanceCard: View {
         VStack(alignment: .leading, spacing: 0) {
             header
             switch style {
-            case .bars: barsBody(chips)
+            case .bars, .rings: barsBody(chips)
             case .triangle: triangleBody(chips)
             case .ring: ringBody(chips)
             }
@@ -334,22 +359,14 @@ struct BalanceCard: View {
 
     /// The footer's action: the lever's, once there's a number.
     private var footerAction: BalanceAction? {
-        !balance.paused && balance.score != nil ? balance.action : nil
+        BalanceKit.leverAction(balance)
     }
 
-    /// Each pillar's chip (`BalanceKit.invitation`), left out when the
-    /// footer already offers the same, so a pillar never has two.
+    /// Each pillar's chip (`BalanceKit.offers`), left out when the footer
+    /// already offers the same, so a pillar never has two.
     private func offers() -> [BalancePillar: BalanceAction] {
-        let input = BalanceBuilder.todayInputs(store: store, daily: daily, health: health)
-        let lever = footerAction
-        var chips: [BalancePillar: BalanceAction] = [:]
-        for score in balance.pillars {
-            guard let offer = BalanceKit.invitation(for: score, today: input, health: health, eveningOnly: true),
-                  offer.buttonTitle != nil,
-                  !(lever?.pillar == offer.pillar && lever?.kind == offer.kind) else { continue }
-            chips[score.pillar] = offer
-        }
-        return chips
+        BalanceKit.offers(balance, today: BalanceBuilder.todayInputs(store: store, daily: daily, health: health),
+                          health: health, lever: footerAction)
     }
 
     /// The triangle and the ring have no row for each pillar, so their

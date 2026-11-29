@@ -13,6 +13,9 @@
 //  action and its sheet (Ask MUSQ prefills the chat, never sends), a quick
 //  log for water, a walk and meals (typed or spoken), water's Undo toast on
 //  every layout, hand-added steps and a walking estimate from steps.
+//  2026-11-28: the Overview card's rings (Balance's Rings look) push each
+//  pillar's page, whose "Ask AI to improve" fills the chat like the Food
+//  page's questions do.
 //
 
 import Combine
@@ -68,6 +71,9 @@ struct TodayView: View {
     @State private var showsSleepLog = false
     /// The Food page, pushed from the food card.
     @State private var showsFood = false
+    /// A pillar's page (2026-11-28, "Sương núi"), pushed from a ring on the
+    /// Overview card or the coach line under the rings.
+    @State private var openPillar: BalancePillar?
     /// Bumped at midnight and whenever the app comes back, so the tab moves
     /// to the new day even if nothing else changed.
     @State private var clock = 0
@@ -143,6 +149,12 @@ struct TodayView: View {
                          plan: plan,
                          onAsk: CoachChat.isAvailable ? { chat = ChatRequest(question: $0) } : nil)
             }
+            // A pillar's page, like the Food page: its "Ask AI to improve"
+            // puts the question in the chat's field, never sends it.
+            .navigationDestination(item: $openPillar) { pillar in
+                PillarPageView(pillar: pillar,
+                               onAsk: CoachChat.isAvailable ? { chat = ChatRequest(question: $0) } : nil)
+            }
         }
         .tint(DS.silver)
         // "Set training days" on the Goal page opens the same profile editor.
@@ -198,6 +210,18 @@ struct TodayView: View {
             guard ProcessInfo.processInfo.arguments.contains("-coach.open") else { return }
             try? await Task.sleep(for: .seconds(1))
             if chat == nil { chat = ChatRequest(question: nil) }
+        }
+        // `-pillar.demo sleep|eat|train` (2026-11-29): that pillar's page is
+        // pushed once after launch, for screenshots (RootView turns to Today).
+        // `-pillar.scroll <points>` then scrolls that page, or Today itself
+        // when no page is asked for, so the cards under the first screen can
+        // be shot too.
+        .task {
+            if let pillar = PillarDemo.take() {
+                try? await Task.sleep(for: .milliseconds(700))
+                openPillar = pillar
+            }
+            await PillarDemo.scrollIfAsked()
         }
         #endif
         .sheet(isPresented: $showsBalance, onDismiss: runAfterBalance) {
@@ -361,6 +385,7 @@ struct TodayView: View {
                          balanceSheetUp = true
                          showsBalance = true
                      },
+                     openPillar: { openPillar = $0 },
                      openGoal: { goalLauncher.open(profile: store.profile, purchases: purchases, paywall: paywall) },
                      openFood: { showsFood = true },
                      logMeal: { quickLogRequest = QuickLogRequest(kind: .food, slot: $0) },
@@ -392,6 +417,7 @@ struct TodayView: View {
         sheet.quickLog = { kind in afterYourDay = { now.quickLog(kind) }; showsYourDay = false }
         sheet.balanceAction = { action in afterYourDay = { now.balanceAction(action) }; showsYourDay = false }
         sheet.openBalance = later(now.openBalance)
+        sheet.openPillar = { pillar in afterYourDay = { now.openPillar(pillar) }; showsYourDay = false }
         sheet.openGoal = later(now.openGoal)
         sheet.openFood = later(now.openFood)
         sheet.logMeal = { slot in afterYourDay = { now.logMeal(slot) }; showsYourDay = false }

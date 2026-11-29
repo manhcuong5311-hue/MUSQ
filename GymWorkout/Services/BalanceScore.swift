@@ -72,7 +72,7 @@ enum BalancePillar: String, CaseIterable, Identifiable, Hashable {
     }
 
     /// On a tie, the cheaper change wins: sleep or eating before a session.
-    fileprivate var tieOrder: Int {
+    var tieOrder: Int {
         switch self {
         case .sleep: return 0
         case .eat: return 1
@@ -255,6 +255,17 @@ enum BalanceScore {
     /// paused while this week is paused (the toggle acts at once) or once
     /// fewer than 4 days are left — the days Eat and Sleep need.
     static func current(_ input: BalanceInputs) -> Balance {
+        let now = currentWindow(input)
+        // A paused window keeps its pillars as they were (only the number
+        // and Train's score are held back), as a paused week always has.
+        return compute(input, window: now.window, paused: now.paused, live: true,
+                       pausedDays: now.paused ? [] : now.pausedDays)
+    }
+
+    /// `current`'s window: the rolling 7 days ending today, whether it
+    /// shows as paused, and its days that fall in a paused week. Shared
+    /// with the pillar pages (`PillarPages`), so they rank the same week.
+    static func currentWindow(_ input: BalanceInputs) -> (window: DateInterval, paused: Bool, pausedDays: Set<Date>) {
         let cal = input.calendar
         let end = cal.date(byAdding: .day, value: 1, to: cal.startOfDay(for: input.now)) ?? input.now
         let start = cal.date(byAdding: .day, value: -7, to: end) ?? input.now
@@ -262,10 +273,7 @@ enum BalanceScore {
         let days = dayStarts(window, cal)
         let pausedDays = Set(days.filter { input.daily.isPaused(week: $0) })
         let paused = input.daily.isPaused(week: input.now) || days.count - pausedDays.count < 4
-        // A paused window keeps its pillars as they were (only the number
-        // and Train's score are held back), as a paused week always has.
-        return compute(input, window: window, paused: paused, live: true,
-                       pausedDays: paused ? [] : pausedDays)
+        return (window, paused, pausedDays)
     }
 
     /// The last `count` calendar weeks, oldest first, the current one last
@@ -352,6 +360,27 @@ enum BalanceScore {
         return max(1, Int((Double(goal) * share).rounded()))
     }
 
+    /// Each muscle's set target, cut to the share of the window that isn't
+    /// paused like the goal.
+    static func trainTarget(_ input: BalanceInputs, unpaused share: Double = 1) -> Double {
+        share < 1 ? max(1, (volumeTarget(input) * share).rounded()) : volumeTarget(input)
+    }
+
+    /// Train's value, 0-1: 0.6 × showing up + 0.4 × coverage, where
+    /// coverage is the split's muscles each at most 1 of the target, and
+    /// showing up again when the split has no muscles. The one formula for
+    /// `trainScore` and the pillar page's daily chart (`PillarPages`).
+    static func trainValue(trainedDays: Int, goal: Int, sets: [MuscleGroup: Double], groups: [MuscleGroup],
+                           target: Double) -> Double {
+        let showingUp = min(1, Double(trainedDays) / Double(goal))
+        var coverage: Double?
+        if !groups.isEmpty {
+            let shares = groups.map { min(1, (sets[$0] ?? 0) / target) }
+            coverage = shares.reduce(0, +) / Double(shares.count)
+        }
+        return 0.6 * showingUp + 0.4 * (coverage ?? showingUp)
+    }
+
     /// Train is tracked from the week of the first logged workout. The live
     /// window always is, so a new user is still invited to start.
     private static func trainTracked(_ input: BalanceInputs, window: DateInterval, live: Bool) -> Bool {
@@ -374,10 +403,9 @@ enum BalanceScore {
         let trainedDays = Set(input.sessions.filter { $0.hasCompletedSets && $0.day >= window.start && $0.day < window.end }
             .map { cal.startOfDay(for: $0.day) }).subtracting(pausedDays)
         let goal = trainGoal(input, unpaused: share)
-        let showingUp = min(1, Double(trainedDays.count) / Double(goal))
         let sets = MuscleActivityCalculator().effectiveSets(from: input.sessions, start: setsStart, end: window.end)
         let groups = input.splitGroups.sorted { $0.rawValue < $1.rawValue }
-        let target = share < 1 ? max(1, (volumeTarget(input) * share).rounded()) : volumeTarget(input)
+        let target = trainTarget(input, unpaused: share)
         var parts: [BalancePart] = [
             BalancePart(label: String(localized: "Showing up", comment: "Balance part"),
                         value: trainedDays.count > goal
@@ -385,10 +413,7 @@ enum BalanceScore {
                             : String(localized: "\(trainedDays.count) of \(goal) days", comment: "Balance: days trained of the weekly goal"),
                         detail: weeklyGoal(input) == nil ? String(localized: "Set your training days in your plan.") : nil)
         ]
-        var coverage: Double?
         if !groups.isEmpty {
-            let shares = groups.map { min(1, (sets[$0] ?? 0) / target) }
-            coverage = shares.reduce(0, +) / Double(shares.count)
             let reached = groups.filter { (sets[$0] ?? 0) >= target }.count
             parts.append(BalancePart(label: String(localized: "Coverage", comment: "Balance part"),
                                      value: String(localized: "\(reached) of \(groups.count) muscles at \(Int(target))+ sets",
@@ -403,7 +428,7 @@ enum BalanceScore {
                                          value: String(localized: "\(heavy.title) past 25 sets: more isn't better past about 20.")))
             }
         }
-        let value = 0.6 * showingUp + 0.4 * (coverage ?? showingUp)
+        let value = trainValue(trainedDays: trainedDays.count, goal: goal, sets: sets, groups: groups, target: target)
         let planned = Set(input.profile?.weekdays ?? [])
         let today = cal.startOfDay(for: input.now)
         let marks: [BalanceMark] = days.map { day in
@@ -421,13 +446,15 @@ enum BalanceScore {
                            status: .scored, summary: summary, parts: parts, marks: marks)
     }
 
-    private static func setsText(_ value: Double) -> String {
+    /// Effective sets as shown: "6", "2.5" (in the locale's format).
+    static func setsText(_ value: Double) -> String {
         value.rounded() == value ? Int(value).formatted() : value.formatted(.number.precision(.fractionLength(1)))
     }
 
     // MARK: Eat
 
-    fileprivate struct EatDay {
+    /// One day's Eat parts, each 0-1 (nil when not scored that day).
+    struct EatDay {
         var protein: Double?
         var calories: Double?
         var water: Double?
@@ -466,71 +493,16 @@ enum BalanceScore {
     private static func eatWeek(_ input: BalanceInputs, window: DateInterval, pausedDays: Set<Date>) -> EatWeek {
         let cal = input.calendar
         let today = cal.startOfDay(for: input.now)
-        let kidney = input.profile?.health?.has(.kidneyDisease) ?? false
-        let hideCalories = input.settings.hidesCalories
-        func water(on day: Date, hasFood: Bool) -> Double? {
-            guard input.waterCounts else { return nil }
-            let drunk = input.daily.waterDrunk(on: day)
-            guard drunk > 0 || hasFood else { return nil }
-            return min(1, Double(drunk) / Double(max(1, input.daily.waterTarget)))
-        }
         var week = EatWeek()
         // Today's log is still running: held to the bar below unless today
         // is checked in.
         var todayFromLog = false
         for day in dayStarts(window, cal) where day <= today && !pausedDays.contains(day) {
-            var entry = EatDay()
-            let meals = input.daily.meals(on: day)
-            let check = input.daily.checkIn(on: day)
-            let finished = day < today
-            if !meals.isEmpty, let plan = input.plan {
-                let eaten = input.daily.eaten(on: day)
-                // Half the plan's calories or more: plausibly the whole day.
-                let covers = Double(eaten.kcal) >= 0.5 * plan.calories
-                // A food typed in by hand saves a blank protein as 0 g, so
-                // the log tells protein only for a meal whose foods carry
-                // macros (a scan's or the food table's) or one with protein.
-                let proteinKnown = meals.contains { $0.carriesMacros || $0.proteinG > 0 }
-                if !kidney, proteinKnown, covers || check == nil {
-                    entry.protein = min(1, Double(eaten.proteinG) / max(1, 0.9 * plan.protein))
-                }
-                if !hideCalories, covers || (finished && check == nil) {
-                    // Never above 90% of the plan, so eating a plan that sits
-                    // at or under the floor can't score 0.
-                    let floor = min(NutritionPlan.calorieFloor(plan.sex), 0.9 * plan.calories)
-                    if Double(eaten.kcal) < floor, finished {
-                        entry.calories = 0
-                    } else {
-                        let off = abs(Double(eaten.kcal) / max(1, plan.calories) - 1)
-                        entry.calories = off <= 0.1 ? 1 : max(0, 1 - (off - 0.1) / 0.2)
-                    }
-                }
-                if !finished, check == nil, entry.protein != nil || entry.calories != nil { todayFromLog = true }
-            }
-            // The check-in answers whatever the log doesn't cover; a
-            // question it didn't ask is nil and stays out.
-            if let check {
-                var answered = false
-                if !kidney, entry.protein == nil, let protein = check.protein {
-                    switch protein {
-                    case .hit: entry.protein = 1
-                    case .close: entry.protein = 0.6
-                    case .missed: entry.protein = 0.3
-                    }
-                    answered = true
-                }
-                if !hideCalories, entry.calories == nil, let plan = check.plan {
-                    switch plan {
-                    case .aboutRight: entry.calories = 1
-                    case .bitOff: entry.calories = 0.6
-                    case .wayOff: entry.calories = 0.2
-                    }
-                    answered = true
-                }
-                if answered { week.checkInDays += 1 }
-            }
-            entry.water = water(on: day, hasFood: entry.protein != nil || entry.calories != nil)
-            week.days[day] = entry
+            let entry = eatDay(input, day: day, today: today, meals: input.daily.meals(on: day),
+                               check: input.daily.checkIn(on: day), waterDrunk: input.daily.waterDrunk(on: day))
+            if entry.answeredCheckIn { week.checkInDays += 1 }
+            if entry.todayFromLog { todayFromLog = true }
+            week.days[day] = entry.day
         }
         // Today from a log so far counts only when it doesn't lower the
         // score: at least the finished days' average, or 0.85 without one.
@@ -538,10 +510,82 @@ enum BalanceScore {
             let finished = week.days.filter { $0.key != today }.compactMap { $0.value.value }
             let bar = finished.isEmpty ? 0.85 : finished.reduce(0, +) / Double(finished.count)
             if value < bar {
-                week.days[today] = EatDay(water: water(on: today, hasFood: false))
+                week.days[today] = EatDay(water: eatWater(input, drunk: input.daily.waterDrunk(on: today), hasFood: false))
             }
         }
         return week
+    }
+
+    /// One day of Eat from its meals, check-in and water: the loop of
+    /// `eatWeek`, apart so the pillar page's charts (`PillarPages`) can
+    /// work out a year of days from meals grouped once. Whatever the window,
+    /// a day comes out the same; only today's log is held to the window's
+    /// bar, by `eatWeek`. `answeredCheckIn`: the check-in answered a part
+    /// the log didn't. `todayFromLog`: today, not checked in, scored from
+    /// the log so far.
+    static func eatDay(_ input: BalanceInputs, day: Date, today: Date, meals: [MealEntry], check: EatCheckIn?,
+                       waterDrunk: Int) -> (day: EatDay, answeredCheckIn: Bool, todayFromLog: Bool) {
+        let kidney = input.profile?.health?.has(.kidneyDisease) ?? false
+        let hideCalories = input.settings.hidesCalories
+        var entry = EatDay()
+        var answered = false
+        var todayFromLog = false
+        let finished = day < today
+        if !meals.isEmpty, let plan = input.plan {
+            let kcal = meals.reduce(0) { $0 + $1.kcal }
+            let proteinG = meals.reduce(0) { $0 + $1.proteinG }
+            // Half the plan's calories or more: plausibly the whole day.
+            let covers = Double(kcal) >= 0.5 * plan.calories
+            // A food typed in by hand saves a blank protein as 0 g, so
+            // the log tells protein only for a meal whose foods carry
+            // macros (a scan's or the food table's) or one with protein.
+            let proteinKnown = meals.contains { $0.carriesMacros || $0.proteinG > 0 }
+            if !kidney, proteinKnown, covers || check == nil {
+                entry.protein = min(1, Double(proteinG) / max(1, 0.9 * plan.protein))
+            }
+            if !hideCalories, covers || (finished && check == nil) {
+                // Never above 90% of the plan, so eating a plan that sits
+                // at or under the floor can't score 0.
+                let floor = min(NutritionPlan.calorieFloor(plan.sex), 0.9 * plan.calories)
+                if Double(kcal) < floor, finished {
+                    entry.calories = 0
+                } else {
+                    let off = abs(Double(kcal) / max(1, plan.calories) - 1)
+                    entry.calories = off <= 0.1 ? 1 : max(0, 1 - (off - 0.1) / 0.2)
+                }
+            }
+            if !finished, check == nil, entry.protein != nil || entry.calories != nil { todayFromLog = true }
+        }
+        // The check-in answers whatever the log doesn't cover; a
+        // question it didn't ask is nil and stays out.
+        if let check {
+            if !kidney, entry.protein == nil, let protein = check.protein {
+                switch protein {
+                case .hit: entry.protein = 1
+                case .close: entry.protein = 0.6
+                case .missed: entry.protein = 0.3
+                }
+                answered = true
+            }
+            if !hideCalories, entry.calories == nil, let plan = check.plan {
+                switch plan {
+                case .aboutRight: entry.calories = 1
+                case .bitOff: entry.calories = 0.6
+                case .wayOff: entry.calories = 0.2
+                }
+                answered = true
+            }
+        }
+        entry.water = eatWater(input, drunk: waterDrunk, hasFood: entry.protein != nil || entry.calories != nil)
+        return (entry, answered, todayFromLog)
+    }
+
+    /// The day's water part: the share of the target drunk, at most 1; only
+    /// while water counts, and on a day with water or a food part.
+    static func eatWater(_ input: BalanceInputs, drunk: Int, hasFood: Bool) -> Double? {
+        guard input.waterCounts else { return nil }
+        guard drunk > 0 || hasFood else { return nil }
+        return min(1, Double(drunk) / Double(max(1, input.daily.waterTarget)))
     }
 
     /// The parts by weighted shortfall, (1 − the part's average) × its
@@ -564,6 +608,14 @@ enum BalanceScore {
             ranked.remove(at: best)
         }
         return result
+    }
+
+    /// Eat's parts over `current`'s 7 days, weakest first, ranked as its
+    /// action ranks them: the Eat page's coach line and tips start from the
+    /// same part.
+    static func currentEatParts(_ input: BalanceInputs) -> [EatPart] {
+        let now = currentWindow(input)
+        return eatParts(eatWeek(input, window: now.window, pausedDays: now.paused ? [] : now.pausedDays))
     }
 
     private static func eatScore(_ input: BalanceInputs, window: DateInterval, week: EatWeek) -> PillarScore {
@@ -633,14 +685,36 @@ enum BalanceScore {
 
     // MARK: Sleep
 
+    /// The night length that earns full credit, minutes: an hour under the
+    /// goal, never under 7 h.
+    static func sleepFull(_ input: BalanceInputs) -> Double {
+        Double(max(input.sleepGoalMinutes - 60, 420))
+    }
+
+    /// A night's credit, 0-1: full from `full`, falling to 0 two and a
+    /// half hours under it.
+    static func sleepCredit(_ minutes: Double, full: Double) -> Double {
+        minutes >= full ? 1 : max(0, 1 - (full - minutes) / 150)
+    }
+
+    /// Regularity, 0-1, from the spread of sleep midpoints: full at 30 min
+    /// or less, 0 at 90.
+    static func sleepRegularity(spread: Double) -> Double {
+        spread <= 30 ? 1 : max(0, 1 - (spread - 30) / 60)
+    }
+
+    /// Sleep's value, 0-1: 0.8 × the nights' average credit + 0.2 ×
+    /// regularity, or the nights alone without a regularity.
+    static func sleepValue(nights: Double, regularity: Double?) -> Double {
+        regularity.map { 0.8 * nights + 0.2 * $0 } ?? nights
+    }
+
     static func sleepScore(_ input: BalanceInputs, window: DateInterval, pausedDays: Set<Date> = []) -> PillarScore {
         let cal = input.calendar
         guard input.settings.scoresSleep else { return off(.sleep, window: window, input: input) }
         let today = cal.startOfDay(for: input.now)
-        let full = Double(max(input.sleepGoalMinutes - 60, 420))
-        func credit(_ minutes: Double) -> Double {
-            minutes >= full ? 1 : max(0, 1 - (full - minutes) / 150)
-        }
+        let full = sleepFull(input)
+        func credit(_ minutes: Double) -> Double { sleepCredit(minutes, full: full) }
         var perNight: [Date: (credit: Double, minutes: Int, estimate: Bool)] = [:]
         var measured: [AppleHealth.SleepNight] = []
         for night in input.nights where night.day >= window.start && night.day < window.end && night.day <= today
@@ -680,7 +754,7 @@ enum BalanceScore {
         ]
         var regularity: Double?
         if let spread = midpointSpread(measured, calendar: cal) {
-            regularity = spread <= 30 ? 1 : max(0, 1 - (spread - 30) / 60)
+            regularity = sleepRegularity(spread: spread)
             parts.append(BalancePart(label: String(localized: "Bedtime spread", comment: "Balance part"),
                                      value: String(localized: "\(Int(spread.rounded())) min", comment: "Balance: spread of sleep midpoints"),
                                      detail: String(localized: "How much the middle of your sleep moves night to night. 30 min or less is steady.")))
@@ -696,7 +770,7 @@ enum BalanceScore {
                                parts: parts, marks: marks)
         }
         let nightsValue = perNight.values.map(\.credit).reduce(0, +) / Double(perNight.count)
-        let value = regularity.map { 0.8 * nightsValue + 0.2 * $0 } ?? nightsValue
+        let value = sleepValue(nights: nightsValue, regularity: regularity)
         return PillarScore(pillar: .sleep, score: Int((value * 100).rounded()), status: .scored,
                            summary: summary, parts: parts, marks: marks)
     }
