@@ -1709,6 +1709,8 @@ struct MealEditSheet: View {
     @Environment(\.dismiss) private var dismiss
     @State private var title: String
     @State private var date: Date
+    /// Which meal of the day it is (2026-11-28): its own, or the time's.
+    @State private var slot: MealSlot
     @State private var foods: [MealReviewFood]
     /// The foods as they opened, to tell whether anything has changed.
     @State private var openedFoods: [MealReviewFood]
@@ -1723,6 +1725,7 @@ struct MealEditSheet: View {
         let foods = meal.items.map { MealReviewFood(saved: $0, mealSource: meal.source, locale: locale) }
         _title = State(initialValue: meal.title)
         _date = State(initialValue: meal.date)
+        _slot = State(initialValue: meal.mealSlot)
         _foods = State(initialValue: foods)
         _openedFoods = State(initialValue: foods)
         _photo = State(initialValue: MealPhotoStore.photo(for: meal.id))
@@ -1742,6 +1745,13 @@ struct MealEditSheet: View {
                     .foregroundStyle(DS.silver.opacity(0.65))
                     .fixedSize(horizontal: false, vertical: true)
             }
+            Picker(String(localized: "Meal", comment: "Meal editor: which meal of the day it is"), selection: $slot) {
+                ForEach(MealSlot.allCases) { slot in
+                    Text(slot.title).tag(slot)
+                }
+            }
+            .pickerStyle(.segmented)
+            .accessibilityLabel(String(localized: "Meal of the day", comment: "VoiceOver: the meal editor's breakfast, lunch, dinner or snack picker"))
             MealItemsEditor(foods: $foods, locale: locale, showsTotals: false, search: $search)
             if meal.source == .photo, keepsScannedFoods, let note = meal.aiNote, !note.isEmpty {
                 Text(note)
@@ -1799,6 +1809,7 @@ struct MealEditSheet: View {
     /// its time.
     private var hasChanges: Bool {
         foods.map(\.logged) != openedFoods.map(\.logged) || title != meal.title || date != meal.date
+            || slot != meal.mealSlot
     }
 
     /// With foods left, the meal as it's set now replaces the one logged;
@@ -1817,6 +1828,9 @@ struct MealEditSheet: View {
         let typed = title.trimmingCharacters(in: .whitespacesAndNewlines)
         edited.title = typed.isEmpty ? QuickLogText.mealTitle(foods) : typed
         edited.date = date
+        // Picked: kept as the meal's own; left as it was: as it was (none
+        // stays none, read from the time).
+        edited.slot = slot == meal.mealSlot ? meal.slot : slot
         edited.items = foods.map(\.logged)
         withAnimation { _ = daily.updateMeal(edited) }
         dismiss()

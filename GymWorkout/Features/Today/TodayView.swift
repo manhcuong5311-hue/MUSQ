@@ -222,7 +222,7 @@ struct TodayView: View {
                 .environment(daily)
         }
         .sheet(item: $quickLogRequest) { request in
-            QuickLogSheet(kind: request.kind, listensOnOpen: request.listens)
+            QuickLogSheet(kind: request.kind, listensOnOpen: request.listens, slot: request.slot)
                 .environment(daily)
                 .environment(store)
                 .environment(health)
@@ -308,6 +308,8 @@ struct TodayView: View {
         let kind: QuickLogKind
         /// The dock's mic: the quick log opens listening.
         var listens = false
+        /// The food card's meal of the day: a meal logged goes in it.
+        var slot: MealSlot? = nil
         let id = UUID()
     }
 
@@ -361,6 +363,7 @@ struct TodayView: View {
                      },
                      openGoal: { goalLauncher.open(profile: store.profile, purchases: purchases, paywall: paywall) },
                      openFood: { showsFood = true },
+                     logMeal: { quickLogRequest = QuickLogRequest(kind: .food, slot: $0) },
                      logSleep: { showsSleepLog = true },
                      voiceLog: { quickLogRequest = QuickLogRequest(kind: .food, listens: true) },
                      openYourDay: { showsYourDay = true })
@@ -391,6 +394,7 @@ struct TodayView: View {
         sheet.openBalance = later(now.openBalance)
         sheet.openGoal = later(now.openGoal)
         sheet.openFood = later(now.openFood)
+        sheet.logMeal = { slot in afterYourDay = { now.logMeal(slot) }; showsYourDay = false }
         sheet.logSleep = later(now.logSleep)
         sheet.voiceLog = later(now.voiceLog)
         sheet.openYourDay = {}

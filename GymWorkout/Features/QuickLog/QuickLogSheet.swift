@@ -46,16 +46,20 @@ struct QuickLogSheet: View {
     /// Today's dock mic (2026-11-27): the mic comes on as the sheet opens,
     /// where the in-app mic works; a tap on it stops, as always.
     private let listensOnOpen: Bool
+    /// The meal of the day a meal logged here goes in (2026-11-28: a tile
+    /// on Today's food card); nil, the time's.
+    private let slot: MealSlot?
     /// The presenting window's tier: the sheet's own is resolved inside.
     @Environment(\.dsLayout) private var layout
 
-    init(kind: QuickLogKind, listensOnOpen: Bool = false) {
+    init(kind: QuickLogKind, listensOnOpen: Bool = false, slot: MealSlot? = nil) {
         _kind = State(initialValue: kind)
         self.listensOnOpen = listensOnOpen
+        self.slot = slot
     }
 
     var body: some View {
-        QuickLogContent(kind: $kind, listensOnOpen: listensOnOpen)
+        QuickLogContent(kind: $kind, listensOnOpen: listensOnOpen, slot: slot)
             .dsLayoutRoot()
             .background(DS.ink.ignoresSafeArea())
             // Outside the layout root: sized by the window it opens over.
@@ -72,6 +76,8 @@ struct QuickLogSheet: View {
 private struct QuickLogContent: View {
     @Binding var kind: QuickLogKind
     var listensOnOpen = false
+    /// The meal of the day its meals go in; nil, the time's.
+    var slot: MealSlot? = nil
 
     @Environment(DailyStore.self) private var daily
     @Environment(WorkoutStore.self) private var store
@@ -172,7 +178,8 @@ private struct QuickLogContent: View {
             .dsReadable(DS.Layout.columnWidth)
             .background(DS.ink.ignoresSafeArea())
             .safeAreaInset(edge: .bottom, spacing: 0) { toast }
-            .navigationTitle(String(localized: "Quick log", comment: "Sheet title: log water, a walk or a meal"))
+            .navigationTitle(kind == .food && slot != nil ? slot!.title
+                             : String(localized: "Quick log", comment: "Sheet title: log water, a walk or a meal"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
@@ -1178,7 +1185,58 @@ private struct QuickLogContent: View {
             }
         }
         if !mealFoods.isEmpty { mealSection }
+        // Opened from a meal's tile with nothing in it yet: yesterday's,
+        // one tap to log again.
+        if let slot, !hasFoodWords, mealFoods.isEmpty, daily.meals(on: Date(), slot: slot).isEmpty,
+           let again = daily.yesterdaysMeal(slot, before: Date()) {
+            sameAsYesterdaySection(again)
+        }
         todayMealsSection
+    }
+
+    /// Yesterday's meal of the tile's kind, logged again as eaten now with
+    /// a tap (Undo is in the toast).
+    private func sameAsYesterdaySection(_ meal: MealEntry) -> some View {
+        Section {
+            Button {
+                focus = nil
+                let logged = withAnimation { daily.logAgain(meal) }
+                showAdded(LastAdd(target: .meal(logged.id),
+                                  text: String(localized: "Logged \(logged.title)", comment: "Quick log toast: Logged Chicken rice")),
+                          clearsPhrase: false)
+            } label: {
+                HStack(spacing: 12) {
+                    Image(systemName: "arrow.counterclockwise")
+                        .font(.system(size: 14, weight: .bold))
+                        .foregroundStyle(FoodPalette.energyEnd)
+                        .frame(width: 34, height: 34)
+                        .background(Circle().fill(FoodPalette.energyEnd.opacity(0.14)))
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("Same as yesterday", comment: "Quick log: logs yesterday's breakfast (lunch, dinner, snack) again")
+                            .font(.ui(15, .semibold))
+                            .foregroundStyle(DS.silver)
+                        Text("\(meal.title) · \(meal.kcal.formatted()) kcal",
+                             comment: "Quick log: yesterday's meal to log again: Beef pho · 450 kcal")
+                            .font(.ui(12.5))
+                            .foregroundStyle(DS.silver.opacity(0.6))
+                            .lineLimit(2)
+                    }
+                    Spacer(minLength: 8)
+                    Text("Log", comment: "Quick log: the button that logs yesterday's meal again")
+                        .font(.ui(13.5, .semibold))
+                        .foregroundStyle(DS.ink)
+                        .padding(.horizontal, 14)
+                        .padding(.vertical, 7)
+                        .background(Capsule().fill(DS.silver))
+                }
+                .frame(minHeight: 48)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityElement(children: .combine)
+            .accessibilityHint(String(localized: "Logs yesterday's meal again", comment: "VoiceOver hint: Same as yesterday in the quick log"))
+            .listRowBackground(DS.surface)
+        }
     }
 
     // MARK: Food: water or a walk
@@ -1830,7 +1888,7 @@ private struct QuickLogContent: View {
         let typed = mealTitle.trimmingCharacters(in: .whitespacesAndNewlines)
         let title = typed.isEmpty ? QuickLogText.mealTitle(mealFoods) : typed
         let meal = MealEntry(date: min(eatenAt ?? Date(), Date()), title: title, items: mealFoods.map(\.logged),
-                             source: .manual)
+                             source: .manual, slot: slot)
         withAnimation {
             daily.addMeal(meal)
             mealFoods = []

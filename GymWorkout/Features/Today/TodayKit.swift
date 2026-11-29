@@ -64,6 +64,9 @@ struct TodayActions {
     var openGoal: () -> Void = {}
     /// The Food page (2026-11-27): the day's energy bar, macros and meals.
     var openFood: () -> Void = {}
+    /// The quick log on a meal of the day (2026-11-28): the food card's
+    /// breakfast, lunch and dinner tiles and its snack button.
+    var logMeal: (MealSlot) -> Void = { _ in }
     /// Hours slept last night, logged by hand (the dock's Sleep).
     var logSleep: () -> Void = {}
     /// The quick log with its mic already on (the dock's mic).

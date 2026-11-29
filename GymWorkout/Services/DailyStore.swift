@@ -389,6 +389,39 @@ final class DailyStore {
         meals.filter { calendar.isDate($0.date, inSameDayAs: day) }
     }
 
+    /// The day's meals of one kind (2026-11-28: breakfast, lunch, dinner or
+    /// snacks; a meal logged without one counts by its time), by time.
+    func meals(on day: Date, slot: MealSlot) -> [MealEntry] {
+        meals(on: day).filter { $0.mealSlot == slot }
+    }
+
+    /// The day before's meal of that kind, as one meal to log again ("Same
+    /// as yesterday"): its foods together, under their names joined; nil
+    /// when none was logged.
+    func yesterdaysMeal(_ slot: MealSlot, before day: Date) -> MealEntry? {
+        guard let yesterday = calendar.date(byAdding: .day, value: -1, to: day) else { return nil }
+        let logged = meals(on: yesterday, slot: slot)
+        guard !logged.isEmpty else { return nil }
+        let title = logged.map(\.title).filter { !$0.isEmpty }.joined(separator: " + ")
+        return MealEntry(date: day, title: title, items: logged.flatMap(\.items),
+                         source: logged.contains { $0.source == .photo } ? .photo : .manual, slot: slot)
+    }
+
+    /// Logs a copy of a meal (yesterday's, from `yesterdaysMeal`) as eaten
+    /// now: new ids for it and its foods, so the two never mix in an edit.
+    @discardableResult
+    func logAgain(_ meal: MealEntry, at date: Date = Date()) -> MealEntry {
+        var copy = meal
+        copy.id = UUID()
+        copy.date = date
+        copy.items = meal.items.map { var item = $0; item.id = UUID(); return item }
+        copy.confidence = nil
+        copy.aiNote = nil
+        copy.memberNote = nil
+        addMeal(copy)
+        return copy
+    }
+
     /// What the day's logged meals add up to.
     func eaten(on day: Date) -> (kcal: Int, proteinG: Int, fatG: Int, carbsG: Int) {
         meals(on: day).reduce((0, 0, 0, 0)) { ($0.0 + $1.kcal, $0.1 + $1.proteinG, $0.2 + $1.fatG, $0.3 + $1.carbsG) }

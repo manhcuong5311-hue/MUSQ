@@ -120,25 +120,45 @@ struct TodayMealsSection: View {
                         .fixedSize(horizontal: false, vertical: true)
                         .padding(.vertical, 14)
                 } else {
-                    ForEach(meals) { meal in
-                        // A tap opens it to change or delete.
-                        Button {
-                            editingMeal = meal
-                        } label: {
-                            MealRow(meal: meal)
-                                .contentShape(Rectangle())
+                    // By meal of the day (2026-11-28): breakfast, lunch,
+                    // dinner, then snacks, each under its name and total.
+                    let groups = MealSlot.allCases.compactMap { slot -> (slot: MealSlot, meals: [MealEntry])? in
+                        let group = meals.filter { $0.mealSlot == slot }
+                        return group.isEmpty ? nil : (slot, group)
+                    }
+                    ForEach(groups, id: \.slot) { group in
+                        HStack(alignment: .firstTextBaseline) {
+                            TodayEyebrow(text: group.slot.groupTitle, size: 10)
+                            Spacer(minLength: 8)
+                            Text("\(group.meals.reduce(0) { $0 + $1.kcal }.formatted()) kcal",
+                                 comment: "Food page: what a meal of the day adds up to: 650 kcal")
+                                .font(.ui(11.5, .semibold))
+                                .monospacedDigit()
+                                .foregroundStyle(DS.silver.opacity(0.5))
                         }
-                        .buttonStyle(.plain)
-                        .dsHover(.highlight, radius: 10)
-                        .accessibilityHint(String(localized: "Opens it to change or delete",
-                                                  comment: "VoiceOver hint on a logged meal on Today"))
-                        .contextMenu {
-                            Button(String(localized: "Delete meal"), systemImage: "trash", role: .destructive) {
-                                withAnimation { daily.deleteMeal(id: meal.id) }
-                                MealPhotoStore.delete(for: meal.id)
+                        .padding(.top, group.slot == groups.first?.slot ? 12 : 16)
+                        .accessibilityElement(children: .combine)
+                        .accessibilityAddTraits(.isHeader)
+                        ForEach(group.meals) { meal in
+                            // A tap opens it to change or delete.
+                            Button {
+                                editingMeal = meal
+                            } label: {
+                                MealRow(meal: meal)
+                                    .contentShape(Rectangle())
                             }
+                            .buttonStyle(.plain)
+                            .dsHover(.highlight, radius: 10)
+                            .accessibilityHint(String(localized: "Opens it to change or delete",
+                                                      comment: "VoiceOver hint on a logged meal on Today"))
+                            .contextMenu {
+                                Button(String(localized: "Delete meal"), systemImage: "trash", role: .destructive) {
+                                    withAnimation { daily.deleteMeal(id: meal.id) }
+                                    MealPhotoStore.delete(for: meal.id)
+                                }
+                            }
+                            if meal.id != group.meals.last?.id { Hairline(opacity: 0.07) }
                         }
-                        if meal.id != meals.last?.id { Hairline(opacity: 0.07) }
                     }
                     if let target = metrics.calories {
                         Hairline(opacity: 0.07)

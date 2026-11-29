@@ -129,6 +129,14 @@ struct MealEntry: Codable, Hashable, Identifiable {
     var aiNote: String?
     /// The note the member gave the scan ("Stir-fried, Little oil").
     var memberNote: String?
+    /// Which meal of the day it is (2026-11-28, the Today food card's
+    /// breakfast, lunch and dinner tiles and its snacks). Nil in meals from
+    /// before, and in ones logged without a tile (the scan, the Food page):
+    /// `mealSlot` then reads it from the time.
+    var slot: MealSlot? = nil
+
+    /// The meal of the day it counts as: its own, or the time's.
+    var mealSlot: MealSlot { slot ?? .inferred(at: date) }
 
     var kcal: Int { items.reduce(0) { $0 + $1.kcal } }
     var proteinG: Int { items.reduce(0) { $0 + $1.proteinG } }
@@ -140,6 +148,79 @@ struct MealEntry: Codable, Hashable, Identifiable {
     /// foods typed in by hand without macros (2026-11-23) has none, and a
     /// typed meal of table foods has the table's.
     var carriesMacros: Bool { items.contains { $0.carriesMacros(in: source) } }
+}
+
+/// The meals of the day (2026-11-28): breakfast, lunch and dinner are laid
+/// out on Today's food card every day, ready to log; snacks are added by the
+/// member, as many as they like.
+enum MealSlot: String, Codable, CaseIterable, Identifiable, Hashable {
+    case breakfast, lunch, dinner, snack
+
+    var id: String { rawValue }
+
+    /// The three laid out every day.
+    static let main: [MealSlot] = [.breakfast, .lunch, .dinner]
+
+    /// The meal a time of day falls in, for a meal logged without one:
+    /// breakfast from 4 to 11, lunch to 3 pm, a snack to 5, dinner after
+    /// (and through the night).
+    static func inferred(at date: Date, calendar: Calendar = .current) -> MealSlot {
+        switch calendar.component(.hour, from: date) {
+        case 4..<11: .breakfast
+        case 11..<15: .lunch
+        case 15..<17: .snack
+        default: .dinner
+        }
+    }
+
+    /// The main meal it's time for, to stand out on the card: breakfast
+    /// from 4 to 11, lunch to 3 pm, dinner from then to 11 pm; none
+    /// overnight.
+    static func current(at date: Date, calendar: Calendar = .current) -> MealSlot? {
+        switch calendar.component(.hour, from: date) {
+        case 4..<11: .breakfast
+        case 11..<15: .lunch
+        case 15..<23: .dinner
+        default: nil
+        }
+    }
+
+    /// The share of the day's calories suggested for it (owner-approved
+    /// 2026-11-28): 25, 35 and 30 % for the meals, 10 % for snacks.
+    var share: Double {
+        switch self {
+        case .breakfast: 0.25
+        case .lunch: 0.35
+        case .dinner: 0.30
+        case .snack: 0.10
+        }
+    }
+
+    var title: String {
+        switch self {
+        case .breakfast: String(localized: "Breakfast", comment: "Meal of the day")
+        case .lunch: String(localized: "Lunch", comment: "Meal of the day")
+        case .dinner: String(localized: "Dinner", comment: "Meal of the day")
+        case .snack: String(localized: "Snack", comment: "Meal of the day: a snack between meals")
+        }
+    }
+
+    /// For a group of logged meals on the Food page.
+    var groupTitle: String {
+        switch self {
+        case .snack: String(localized: "Snacks", comment: "Food page: the group of snacks logged today")
+        default: title
+        }
+    }
+
+    var symbol: String {
+        switch self {
+        case .breakfast: "sunrise.fill"
+        case .lunch: "sun.max.fill"
+        case .dinner: "moon.stars.fill"
+        case .snack: "carrot.fill"
+        }
+    }
 }
 
 extension MealEntry.Item {
@@ -176,6 +257,8 @@ extension MealEntry {
         confidence = (try? container.decodeIfPresent(String.self, forKey: .confidence)) ?? nil
         aiNote = (try? container.decodeIfPresent(String.self, forKey: .aiNote)) ?? nil
         memberNote = (try? container.decodeIfPresent(String.self, forKey: .memberNote)) ?? nil
+        // A value a later build adds reads as none: the time says.
+        slot = (try? container.decodeIfPresent(MealSlot.self, forKey: .slot)) ?? nil
     }
 
     /// Where a saved meal came from, never failing the meal: none (or null)

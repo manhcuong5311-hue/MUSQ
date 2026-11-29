@@ -64,7 +64,7 @@ struct TodayCoachLayout: View {
             // Dynamic Island / Lock Screen: offered once (2026-11-28).
             TodayLiveActivityCard()
             VStack(spacing: 10) {
-                TodayFoodCard(metrics: metrics, action: actions.openFood)
+                TodayFoodCard(metrics: metrics, action: actions.openFood, logMeal: actions.logMeal)
                 if let goal = metrics.goal, let photo = metrics.goalPhoto {
                     GoalTodayCard(progress: goal, photo: photo, onOpen: actions.openGoal)
                 }
@@ -140,19 +140,48 @@ struct TodayCoachLayout: View {
 
 // MARK: - Compact cards
 
-/// Food at a glance: what's eaten against the plan on a thin energy bar; a
-/// tap opens the Food page.
+/// Food at a glance (2026-11-28, the owner's layout B of three): what's
+/// eaten against the plan on a thin energy bar (a tap opens the Food page),
+/// then the day's breakfast, lunch and dinner as tiles ready to log, and the
+/// snacks the member adds under them. A tile shows what's logged in it, or
+/// a share of the plan as a guide; the meal it's time for stands out.
 struct TodayFoodCard: View {
     var metrics: TodayMetrics
     var action: () -> Void
+    /// Opens the quick log on a meal of the day.
+    var logMeal: (MealSlot) -> Void = { _ in }
 
     @Environment(DailyStore.self) private var daily
     @Environment(\.colorScheme) private var scheme
+    /// A snack opened to change or delete.
+    @State private var editingMeal: MealEntry?
 
     var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            header
+            HStack(spacing: 8) {
+                ForEach(MealSlot.main) { slot in
+                    tile(slot)
+                }
+            }
+            snacks
+        }
+        .padding(14)
+        .background(RoundedRectangle(cornerRadius: 18, style: .continuous).fill(DS.surface)
+            .shadow(color: .black.opacity(scheme == .dark ? 0 : 0.05), radius: 12, y: 4))
+        .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous)
+            .strokeBorder(DS.silver.opacity(scheme == .dark ? 0.08 : 0.04), lineWidth: 1))
+        .sheet(item: $editingMeal) { meal in
+            MealEditSheet(meal: meal)
+                .environment(daily)
+        }
+    }
+
+    /// The day's energy against the plan; opens the Food page.
+    private var header: some View {
         let eaten = daily.eaten(on: metrics.now)
         let meals = daily.meals(on: metrics.now).count
-        Button(action: action) {
+        return Button(action: action) {
             VStack(alignment: .leading, spacing: 10) {
                 HStack(spacing: 12) {
                     StyledSymbol(name: "fork.knife", size: 15, weight: .bold)
@@ -181,16 +210,121 @@ struct TodayFoodCard: View {
                     FoodEnergyBar(value: Double(eaten.kcal) / Double(max(target, 1)), height: 8)
                 }
             }
-            .padding(14)
-            .background(RoundedRectangle(cornerRadius: 18, style: .continuous).fill(DS.surface)
-                .shadow(color: .black.opacity(scheme == .dark ? 0 : 0.05), radius: 12, y: 4))
-            .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous)
-                .strokeBorder(DS.silver.opacity(scheme == .dark ? 0.08 : 0.04), lineWidth: 1))
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .accessibilityElement(children: .combine)
         .accessibilityHint(String(localized: "Opens your food: energy, macros and meals", comment: "VoiceOver hint on Today's food card"))
+    }
+
+    /// A meal of the day: what's logged in it (a tap adds more), or "Log"
+    /// with the plan's share for it as a guide.
+    private func tile(_ slot: MealSlot) -> some View {
+        let meals = daily.meals(on: metrics.now, slot: slot)
+        let kcal = meals.reduce(0) { $0 + $1.kcal }
+        let logged = !meals.isEmpty
+        let isNow = !logged && MealSlot.current(at: metrics.now) == slot
+        let guide = metrics.calories.map { Int((Double($0) * slot.share / 5).rounded()) * 5 }
+        let shape = RoundedRectangle(cornerRadius: 14, style: .continuous)
+        return Button { logMeal(slot) } label: {
+            VStack(spacing: 3) {
+                StyledSymbol(name: slot.symbol, size: 16, weight: .bold)
+                    .foregroundStyle(logged ? FoodPalette.energyStart
+                                     : isNow ? FoodPalette.energyEnd : DS.silver.opacity(0.5))
+                    .frame(height: 22)
+                Text(slot.title)
+                    .font(.ui(13.5, .semibold))
+                    .foregroundStyle(DS.silver)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.75)
+                if logged {
+                    HStack(spacing: 3) {
+                        Text("\(kcal.formatted()) kcal", comment: "Food card: what a logged meal of the day adds up to: 650 kcal")
+                        Image(systemName: "checkmark")
+                            .font(.system(size: 9.5, weight: .heavy))
+                    }
+                    .font(.ui(12, .semibold))
+                    .monospacedDigit()
+                    .foregroundStyle(FoodPalette.energyStart)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
+                } else {
+                    Text("+ Log", comment: "Food card: a meal of the day not logged yet; a tap logs it")
+                        .font(.ui(12.5, .semibold))
+                        .foregroundStyle(isNow ? FoodPalette.energyEnd : DS.silver.opacity(0.6))
+                    if let guide {
+                        Text("~\(guide.formatted()) kcal", comment: "Food card: the plan's share for a meal, as a guide: ~505 kcal")
+                            .font(.ui(10.5, .medium))
+                            .monospacedDigit()
+                            .foregroundStyle(DS.silver.opacity(0.45))
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.8)
+                    }
+                }
+            }
+            .padding(.horizontal, 4)
+            .padding(.vertical, 10)
+            .frame(maxWidth: .infinity, minHeight: 96)
+            .background(shape.fill(logged ? FoodPalette.energyStart.opacity(0.10) : DS.silver.opacity(0.035)))
+            .overlay(shape.strokeBorder(isNow ? FoodPalette.energyEnd.opacity(0.75)
+                                        : logged ? FoodPalette.energyStart.opacity(0.3) : DS.silver.opacity(0.1),
+                                        lineWidth: isNow ? 1.5 : 1))
+            .contentShape(shape)
+        }
+        .buttonStyle(.plain)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(logged
+            ? String(localized: "\(slot.title), \(kcal.formatted()) kcal logged", comment: "VoiceOver: a logged meal of the day: Lunch, 650 kcal logged")
+            : String(localized: "\(slot.title), not logged yet", comment: "VoiceOver: a meal of the day not logged: Dinner, not logged yet"))
+        .accessibilityHint(logged
+            ? String(localized: "Adds more food to it", comment: "VoiceOver hint on a logged meal tile on Today")
+            : String(localized: "Logs it", comment: "VoiceOver hint on a meal tile not logged yet on Today"))
+        .accessibilityAddTraits(.isButton)
+    }
+
+    /// The day's snacks, each opening to change or delete, and the button
+    /// that adds one.
+    private var snacks: some View {
+        let snacks = daily.meals(on: metrics.now, slot: .snack)
+        return ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: 6) {
+                ForEach(snacks) { meal in
+                    Button { editingMeal = meal } label: {
+                        HStack(spacing: 5) {
+                            Text(meal.title.isEmpty ? String(localized: "Snack", comment: "Meal of the day: a snack between meals") : meal.title)
+                                .lineLimit(1)
+                                .frame(maxWidth: 140, alignment: .leading)
+                                .fixedSize(horizontal: true, vertical: false)
+                            Text(meal.kcal.formatted())
+                                .monospacedDigit()
+                                .foregroundStyle(DS.silver.opacity(0.55))
+                        }
+                        .font(.ui(12.5, .semibold))
+                        .foregroundStyle(DS.silver)
+                        .padding(.horizontal, 11)
+                        .frame(height: 32)
+                        .background(Capsule().fill(DS.silver.opacity(0.06)))
+                        .contentShape(Capsule())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel(String(localized: "Snack, \(meal.title), \(meal.kcal.formatted()) kcal",
+                                               comment: "VoiceOver: a snack logged today: Snack, Yogurt, 120 kcal"))
+                    .accessibilityHint(String(localized: "Opens it to change or delete", comment: "VoiceOver hint on a logged meal on Today"))
+                }
+                Button { logMeal(.snack) } label: {
+                    Label(String(localized: "Snack", comment: "Food card: adds a snack"), systemImage: "plus")
+                        .font(.ui(12.5, .semibold))
+                        .foregroundStyle(DS.silver.opacity(0.7))
+                        .padding(.horizontal, 12)
+                        .frame(height: 32)
+                        .overlay(Capsule().strokeBorder(DS.silver.opacity(0.25), style: StrokeStyle(lineWidth: 1, dash: [4, 3])))
+                        .contentShape(Capsule())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(String(localized: "Add a snack", comment: "VoiceOver: the food card's snack button"))
+            }
+        }
+        .scrollClipDisabled()
     }
 }
 
