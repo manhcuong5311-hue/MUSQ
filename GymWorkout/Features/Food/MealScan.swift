@@ -510,9 +510,11 @@ struct MealScanSheet: View {
             #endif
             applyRememberedQuota()
         }
-        .fullScreenCover(isPresented: $showsCamera) {
-            CameraPicker { image in photo = image; loadFailed = false }
-                .ignoresSafeArea()
+        // MUSQ's own camera sheet (2026-11-29, InAppCamera): the photo taken,
+        // or picked from its library button, comes in as a library pick does.
+        .inAppCamera(isPresented: $showsCamera, .mealScan) { image in
+            photo = image
+            loadFailed = false
         }
         .sheet(isPresented: $showsSignIn) { AISignInPrompt { read() } }
         // From the limit: upgraded to Pro, the same photo can be read now.
@@ -685,7 +687,7 @@ struct MealScanSheet: View {
         switch phase {
         case .choose:
             HStack(spacing: 12) {
-                let hasCamera = UIImagePickerController.isSourceTypeAvailable(.camera)
+                let hasCamera = InAppCamera.isAvailable
                 if photo != nil {
                     if hasCamera {
                         Button {
@@ -1698,7 +1700,7 @@ enum MealScanPreview: String {
 
 /// A photo from the library, decoded no larger than the AI features need:
 /// a 48 MP photo is never decoded in full, and the work stays off the main
-/// thread.
+/// thread. MUSQ's camera (InAppCamera) decodes its shots the same way.
 enum PickedPhoto {
     static func load(_ item: PhotosPickerItem) async -> UIImage? {
         guard let data = try? await item.loadTransferable(type: Data.self) else { return nil }
@@ -1721,38 +1723,5 @@ enum PickedPhoto {
         ]
         guard let image = CGImageSourceCreateThumbnailAtIndex(source, 0, options as CFDictionary) else { return nil }
         return UIImage(cgImage: image)
-    }
-}
-
-// MARK: - Camera
-
-/// The camera, for a photo of the meal or of yourself.
-struct CameraPicker: UIViewControllerRepresentable {
-    var onPick: (UIImage) -> Void
-    @Environment(\.dismiss) private var dismiss
-
-    func makeUIViewController(context: Context) -> UIImagePickerController {
-        let picker = UIImagePickerController()
-        picker.sourceType = .camera
-        picker.delegate = context.coordinator
-        return picker
-    }
-
-    func updateUIViewController(_ uiViewController: UIImagePickerController, context: Context) {}
-
-    func makeCoordinator() -> Coordinator { Coordinator(self) }
-
-    final class Coordinator: NSObject, UIImagePickerControllerDelegate, UINavigationControllerDelegate {
-        let parent: CameraPicker
-        init(_ parent: CameraPicker) { self.parent = parent }
-
-        func imagePickerController(_ picker: UIImagePickerController, didFinishPickingMediaWithInfo info: [UIImagePickerController.InfoKey: Any]) {
-            if let image = info[.originalImage] as? UIImage { parent.onPick(image) }
-            parent.dismiss()
-        }
-
-        func imagePickerControllerDidCancel(_ picker: UIImagePickerController) {
-            parent.dismiss()
-        }
     }
 }

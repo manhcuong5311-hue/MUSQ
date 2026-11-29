@@ -3,11 +3,15 @@
 //  GymWorkout
 //
 //  Posting a photo check-in (2026-11-28). `.friendsPhotoCapture` opens the
-//  camera (front/back flip is the system camera's own; the library on a
-//  device without a camera, e.g. the simulator) or the library, then the
-//  composer: preview, a short caption (120), today's workout tag (can be
-//  removed) and one big "Share with friends". FriendsPhotoService shrinks
-//  the photo and re-encodes it without metadata before it leaves.
+//  camera or the library, then the composer: preview, a short caption
+//  (120), today's workout tag (can be removed) and one big "Share with
+//  friends". FriendsPhotoService shrinks the photo and re-encodes it
+//  without metadata before it leaves.
+//
+//  The camera is MUSQ's own sheet since 2026-11-29 (InAppCamera, `.friends`:
+//  a square card, the back camera with a front/back flip, the library beside
+//  the shutter), where the full-screen iPhone camera used to open; a device
+//  without a camera opens the library instead.
 //
 
 import PhotosUI
@@ -34,8 +38,8 @@ private struct FriendsPhotoCaptureModifier: ViewModifier {
     @State private var showsLibrary = false
     @State private var pickerItem: PhotosPickerItem?
     @State private var draft: FriendsPhotoDraft?
-    /// The camera's photo, held until its cover has gone (a sheet can't
-    /// open while the cover is still closing).
+    /// The camera's photo, held until its sheet has gone (the composer's
+    /// sheet can't open while the camera's is still closing).
     @State private var shot: UIImage?
 
     func body(content: Content) -> some View {
@@ -43,27 +47,24 @@ private struct FriendsPhotoCaptureModifier: ViewModifier {
             .onChange(of: source) { _, new in
                 guard let new else { return }
                 source = nil
-                if new == .camera && UIImagePickerController.isSourceTypeAvailable(.camera) {
+                if new == .camera && InAppCamera.isAvailable {
                     showsCamera = true
                 } else {
                     showsLibrary = true
                 }
             }
-            .fullScreenCover(isPresented: $showsCamera, onDismiss: {
+            .inAppCamera(isPresented: $showsCamera, .friends, onDismiss: {
                 guard let taken = shot else { return }
                 shot = nil
-                // The camera's full-size shot (12–48 MP) is shrunk off the
-                // main thread before the composer holds and shows it.
+                // Kept at most 2,048 px off the main thread before the
+                // composer holds and shows it (the camera's photo already is).
                 Task {
                     let small = await Task.detached(priority: .userInitiated) {
                         FriendsPhotoImage.displayCopy(taken)
                     }.value
                     draft = FriendsPhotoDraft(image: small)
                 }
-            }) {
-                CameraPicker { image in shot = image }
-                    .ignoresSafeArea()
-            }
+            }) { image in shot = image }
             .photosPicker(isPresented: $showsLibrary, selection: $pickerItem, matching: .images)
             .onChange(of: pickerItem) { _, item in
                 guard let item else { return }
@@ -91,8 +92,8 @@ struct FriendsPhotoComposer: View {
 
     @State private var caption = ""
     @State private var tag: String?
-    /// The workout tag was offered once; removing it sticks (onAppear runs
-    /// again after Retake's camera cover closes).
+    /// The workout tag was offered once; removing it sticks (onAppear can
+    /// run again after Retake's camera closes).
     @State private var tagOffered = false
     @State private var error: String?
     @State private var showsCamera = false
@@ -144,15 +145,12 @@ struct FriendsPhotoComposer: View {
         .onChange(of: caption) { _, new in
             if new.count > Self.captionLimit { caption = String(new.prefix(Self.captionLimit)) }
         }
-        .fullScreenCover(isPresented: $showsCamera) {
-            CameraPicker { taken in
-                Task {
-                    image = await Task.detached(priority: .userInitiated) {
-                        FriendsPhotoImage.displayCopy(taken)
-                    }.value
-                }
+        .inAppCamera(isPresented: $showsCamera, .friends) { taken in
+            Task {
+                image = await Task.detached(priority: .userInitiated) {
+                    FriendsPhotoImage.displayCopy(taken)
+                }.value
             }
-            .ignoresSafeArea()
         }
         .onChange(of: pickerItem) { _, item in
             guard let item else { return }
@@ -172,7 +170,7 @@ struct FriendsPhotoComposer: View {
             .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
             .overlay(alignment: .bottomTrailing) {
                 HStack(spacing: 8) {
-                    if UIImagePickerController.isSourceTypeAvailable(.camera) {
+                    if InAppCamera.isAvailable {
                         overlayButton("camera.rotate.fill", String(localized: "Retake")) { showsCamera = true }
                     }
                     PhotosPicker(selection: $pickerItem, matching: .images) {

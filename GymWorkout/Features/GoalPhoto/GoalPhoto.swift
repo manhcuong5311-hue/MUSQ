@@ -440,8 +440,8 @@ struct GoalPhotoSheet: View {
     @State private var showsPaywall = false
     @State private var showsSignIn = false
     @State private var notificationsAsked = true
-    /// The look is set up once: the camera's full-screen cover makes the sheet
-    /// appear again, which mustn't reset the member's picks (review).
+    /// The look is set up once: the sheet appearing again (it did under the
+    /// old full-screen camera) mustn't reset the member's picks (review).
     @State private var isSetUp = false
     /// The plan when the paywall opened: only a plan bought there carries on,
     /// so closing it never opens it again (review GP-1).
@@ -493,12 +493,13 @@ struct GoalPhotoSheet: View {
                 unsaved = nil
             }
         }
-        .fullScreenCover(isPresented: $showsCamera) {
-            CameraPicker { image in
-                loadID = nil
-                setPhoto(image)
-            }
-                .ignoresSafeArea()
+        // MUSQ's own camera sheet (2026-11-29, InAppCamera): the selfie is a
+        // full-body photo, so a tall card with a head-to-toe outline and a
+        // self-timer for a propped-up phone, on the front camera first; a
+        // photo picked from its library button comes in the same way.
+        .inAppCamera(isPresented: $showsCamera, .selfie) { image in
+            loadID = nil
+            setPhoto(image)
         }
         .sheet(isPresented: $showsPaywall, onDismiss: paywallClosed) {
             PremiumView(reason: .goalPhoto, profile: profile)
@@ -545,7 +546,8 @@ struct GoalPhotoSheet: View {
                     .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
                     .accessibilityLabel(String(localized: "Your photo"))
             } else {
-                Text("Use a clear, well-lit photo of yourself from the waist up, face showing, in fitted clothes. Mirror selfies work.")
+                Text("Use a clear, well-lit photo of your whole body, head to toe, face showing, in fitted clothes. Mirror selfies work, or prop your \(DS.deviceNoun) up and use the timer.",
+                     comment: "Goal photo setup, before a photo is picked: what photo to use. The timer is the camera sheet's self-timer; iPhone or iPad")
                     .font(.ui(13.5))
                     .foregroundStyle(DS.silver.opacity(0.6))
                     .fixedSize(horizontal: false, vertical: true)
@@ -570,7 +572,7 @@ struct GoalPhotoSheet: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
             HStack(spacing: 10) {
-                if UIImagePickerController.isSourceTypeAvailable(.camera) {
+                if InAppCamera.isAvailable {
                     WideButton(title: String(localized: "Take photo"), prominent: false, fontSize: 15, verticalPadding: 13) {
                         showsCamera = true
                     }
@@ -876,7 +878,9 @@ struct GoalPhotoSheet: View {
     private var faceNote: String? {
         switch faceCheck {
         case .none?: return String(localized: "MUSQ can't find a face in this photo, so it can't keep yours. Use one where your face shows clearly.")
-        case .small?: return String(localized: "Your face is small in this photo. A closer one, from the waist up, keeps it better.")
+        case .small?:
+            return String(localized: "Your face is small in this photo. A closer one that still shows you head to toe keeps it better.",
+                          comment: "Goal photo setup: the face is small in the photo (a full-body photo), so MUSQ may not keep it as well")
         case .several?: return String(localized: "Someone else is in this photo too. Use a photo with only you in it.")
         default: return nil
         }

@@ -71,7 +71,7 @@ struct FriendsView: View {
         }
         // Photos, reactions and comments arrive live while the tab is up.
         .onAppear { syncPhotoListening() }
-        // A full-screen cover (story viewer, camera) also fires onDisappear
+        // A full-screen cover (the story viewer) also fires onDisappear
         // here while the tab is still up: keep the feed live then. Leaving
         // the tab (or the app going to the background, above) stops it.
         .onDisappear { if tab != .friends { photos.stopListening() } }

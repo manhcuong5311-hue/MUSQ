@@ -180,6 +180,14 @@ struct RootView: View {
                 padRoot
             }
         }
+        #if DEBUG
+        // `-camera.demo scan|friends|selfie` (2026-11-29): that flow's camera
+        // sheet opens at launch, for screenshots; on the simulator its
+        // picture is a stand-in (InAppCamera.swift). Inside the
+        // `.environment` calls below, so its sheet gets the window's layout
+        // and sizes itself on iPad as the flows' own do.
+        .inAppCameraDemo()
+        #endif
         .animation(.easeInOut(duration: 0.35), value: store.profile == nil)
         .environment(\.dsLayout, layout)
         .environment(\.dsChrome, chrome)
