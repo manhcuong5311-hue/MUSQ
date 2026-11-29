@@ -102,6 +102,10 @@ struct USDZViewport: View {
     /// environment. Playback also pauses, and the model stops drawing, while
     /// the viewport is off screen or the app is in the background.
     var isActive: Bool? = nil
+    /// Called once the first model is framed and showing (2026-11-28: the
+    /// stretch player starts its countdown then, not while the female body
+    /// is still loading).
+    var onReady: (() -> Void)? = nil
 
     @Environment(\.modelPlaybackActive) private var playbackAllowed
     @Environment(\.scenePhase) private var scenePhase
@@ -163,7 +167,10 @@ struct USDZViewport: View {
             if status == .ready { pivot.isEnabled = state.draw }
         }
         .onChange(of: status) { _, status in
-            if status == .ready { pivot.isEnabled = shouldDraw }
+            if status == .ready {
+                pivot.isEnabled = shouldDraw
+                onReady?()
+            }
         }
     }
 

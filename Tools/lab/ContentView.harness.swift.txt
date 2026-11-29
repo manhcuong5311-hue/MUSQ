@@ -16,6 +16,7 @@
 //  HARNESS_MAP (2026-10-22): the trainer's Muscles Worked panel for an
 //  exercise ("Name" or "Name|Stance"), with its model's chest paint.
 //  HARNESS_WEEK: the Muscles tab's map for a made-up week, "Name:sets,...".
+//  HARNESS_STRETCH_PHOTO (2026-11-28): a stretch tile by StretchCatalog id.
 //
 
 import SwiftUI
@@ -47,6 +48,19 @@ struct ContentView: View {
                              still: still) { EmptyView() }
                         .frame(width: 382, height: height)
                 }
+            }
+        } else if let id = env["HARNESS_STRETCH_PHOTO"], let stretch = StretchCatalog.stretch(id: id) {
+            // HARNESS_STRETCH_PHOTO (2026-11-28): a stretch's 380x380 white
+            // library tile, at HARNESS_FRAMING if given, else its own framing,
+            // held at HARNESS_STILL or the stretch's tile time.
+            let f = env["HARNESS_FRAMING"]?.split(separator: ",").compactMap { Float($0) } ?? []
+            let framing = f.count == 5
+                ? ModelFraming(yaw: f[0], zoom: f[1], offset: [f[2], f[3], f[4]]) : stretch.framing
+            ZStack {
+                Color.white.ignoresSafeArea()
+                Viewport(slot: "", model: stretch.resource, framing: framing,
+                         still: still ?? stretch.tileStill, inner: .white, outer: .white, cornerRadius: 0) { EmptyView() }
+                    .frame(width: 380, height: 380)
             }
         } else if let name = env["HARNESS_FAULT"],
                   let ex = SampleData.exercises.first(where: { $0.name == name }) {

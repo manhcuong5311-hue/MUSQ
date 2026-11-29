@@ -1,0 +1,250 @@
+//
+//  StretchCatalog.swift
+//  GymWorkout
+//
+//  Stretches (2026-11-28 prototype): the female model's stretch exports
+//  (`~/Desktop/Gian co`; the owner's decision of 2026-11-14 keeps the female
+//  model for stretches only), played by `StretchPlayerView` as a timed hold
+//  per side. Kept apart from `SampleData.exercises` on purpose, so recovery,
+//  volume and the training plan never count a stretch as a lift.
+//
+//  Names stay English in every language, like exercise names; the target
+//  muscle and the cues are `LocalizedStringResource`s, so the compiler
+//  extracts them into Localizable.xcstrings for Vietnamese.
+//
+
+import Foundation
+
+struct Stretch: Identifiable, Hashable {
+    enum Sides: Hashable {
+        /// Held once, centred (child's pose).
+        case one
+        /// Held on one side, then on the other: the model shows its own side
+        /// first and its mirror image for the second.
+        case both
+    }
+
+    /// What the side label names: "Right leg", "Left arm", "Right side".
+    enum Limb: Hashable {
+        case leg, arm, side
+    }
+
+    /// A still hold, or a warm-up drill that keeps moving for its time.
+    enum Kind: Hashable {
+        case hold, dynamic
+    }
+
+    let id: String
+    /// English everywhere, like exercise names.
+    let name: String
+    /// The muscle the stretch lengthens, shown under the name.
+    let target: LocalizedStringResource
+    let kind: Kind
+    let sides: Sides
+    let limb: Limb
+    /// Which side the export itself stretches; the mirror is the other one.
+    let modelSide: Side
+    /// Hold per side, in seconds.
+    let seconds: Int
+    /// One or two short cues, shown under the countdown.
+    let cues: [LocalizedStringResource]
+    /// Model resource name (Resources/Models/Stretch).
+    let resource: String
+    let framing: ModelFraming
+    /// Clip time the library tile is shot at.
+    let tileStill: TimeInterval
+
+    enum Side: Hashable {
+        case right, left
+        var other: Side { self == .right ? .left : .right }
+    }
+
+    /// Asset-catalog tile, named like the exercises' `lib-*` renders.
+    var tileID: String { "lib-stretch-" + id }
+
+    static func == (a: Stretch, b: Stretch) -> Bool { a.id == b.id }
+    func hash(into hasher: inout Hasher) { hasher.combine(id) }
+
+    /// The sides in the order the player holds them.
+    var order: [Side] {
+        sides == .both ? [modelSide, modelSide.other] : [modelSide]
+    }
+
+    func label(for side: Side) -> LocalizedStringResource {
+        if sides == .one { return kind == .dynamic ? "Keep moving" : "Hold" }
+        return switch (limb, side) {
+        case (.leg, .right): "Right leg"
+        case (.leg, .left): "Left leg"
+        case (.arm, .right): "Right arm"
+        case (.arm, .left): "Left arm"
+        case (.side, .right): "Right side"
+        case (.side, .left): "Left side"
+        }
+    }
+}
+
+extension Stretch {
+    /// The catalog's shorthand: a 30-second hold, a three-quarter view.
+    init(_ id: String, _ name: String, target: LocalizedStringResource, kind: Kind = .hold,
+         sides: Sides = .one, limb: Limb = .side, seconds: Int = 30,
+         cues: [LocalizedStringResource], resource: String,
+         framing: ModelFraming = ModelFraming(yaw: 0.6, zoom: 1.0, offset: [0, 0, 0]),
+         tileStill: TimeInterval = 4) {
+        self.init(id: id, name: name, target: target, kind: kind, sides: sides, limb: limb,
+                  modelSide: .right, seconds: seconds, cues: cues, resource: resource,
+                  framing: framing, tileStill: tileStill)
+    }
+}
+
+/// The 30 female-model exports (2026-11-28; the owner's README_VI table on
+/// HIKSEMI `Gian_Co_16_Bai_20261018`): 1-8 are moving warm-up drills, 9-30
+/// still holds. Where a stretch has a right and a left blend, the right one
+/// is exported and the player mirrors it for the left.
+enum StretchCatalog {
+    static let all: [Stretch] = [
+        // MARK: Warm-up drills
+        Stretch("marching-in-place", "Marching in Place", target: "Glutes & hamstrings", kind: .dynamic,
+                cues: ["Drive each knee to hip height", "Stand tall, swing the arms"],
+                resource: "MarchingInPlace",
+                framing: ModelFraming(yaw: 0.5, zoom: 0.929, offset: [-0.038, 0.057, -0.021]), tileStill: 0.67),
+        Stretch("arm-circles", "Arm Circles", target: "Shoulders", kind: .dynamic,
+                cues: ["Start small, grow the circles", "Ribs down, neck relaxed"],
+                resource: "ArmCircles",
+                framing: ModelFraming(yaw: 0.7, zoom: 0.864, offset: [0.011, 0.016, 0.009]), tileStill: 6.83),
+        Stretch("standing-trunk-rotation", "Standing Trunk Rotation", target: "Obliques & upper back", kind: .dynamic,
+                cues: ["Turn from the ribs, hips face forward", "Smooth and controlled"],
+                resource: "StandingTrunkRotation",
+                framing: ModelFraming(yaw: 0.3, zoom: 0.942, offset: [-0.012, 0.057, -0.004]), tileStill: 2.67),
+        Stretch("hip-hinge", "Hip Hinge", target: "Hamstrings & glutes", kind: .dynamic,
+                cues: ["Push the hips back, back flat", "Soft knees, stand tall again"],
+                resource: "HipHingeStretch",
+                framing: ModelFraming(yaw: 1.4, zoom: 0.937, offset: [-0.007, 0.054, -0.038]), tileStill: 1.67),
+        Stretch("knee-to-wall-ankle", "Knee-to-Wall Ankle Mobilization", target: "Calves", kind: .dynamic,
+                sides: .both, limb: .leg,
+                cues: ["Heel stays down", "Knee tracks over the toes"],
+                resource: "KneeToWallAnkle",
+                framing: ModelFraming(yaw: 1.7, zoom: 0.962, offset: [-0.012, 0.063, 0.092]), tileStill: 1.33),
+        Stretch("front-back-leg-swings", "Front-to-Back Leg Swings", target: "Hamstrings & hip flexors", kind: .dynamic,
+                sides: .both, limb: .leg,
+                cues: ["Hold the rack for balance", "Let the swing grow, torso still"],
+                resource: "FrontBackLegSwings",
+                framing: ModelFraming(yaw: 1.57, zoom: 0.942, offset: [0, 0.053, -0.067]), tileStill: 2.67),
+        Stretch("lateral-leg-swings", "Lateral Leg Swings", target: "Adductors & outer hips", kind: .dynamic,
+                sides: .both, limb: .leg,
+                cues: ["Hold the bar for balance", "Swing across and out, hips square"],
+                resource: "LateralLegSwings",
+                framing: ModelFraming(yaw: 2.7, zoom: 0.947, offset: [0.096, 0.041, -0.046]), tileStill: 2.67),
+        Stretch("reverse-lunge-reach", "Reverse Lunge with Overhead Reach", target: "Hip flexors & lats", kind: .dynamic,
+                cues: ["Step back, reach both arms up", "Squeeze the back glute"],
+                resource: "ReverseLungeReach",
+                framing: ModelFraming(yaw: 1.4, zoom: 0.9, offset: [0.03, 0.033, 0.174]), tileStill: 6.33),
+
+        // MARK: Holds
+        Stretch("rack-chest-stretch", "Rack Chest Stretch", target: "Chest", sides: .both, limb: .arm,
+                cues: ["Forearm on the upright, elbow at shoulder height", "Turn the chest away gently"],
+                resource: "RackChestStretch",
+                framing: ModelFraming(yaw: -0.35, zoom: 0.946, offset: [0.021, 0.063, -0.008]), tileStill: 2.5),
+        Stretch("cross-body-shoulder", "Cross-Body Shoulder Stretch", target: "Rear delts", sides: .both, limb: .arm,
+                cues: ["Pull the arm across at the upper arm", "Shoulder stays down"],
+                resource: "CrossBodyShoulderStretch",
+                framing: ModelFraming(yaw: 0.5, zoom: 0.935, offset: [-0.034, 0.056, -0.019]), tileStill: 1.67),
+        Stretch("overhead-triceps", "Overhead Triceps Stretch", target: "Triceps", sides: .both, limb: .arm,
+                cues: ["Hand down the back, elbow up", "Ease the elbow back with the other hand"],
+                resource: "OverheadTricepsStretch",
+                framing: ModelFraming(yaw: 0.8, zoom: 0.813, offset: [-0.03, -0.014, -0.031]), tileStill: 1.5),
+        Stretch("bench-lat-stretch", "Kneeling Bench Lat Stretch", target: "Lats",
+                cues: ["Elbows on the bench, sit the hips back", "Let the chest sink"],
+                resource: "BenchLatStretch",
+                framing: ModelFraming(yaw: 1.57, zoom: 0.988, offset: [0, 0.055, 0.186]), tileStill: 6.17),
+        Stretch("half-kneeling-hip-flexor", "Half-Kneeling Hip Flexor Stretch", target: "Hip flexors & quads",
+                sides: .both, limb: .leg,
+                cues: ["Tuck the pelvis, squeeze the back glute", "Shift forward, no arching"],
+                resource: "HalfKneelingHipFlexorStretch",
+                framing: ModelFraming(yaw: 1.57, zoom: 1.023, offset: [0, 0.066, 0.144]), tileStill: 4.5),
+        Stretch("supine-hamstring", "Supine Hamstring Stretch", target: "Hamstrings", sides: .both, limb: .leg,
+                cues: ["Strap around the foot, leg long", "Other leg stays on the mat"],
+                resource: "SupineHamstringStretch",
+                framing: ModelFraming(yaw: 1.57, zoom: 0.769, offset: [0, -0.036, -0.017]), tileStill: 3.67),
+        Stretch("figure-four-glute", "Figure-4 Glute Stretch", target: "Glutes", sides: .both, limb: .leg,
+                cues: ["Ankle across the other knee", "Pull the thigh toward the chest"],
+                resource: "FigureFourGluteStretch",
+                framing: ModelFraming(yaw: 1.3, zoom: 0.889, offset: [0.005, -0.005, 0.019]), tileStill: 4),
+        Stretch("wall-calf", "Wall Calf Stretch", target: "Calves", sides: .both, limb: .leg,
+                cues: ["Back heel down, toes forward", "Lean in until the calf pulls"],
+                resource: "WallCalfStretch",
+                framing: ModelFraming(yaw: 1.75, zoom: 0.926, offset: [-0.012, 0.058, 0.065]), tileStill: 7),
+        Stretch("neck-side-bend", "Neck Side-Bend Stretch", target: "Upper traps & neck", sides: .both, limb: .side,
+                cues: ["Tilt the ear toward the shoulder", "Light pull, shoulder relaxed down"],
+                resource: "NeckSideBendStretch",
+                framing: ModelFraming(yaw: 0.35, zoom: 0.832, offset: [-0.064, -0.006, -0.023]), tileStill: 2),
+        Stretch("rack-biceps", "Rack Biceps Stretch", target: "Biceps", sides: .both, limb: .arm,
+                cues: ["Palm on the upright, arm straight", "Turn the body away slowly"],
+                resource: "RackBicepsStretch",
+                framing: ModelFraming(yaw: -0.35, zoom: 0.938, offset: [0.097, 0.055, -0.035]), tileStill: 2.5),
+        Stretch("wrist-flexor-extensor", "Wrist Flexor & Extensor Stretch", target: "Forearms", sides: .both, limb: .arm,
+                cues: ["Arm straight, pull the fingers back", "Then fold the hand down"],
+                resource: "WristFlexorExtensorStretch",
+                framing: ModelFraming(yaw: 0.6, zoom: 0.933, offset: [-0.045, 0.056, -0.031]), tileStill: 4.17),
+        Stretch("clasped-hands-chest", "Clasped-Hands Chest Opener", target: "Chest & front delts",
+                cues: ["Clasp hands behind, shoulders back and down", "Lift the chest, not the chin"],
+                resource: "ClaspedHandsChestOpener",
+                framing: ModelFraming(yaw: 1.2, zoom: 0.933, offset: [0.025, 0.055, 0.065]), tileStill: 2.5),
+        Stretch("rack-upper-back", "Rack Upper-Back Stretch", target: "Upper back",
+                cues: ["Hold the upright, sit back", "Round the upper back, spread the shoulder blades"],
+                resource: "RackUpperBackStretch",
+                framing: ModelFraming(yaw: 1.75, zoom: 0.939, offset: [0.004, 0.052, -0.024]), tileStill: 2.33),
+        Stretch("standing-side-bend", "Standing Side Bend", target: "Obliques", sides: .both, limb: .side,
+                cues: ["Reach up and over", "Hips stay level, no twisting"],
+                resource: "StandingSideBend",
+                framing: ModelFraming(yaw: 0.2, zoom: 0.79, offset: [0.081, -0.034, 0.016]), tileStill: 4.67),
+        Stretch("childs-pose", "Child's Pose", target: "Lower back & lats",
+                cues: ["Sit the hips to the heels", "Reach the arms long, breathe into the back"],
+                resource: "ChildsPose",
+                framing: ModelFraming(yaw: 1.57, zoom: 0.971, offset: [0, 0.075, 0.116]), tileStill: 2.33),
+        Stretch("cobra", "Cobra Stretch", target: "Abs",
+                cues: ["Press up, hips on the mat", "Shoulders away from the ears"],
+                resource: "CobraStretch",
+                framing: ModelFraming(yaw: 1.4, zoom: 0.739, offset: [0.023, -0.053, 0.131]), tileStill: 2.33),
+        Stretch("double-knee-to-chest", "Double Knee-to-Chest", target: "Lower back",
+                cues: ["Hug both knees in", "Head and shoulders relaxed on the mat"],
+                resource: "DoubleKneeToChest",
+                framing: ModelFraming(yaw: 1.57, zoom: 0.838, offset: [0, 0, 0.021]), tileStill: 2),
+        Stretch(
+            id: "standing-quad-stretch",
+            name: "Standing Quad Stretch",
+            target: "Quadriceps",
+            kind: .hold,
+            sides: .both,
+            limb: .leg,
+            modelSide: .right,
+            seconds: 30,
+            cues: ["Knees together, hips forward", "Breathe slowly, no bouncing"],
+            resource: "StandingQuadStretch",
+            // Nearly side-on from the stretched (right) side, a little
+            // toward the front, so the knee pointing down, the heel at the
+            // glute and the lit quad all read; the rack she holds stays behind
+            // her on the right. Picked on stills (yaw -0.9 put the rack's
+            // upright in front of her).
+            framing: ModelFraming(yaw: 1.3, zoom: 0.95, offset: [0.03, 0, 0]),
+            tileStill: 3.33
+        ),
+        Stretch("butterfly", "Butterfly Stretch", target: "Adductors",
+                cues: ["Soles together, sit tall", "Let the knees fall, no pushing"],
+                resource: "ButterflyStretch",
+                framing: ModelFraming(yaw: 0.35, zoom: 1.351, offset: [0.044, 0.241, 0.016]), tileStill: 2.33),
+        Stretch("bench-shin", "Bench Shin Stretch", target: "Shins", sides: .both, limb: .leg,
+                cues: ["Top of the foot on the floor behind", "Press the ankle down gently"],
+                resource: "BenchShinStretch",
+                framing: ModelFraming(yaw: 1.6, zoom: 1.16, offset: [0.002, 0.178, -0.059]), tileStill: 6.67),
+        Stretch("standing-sleeper", "Standing Sleeper Stretch", target: "Rotator cuff", sides: .both, limb: .arm,
+                cues: ["Shoulder against the post, elbow at 90°", "Press the wrist down slowly"],
+                resource: "StandingSleeperStretch",
+                framing: ModelFraming(yaw: -0.5, zoom: 0.953, offset: [0.024, 0.065, -0.013]), tileStill: 2.5),
+        Stretch("racked-bar-lat", "Racked-Bar Lat Stretch", target: "Lats",
+                cues: ["Hands on the bar, hips back", "Drop the chest between the arms"],
+                resource: "RackedBarLatStretch",
+                framing: ModelFraming(yaw: 1.57, zoom: 0.941, offset: [0, 0.053, -0.204]), tileStill: 4.17),
+    ]
+
+    static func stretch(id: String) -> Stretch? { all.first { $0.id == id } }
+}

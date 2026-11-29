@@ -1765,3 +1765,51 @@ Against the model it replaces (every frame, all 223 joints):
   0.33 and 3.17 s. The ghosts hold at 1.35 s and match the old shots. The
   library tile (pose time 1.5 s) shot pixel-equal to the old one (mean
   difference 0.02), so it was kept. No copy changed.
+
+Stretch prototype, 2026-11-28 (JOBS "Stretch/"): one of the 30 female
+stretch exports on `~/Desktop/Gian co` (the owner keeps the female model for
+stretches only), `26_standing_quad_stretch_right`, cloned with its `textures/`
+to `SourceExports/Stretch/` and converted to
+`Resources/Models/Stretch/StandingQuadStretch.usdc` (`Female_Studio_Floor`
+off; `CAM_Ngang`'s LBL name plates are parked off-stage; the rack she holds,
+`HG_Rack_Root`, stays). Then `retex.py` (the logo-free garments map to
+`Shared/FemaleStretch{Shorts,Bra}_basecolor.jpg`, downsized 4096 -> 2048,
+and `FemaleHead_basecolor.jpg`), `one_side_tiers.py` (the left quads unlit,
+the right ones glow), `pad_one.sh`, then `share_body.py body` ->
+`Shared/AnatomyBodyFemaleStretch.usdc` and `BODY=… slim_one.sh` (attribute for
+attribute), then `strip_blendshapes.py` on the body and the model: the body's
+1,108 blend shapes (RealityKit does not play them; the animation's
+blendShapes/blendShapeWeights go too) took it 63.7 -> 30.9 MB, the model 1.25 ->
+1.10 MB; a composed diff against the unstripped pair differs only in
+blend-shape data. The other 29 stretches: convert, `strip_blendshapes.py` the
+full model, then slim against the same (stripped) body.
+The garments got no rest bake (`bake_rest.py` needs the .blend; this export's
+garments are not the MUSQ_Shorts/SportsBra ones). The app mirrors the second
+side by flipping the rendered view (`StretchPlayerView`): a -1 x scale on the
+model's pivot drew the figure pale and see-through in RealityKit, and the
+materials' face culling did not fix it. Tile: harness `HARNESS_STRETCH_PHOTO`.
+Garment re-export, 2026-11-28 pm (JOBS `Stretch/26_standing_quad_stretch_right_q`, replacing the job above): the
+owner reported the outfit broken, so `26_..._chan_phai_QUANAO.blend` was made beside the stretch blend (the
+same MUSQ_Shorts/MUSQ_SportsBra garments with the workout textures packed back in) and exported by the owner to
+`~/Desktop/Gian co`. Pipeline: convert, `retex.py` (workout garments -> `Shared/Female{Shorts,Bra}_basecolor.jpg`,
+re-added at 2048), `one_side_tiers.py`, `pad_one.sh`, `bake_rest.py` headless on the QUANAO blend (blend md5
+unchanged), `merge_rest.py`, `strip_blendshapes.py`, `BODY=Shared/AnatomyBodyFemaleStretch.usdc slim_one.sh`
+(attribute for attribute, 1.6 MB). The other 29 stretches need the same rest bake from their own .blend.
+All 30, 2026-11-28 evening: the owner exported each stretch's `_QUANAO.blend` (the stretch blend with the workout
+garment textures packed in, made headless by copying 26's materials; originals' md5 unchanged) to
+`~/Desktop/Gian co`, one file per stretch (the right side where a stretch has two). Cloned with `cp -c` to
+`SourceExports/Stretch/<NN>_<name>.usdc` (JOBS "Stretch/"), then per model: convert (`Female_Studio_Floor` off;
+every top-level `CAM_*` group off too, since the review cameras' LBL name plates sit 2-5 m away, inside the 5 m
+parking test; `stretch_cams_off.py` did the same to the already converted files), `retex.py`, `one_side_tiers.py`,
+`pad_one.sh`, `bake_rest.py` on that stretch's `_QUANAO.blend`, `merge_rest.py`, `strip_blendshapes.py`,
+`BODY=Shared/AnatomyBodyFemaleStretch.usdc slim_one.sh` (all 30 attribute for attribute, 1.1-3.7 MB; 72 MB in
+all, plus the 31 MB body). `both_sides_lit.py` lights both legs on the two alternating drills (Marching in Place:
+glutes, hamstrings; Reverse Lunge with Overhead Reach: hip flexors, quads, glutes), which `one_side_tiers.py` had
+left one-sided. The logo-free `Shared/FemaleStretch{Shorts,Bra}_basecolor.jpg` were deleted (no model uses them);
+the garments use `Shared/Female{Shorts,Bra}_basecolor.jpg` (2048 px).
+Framing (`stretch_frame.py`): framer.py's replica with the female rig's bind-pose box (the union of the rig's
+meshes, the same in every model: 1.89065 tall, centre (0.00003, 0.94576, 0.11019)); every model faces +z, so the
+yaw is the view itself (0 front, +pi/2 her right side). Per stretch a yaw was picked for what the stretch shows
+and where its prop stands (walls and racks kept beside or behind her), then the largest zoom that fits the body's
+joints across the clip in the player (aspect 0.78); lying and seated poses are lowered so their lowest point
+sits where standing feet go. Checked on player stills (the harness sim, `-stretch.demo -stretch.id <id>`).

@@ -305,3 +305,10 @@ offset moved by the boxes' centres (y by -0.04859 x zoom / 1.89065). The seven
 tiles were re-shot with `Tools/lab/shots.sh photo`; the old ones are in
 `SourceExports/_app_before_nam1121/tiles/`. The shorts are plain navy over the
 lit glutes, as on the other navy-shorts models (the known `isNearBlack` case).
+
+Stretches (2026-11-28): `stretch_tiles.py` (Blender's Python) picks each stretch's tile time (posetime.py's
+furthest-from-frame-1 pose: the hold, or a drill's widest moment), fits a square framing to that pose at the
+stretch's own yaw from `StretchCatalog.swift` (framer_still.py with the female rig's box), writes
+`stretch_tiles.json` and prints a shoot script for the harness's `HARNESS_STRETCH_PHOTO` (380 pt white box, 12 s
+for the female body to load), cropped and downsized to `lib-stretch-<id>.png` like the exercise tiles. The tile
+time also goes into the catalog's `tileStill`.

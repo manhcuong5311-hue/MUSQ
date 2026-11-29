@@ -1870,6 +1870,44 @@ JOBS = {
     # degrees back and out instead of 82, and the upper arm turns about 16 degrees on the way down instead
     # of 70). Exported 16:29:22, a minute after the blend's last save (16:28:30).
     "dlr-1123/dumbbell_lateral_raise":                                "Shoulder/DumbbellLateralRaise",
+    # Stretch prototype, 2026-11-28: one of the 30 female stretch exports on ~/Desktop/Gian co (the owner's
+    # decision of 2026-11-14: the female model is kept for stretches). Cloned to SourceExports/Stretch/
+    # with its textures/. Holds the rack (HG_Rack_Root); CAM_Ngang's name plates are parked off-stage.
+    # Garment re-export, 2026-11-28 pm: the owner exported 26_..._chan_phai_QUANAO.blend (the stretch blend with the
+    # workout garment textures packed back in) to ~/Desktop/Gian co; this one replaces the job above and gets the
+    # garment rest bake (bake_rest.py on the QUANAO blend + merge_rest.py).
+    "Stretch/26_standing_quad_stretch_right_q":                       "Stretch/StandingQuadStretch",
+    # The other 29 stretches, 2026-11-28 evening: the owner's exports of each _QUANAO.blend (workout garments)
+    # from ~/Desktop/Gian co, one file per stretch (the right side where it has two).
+    "Stretch/01_marching_in_place": "Stretch/MarchingInPlace",
+    "Stretch/02_arm_circles": "Stretch/ArmCircles",
+    "Stretch/03_standing_trunk_rotation": "Stretch/StandingTrunkRotation",
+    "Stretch/04_hip_hinge": "Stretch/HipHingeStretch",
+    "Stretch/05_knee_to_wall_ankle": "Stretch/KneeToWallAnkle",
+    "Stretch/06_front_back_leg_swings": "Stretch/FrontBackLegSwings",
+    "Stretch/07_lateral_leg_swings": "Stretch/LateralLegSwings",
+    "Stretch/08_reverse_lunge_reach": "Stretch/ReverseLungeReach",
+    "Stretch/09_rack_chest_stretch": "Stretch/RackChestStretch",
+    "Stretch/10_cross_body_shoulder": "Stretch/CrossBodyShoulderStretch",
+    "Stretch/11_overhead_triceps": "Stretch/OverheadTricepsStretch",
+    "Stretch/12_bench_lat_stretch": "Stretch/BenchLatStretch",
+    "Stretch/13_half_kneeling_hip_flexor": "Stretch/HalfKneelingHipFlexorStretch",
+    "Stretch/14_supine_hamstring": "Stretch/SupineHamstringStretch",
+    "Stretch/15_figure_four_glute": "Stretch/FigureFourGluteStretch",
+    "Stretch/16_wall_calf": "Stretch/WallCalfStretch",
+    "Stretch/17_neck_side_bend": "Stretch/NeckSideBendStretch",
+    "Stretch/18_rack_biceps": "Stretch/RackBicepsStretch",
+    "Stretch/19_wrist_flexor_extensor": "Stretch/WristFlexorExtensorStretch",
+    "Stretch/20_clasped_hands_chest": "Stretch/ClaspedHandsChestOpener",
+    "Stretch/21_rack_upper_back": "Stretch/RackUpperBackStretch",
+    "Stretch/22_standing_side_bend": "Stretch/StandingSideBend",
+    "Stretch/23_childs_pose": "Stretch/ChildsPose",
+    "Stretch/24_cobra": "Stretch/CobraStretch",
+    "Stretch/25_double_knee_to_chest": "Stretch/DoubleKneeToChest",
+    "Stretch/27_butterfly": "Stretch/ButterflyStretch",
+    "Stretch/28_bench_shin": "Stretch/BenchShinStretch",
+    "Stretch/29_standing_sleeper": "Stretch/StandingSleeperStretch",
+    "Stretch/30_racked_bar_lat": "Stretch/RackedBarLatStretch",
 }
 
 # Parts a job switches off by hand. 225 Cable Upright Row (2026-09-30) runs
@@ -1893,6 +1931,37 @@ OFF = {
        ("01_standard_stance", "02_high_foot_position", "03_low_foot_position", "04_wide_stance", "05_narrow_stance")},
     "women-1018/standing_hinge_kickback_90": ["CSD_Floor"],
     "women-1018/incline_bench_cable_kickback": ["IBK_Floor"],
+    "Stretch/26_standing_quad_stretch_right": ["Female_Studio_Floor"],
+    "Stretch/26_standing_quad_stretch_right_q": ["Female_Studio_Floor"],
+    "Stretch/01_marching_in_place": ["Female_Studio_Floor"],
+    "Stretch/02_arm_circles": ["Female_Studio_Floor"],
+    "Stretch/03_standing_trunk_rotation": ["Female_Studio_Floor"],
+    "Stretch/04_hip_hinge": ["Female_Studio_Floor"],
+    "Stretch/05_knee_to_wall_ankle": ["Female_Studio_Floor"],
+    "Stretch/06_front_back_leg_swings": ["Female_Studio_Floor"],
+    "Stretch/07_lateral_leg_swings": ["Female_Studio_Floor"],
+    "Stretch/08_reverse_lunge_reach": ["Female_Studio_Floor"],
+    "Stretch/09_rack_chest_stretch": ["Female_Studio_Floor"],
+    "Stretch/10_cross_body_shoulder": ["Female_Studio_Floor"],
+    "Stretch/11_overhead_triceps": ["Female_Studio_Floor"],
+    "Stretch/12_bench_lat_stretch": ["Female_Studio_Floor"],
+    "Stretch/13_half_kneeling_hip_flexor": ["Female_Studio_Floor"],
+    "Stretch/14_supine_hamstring": ["Female_Studio_Floor"],
+    "Stretch/15_figure_four_glute": ["Female_Studio_Floor"],
+    "Stretch/16_wall_calf": ["Female_Studio_Floor"],
+    "Stretch/17_neck_side_bend": ["Female_Studio_Floor"],
+    "Stretch/18_rack_biceps": ["Female_Studio_Floor"],
+    "Stretch/19_wrist_flexor_extensor": ["Female_Studio_Floor"],
+    "Stretch/20_clasped_hands_chest": ["Female_Studio_Floor"],
+    "Stretch/21_rack_upper_back": ["Female_Studio_Floor"],
+    "Stretch/22_standing_side_bend": ["Female_Studio_Floor"],
+    "Stretch/23_childs_pose": ["Female_Studio_Floor"],
+    "Stretch/24_cobra": ["Female_Studio_Floor"],
+    "Stretch/25_double_knee_to_chest": ["Female_Studio_Floor"],
+    "Stretch/27_butterfly": ["Female_Studio_Floor"],
+    "Stretch/28_bench_shin": ["Female_Studio_Floor"],
+    "Stretch/29_standing_sleeper": ["Female_Studio_Floor"],
+    "Stretch/30_racked_bar_lat": ["Female_Studio_Floor"],
 }
 
 ONLY = sys.argv[1:]
@@ -1953,6 +2022,12 @@ for raw, name in JOBS.items():
     root.GetPrim().GetReferences().AddReference(src, "/root")
     root.AddRotateXOp().Set(-90)
     off = [Sdf.Path("/root/" + p) for p in OFF.get(raw, [])]
+    # The stretch exports (2026-11-28) carry their review cameras' name plates
+    # (LBL_* under CAM_Ngang, CAM_3_4, CAM_Sau_3_4...) 2-5 m from the figure,
+    # inside the parking test's 5 m; a turned view can swing them into the
+    # picture, so every top-level CAM_* group is switched off.
+    if raw.startswith("Stretch/"):
+        off += [c.GetPath() for c in rawStage.GetPrimAtPath("/root").GetChildren() if c.GetName().startswith("CAM_")]
     assert all(rawStage.GetPrimAtPath(p) for p in off), (raw, off)
     for path in lights + cameras + parked + collapsed + off:
         stage.OverridePrim(path).SetActive(False)

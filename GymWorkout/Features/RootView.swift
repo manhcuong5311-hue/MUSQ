@@ -45,6 +45,11 @@ struct RootView: View {
     @State private var windowSize: CGSize?
     /// The user's sidebar choice; nil follows the window's width.
     @SceneStorage("sidebar.expanded") private var prefersExpanded: Bool?
+    #if DEBUG
+    /// `-stretch.demo` (2026-11-28): the stretch player opens at launch, for
+    /// screenshots; `-stretch.side left` starts it on the mirrored side.
+    @State private var stretchDemo: Stretch?
+    #endif
 
     init() {
         // The live stores are made once, outside the view tree (AppStores),
@@ -186,6 +191,19 @@ struct RootView: View {
         // The sheet sits outside the `.environment` calls above, so it
         // doesn't inherit them; it gets the window's layout too, so it sizes
         // itself for the window it opens over (always compact on iPhone).
+        #if DEBUG
+        .fullScreenCover(item: $stretchDemo) { stretch in
+            StretchPlayerView(stretch: stretch,
+                              startSide: UserDefaults.standard.string(forKey: "stretch.side") == "left" ? .left : nil)
+        }
+        .task {
+            guard ProcessInfo.processInfo.arguments.contains("-stretch.demo") else { return }
+            try? await Task.sleep(for: .milliseconds(600))
+            // `-stretch.id <id>` picks one; the Standing Quad Stretch otherwise.
+            stretchDemo = StretchCatalog.stretch(id: UserDefaults.standard.string(forKey: "stretch.id")
+                                                 ?? "standing-quad-stretch")
+        }
+        #endif
         .sheet(item: $paywall.reason) { reason in
             PremiumView(reason: reason, profile: store.profile)
                 .environment(purchases)

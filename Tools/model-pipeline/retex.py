@@ -12,6 +12,9 @@ NAMES = {
     "head+bust+3d+model_basecolor.jpg": "FemaleHead_basecolor.jpg",
     "head+bust+3d+model_basecolor.jpg.001.jpg": "FemaleHead_basecolor.jpg",
     "sports+bra+3d+model_basecolor.jpg": "FemaleBra_basecolor.jpg",
+    # The stretch exports (2026-11-28) dress her in logo-free garments.
+    "ST_athletic_khong_logo.jpg": "FemaleStretchShorts_basecolor.jpg",
+    "ST_sports_khong_logo.jpg": "FemaleStretchBra_basecolor.jpg",
 }
 SHARED = "/Users/sammanhcuong/Developer/GymWorkout/GymWorkout/Resources/Models/Shared"
 for path in sys.argv[1:]:

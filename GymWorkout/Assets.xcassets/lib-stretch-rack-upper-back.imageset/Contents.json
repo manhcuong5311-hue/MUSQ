@@ -1,0 +1,12 @@
+{
+  "images" : [
+    {
+      "filename" : "lib-stretch-rack-upper-back.png",
+      "idiom" : "universal"
+    }
+  ],
+  "info" : {
+    "author" : "xcode",
+    "version" : 1
+  }
+}

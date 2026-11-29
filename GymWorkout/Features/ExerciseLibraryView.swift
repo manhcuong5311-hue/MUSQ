@@ -22,6 +22,11 @@ struct ExerciseLibraryView: View {
     @State private var filter: MuscleGroupName = .all
     /// Only exercises saved with the heart; replaces the category filter.
     @State private var savedOnly = false
+    /// The stretches (2026-11-28 prototype) instead of the lifts; they live
+    /// in `StretchCatalog`, not in the library's exercises.
+    @State private var stretchOnly = false
+    /// The stretch open in the player.
+    @State private var playing: Stretch?
     /// Nil shows every level.
     @State private var level: Difficulty?
     @State private var query = ""
@@ -155,6 +160,9 @@ struct ExerciseLibraryView: View {
         .sheet(isPresented: $showGearSetup) {
             EquipmentSetupView()
         }
+        .fullScreenCover(item: $playing) { stretch in
+            StretchPlayerView(stretch: stretch)
+        }
         .onAppear {
             // The first open of the tab asks what gear the user has.
             if !gear.hasChosen { showGearSetup = true }
@@ -280,6 +288,11 @@ struct ExerciseLibraryView: View {
     /// "12 SHOWN · 4 DIMMED" when gear dims some, "12 EXERCISES · 4 HIDDEN"
     /// when it hides them, else the plain count.
     private var resultText: String {
+        if stretchOnly {
+            let n = stretches.count
+            return n == 1 ? String(localized: "1 STRETCH")
+                : String(localized: "\(n) STRETCHES", comment: "Exercise library count when the Stretch chip is on")
+        }
         let parts = visibleParts
         let shown = parts.ready.count
         if !parts.missing.isEmpty {
@@ -402,16 +415,21 @@ struct ExerciseLibraryView: View {
     @ViewBuilder
     private var chipButtons: some View {
         ForEach(MuscleGroupName.allCases) { group in
-            FilterChip(title: "\(group.title) · \(count(in: group))", selected: !savedOnly && group == filter) {
+            FilterChip(title: "\(group.title) · \(count(in: group))",
+                       selected: !savedOnly && !stretchOnly && group == filter) {
                 withAnimation(.easeOut(duration: 0.18)) {
                     savedOnly = false
+                    stretchOnly = false
                     filter = group
                 }
             }
             if group == .all {
                 FilterChip(title: store.saved.isEmpty ? "Saved" : "Saved · \(savedCount)",
                            selected: savedOnly) {
-                    withAnimation(.easeOut(duration: 0.18)) { savedOnly = true }
+                    withAnimation(.easeOut(duration: 0.18)) { savedOnly = true; stretchOnly = false }
+                }
+                FilterChip(title: "Stretch · \(StretchCatalog.all.count)", selected: stretchOnly) {
+                    withAnimation(.easeOut(duration: 0.18)) { stretchOnly = true; savedOnly = false }
                 }
             }
         }
@@ -419,7 +437,55 @@ struct ExerciseLibraryView: View {
 
     // MARK: - Results
 
+    @ViewBuilder
     private var list: some View {
+        if stretchOnly {
+            stretchList
+        } else {
+            liftList
+        }
+    }
+
+    /// The stretches, each opening the player.
+    private var stretchList: some View {
+        ScrollView(showsIndicators: false) {
+            LazyVStack(alignment: .leading, spacing: 10) {
+                // Warm-up drills first (before a session), then the holds.
+                ForEach([Stretch.Kind.dynamic, .hold], id: \.self) { kind in
+                    let items = stretches.filter { $0.kind == kind }
+                    if !items.isEmpty {
+                        Text(kind == .dynamic ? "WARM-UP" : "STRETCH")
+                            .font(.mono(10, .semibold))
+                            .trackingEm(0.12, size: 10)
+                            .foregroundStyle(DS.silver.opacity(0.45))
+                            .padding(.top, kind == .dynamic ? 2 : 14)
+                        ForEach(items) { stretch in
+                            Button { playing = stretch } label: { StretchRow(stretch: stretch) }
+                                .buttonStyle(.plain)
+                        }
+                    }
+                }
+                if stretches.isEmpty {
+                    Text("No exercises match.")
+                        .font(.ui(13))
+                        .foregroundStyle(DS.silver.opacity(0.5))
+                        .frame(maxWidth: .infinity)
+                        .padding(.top, 40)
+                }
+            }
+            .padding(.horizontal, DS.Metric.gutter)
+            .padding(.bottom, 8)
+        }
+    }
+
+    private var stretches: [Stretch] {
+        StretchCatalog.all.filter {
+            query.isEmpty || $0.name.localizedCaseInsensitiveContains(query)
+                || String(localized: $0.target).localizedCaseInsensitiveContains(query)
+        }
+    }
+
+    private var liftList: some View {
         ScrollView(showsIndicators: false) {
             let parts = visibleParts
             LazyVStack(spacing: 10) {
@@ -628,10 +694,11 @@ struct ExerciseLibraryView: View {
         VStack(alignment: .leading, spacing: 2) {
             railEyebrow("BROWSE")
 
-            railRow(MuscleGroupName.all.title, count: count(in: .all), isOn: !savedOnly && filter == .all) {
-                GroupGlyph(group: .all, isOn: !savedOnly && filter == .all)
+            railRow(MuscleGroupName.all.title, count: count(in: .all), isOn: !savedOnly && !stretchOnly && filter == .all) {
+                GroupGlyph(group: .all, isOn: !savedOnly && !stretchOnly && filter == .all)
             } action: {
                 savedOnly = false
+                stretchOnly = false
                 filter = .all
             }
 
@@ -641,14 +708,25 @@ struct ExerciseLibraryView: View {
                     .foregroundStyle(DS.silver.opacity(savedOnly ? 1 : 0.55))
             } action: {
                 savedOnly = true
+                stretchOnly = false
+            }
+
+            railRow(String(localized: "Stretch"), count: StretchCatalog.all.count, isOn: stretchOnly) {
+                Image(systemName: "figure.flexibility")
+                    .font(.system(size: 14, weight: .medium))
+                    .foregroundStyle(DS.silver.opacity(stretchOnly ? 1 : 0.55))
+            } action: {
+                stretchOnly = true
+                savedOnly = false
             }
 
             ForEach(MuscleGroupName.allCases.filter { $0 != .all }) { group in
-                let isOn = !savedOnly && filter == group
+                let isOn = !savedOnly && !stretchOnly && filter == group
                 railRow(group.title, count: count(in: group), isOn: isOn) {
                     GroupGlyph(group: group, isOn: isOn)
                 } action: {
                     savedOnly = false
+                    stretchOnly = false
                     filter = group
                 }
             }
@@ -777,7 +855,15 @@ struct ExerciseLibraryView: View {
 
         return ScrollView(showsIndicators: false) {
             Group {
-                if parts.ready.isEmpty && parts.missing.isEmpty {
+                if stretchOnly {
+                    LazyVStack(spacing: 10) {
+                        ForEach(stretches) { stretch in
+                            Button { playing = stretch } label: { StretchRow(stretch: stretch) }
+                                .buttonStyle(.plain)
+                        }
+                    }
+                    .frame(maxWidth: 640, alignment: .leading)
+                } else if parts.ready.isEmpty && parts.missing.isEmpty {
                     emptyState
                 } else {
                     LazyVGrid(columns: DS.flexibleColumns(columns, spacing: spacing),
@@ -1115,5 +1201,62 @@ struct ExerciseRow: View {
         }
         .padding(.bottom, 10)
         .overlay(alignment: .bottom) { Hairline(opacity: 0.06) }
+    }
+}
+
+/// One stretch in the library: its tile, name, target muscle and hold.
+struct StretchRow: View {
+    var stretch: Stretch
+
+    var body: some View {
+        HStack(spacing: 13) {
+            RoundedRectangle(cornerRadius: 14, style: .continuous)
+                .fill(DS.surfaceDim)
+                .frame(width: 68, height: 68)
+                .overlay(
+                    RenderSlot(id: stretch.tileID)
+                        .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+                )
+
+            VStack(alignment: .leading, spacing: 0) {
+                Text(stretch.name)
+                    .font(.ui(15, .semibold))
+                    .tracking(-0.1)
+                    .foregroundStyle(DS.silver)
+
+                Text(stretch.target)
+                    .font(.mono(10.5, .semibold))
+                    .textCase(.uppercase)
+                    .trackingEm(0.06, size: 10.5)
+                    .foregroundStyle(DS.silver.opacity(0.5))
+                    .padding(.top, 5)
+
+                HStack(spacing: 6) {
+                    Image(systemName: "timer")
+                        .font(.system(size: 9, weight: .semibold))
+                    Text(holdText)
+                        .font(.mono(9, .semibold))
+                        .trackingEm(0.09, size: 9)
+                }
+                .foregroundStyle(DS.silver.opacity(0.5))
+                .padding(.top, 8)
+            }
+
+            Spacer(minLength: 8)
+
+            Image(systemName: "play.fill")
+                .font(.system(size: 11, weight: .semibold))
+                .foregroundStyle(DS.silver.opacity(0.35))
+        }
+        .padding(.bottom, 10)
+        .overlay(alignment: .bottom) { Hairline(opacity: 0.06) }
+        .contentShape(Rectangle())
+    }
+
+    /// "30 S · EACH SIDE", or "30 S" for a centred hold.
+    private var holdText: String {
+        stretch.sides == .both
+            ? String(localized: "\(stretch.seconds) S · EACH SIDE", comment: "Stretch row: hold time per side")
+            : String(localized: "\(stretch.seconds) S", comment: "Stretch row: hold time")
     }
 }
