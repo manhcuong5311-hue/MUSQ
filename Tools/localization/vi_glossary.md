@@ -77,6 +77,15 @@ goal photo and Goal page) have their own terms in `vi_glossary_features.md`.
 | Fibularis, peroneals | Cơ mác, nhóm cơ mác |
 | posterior chain | chuỗi cơ sau |
 
+**Muscle-group and muscle-part labels (owner, 2026-11-30): short forms.**
+The labels the app shows for a group or part on its own (the library's
+group cards, Train lists, Progress, recovery, stretch targets) use these
+short words, not the anatomical names above: Chest = "Ngực", Shoulders =
+"Vai", Forearms = "Cẳng tay", Hamstrings = "Gân kheo", Calves = "Bắp chân",
+Lats = "Cơ xô", Upper back = "Lưng trên", Lower back = "Lưng dưới", Rear
+delts = "Vai sau". Keep them when the catalog is rewritten; the anatomical
+names stay for coaching text and the muscle-detail copy.
+
 In running prose the short forms read better after the first mention:
 "cơ ngực", "cơ delta", "cơ thang", "cơ mông", "cơ đùi sau", "cơ tam đầu".
 
