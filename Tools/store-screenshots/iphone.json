@@ -66,6 +66,17 @@
   "out": "en/iPhone-EN-06-Progress"
  },
  {
+  "shot": "raw/iphone_en_7.png",
+  "device": "iphone",
+  "line1": "Learn Technique",
+  "line2": "in X-Ray",
+  "sub": [
+   "See the bones and muscles move,",
+   "step by step, with correct form."
+  ],
+  "out": "en/iPhone-EN-07-XRay"
+ },
+ {
   "shot": "raw/iphone_vi_1.png",
   "device": "iphone",
   "upper": true,
@@ -136,5 +147,17 @@
    "và xu hướng cân nặng."
   ],
   "out": "vi/iPhone-VI-06-Tien-Do"
+ },
+ {
+  "shot": "raw/iphone_vi_7.png",
+  "device": "iphone",
+  "upper": true,
+  "line1": "Học kỹ thuật",
+  "line2": "qua X-quang",
+  "sub": [
+   "Xem xương và cơ chuyển động,",
+   "từng bước, đúng tư thế."
+  ],
+  "out": "vi/iPhone-VI-07-X-Quang"
  }
 ]
