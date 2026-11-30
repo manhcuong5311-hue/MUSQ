@@ -533,6 +533,7 @@
       }
     },
     "%@ a month, billed yearly" : {
+      "extractionState" : "stale",
       "localizations" : {
         "vi" : {
           "stringUnit" : {
@@ -9104,6 +9105,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Hôm qua tập nhiều đấy. Rất ổn."
+          }
+        }
+      }
+    },
+    "Billed %@ every year" : {
+      "comment" : "Paywall plan card: how a yearly plan without a free trial is billed, under its green price-a-month capsule, e.g. Billed $39.99 every year",
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thanh toán %@ mỗi năm"
           }
         }
       }
@@ -23710,6 +23722,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nhắc bạn chỉ một chạm: \"Đến giờ tập rồi!\""
+          }
+        }
+      }
+    },
+    "only %@ a month" : {
+      "comment" : "VoiceOver, paywall plan: a yearly plan's price a month, read with the plan's name and billed price, e.g. only $3.33 a month",
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "chỉ %@ mỗi tháng"
+          }
+        }
+      }
+    },
+    "Only %@/month" : {
+      "comment" : "Paywall: a yearly plan's price a month, in a small green capsule on the plan (under its name on iPhone, under the billed price on iPad), e.g. Only $3.33/month; the billed yearly price stays the big number",
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chỉ %@/tháng"
           }
         }
       }

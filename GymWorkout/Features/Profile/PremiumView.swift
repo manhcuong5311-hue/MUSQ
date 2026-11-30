@@ -380,9 +380,13 @@ struct PremiumView: View {
                 .frame(maxWidth: .infinity, minHeight: layout.isRegular && sheetWidth >= 600 ? 168 : 150)
                 .accessibilityLabel("Loading plans")
         } else if usesPlanTiles {
+            // Monthly keeps the room of Yearly's price-a-month capsule, so
+            // the two billed prices line up.
+            let reservesPerMonth = purchases.yearly != nil
             HStack(alignment: .top, spacing: 12) {
                 if let yearly = purchases.yearly {
                     PlanTile(title: "Yearly", price: yearly.displayPrice, period: "per year",
+                             perMonth: perMonth(yearly), reservesPerMonth: reservesPerMonth,
                              detail: yearlyDetail(yearly), badge: savingsBadge,
                              isSelected: selection == Purchases.ProductID.yearly) {
                         selection = Purchases.ProductID.yearly
@@ -390,6 +394,7 @@ struct PremiumView: View {
                 }
                 if let monthly = purchases.monthly {
                     PlanTile(title: "Monthly", price: monthly.displayPrice, period: "per month",
+                             perMonth: nil, reservesPerMonth: reservesPerMonth,
                              detail: String(localized: "Billed monthly, cancel anytime"), badge: nil,
                              isSelected: selection == Purchases.ProductID.monthly) {
                         selection = Purchases.ProductID.monthly
@@ -402,14 +407,14 @@ struct PremiumView: View {
             VStack(spacing: 10) {
                 if let yearly = purchases.yearly {
                     PlanCard(title: "Yearly", price: yearly.displayPrice, period: "per year",
-                             detail: yearlyDetail(yearly), badge: savingsBadge,
+                             perMonth: perMonth(yearly), detail: yearlyDetail(yearly), badge: savingsBadge,
                              isSelected: selection == Purchases.ProductID.yearly) {
                         selection = Purchases.ProductID.yearly
                     }
                 }
                 if let monthly = purchases.monthly {
                     PlanCard(title: "Monthly", price: monthly.displayPrice, period: "per month",
-                             detail: String(localized: "Billed monthly, cancel anytime"), badge: nil,
+                             perMonth: nil, detail: String(localized: "Billed monthly, cancel anytime"), badge: nil,
                              isSelected: selection == Purchases.ProductID.monthly) {
                         selection = Purchases.ProductID.monthly
                     }
@@ -705,9 +710,13 @@ struct PremiumView: View {
     @ViewBuilder
     private func planRow(_ options: [PlanOption]) -> some View {
         if layout.isRegular && sheetWidth >= 600 {
+            // A tile without a price a month keeps the capsule's room while
+            // another in the row has one, so the billed prices line up.
+            let reservesPerMonth = options.contains { $0.perMonth != nil }
             HStack(alignment: .top, spacing: 12) {
                 ForEach(options) { option in
                     PlanTile(title: option.title, price: option.price, period: option.period,
+                             perMonth: option.perMonth, reservesPerMonth: reservesPerMonth,
                              detail: planDetail(option), badge: savings(for: option),
                              isSelected: selection == option.id) { choose(option) }
                 }
@@ -716,7 +725,7 @@ struct PremiumView: View {
         } else {
             ForEach(options) { option in
                 PlanCard(title: option.title, price: option.price, period: option.period,
-                         detail: planDetail(option), badge: savings(for: option),
+                         perMonth: option.perMonth, detail: planDetail(option), badge: savings(for: option),
                          isSelected: selection == option.id) { choose(option) }
             }
         }
@@ -727,13 +736,16 @@ struct PremiumView: View {
         hasChosen = true
     }
 
-    /// The line under a plan's name: the trial, or what a yearly price comes
-    /// to a month.
+    /// The grey line under a plan's name: its terms, the free trial or how
+    /// it's billed. A yearly plan's price a month is the green capsule above
+    /// this line (`PerMonthPill`, 2026-11-30), so the line no longer repeats
+    /// it and names the billed price instead.
     private func planDetail(_ option: PlanOption) -> String {
         switch option.kind {
         case .yearly:
             if let trial = option.trial { return String(localized: "\(trial) free, then \(option.price)/year") }
-            return option.perMonth.map { String(localized: "\($0) a month, billed yearly") } ?? ""
+            return String(localized: "Billed \(option.price) every year",
+                          comment: "Paywall plan card: how a yearly plan without a free trial is billed, under its green price-a-month capsule, e.g. Billed $39.99 every year")
         case .monthly:
             if let trial = option.trial { return String(localized: "\(trial) free, then \(option.price)/month") }
             return String(localized: "Billed monthly, cancel anytime")
@@ -990,10 +1002,19 @@ struct PremiumView: View {
 
     private var trialLength: String { purchases.trialLength }
 
-    /// The billed price stays the card's big number; this line only explains it.
+    /// The billed price stays the card's big number; this line gives the
+    /// plan's terms, and the green capsule above it the price a month.
     private func yearlyDetail(_ yearly: Product) -> String {
         if showsTrial { return String(localized: "\(trialLength) free, then \(yearly.displayPrice)/year") }
-        return String(localized: "\((yearly.price / 12).formatted(yearly.priceFormatStyle)) a month, billed yearly")
+        return String(localized: "Billed \(yearly.displayPrice) every year",
+                      comment: "Paywall plan card: how a yearly plan without a free trial is billed, under its green price-a-month capsule, e.g. Billed $39.99 every year")
+    }
+
+    /// What Yearly comes to a month, for its green capsule: in the App
+    /// Store's own format for the plan's currency (đồng in Vietnam), as
+    /// `PlanOption.perMonth` is.
+    private func perMonth(_ yearly: Product) -> String {
+        (yearly.price / 12).formatted(yearly.priceFormatStyle)
     }
 
     /// "SAVE 66%": a year of Yearly against twelve months of Monthly. Only
@@ -1340,7 +1361,8 @@ private struct PlanOption: Identifiable {
     /// The price as the App Store wrote it.
     let price: String
     let priceValue: Decimal
-    /// What a yearly price comes to a month, in the store's format.
+    /// What a yearly price comes to a month, in the store's format, for the
+    /// plan's green capsule (`PerMonthPill`); nil for a monthly plan.
     let perMonth: String?
     /// The free trial's length, when this Apple Account can take it.
     let trial: String?
@@ -1706,11 +1728,15 @@ private struct BenefitTile: View {
 }
 
 /// One plan: the name and what it means on the left, the billed price — the
-/// biggest price on the card — on the right.
+/// biggest price on the card — on the right. A yearly plan's price a month
+/// sits under the name in a green capsule (`PerMonthPill`), smaller than the
+/// billed price whatever the card's state.
 private struct PlanCard: View {
     var title: String
     var price: String
     var period: String
+    /// What a yearly price comes to a month; nil for a monthly plan.
+    var perMonth: String?
     var detail: String
     var badge: String?
     var isSelected: Bool
@@ -1719,12 +1745,14 @@ private struct PlanCard: View {
     @Environment(\.dsLayout) private var layout
 
     /// The plan's name and period are literal and localized here; the
-    /// detail and badge come localized, the price as the App Store wrote it.
-    init(title: String.LocalizationValue, price: String, period: String.LocalizationValue, detail: String,
-         badge: String?, isSelected: Bool, action: @escaping () -> Void) {
+    /// detail and badge come localized, the prices as the App Store wrote
+    /// them.
+    init(title: String.LocalizationValue, price: String, period: String.LocalizationValue, perMonth: String?,
+         detail: String, badge: String?, isSelected: Bool, action: @escaping () -> Void) {
         self.title = String(localized: title)
         self.price = price
         self.period = String(localized: period)
+        self.perMonth = perMonth
         self.detail = detail
         self.badge = badge
         self.isSelected = isSelected
@@ -1752,6 +1780,10 @@ private struct PlanCard: View {
                                 .padding(.vertical, 3)
                                 .background(Capsule().fill(DS.silver))
                         }
+                    }
+                    if let perMonth {
+                        PerMonthPill(price: perMonth)
+                            .padding(.vertical, 2)
                     }
                     Text(detail)
                         .font(.ui(layout.value(12.5, 13.5)))
@@ -1782,13 +1814,19 @@ private struct PlanCard: View {
     }
 }
 
-/// A plan as one of two or three tiles in a row, for a wide sheet: the name,
-/// any saving, then the billed price large at the foot, so the prices line
-/// up across the row.
+/// A plan as one of two or three tiles in a row, for a wide sheet: the name
+/// and any saving, then the billed price large at the foot, so the prices
+/// line up across the row, with a yearly plan's price a month in its green
+/// capsule under that price.
 private struct PlanTile: View {
     var title: String
     var price: String
     var period: String
+    /// What a yearly price comes to a month; nil for a monthly plan.
+    var perMonth: String?
+    /// Another tile in the row shows a price a month: this one keeps the
+    /// capsule's room, so the billed prices stay level.
+    var reservesPerMonth: Bool
     var detail: String
     var badge: String?
     var isSelected: Bool
@@ -1797,11 +1835,13 @@ private struct PlanTile: View {
     private static let radius: CGFloat = 18
 
     /// Localized as PlanCard's are.
-    init(title: String.LocalizationValue, price: String, period: String.LocalizationValue, detail: String,
-         badge: String?, isSelected: Bool, action: @escaping () -> Void) {
+    init(title: String.LocalizationValue, price: String, period: String.LocalizationValue, perMonth: String?,
+         reservesPerMonth: Bool, detail: String, badge: String?, isSelected: Bool, action: @escaping () -> Void) {
         self.title = String(localized: title)
         self.price = price
         self.period = String(localized: period)
+        self.perMonth = perMonth
+        self.reservesPerMonth = reservesPerMonth
         self.detail = detail
         self.badge = badge
         self.isSelected = isSelected
@@ -1840,6 +1880,26 @@ private struct PlanTile: View {
                     .minimumScaleFactor(0.7)
                 MetaLine(text: period.uppercased(), size: 9)
                     .padding(.top, 3)
+                // The price a month after the billed price, never before it.
+                // A tile's price sits at the foot, so a capsule under the name
+                // would be read first, and Apple wants a breakdown price "in
+                // a subordinate position and size" to the annual one (its
+                // subscriptions guidance behind App Review 3.1.2); the card
+                // can keep it under the name because its price has its own
+                // column. A tile without one keeps the capsule's room while
+                // another in the row has one, on one line in both, so the
+                // billed prices stay level.
+                if let perMonth {
+                    PerMonthPill(price: perMonth)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.8)
+                        .padding(.top, 10)
+                } else if reservesPerMonth {
+                    PerMonthPill(price: "$0.00")
+                        .lineLimit(1)
+                        .hidden()
+                        .padding(.top, 10)
+                }
                 Text(detail)
                     .font(.ui(12.5))
                     .cssLineHeight(12.5, 1.35)
@@ -1866,6 +1926,49 @@ private struct PlanTile: View {
         .dsHover(.lift, radius: Self.radius)
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(isSelected ? .isSelected : [])
+    }
+}
+
+/// "Only $3.33/month": what a yearly plan comes to a month, in a green
+/// capsule. The owner wanted the monthly figure to catch the eye ("cho cái
+/// chia theo tháng to hơn, để hook user tốt hơn", 2026-11-30) and picked
+/// mockup A, where colour does that rather than size: App Review 3.1.2
+/// rejects a paywall whose calculated price a month is more prominent than
+/// the amount actually billed, and Apple wants it "in a subordinate position
+/// and size" to the annual price. So the billed price stays the largest and
+/// boldest price on the plan (17–26pt), this stays at 12–12.5pt, and it
+/// never comes first: under the name on a card (`PlanCard`), whose price has
+/// its own column on the right; under the price on a tile (`PlanTile`),
+/// whose price sits at the foot. The sheet's text is fixed-size, so Dynamic
+/// Type can't make the capsule outgrow the billed price; on a card a long
+/// currency or translation wraps it rather than clipping it.
+private struct PerMonthPill: View {
+    /// The StoreKit-formatted price a month (`Product.priceFormatStyle`), so
+    /// it's in the plan's own currency.
+    var price: String
+
+    @Environment(\.dsLayout) private var layout
+
+    /// Deep green on pale green in Light Mode (5.4:1); bright green on a dark
+    /// green fill in Dark Mode (6.8:1), where a pale fill would glare on the
+    /// near-black card. Both clear WCAG AA for small text.
+    private static let text = Color(light: 0x12733A, dark: 0x4ADE80)
+    private static let fill = Color(light: 0xDCFCE7, dark: 0x173F29)
+
+    var body: some View {
+        let size: CGFloat = layout.value(12, 12.5)
+        Text(String(localized: "Only \(price)/month",
+                    comment: "Paywall: a yearly plan's price a month, in a small green capsule on the plan (under its name on iPhone, under the billed price on iPad), e.g. Only $3.33/month; the billed yearly price stays the big number"))
+            .font(.ui(size, .semibold))
+            .foregroundStyle(Self.text)
+            .fixedSize(horizontal: false, vertical: true)
+            .padding(.horizontal, 9)
+            .padding(.vertical, 4)
+            .background(Capsule().fill(Self.fill))
+            // Read with the rest of the plan: "Yearly, only $3.33 a month, …"
+            // on a card, after the billed price on a tile.
+            .accessibilityLabel(String(localized: "only \(price) a month",
+                                       comment: "VoiceOver, paywall plan: a yearly plan's price a month, read with the plan's name and billed price, e.g. only $3.33 a month"))
     }
 }
 
