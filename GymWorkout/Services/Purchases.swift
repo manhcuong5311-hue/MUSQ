@@ -338,6 +338,10 @@ enum AppLinks {
     static let privacy = URL(string: "https://musq.app/privacy.html")!
     static let terms = URL(string: "https://musq.app/terms.html")!
     static let support = URL(string: "https://musq.app/support/")!
+    /// MUSQ's social accounts, the same as musq.app's footer (2026-11-30).
+    static let tiktok = URL(string: "https://www.tiktok.com/@musclexs")!
+    static let instagram = URL(string: "https://www.instagram.com/musq3dgymapp/")!
+    static let facebook = URL(string: "https://www.facebook.com/share/1JfEB2CoaX/")!
     static let supportEmail = "manhcuong531@gmail.com"
     static let supportMail = URL(string: "mailto:\(supportEmail)?subject=MUSQ%20Support")!
 

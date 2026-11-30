@@ -72,6 +72,10 @@ struct ProfileView: View {
                             }
                             premiumAndPrivacy
                                 .padding(.top, 28)
+                            followSection
+                                .padding(.top, 28)
+                            legalLinks
+                                .padding(.top, 12)
                         }
                         .padding(.horizontal, DS.Metric.gutter)
                         .padding(.top, 22)
@@ -133,6 +137,8 @@ struct ProfileView: View {
                     .dsColumn(1)
                 supportSection
                     .dsColumn(0)
+                followSection
+                    .dsColumn(1)
                 legalLinks
                     // The links belong to the card above them, not a section
                     // of their own: pulled up from the column's 28 to 12.
@@ -763,7 +769,41 @@ struct ProfileView: View {
             SectionEyebrow(text: String(localized: "PREMIUM & PRIVACY"))
             premiumRows
             faqLink
-            legalLinks
+        }
+    }
+
+    // MARK: - Follow MUSQ
+
+    /// MUSQ's social accounts at the end of the page, above the legal links
+    /// (2026-11-30, owner: "link tiktok ig facebook cho vào setting cuối app
+    /// cho tôi như các app khác"; picked layout B, one row of round brand
+    /// icons). A tap opens the network's app when it's installed (the links
+    /// are universal links), else the page in Safari.
+    private var followSection: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            SectionEyebrow(text: String(localized: "FOLLOW MUSQ", comment: "Profile: header over the row of MUSQ's social accounts (TikTok, Instagram, Facebook)"))
+            HStack(spacing: 0) {
+                ForEach(SocialAccount.allCases) { account in
+                    Link(destination: account.url) {
+                        VStack(spacing: 7) {
+                            SocialBadge(account: account, size: layout.value(48, 54))
+                            Text(verbatim: account.name)
+                                .font(.ui(layout.value(11.5, 12.5), .semibold))
+                                .foregroundStyle(DS.silver.opacity(0.75))
+                                .lineLimit(1)
+                                .minimumScaleFactor(0.8)
+                        }
+                        .frame(maxWidth: .infinity)
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel(account.spoken)
+                    .dsHover(.highlight, radius: layout.cardRadius)
+                }
+            }
+            .padding(.vertical, layout.value(14, 18))
+            .padding(.horizontal, 6)
+            .background(card)
         }
     }
 

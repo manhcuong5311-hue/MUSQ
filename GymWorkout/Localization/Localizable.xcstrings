@@ -13450,6 +13450,17 @@
         }
       }
     },
+    "FOLLOW MUSQ" : {
+      "comment" : "Profile: header over the row of MUSQ's social accounts (TikTok, Instagram, Facebook)",
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "THEO DÕI MUSQ"
+          }
+        }
+      }
+    },
     "Food" : {
       "comment" : "Food page title\nQuick log menu item: a meal added by hand\nQuick log tab, as VoiceOver says it: logs a meal\nToday: the food card, opens the Food page",
       "localizations" : {
@@ -20593,6 +20604,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "MUSQ cần sự đồng ý của bạn trước khi gửi bất cứ thứ gì đến OpenAI."
+          }
+        }
+      }
+    },
+    "MUSQ on %@" : {
+      "comment" : "VoiceOver: a link to MUSQ's account on a social network, e.g. MUSQ on TikTok",
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MUSQ trên %@"
           }
         }
       }
