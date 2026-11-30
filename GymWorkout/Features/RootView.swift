@@ -14,6 +14,7 @@
 //
 
 import Combine
+import StoreKit
 import SwiftUI
 
 struct RootView: View {
@@ -51,6 +52,8 @@ struct RootView: View {
     /// `-stretch.demo` (2026-11-28): the stretch player opens at launch, for
     /// screenshots; `-stretch.side left` starts it on the mirrored side.
     @State private var stretchDemo: Stretch?
+    /// For `-review.demo` (2026-11-30, `ReviewPrompt`).
+    @Environment(\.requestReview) private var requestReview
     #endif
 
     init() {
@@ -74,6 +77,25 @@ struct RootView: View {
             return [Date(), Date().addingTimeInterval(-6 * 3600)].contains { time in
                 guard let session = store.session(on: time) else { return false }
                 return session.hasCompletedSets && session.completedAt == nil
+            }
+        }
+        // The rating prompt's limits (2026-11-30, `ReviewPrompt`): none in
+        // the first two days, counted from this launch, or from the first
+        // workout or meal logged when MUSQ was in use before; and none mid-
+        // workout, read as the ads read it but without the rest timer (a
+        // rest can still be counting after Complete Workout) and only while
+        // a set was done in the last three hours, the Live Activity's own
+        // limit on a workout, so sets left unfinished in the morning don't
+        // hold it back all day.
+        ReviewPrompt.noteLaunch(earliestUse: [store.sessions.filter(\.hasCompletedSets).map(\.day).min(),
+                                              stores.daily.meals.map(\.date).min()].compactMap { $0 }.min())
+        ReviewPrompt.workoutRunning = {
+            let now = Date()
+            return [now, now.addingTimeInterval(-6 * 3600)].contains { time in
+                guard let session = store.session(on: time), session.hasCompletedSets,
+                      session.completedAt == nil else { return false }
+                let lastSet = session.exercises.flatMap(\.completedSets).compactMap(\.completedAt).max()
+                return lastSet.map { now.timeIntervalSince($0) < 3 * 3600 } ?? true
             }
         }
         _store = State(initialValue: store)
@@ -253,6 +275,16 @@ struct RootView: View {
             guard MotionDemo.take(.confetti) else { return }
             try? await Task.sleep(for: .milliseconds(1_200))
             ConfettiCenter.shared.fire()
+        }
+        // `-review.demo workout|goalphoto|steps|meals` (2026-11-30): that
+        // rating moment comes round once, a moment after launch, past its
+        // count and the shared limits but not the sheet and workout checks,
+        // and remembers nothing (`ReviewPrompt`). A development build always
+        // shows Apple's prompt, so each moment's ask can be seen working.
+        .task {
+            guard ReviewPrompt.demo != nil, store.profile != nil else { return }
+            try? await Task.sleep(for: .milliseconds(1_500))
+            ReviewPrompt.runDemo(request: requestReview)
         }
         #endif
         .sheet(item: $paywall.reason) { reason in

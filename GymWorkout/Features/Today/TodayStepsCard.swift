@@ -28,8 +28,12 @@
 //    then the distance and energy and when Health was read, that opens the
 //    trends, with "Log a walk" as its action. Larger text sizes scale the
 //    card and stack the ring over the words.
+//  - The goal reached, with the card in view and Today on screen (not under
+//    a pushed page), counts the day for the rating ask (2026-11-30,
+//    `ReviewPrompt`): the second such day asks, within its shared limits.
 //
 
+import StoreKit
 import SwiftUI
 
 struct TodayStepsCard: View {
@@ -66,11 +70,15 @@ private struct StepsHeroCard: View {
     @Environment(\.colorScheme) private var scheme
     @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.requestReview) private var requestReview
     /// False until the card is first seen with a count; then the ring draws
     /// in and the number rolls up from 0.
     @State private var revealed = false
     /// Most of the card is in the scroll view's visible part.
     @State private var inView = false
+    /// Today itself on screen: false under the Food page or a pillar's page,
+    /// which leave the scroll view, and so `inView`, as they were.
+    @State private var isShown = false
 
     var body: some View {
         let s = typeSize.goalScale
@@ -129,6 +137,16 @@ private struct StepsHeroCard: View {
         } action: { inView = $0 }
         .onChange(of: inView && !reading, initial: true) { _, ready in
             if ready { reveal() }
+        }
+        .onAppear { isShown = true }
+        .onDisappear { isShown = false }
+        // "Goal reached" seen: the day counts toward the rating ask, whose
+        // own limits decide whether it asks (`ReviewPrompt.stepGoalReached`).
+        // Seen means Today on screen too, as the food card's moments wait
+        // for: a count read while a page is pushed over Today waits for the
+        // way back, rather than asking over that page.
+        .onChange(of: inView && isShown && !reading && metrics.stepsReached, initial: true) { _, seen in
+            if seen { ReviewPrompt.stepGoalReached(on: metrics.now, request: requestReview) }
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(spoken)

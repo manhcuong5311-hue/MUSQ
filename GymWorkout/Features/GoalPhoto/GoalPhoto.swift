@@ -18,6 +18,7 @@
 import ImageIO
 import Photos
 import PhotosUI
+import StoreKit
 import SwiftUI
 import UIKit
 import UniformTypeIdentifiers
@@ -164,6 +165,10 @@ final class GoalLauncher {
     var afterGoal: AfterGoal?
     /// The setup finished: open the new Goal page once it has closed.
     var opensGoalAfterSetup = false
+    /// The setup sheet shows a photo it has kept, as it closes: only then
+    /// may the rating be asked (`ReviewPrompt`), not on a failure, the
+    /// allowance's upsell or a photo backed out of.
+    var setupShowsKeptPhoto = false
 
     enum AfterGoal { case newPhoto, editSchedule }
 
@@ -194,12 +199,20 @@ final class GoalLauncher {
     }
 }
 
+/// The rating ask after a goal photo (2026-11-30, `ReviewPrompt`) comes
+/// here, once the member has seen the photo: when its sheet has closed on
+/// the photo it kept with nothing opening after it, or when the Goal page
+/// it opened into ("See my goal") has, never over either, and only while
+/// the goal is still kept (a delete clears it). A photo whose ask was held
+/// back (too soon after the first launch, already asked in this version, a
+/// sheet still up) asks after a later visit to the Goal page instead.
 private struct GoalLauncherModifier: ViewModifier {
     @Bindable var launcher: GoalLauncher
     var onEditSchedule: (() -> Void)?
     @Environment(WorkoutStore.self) private var store
     @Environment(Purchases.self) private var purchases
     @Environment(Paywall.self) private var paywall
+    @Environment(\.requestReview) private var requestReview
 
     func body(content: Content) -> some View {
         content
@@ -216,7 +229,9 @@ private struct GoalLauncherModifier: ViewModifier {
             }
             .sheet(isPresented: $launcher.showsSetup, onDismiss: afterSetup) {
                 if let profile = store.profile {
-                    GoalPhotoSheet(profile: profile) { launcher.opensGoalAfterSetup = true }
+                    GoalPhotoSheet(profile: profile,
+                                   onOpenGoal: { launcher.opensGoalAfterSetup = true },
+                                   onShowsKeptPhoto: { launcher.setupShowsKeptPhoto = $0 })
                         .environment(store)
                         .environment(purchases)
                 }
@@ -236,14 +251,31 @@ private struct GoalLauncherModifier: ViewModifier {
         switch next {
         case .newPhoto: launcher.startNew(profile: store.profile, purchases: purchases, paywall: paywall)
         case .editSchedule: onEditSchedule?()
-        case nil: break
+        case nil:
+            // Not after "Delete goal" (review, 2026-11-30).
+            if GoalStore.shared.hasGoal { ReviewPrompt.goalPhotoClosed(request: requestReview) }
         }
     }
 
+    /// The Goal page opens next after "See my goal", and the rating ask
+    /// waits for it to close. Otherwise it may ask now, but only when the
+    /// sheet closed on the photo it kept (review, 2026-11-30): a photo still
+    /// waiting for its ask (held back earlier, or made before "New photo")
+    /// mustn't bring the prompt up a second after a failure, the
+    /// allowance's upsell or a photo backed out of, or after "Delete it".
     private func afterSetup() {
-        guard launcher.opensGoalAfterSetup else { return }
-        launcher.opensGoalAfterSetup = false
-        if GoalStore.shared.hasGoal { launcher.showsGoal = true }
+        let closedOnKeptPhoto = launcher.setupShowsKeptPhoto
+        launcher.setupShowsKeptPhoto = false
+        if launcher.opensGoalAfterSetup {
+            launcher.opensGoalAfterSetup = false
+            if GoalStore.shared.hasGoal {
+                launcher.showsGoal = true
+                return
+            }
+        }
+        if closedOnKeptPhoto, GoalStore.shared.hasGoal {
+            ReviewPrompt.goalPhotoClosed(request: requestReview)
+        }
     }
 
     private func resume() {
@@ -396,6 +428,10 @@ struct GoalPhotoSheet: View {
     var profile: UserProfile
     /// "See my goal": the host opens the Goal page once this has closed.
     var onOpenGoal: () -> Void = {}
+    /// Whether the sheet shows the photo it made and kept, each time that
+    /// changes: the host asks for a rating only when it closes on one
+    /// (`GoalLauncher`, `ReviewPrompt`).
+    var onShowsKeptPhoto: (Bool) -> Void = { _ in }
 
     @Environment(\.dismiss) private var dismiss
     @Environment(\.openURL) private var openURL
@@ -487,6 +523,7 @@ struct GoalPhotoSheet: View {
         // The screen stays on while the photo is edited: a locked phone
         // suspends the app, and the answer, already counted, would be lost.
         .onChange(of: phase) { _, phase in UIApplication.shared.isIdleTimerDisabled = phase == .working }
+        .onChange(of: phase == .result && unsaved == nil, initial: true) { _, kept in onShowsKeptPhoto(kept) }
         .onDisappear { UIApplication.shared.isIdleTimerDisabled = false }
         .onReceive(NotificationCenter.default.publisher(for: UIApplication.protectedDataDidBecomeAvailableNotification)) { _ in
             if let pending = unsaved, GoalStore.shared.set(pending.record, photoJPEG: pending.photo, beforeJPEG: pending.before) {
@@ -770,6 +807,8 @@ struct GoalPhotoSheet: View {
                 // App Store 1.2: AI-made content can be reported, and the
                 // member can remove it. Without a mail app, the address shows.
                 Button(String(localized: "Report this image")) {
+                    // No rating asked about an image reported as bad.
+                    ReviewPrompt.goalPhotoDiscarded()
                     openURL(Self.reportURL) { accepted in
                         if !accepted { showsReportAddress = true }
                     }
@@ -1019,6 +1058,9 @@ struct GoalPhotoSheet: View {
                 showsBefore = false
                 savedToPhotos = false
                 phase = .result
+                // The rating ask waits for this sheet to close, or the Goal
+                // page it opens into (`GoalLauncher`, `ReviewPrompt`).
+                ReviewPrompt.goalPhotoMade()
                 await refreshCheckIns()
             } catch let error as AIServiceError where redoing != nil {
                 // A failed redo leaves the result as it was, with what's left of
@@ -1091,6 +1133,8 @@ struct GoalPhotoSheet: View {
     private func deleteResult() {
         GoalStore.shared.delete()
         GoalReminder.cancel()
+        // No rating asked about a photo just deleted (`ReviewPrompt`).
+        ReviewPrompt.goalPhotoDiscarded()
         dismiss()
     }
 

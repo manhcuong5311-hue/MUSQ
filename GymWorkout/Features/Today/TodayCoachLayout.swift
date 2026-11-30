@@ -16,6 +16,7 @@
 //  pillar's page, and one coach line about the weakest.
 //
 
+import StoreKit
 import SwiftUI
 
 /// Today, the one layout since 2026-11-27 (the owner kept a single new one):
@@ -188,6 +189,10 @@ struct TodayCoachLayout: View {
 /// only some of the card); the dock's water bounce waits for these moments
 /// and follows them by a beat (`TodayMoments`). Reduce Motion keeps the
 /// tiles still and the check whole, and the haptics stay.
+///
+/// 2026-11-30: each day the three tiles pop counts toward the rating ask,
+/// which comes on the third such day once the pop has settled, within its
+/// shared limits (`ReviewPrompt.allMealsLogged`).
 struct TodayFoodCard: View {
     var metrics: TodayMetrics
     var action: () -> Void
@@ -210,6 +215,8 @@ struct TodayFoodCard: View {
     /// Today's success moments in turn: the card's go before the dock's
     /// water bounce (`TodayMoments`).
     @Environment(TodayMoments.self) private var moments: TodayMoments?
+    /// The three meals' day counts toward the rating ask (`ReviewPrompt`).
+    @Environment(\.requestReview) private var requestReview
     /// A snack opened to change or delete.
     @State private var editingMeal: MealEntry?
     /// Today scrolled to the card (any of it showing): enough to breathe.
@@ -381,6 +388,10 @@ struct TodayFoodCard: View {
         if allThree, SuccessMoments.claim(.meals, on: day.midnight) {
             // This wait starts over on it, for the pop's own beat.
             rippleWaiting = true
+            // The day counts toward the rating ask, which comes once the
+            // pop has settled, on the third such day and within its shared
+            // limits (2026-11-30, `ReviewPrompt.allMealsLogged`).
+            ReviewPrompt.allMealsLogged(on: day.midnight, request: requestReview)
         } else {
             stampHaptics += 1
             moments?.played()

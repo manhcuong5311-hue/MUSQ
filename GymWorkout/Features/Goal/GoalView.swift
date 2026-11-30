@@ -151,6 +151,9 @@ struct GoalView: View {
             }
             HStack(spacing: 22) {
                 Button {
+                    // No rating asked about an image reported as bad
+                    // (`ReviewPrompt`, 2026-11-30).
+                    ReviewPrompt.goalPhotoDiscarded()
                     guard let url = Self.reportURL else { showsReportAddress = true; return }
                     openURL(url) { accepted in
                         if !accepted { showsReportAddress = true }
@@ -206,6 +209,9 @@ struct GoalView: View {
     private func deleteGoal() {
         GoalStore.shared.delete()
         GoalReminder.cancel()
+        // No rating asked about a photo just deleted (`ReviewPrompt`,
+        // 2026-11-30).
+        ReviewPrompt.goalPhotoDiscarded()
         dismiss()
     }
 
