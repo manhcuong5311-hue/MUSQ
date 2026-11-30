@@ -5,14 +5,16 @@
 //  What MUSQ sells (tiers 2026-11-22, owner: "thêm 2 gói tháng năm là pro",
 //  priced "như cal ai"):
 //  - Premium: the common mistakes in the trainer, Preset 2 and 3 for every
-//    group, the stretches and warm-ups (2026-11-30), no ads, and the AI
-//    features at a starter allowance. Yearly in the MUSQ Premium
-//    subscription group. The one-time lifetime unlock was taken off sale on
-//    2026-11-23 (owner: "bỏ gói lifetime"); everyone who bought it keeps
-//    Premium.
-//  - Pro: everything in Premium with the full AI allowance. Monthly or
-//    yearly, in the same group at a higher level, so a yearly Premium
-//    member upgrades in place (Apple prorates) and nobody pays for both.
+//    group, no ads, and the AI features at a starter allowance. Yearly in
+//    the MUSQ Premium subscription group. The one-time lifetime unlock was
+//    taken off sale on 2026-11-23 (owner: "bỏ gói lifetime"); everyone who
+//    bought it keeps Premium.
+//  - Pro: everything in Premium with the full AI allowance (meal scans
+//    included), and the guided stretches and warm-ups (2026-11-30: first
+//    Premium's too, then the same day Pro's alone, owner: "à tôi muốn đổi
+//    stretching chỉ cho pro thôi"). Monthly or yearly, in the same group at
+//    a higher level, so a yearly Premium member upgrades in place (Apple
+//    prorates) and nobody pays for both.
 //  Every exercise, every key tip, logging, history and recovery stay free.
 //  StoreKit 2 keeps the receipts, so the tier is simply the best current
 //  entitlement held.
@@ -152,6 +154,8 @@ final class Purchases {
 
     /// Any paid plan, Premium or Pro: what unlocks the Premium features.
     var isPremium: Bool { tier >= .premium }
+    /// Pro: what unlocks the stretches (Pro only since 2026-11-30) and the
+    /// full AI allowance.
     var isPro: Bool { tier == .pro }
 
     /// Whether Pro can be offered: false only once the App Store has

@@ -210,8 +210,8 @@ struct WideButton: View {
 struct FilterChip: View {
     var title: String
     var selected: Bool
-    /// A small SF Symbol ahead of the title: the lock on a filter only
-    /// Premium opens (the library's Stretch chip on iPad, 2026-11-30).
+    /// A small SF Symbol ahead of the title: the lock on a filter only Pro
+    /// opens (the library's Stretch chip on iPad, 2026-11-30).
     var symbol: String?
     var action: () -> Void
 
@@ -234,7 +234,7 @@ struct FilterChip: View {
             HStack(spacing: 5) {
                 if let symbol {
                     // Unread: the chip's own label says what it means
-                    // ("Stretch, 30, Premium"), not the symbol's name.
+                    // ("Stretch, 30, Pro"), not the symbol's name.
                     Image(systemName: symbol)
                         .font(.system(size: layout.isRegular ? 10 : 9, weight: .semibold))
                         .accessibilityHidden(true)

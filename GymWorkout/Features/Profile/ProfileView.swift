@@ -880,7 +880,8 @@ struct ProfileView: View {
         default:
             return purchases.isPro ? String(localized: "Pro is on.")
                 : purchases.isPremium ? String(localized: "Premium is on.")
-                : String(localized: "Common mistakes, stretches, Preset 2 and 3, no ads.",
+                // No stretches: Pro only since 2026-11-30.
+                : String(localized: "Common mistakes, Preset 2 and 3, no ads.",
                          comment: "Profile, the MUSQ Premium row without a plan: what Premium adds, in short")
         }
     }

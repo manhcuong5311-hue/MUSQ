@@ -12,9 +12,11 @@
 //  the groups are cards, each a body with the group lit the way the Muscles
 //  tab lights a worked group, then Stretch and Saved.
 //
-//  The stretches are Premium and Pro only (2026-11-30, owner: "premium vs pro
-//  mới truy cập được giãn cơ"): without a plan the Stretch filter wears a
-//  lock and opens the paywall, and no stretch plays.
+//  The stretches are Pro only (2026-11-30: first Premium and Pro, owner:
+//  "premium vs pro mới truy cập được giãn cơ"; later that day "à tôi muốn
+//  đổi stretching chỉ cho pro thôi"): without Pro, Premium included, the
+//  Stretch filter wears a lock and PRO and opens the paywall, and no stretch
+//  plays.
 //
 //  On iPad (regular width) the list becomes a grid of thumbnail cards under
 //  a large title, with the chips laid out flat when they fit. Wide windows
@@ -38,14 +40,15 @@ struct ExerciseLibraryView: View {
     @State private var savedOnly = false
     /// The stretches (2026-11-28 prototype) instead of the lifts; they live
     /// in `StretchCatalog`, not in the library's exercises. Shown only with
-    /// a plan (`showsStretches`).
+    /// Pro (`showsStretches`).
     @State private var stretchOnly = false
     /// The stretch open in the player.
     @State private var playing: Stretch?
-    /// The locked Stretch filter opened the paywall: a plan bought there
-    /// opens the stretches by itself, as a common mistake tapped without a
-    /// plan shows once the plan is on (`Exercise3DView`), rather than leaving
-    /// the library on All. Cleared when the sheet closes without a plan.
+    /// The locked Stretch filter opened the paywall: Pro bought there opens
+    /// the stretches by itself, as a common mistake tapped without a plan
+    /// shows once the plan is on (`Exercise3DView`), rather than leaving the
+    /// library on All. Premium bought there doesn't (it has no stretches).
+    /// Cleared when the sheet closes without Pro.
     @State private var stretchAfterPurchase = false
     /// The phone's card row, for the cards' width; zero until measured.
     @State private var cardRowWidth: CGFloat = 0
@@ -143,18 +146,20 @@ struct ExerciseLibraryView: View {
 
     // MARK: - Choosing a filter
 
-    /// No plan: the Stretch filter wears a lock and opens the paywall.
-    private var stretchLocked: Bool { !purchases.isPremium }
+    /// No Pro (no plan, or Premium): the Stretch filter wears a lock and
+    /// opens the paywall.
+    private var stretchLocked: Bool { !purchases.isPro }
 
-    /// The stretches are on screen: picked, and the account still has a
-    /// plan. A plan that lapses while they're on sends the library back to
-    /// All (`onChange` below); this keeps them hidden even before that runs.
-    private var showsStretches: Bool { stretchOnly && purchases.isPremium }
+    /// The stretches are on screen: picked, and the account still has Pro.
+    /// Pro that lapses while they're on (a refund, an expiry, a move down to
+    /// Premium) sends the library back to All (`onChange` below); this keeps
+    /// them hidden even before that runs.
+    private var showsStretches: Bool { stretchOnly && purchases.isPro }
 
-    /// The player's binding: nothing plays for an account without a plan,
-    /// whatever set `playing`, and a plan that lapses closes it.
+    /// The player's binding: nothing plays for an account without Pro,
+    /// whatever set `playing`, and Pro that lapses closes it.
     private var stretchPlayer: Binding<Stretch?> {
-        Binding(get: { purchases.isPremium ? playing : nil },
+        Binding(get: { purchases.isPro ? playing : nil },
                 set: { playing = $0 })
     }
 
@@ -169,10 +174,10 @@ struct ExerciseLibraryView: View {
         stretchOnly = false
     }
 
-    /// The stretches with a plan; the paywall without one, and the
-    /// stretches once a plan is bought there (`stretchAfterPurchase`).
+    /// The stretches with Pro; the paywall without it, and the stretches
+    /// once Pro is bought there (`stretchAfterPurchase`).
     private func selectStretch() {
-        guard purchases.isPremium else {
+        guard purchases.isPro else {
             stretchAfterPurchase = true
             paywall.show(.stretch)
             return
@@ -188,9 +193,9 @@ struct ExerciseLibraryView: View {
         stretchLocked ? StretchCatalog.all.count : stretches.count
     }
 
-    /// Plays a stretch with a plan; opens the paywall without one.
+    /// Plays a stretch with Pro; opens the paywall without it.
     private func play(_ stretch: Stretch) {
-        guard purchases.isPremium else {
+        guard purchases.isPro else {
             paywall.show(.stretch)
             return
         }
@@ -203,15 +208,15 @@ struct ExerciseLibraryView: View {
                    : String(localized: "\(title), \(count) exercises")
     }
 
-    /// "Stretch, 30, Premium": a locked filter as VoiceOver reads it.
+    /// "Stretch, 30, Pro": a locked filter as VoiceOver reads it.
     private func lockedLabel(_ title: String, _ count: Int) -> String {
-        String(localized: "\(title), \(count), Premium",
-               comment: "VoiceOver: a library filter only Premium and Pro open (Stretch), how many it holds, then the plan it needs")
+        String(localized: "\(title), \(count), Pro",
+               comment: "VoiceOver: a library filter only MUSQ Pro opens (Stretch), how many it holds, then the plan it needs")
     }
 
-    private var opensPremiumHint: String {
-        String(localized: "Opens Premium",
-               comment: "VoiceOver hint on the locked Stretch filter: tapping it opens the Premium sheet")
+    private var opensProHint: String {
+        String(localized: "Opens Pro",
+               comment: "VoiceOver hint on the locked Stretch filter: tapping it opens the sheet that offers MUSQ Pro")
     }
 
     var body: some View {
@@ -257,9 +262,10 @@ struct ExerciseLibraryView: View {
         .fullScreenCover(item: stretchPlayer) { stretch in
             StretchPlayerView(stretch: stretch)
         }
-        .onChange(of: purchases.isPremium) { _, premium in
-            if premium {
-                // Bought from the locked Stretch filter: on to the stretches.
+        .onChange(of: purchases.isPro) { _, pro in
+            if pro {
+                // Pro bought from the locked Stretch filter: on to the
+                // stretches.
                 if stretchAfterPurchase {
                     stretchAfterPurchase = false
                     withAnimation(.easeOut(duration: 0.18)) {
@@ -269,8 +275,9 @@ struct ExerciseLibraryView: View {
                 }
                 return
             }
-            // A plan that lapses (a refund, an expiry) while the stretches
-            // are on: back to All, and no stretch left playing.
+            // Pro that lapses (a refund, an expiry, a move down to Premium)
+            // while the stretches are on: back to All, and no stretch left
+            // playing.
             playing = nil
             if stretchOnly {
                 stretchOnly = false
@@ -279,9 +286,10 @@ struct ExerciseLibraryView: View {
             }
         }
         .onChange(of: paywall.reason) { _, reason in
-            // The sheet closed without a plan: a plan bought some other time
-            // doesn't jump the library to the stretches.
-            if reason == nil && !purchases.isPremium { stretchAfterPurchase = false }
+            // The sheet closed without Pro (nothing bought, or Premium): Pro
+            // bought some other time doesn't jump the library to the
+            // stretches.
+            if reason == nil && !purchases.isPro { stretchAfterPurchase = false }
         }
         .onAppear {
             // The first open of the tab asks what gear the user has.
@@ -729,8 +737,8 @@ struct ExerciseLibraryView: View {
     }
 
     /// The stretches' card: a stretching figure on the same ground, with a
-    /// lock and PREMIUM for an account without a plan, whose tap opens the
-    /// paywall instead.
+    /// lock and PRO for an account without Pro, whose tap opens the paywall
+    /// instead.
     private func stretchCard(width: CGFloat, labelSize: CGFloat) -> some View {
         let title = String(localized: "Stretch")
         let count = stretchCount
@@ -747,7 +755,7 @@ struct ExerciseLibraryView: View {
         }
         .buttonStyle(CardPressStyle())
         .accessibilityLabel(stretchLocked ? lockedLabel(title, count) : countLabel(title, count))
-        .accessibilityHint(stretchLocked ? opensPremiumHint : "")
+        .accessibilityHint(stretchLocked ? opensProHint : "")
         .accessibilityAddTraits(showsStretches ? .isSelected : [])
     }
 
@@ -771,7 +779,7 @@ struct ExerciseLibraryView: View {
     }
 
     /// iPad's chips: All, Saved, Stretch, then the groups, each with what it
-    /// would list. Stretch shows a lock without a plan.
+    /// would list. Stretch shows a lock without Pro.
     @ViewBuilder
     private var chipButtons: some View {
         ForEach(MuscleGroupName.allCases) { group in
@@ -789,10 +797,10 @@ struct ExerciseLibraryView: View {
                     withAnimation(.easeOut(duration: 0.18)) { selectStretch() }
                 }
                 // Read as the phone card and the rail read it: "Stretch, 30,
-                // Premium" when locked.
+                // Pro" when locked.
                 .accessibilityLabel(stretchLocked ? lockedLabel(String(localized: "Stretch"), stretchCount)
                                                   : countLabel(String(localized: "Stretch"), stretchCount))
-                .accessibilityHint(stretchLocked ? opensPremiumHint : "")
+                .accessibilityHint(stretchLocked ? opensProHint : "")
             }
         }
     }
@@ -1075,8 +1083,8 @@ struct ExerciseLibraryView: View {
                 selectSaved()
             }
 
-            // Without a plan: the lock and PREMIUM in place of the count, and
-            // the paywall on a tap.
+            // Without Pro: the lock and PRO in place of the count, and the
+            // paywall on a tap.
             railRow(String(localized: "Stretch"), count: stretchCount, isOn: showsStretches,
                     locked: stretchLocked) {
                 Image(systemName: "figure.flexibility")
@@ -1162,7 +1170,7 @@ struct ExerciseLibraryView: View {
 
     /// The same row with any short text on the trailing side (the equipment
     /// rows show the preset name, or nothing). `locked` puts the lock and
-    /// PREMIUM there instead (Stretch without a plan).
+    /// PRO there instead (Stretch without Pro).
     private func railRow<Glyph: View>(
         _ title: String, detail: String, accessibility: String? = nil, isOn: Bool, locked: Bool = false,
         @ViewBuilder glyph: () -> Glyph,
@@ -1180,7 +1188,7 @@ struct ExerciseLibraryView: View {
                     .lineLimit(1)
                 Spacer(minLength: 8)
                 if locked {
-                    PremiumLockBadge(size: 8.5)
+                    ProLockBadge(size: 8.5)
                 } else {
                     Text(detail)
                         .font(.mono(10.5, .semibold))
@@ -1202,7 +1210,7 @@ struct ExerciseLibraryView: View {
         .buttonStyle(.plain)
         .dsHover(.highlight, radius: 12)
         .accessibilityLabel(accessibility ?? (detail.isEmpty ? title : "\(title), \(detail)"))
-        .accessibilityHint(locked ? opensPremiumHint : "")
+        .accessibilityHint(locked ? opensProHint : "")
         .accessibilityAddTraits(isOn ? .isSelected : [])
     }
 
@@ -1511,7 +1519,7 @@ private struct LibraryCard<Art: View>: View {
     var width: CGFloat
     /// The row's one label size (`CardLabel.fittingSize`).
     var labelSize: CGFloat = CardLabel.size
-    /// A lock and PREMIUM over the art: a filter only Premium and Pro open.
+    /// A lock and PRO over the art: a filter only Pro opens.
     var locked = false
     @ViewBuilder var art: Art
 
@@ -1552,7 +1560,7 @@ private struct LibraryCard<Art: View>: View {
         .drawingGroup()
         .overlay(alignment: .top) {
             if locked {
-                PremiumLockBadge()
+                ProLockBadge()
                     .padding(.top, 6)
             }
         }
@@ -1623,16 +1631,19 @@ private struct GroupFigure: View, Equatable {
     }
 }
 
-/// A small lock and PREMIUM: on a filter only Premium and Pro open (the
-/// stretches, 2026-11-30). The paywall's own tag, in miniature.
-private struct PremiumLockBadge: View {
+/// A small lock and PRO: on a filter only Pro opens (the stretches, Pro only
+/// since 2026-11-30; PREMIUM before that day's change). The paywall's own
+/// PRO capsule, in miniature.
+private struct ProLockBadge: View {
     var size: CGFloat = 8
 
     var body: some View {
         HStack(spacing: 3) {
             Image(systemName: "lock.fill")
                 .font(.system(size: size - 0.5, weight: .bold))
-            Text(String(localized: "PREMIUM", comment: "Tag: needs a plan"))
+            // The tier name stays as it is in every language, as on the
+            // paywall.
+            Text(String(localized: "PRO", comment: "Tag on a locked filter: needs MUSQ Pro"))
                 .font(.mono(size, .semibold))
                 .trackingEm(0.06, size: size)
                 .lineLimit(1)

@@ -2040,11 +2040,23 @@
     },
     "%@, %lld, Premium" : {
       "comment" : "VoiceOver: a library filter only Premium and Pro open (Stretch), how many it holds, then the plan it needs",
+      "extractionState" : "stale",
       "localizations" : {
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@, %lld, Premium"
+          }
+        }
+      }
+    },
+    "%@, %lld, Pro" : {
+      "comment" : "VoiceOver: a library filter only MUSQ Pro opens (Stretch), how many it holds, then the plan it needs",
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, %lld, Pro"
           }
         }
       }
@@ -2833,6 +2845,7 @@
       }
     },
     "%lld guided stretches and warm-ups in 3D, each one timed for you." : {
+      "extractionState" : "stale",
       "localizations" : {
         "vi" : {
           "stringUnit" : {
@@ -2843,7 +2856,7 @@
       }
     },
     "%lld guided stretches and warm-ups, in 3D." : {
-      "comment" : "Premium sheet, opened from the Stretch filter: how many guided stretches and warm-ups Premium opens",
+      "comment" : "Paywall, opened from the locked Stretch filter: how many guided stretches and warm-ups MUSQ Pro opens",
       "localizations" : {
         "vi" : {
           "stringUnit" : {
@@ -10625,7 +10638,7 @@
       }
     },
     "Common mistakes, Preset 2 and 3, no ads." : {
-      "extractionState" : "stale",
+      "comment" : "Profile, the MUSQ Premium row without a plan: what Premium adds, in short",
       "localizations" : {
         "vi" : {
           "stringUnit" : {
@@ -10637,6 +10650,7 @@
     },
     "Common mistakes, stretches, Preset 2 and 3, no ads." : {
       "comment" : "Profile, the MUSQ Premium row without a plan: what Premium adds, in short",
+      "extractionState" : "stale",
       "localizations" : {
         "vi" : {
           "stringUnit" : {
@@ -12871,6 +12885,17 @@
         }
       }
     },
+    "Every exercise, its 3D model, setup and key tips, the workout log, history, recovery and Preset 1 are free, and so are %lld questions a day to Ask MUSQ, the AI coach, and your first goal photo (for adults). MUSQ Premium adds the common mistakes drawn over the lifter, Preset 2 and 3 for every muscle group and no ads, plus up to %lld questions a day and %lld goal photos a year. MUSQ Pro has everything in Premium, plus the guided stretches and warm-ups, up to %lld questions a day, meal scans that log a meal's calories from a photo (up to %lld a day) and %lld goal photos a year. If you don't like a goal photo, you can make it again %lld times without using another one." : {
+      "comment" : "Help & FAQ, what's free: free questions a day, Premium's questions a day and goal photos a year, then Pro's questions a day, meal scans a day and goal photos a year (Pro also has the guided stretches), then the free redos of a goal photo",
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mọi bài tập, mô hình 3D, cách chuẩn bị và lưu ý chính, nhật ký tập, lịch sử, phục hồi và Preset 1 đều miễn phí, cùng %lld câu hỏi mỗi ngày với Hỏi MUSQ, huấn luyện viên AI, và ảnh mục tiêu đầu tiên của bạn (dành cho người trưởng thành). MUSQ Premium thêm các lỗi thường gặp được vẽ trực tiếp trên người tập, Preset 2 và 3 cho mọi nhóm cơ và không quảng cáo, cùng tối đa %lld câu hỏi mỗi ngày và %lld ảnh mục tiêu mỗi năm. MUSQ Pro có mọi thứ trong Premium, thêm các bài giãn cơ và khởi động có hướng dẫn, tối đa %lld câu hỏi mỗi ngày, quét bữa ăn để ghi lượng calo của bữa ăn từ ảnh chụp (tối đa %lld lượt mỗi ngày) và %lld ảnh mục tiêu mỗi năm. Nếu chưa ưng một ảnh mục tiêu, bạn có thể tạo lại %lld lần mà không tốn thêm ảnh nào."
+          }
+        }
+      }
+    },
     "Every exercise, its 3D model, setup and key tips, the workout log, history, recovery and Preset 1 are free, and so are %lld questions a day to Ask MUSQ, the AI coach, and your first goal photo (for adults). MUSQ Premium adds the common mistakes drawn over the lifter, Preset 2 and 3 for every muscle group and no ads, plus up to %lld questions a day and %lld goal photos a year. MUSQ Pro has everything in Premium, with up to %lld questions a day, meal scans that log a meal's calories from a photo (up to %lld a day) and %lld goal photos a year. If you don't like a goal photo, you can make it again %lld times without using another one." : {
       "comment" : "Help & FAQ, what's free: free questions a day, Premium's questions a day and goal photos a year, then Pro's questions a day, meal scans a day and goal photos a year, then the free redos of a goal photo",
       "extractionState" : "stale",
@@ -12885,6 +12910,7 @@
     },
     "Every exercise, its 3D model, setup and key tips, the workout log, history, recovery and Preset 1 are free, and so are %lld questions a day to Ask MUSQ, the AI coach, and your first goal photo (for adults). MUSQ Premium adds the common mistakes drawn over the lifter, the guided stretches and warm-ups, Preset 2 and 3 for every muscle group and no ads, plus up to %lld questions a day and %lld goal photos a year. MUSQ Pro has everything in Premium, with up to %lld questions a day, meal scans that log a meal's calories from a photo (up to %lld a day) and %lld goal photos a year. If you don't like a goal photo, you can make it again %lld times without using another one." : {
       "comment" : "Help & FAQ, what's free: free questions a day, Premium's questions a day and goal photos a year, then Pro's questions a day, meal scans a day and goal photos a year, then the free redos of a goal photo",
+      "extractionState" : "stale",
       "localizations" : {
         "vi" : {
           "stringUnit" : {
@@ -12895,7 +12921,7 @@
       }
     },
     "Every exercise, its 3D model, setup and key tips, the workout log, history, recovery and Preset 1 are free. MUSQ Premium adds the common mistakes drawn over the lifter, Preset 2 and 3 for every muscle group, and removes ads." : {
-      "extractionState" : "stale",
+      "comment" : "Help & FAQ, what's free, in builds without the AI features: what's free, then what Premium adds",
       "localizations" : {
         "vi" : {
           "stringUnit" : {
@@ -12907,6 +12933,7 @@
     },
     "Every exercise, its 3D model, setup and key tips, the workout log, history, recovery and Preset 1 are free. MUSQ Premium adds the common mistakes drawn over the lifter, the guided stretches and warm-ups, Preset 2 and 3 for every muscle group, and removes ads." : {
       "comment" : "Help & FAQ, what's free, in builds without the AI features: what's free, then what Premium adds",
+      "extractionState" : "stale",
       "localizations" : {
         "vi" : {
           "stringUnit" : {
@@ -23933,11 +23960,23 @@
     },
     "Opens Premium" : {
       "comment" : "VoiceOver hint on the locked Stretch filter: tapping it opens the Premium sheet",
+      "extractionState" : "stale",
       "localizations" : {
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mở Premium"
+          }
+        }
+      }
+    },
+    "Opens Pro" : {
+      "comment" : "VoiceOver hint on the locked Stretch filter: tapping it opens the sheet that offers MUSQ Pro",
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mở Pro"
           }
         }
       }
@@ -25823,7 +25862,7 @@
       }
     },
     "PRO" : {
-      "comment" : "Plan: MUSQ Pro",
+      "comment" : "Plan: MUSQ Pro\nTag on a locked filter: needs MUSQ Pro",
       "localizations" : {
         "vi" : {
           "stringUnit" : {
@@ -31401,11 +31440,23 @@
       }
     },
     "Stretch and warm up" : {
+      "extractionState" : "stale",
       "localizations" : {
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Giãn cơ và khởi động"
+          }
+        }
+      }
+    },
+    "Stretch with Pro" : {
+      "comment" : "Pro upgrade headline for a Premium member, opened from the locked Stretch filter in the exercise library",
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Giãn cơ với Pro"
           }
         }
       }
@@ -31422,11 +31473,23 @@
     },
     "Stretches and warm-ups come with Premium" : {
       "comment" : "Premium sheet headline, opened from the locked Stretch filter in the exercise library",
+      "extractionState" : "stale",
       "localizations" : {
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Giãn cơ và khởi động có trong Premium"
+          }
+        }
+      }
+    },
+    "Stretches and warm-ups come with Pro" : {
+      "comment" : "Paywall headline, opened from the locked Stretch filter in the exercise library: the stretches and warm-ups are MUSQ Pro only",
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Giãn cơ và khởi động có trong Pro"
           }
         }
       }
@@ -32827,6 +32890,17 @@
         }
       }
     },
+    "The %lld guided stretches and warm-ups are part of Pro. Pro keeps everything in your plan and adds them." : {
+      "comment" : "Pro upgrade for a Premium member, opened from the locked Stretch filter: how many guided stretches and warm-ups Pro adds",
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld bài giãn cơ và khởi động có hướng dẫn nằm trong gói Pro. Pro có mọi thứ trong gói của bạn và thêm các bài này."
+          }
+        }
+      }
+    },
     "The %lld sets you've marked done are removed too." : {
       "localizations" : {
         "vi" : {
@@ -33106,6 +33180,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ảnh mục tiêu và tiến độ đi kèm sẽ bị xoá khỏi %@ này. Hãy lưu ảnh trước nếu muốn giữ lại."
+          }
+        }
+      }
+    },
+    "The guided stretches and warm-ups come with MUSQ Pro, which isn't on sale right now." : {
+      "comment" : "Premium's 'Premium is on' sheet, opened from the locked Stretch filter while MUSQ Pro can't be bought: why the stretches stay locked",
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Các bài giãn cơ và khởi động có hướng dẫn nằm trong MUSQ Pro, gói này hiện chưa mở bán."
+          }
+        }
+      }
+    },
+    "The guided stretches and warm-ups come with MUSQ Pro, which isn't on sale right now. Premium adds the coach, the common mistakes, more presets and no ads." : {
+      "comment" : "Premium sheet, opened from the locked Stretch filter while MUSQ Pro can't be bought: the stretches need Pro, then what Premium adds instead",
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Các bài giãn cơ và khởi động có hướng dẫn nằm trong MUSQ Pro, gói này hiện chưa mở bán. Premium thêm huấn luyện viên AI, phần lỗi thường gặp, nhiều Preset hơn và không quảng cáo."
           }
         }
       }

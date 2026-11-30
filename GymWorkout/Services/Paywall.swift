@@ -3,7 +3,7 @@
 //  GymWorkout
 //
 //  Opens the Premium sheet from anywhere: a common mistake, Preset 2 or 3,
-//  the stretches, the Profile card. One sheet,
+//  the stretches (which it offers Pro for), the Profile card. One sheet,
 //  presented by RootView, so no screen has to host it. Onboarding presents
 //  its own (it has to finish onboarding when the sheet closes).
 //
@@ -21,9 +21,11 @@ final class Paywall {
         case mealScan
         /// Raised from the goal photo on Today and Progress.
         case goalPhoto
-        /// The library's Stretch filter without a plan: the stretches and
-        /// warm-ups are Premium and Pro only (2026-11-30, owner: "premium vs
-        /// pro mới truy cập được giãn cơ").
+        /// The library's Stretch filter without Pro: the stretches and
+        /// warm-ups are Pro only (2026-11-30: first Premium and Pro, owner:
+        /// "premium vs pro mới truy cập được giãn cơ"; then the same day "à
+        /// tôi muốn đổi stretching chỉ cho pro thôi"), so a Premium member
+        /// gets here too, for the upgrade.
         case stretch
         var id: String { rawValue }
     }
