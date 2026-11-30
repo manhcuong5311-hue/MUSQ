@@ -7,6 +7,15 @@
 //  the button top right. Every option shows how many exercises it would
 //  list, and the list says how many it shows.
 //
+//  On the phone (2026-11-30, owner's layout A): the search is a pill on the
+//  title row beside the level menu, opening over the row while in use, and
+//  the groups are cards, each a body with the group lit the way the Muscles
+//  tab lights a worked group, then Stretch and Saved.
+//
+//  The stretches are Premium and Pro only (2026-11-30, owner: "premium vs pro
+//  mới truy cập được giãn cơ"): without a plan the Stretch filter wears a
+//  lock and opens the paywall, and no stretch plays.
+//
 //  On iPad (regular width) the list becomes a grid of thumbnail cards under
 //  a large title, with the chips laid out flat when they fit. Wide windows
 //  trade the chips and the level menu for a filter rail down the leading
@@ -22,14 +31,27 @@ struct ExerciseLibraryView: View {
     @Binding var tab: AppTab
 
     @Environment(WorkoutStore.self) private var store
+    @Environment(Purchases.self) private var purchases
+    @Environment(Paywall.self) private var paywall
     @State private var filter: MuscleGroupName = .all
     /// Only exercises saved with the heart; replaces the category filter.
     @State private var savedOnly = false
     /// The stretches (2026-11-28 prototype) instead of the lifts; they live
-    /// in `StretchCatalog`, not in the library's exercises.
+    /// in `StretchCatalog`, not in the library's exercises. Shown only with
+    /// a plan (`showsStretches`).
     @State private var stretchOnly = false
     /// The stretch open in the player.
     @State private var playing: Stretch?
+    /// The locked Stretch filter opened the paywall: a plan bought there
+    /// opens the stretches by itself, as a common mistake tapped without a
+    /// plan shows once the plan is on (`Exercise3DView`), rather than leaving
+    /// the library on All. Cleared when the sheet closes without a plan.
+    @State private var stretchAfterPurchase = false
+    /// The phone's card row, for the cards' width; zero until measured.
+    @State private var cardRowWidth: CGFloat = 0
+    /// The phone's search pill as laid out, for its prompt; zero until
+    /// measured.
+    @State private var pillRoom: CGFloat = 0
     /// Nil shows every level.
     @State private var level: Difficulty?
     @State private var query = ""
@@ -119,6 +141,79 @@ struct ExerciseLibraryView: View {
         SampleData.exercises.filter { inScope($0) && fits($0, level) && matchesQuery($0) && listed($0) }.count
     }
 
+    // MARK: - Choosing a filter
+
+    /// No plan: the Stretch filter wears a lock and opens the paywall.
+    private var stretchLocked: Bool { !purchases.isPremium }
+
+    /// The stretches are on screen: picked, and the account still has a
+    /// plan. A plan that lapses while they're on sends the library back to
+    /// All (`onChange` below); this keeps them hidden even before that runs.
+    private var showsStretches: Bool { stretchOnly && purchases.isPremium }
+
+    /// The player's binding: nothing plays for an account without a plan,
+    /// whatever set `playing`, and a plan that lapses closes it.
+    private var stretchPlayer: Binding<Stretch?> {
+        Binding(get: { purchases.isPremium ? playing : nil },
+                set: { playing = $0 })
+    }
+
+    private func selectGroup(_ group: MuscleGroupName) {
+        savedOnly = false
+        stretchOnly = false
+        filter = group
+    }
+
+    private func selectSaved() {
+        savedOnly = true
+        stretchOnly = false
+    }
+
+    /// The stretches with a plan; the paywall without one, and the
+    /// stretches once a plan is bought there (`stretchAfterPurchase`).
+    private func selectStretch() {
+        guard purchases.isPremium else {
+            stretchAfterPurchase = true
+            paywall.show(.stretch)
+            return
+        }
+        stretchOnly = true
+        savedOnly = false
+    }
+
+    /// What the Stretch filter counts: the stretches the search leaves, as
+    /// every other filter counts what it would list, or, locked, all of them
+    /// (the card advertises the whole set, and VoiceOver reads it so).
+    private var stretchCount: Int {
+        stretchLocked ? StretchCatalog.all.count : stretches.count
+    }
+
+    /// Plays a stretch with a plan; opens the paywall without one.
+    private func play(_ stretch: Stretch) {
+        guard purchases.isPremium else {
+            paywall.show(.stretch)
+            return
+        }
+        playing = stretch
+    }
+
+    /// "Chest, 52 exercises": a filter as VoiceOver reads it.
+    private func countLabel(_ title: String, _ count: Int) -> String {
+        count == 1 ? String(localized: "\(title), 1 exercise")
+                   : String(localized: "\(title), \(count) exercises")
+    }
+
+    /// "Stretch, 30, Premium": a locked filter as VoiceOver reads it.
+    private func lockedLabel(_ title: String, _ count: Int) -> String {
+        String(localized: "\(title), \(count), Premium",
+               comment: "VoiceOver: a library filter only Premium and Pro open (Stretch), how many it holds, then the plan it needs")
+    }
+
+    private var opensPremiumHint: String {
+        String(localized: "Opens Premium",
+               comment: "VoiceOver hint on the locked Stretch filter: tapping it opens the Premium sheet")
+    }
+
     var body: some View {
         NavigationStack(path: $path) {
             ZStack {
@@ -128,19 +223,10 @@ struct ExerciseLibraryView: View {
                     regularPage
                 } else {
                     VStack(alignment: .leading, spacing: 0) {
-                        HStack {
-                            Text("Exercises")
-                                .font(.ui(28, .semibold))
-                                .tracking(-0.7)
-                                .foregroundStyle(DS.silver)
-                            Spacer()
-                            levelMenu(diameter: 34)
-                        }
-                        .padding(.horizontal, DS.Metric.gutter)
+                        phoneHeader
+                            .padding(.horizontal, DS.Metric.gutter)
 
-                        searchField.padding(.top, 16)
-
-                        filterChips.padding(.top, 14)
+                        groupCards.padding(.top, 14)
 
                         resultLine.padding(.top, 12)
 
@@ -168,8 +254,34 @@ struct ExerciseLibraryView: View {
         .sheet(isPresented: $showGearSetup) {
             EquipmentSetupView()
         }
-        .fullScreenCover(item: $playing) { stretch in
+        .fullScreenCover(item: stretchPlayer) { stretch in
             StretchPlayerView(stretch: stretch)
+        }
+        .onChange(of: purchases.isPremium) { _, premium in
+            if premium {
+                // Bought from the locked Stretch filter: on to the stretches.
+                if stretchAfterPurchase {
+                    stretchAfterPurchase = false
+                    withAnimation(.easeOut(duration: 0.18)) {
+                        stretchOnly = true
+                        savedOnly = false
+                    }
+                }
+                return
+            }
+            // A plan that lapses (a refund, an expiry) while the stretches
+            // are on: back to All, and no stretch left playing.
+            playing = nil
+            if stretchOnly {
+                stretchOnly = false
+                savedOnly = false
+                filter = .all
+            }
+        }
+        .onChange(of: paywall.reason) { _, reason in
+            // The sheet closed without a plan: a plan bought some other time
+            // doesn't jump the library to the stretches.
+            if reason == nil && !purchases.isPremium { stretchAfterPurchase = false }
         }
         .onAppear {
             // The first open of the tab asks what gear the user has.
@@ -182,38 +294,168 @@ struct ExerciseLibraryView: View {
         }
     }
 
-    // MARK: - Search
+    // MARK: - Header and search (phone)
 
-    private var searchField: some View {
-        HStack(spacing: 9) {
-            Image(systemName: "magnifyingglass")
-                .font(.system(size: 13, weight: .medium))
-                .foregroundStyle(DS.silver.opacity(0.4))
+    /// The closed pill's width where the row has room: "Search exercises"
+    /// whole (about 116pt of words at 15pt, plus `pillChrome`; at 158 it
+    /// ended "exerci…"), beside the title and the level menu. A 375pt phone
+    /// leaves it about 164.
+    private static let pillWidth: CGFloat = 168
+    /// The closed pill's narrowest. The title has the row first, so on a
+    /// 320pt one (Display Zoom on an SE or a mini, an iPad in Slide Over)
+    /// "Exercises" stays whole and the pill takes what's left, about 110pt,
+    /// with the short prompt (`searchPrompt`).
+    private static let pillMinWidth: CGFloat = 96
+    /// The pill around its words: 12 either side, the magnifier (about 15)
+    /// and the 7 after it, rounded up.
+    private static let pillChrome: CGFloat = 47
 
-            TextField(
-                "",
-                text: $query,
-                prompt: Text("Search exercises")
-                    .font(.ui(15))
-                    .foregroundStyle(DS.silver.opacity(0.35))
-            )
-            .font(.ui(15))
-            .foregroundStyle(DS.silver)
-            .textInputAutocapitalization(.never)
-            .autocorrectionDisabled()
-            .focused($searchFocused)
+    /// Open while it's typed in, and still open, with the words, once the
+    /// keyboard goes down (a scroll of the list puts it away).
+    private var searchOpen: Bool { searchFocused || !query.isEmpty }
+
+    /// "Search exercises" when the pill as laid out has room for it, else
+    /// "Search", rather than a prompt cut to "Search ex…". Measured as UIKit
+    /// sets the same 15pt system font; `pillRoom` is the pill's width.
+    private var searchPrompt: Text {
+        let words = String(localized: "Search exercises")
+        let needed = (words as NSString).size(withAttributes: [.font: UIFont.systemFont(ofSize: 15)]).width
+            + Self.pillChrome
+        return pillRoom == 0 || pillRoom >= needed ? Text(words) : Text("Search")
+    }
+
+    /// The title, the search pill and the level menu on one row (2026-11-30,
+    /// owner: the search up top, beside the filter button). A tap on the pill
+    /// opens it over the whole row: the title fades, the keyboard comes up,
+    /// and Cancel stands in for the level menu while the keyboard is up.
+    ///
+    /// The title is laid out first (priority 2), then the pill (1), so a
+    /// narrow row narrows the pill, never the title; where the row has room
+    /// the pill stops at `pillWidth` and the spacer takes the rest.
+    private var phoneHeader: some View {
+        HStack(spacing: 0) {
+            if !searchOpen {
+                Text("Exercises")
+                    .font(.ui(28, .semibold))
+                    .tracking(-0.7)
+                    .foregroundStyle(DS.silver)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
+                    .transition(.opacity)
+                    .layoutPriority(2)
+                Spacer(minLength: 10)
+            }
+
+            searchPill
+                .frame(minWidth: searchOpen ? nil : Self.pillMinWidth,
+                       maxWidth: searchOpen ? .infinity : Self.pillWidth)
+                .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { pillRoom = $0 }
+                .layoutPriority(1)
+
+            if searchFocused {
+                // The frame and shape inside the label: outside a button they
+                // wouldn't widen what a tap hits past the word itself. Fixed
+                // to its width, since the pill (priority 1, no maximum while
+                // open) would otherwise take all but its padding.
+                Button {
+                    cancelSearch()
+                } label: {
+                    Text("Cancel")
+                        .font(.ui(15, .medium))
+                        .foregroundStyle(DS.silver)
+                        .fixedSize(horizontal: true, vertical: false)
+                        .frame(height: 44)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .padding(.leading, 12)
+                .transition(.opacity)
+            } else {
+                // The circle as tall as the pill (mockup A). 5 + the 3 its
+                // 44pt tap frame leaves around it: 8 from the pill. The -3
+                // puts the circle's edge, not the tap frame's, on the gutter,
+                // as the mockup has it; the frame reaches into the gutter.
+                levelMenu(diameter: 38)
+                    .padding(.leading, 5)
+                    .padding(.trailing, -3)
+                    .transition(.opacity)
+            }
         }
-        .padding(.horizontal, 13)
-        .padding(.vertical, 11)
-        .background(
-            RoundedRectangle(cornerRadius: 13, style: .continuous)
-                .fill(DS.surfaceDim)
-        )
+        .frame(height: 44)
+        .animation(.snappy(duration: 0.3), value: searchOpen)
+        .animation(.snappy(duration: 0.3), value: searchFocused)
+    }
+
+    /// The search field in a capsule, in the look the full-width field had.
+    /// Closed it shows the prompt; open, the words and their clear button.
+    private var searchPill: some View {
+        HStack(spacing: 0) {
+            HStack(spacing: 7) {
+                Image(systemName: "magnifyingglass")
+                    .font(.system(size: 13, weight: .medium))
+                    .foregroundStyle(DS.silver.opacity(0.4))
+                    .accessibilityHidden(true)
+
+                TextField(
+                    "",
+                    text: $query,
+                    prompt: searchPrompt
+                        .font(.ui(15))
+                        .foregroundStyle(DS.silver.opacity(0.35))
+                )
+                .font(.ui(15))
+                .foregroundStyle(DS.silver)
+                .textInputAutocapitalization(.never)
+                .autocorrectionDisabled()
+                .submitLabel(.search)
+                .focused($searchFocused)
+                .accessibilityLabel(Text("Search exercises"))
+                .accessibilityAddTraits(.isSearchField)
+            }
+            .padding(.leading, 12)
+            .padding(.trailing, query.isEmpty ? 12 : 2)
+            .frame(maxHeight: .infinity)
+            .contentShape(Rectangle())
+            .overlay {
+                // Until the keyboard is up, a tap anywhere on the pill (the
+                // glass and the padding too, not only the words) opens it.
+                // Gone while typing, so a tap places the cursor.
+                if !searchFocused {
+                    Color.clear
+                        .contentShape(Rectangle())
+                        .onTapGesture { searchFocused = true }
+                        .accessibilityHidden(true)
+                }
+            }
+
+            if !query.isEmpty {
+                Button {
+                    query = ""
+                } label: {
+                    Image(systemName: "xmark.circle.fill")
+                        .font(.system(size: 14))
+                        .foregroundStyle(DS.silver.opacity(0.3))
+                        .frame(width: 30, height: 38)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .padding(.trailing, 4)
+                .accessibilityLabel("Clear search")
+            }
+        }
+        .frame(height: 38)
+        .background(Capsule().fill(DS.surfaceDim))
         .overlay(
-            RoundedRectangle(cornerRadius: 13, style: .continuous)
-                .strokeBorder(DS.silver.opacity(0.07), lineWidth: 1)
+            Capsule()
+                .strokeBorder(DS.silver.opacity(searchFocused ? 0.2 : 0.07), lineWidth: 1)
+                .allowsHitTesting(false)
         )
-        .padding(.horizontal, DS.Metric.gutter)
+    }
+
+    /// Cancel: the words cleared, the keyboard down, the pill closed.
+    private func cancelSearch() {
+        query = ""
+        searchFocused = false
     }
 
     // MARK: - Filters
@@ -296,7 +538,7 @@ struct ExerciseLibraryView: View {
     /// "12 SHOWN · 4 DIMMED" when gear dims some, "12 EXERCISES · 4 HIDDEN"
     /// when it hides them, else the plain count.
     private var resultText: String {
-        if stretchOnly {
+        if showsStretches {
             let n = stretches.count
             return n == 1 ? String(localized: "1 STRETCH")
                 : String(localized: "\(n) STRETCHES", comment: "Exercise library count when the Stretch chip is on")
@@ -410,44 +652,158 @@ struct ExerciseLibraryView: View {
         .accessibilityLabel("Clear level filter, \(level.title)")
     }
 
-    private var filterChips: some View {
-        ScrollView(.horizontal, showsIndicators: false) {
-            HStack(spacing: 7) {
-                chipButtons
+    // MARK: - Group cards (phone)
+
+    private static let cardSpacing: CGFloat = 8
+
+    /// The groups as cards (2026-11-30, the owner's layout A, "vừa chữ vừa
+    /// hình"): All, the six groups, then Stretch and Saved. The row scrolls
+    /// sideways a card at a time, its ends on the page gutter.
+    private var groupCards: some View {
+        let width = cardWidth
+        let labelSize = cardLabelSize(width: width)
+        return ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: Self.cardSpacing) {
+                ForEach(MuscleGroupName.allCases) { group in
+                    let isOn = !savedOnly && !showsStretches && filter == group
+                    let groupCount = count(in: group)
+                    Button {
+                        withAnimation(.easeOut(duration: 0.18)) { selectGroup(group) }
+                    } label: {
+                        LibraryCard(title: group.title, count: groupCount, isOn: isOn, width: width,
+                                    labelSize: labelSize) {
+                            GroupFigure(group: group)
+                                .equatable()
+                        }
+                    }
+                    .buttonStyle(CardPressStyle())
+                    .accessibilityLabel(countLabel(group.title, groupCount))
+                    .accessibilityAddTraits(isOn ? .isSelected : [])
+                }
+                stretchCard(width: width, labelSize: labelSize)
+                savedCard(width: width, labelSize: labelSize)
             }
-            .padding(.horizontal, DS.Metric.gutter)
+            .scrollTargetLayout()
         }
+        .scrollTargetBehavior(.viewAligned)
+        .contentMargins(.horizontal, DS.Metric.gutter, for: .scrollContent)
+        .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { cardRowWidth = $0 }
     }
 
-    /// All, Saved, then the groups, each with what it would list.
+    /// About 86pt, sized so four cards and a quarter of the next fill the
+    /// row (three and a quarter on a narrow one): the card cut off at the
+    /// edge says the row goes on. The 92pt cap is for a wide compact window
+    /// (an iPad in Split View), where four would grow large; three only come
+    /// on a row under about 384pt (a 375pt phone: about 102pt each), and
+    /// capped there they'd show 60% of the fourth instead of a quarter.
+    private var cardWidth: CGFloat {
+        guard cardRowWidth > 0 else { return 86 }
+        let room = cardRowWidth - DS.Metric.gutter
+        for whole in [4, 3] {
+            let width = (room - CGFloat(whole) * Self.cardSpacing) / (CGFloat(whole) + 0.25)
+            if width >= 78 { return whole == 3 ? width : min(width, 92) }
+        }
+        return 78
+    }
+
+    /// Each group's whole catalog, the most its card can count: the cards'
+    /// one label size is measured on these, so a search narrowing the counts
+    /// never changes it under the fingers.
+    private static let catalogCounts: [MuscleGroupName: Int] = {
+        var counts = Dictionary(grouping: SampleData.exercises, by: \.category).mapValues(\.count)
+        counts[.all] = SampleData.exercises.count
+        return counts
+    }()
+
+    /// One label size for every card (mockup A: the names alike, 12pt), or
+    /// a step under it for all of them when the widest ("Shoulders 56" on a
+    /// 393pt phone) wouldn't fit its card, rather than that one alone
+    /// shrinking.
+    private func cardLabelSize(width: CGFloat) -> CGFloat {
+        var labels: [(title: String, count: Int?)] = MuscleGroupName.allCases.map {
+            ($0.title, Self.catalogCounts[$0] ?? 0)
+        }
+        labels.append((String(localized: "Stretch"), StretchCatalog.all.count))
+        labels.append((String(localized: "Saved"), store.saved.isEmpty ? nil : store.saved.count))
+        return CardLabel.fittingSize(labels, cardWidth: width)
+    }
+
+    /// The stretches' card: a stretching figure on the same ground, with a
+    /// lock and PREMIUM for an account without a plan, whose tap opens the
+    /// paywall instead.
+    private func stretchCard(width: CGFloat, labelSize: CGFloat) -> some View {
+        let title = String(localized: "Stretch")
+        let count = stretchCount
+        return Button {
+            withAnimation(.easeOut(duration: 0.18)) { selectStretch() }
+        } label: {
+            LibraryCard(title: title, count: count, isOn: showsStretches, width: width,
+                        labelSize: labelSize, locked: stretchLocked) {
+                Image(systemName: "figure.flexibility")
+                    .font(.system(size: 34, weight: .regular))
+                    .foregroundStyle(DS.silver.opacity(0.7))
+                    .offset(y: stretchLocked ? 6 : 0)
+            }
+        }
+        .buttonStyle(CardPressStyle())
+        .accessibilityLabel(stretchLocked ? lockedLabel(title, count) : countLabel(title, count))
+        .accessibilityHint(stretchLocked ? opensPremiumHint : "")
+        .accessibilityAddTraits(showsStretches ? .isSelected : [])
+    }
+
+    /// The saved lifts' card: the heart they're saved with, and the count
+    /// once there is one.
+    private func savedCard(width: CGFloat, labelSize: CGFloat) -> some View {
+        let title = String(localized: "Saved")
+        return Button {
+            withAnimation(.easeOut(duration: 0.18)) { selectSaved() }
+        } label: {
+            LibraryCard(title: title, count: store.saved.isEmpty ? nil : savedCount, isOn: savedOnly, width: width,
+                        labelSize: labelSize) {
+                Image(systemName: savedOnly ? "heart.fill" : "heart")
+                    .font(.system(size: 30, weight: .regular))
+                    .foregroundStyle(DS.silver.opacity(0.7))
+            }
+        }
+        .buttonStyle(CardPressStyle())
+        .accessibilityLabel(countLabel(title, savedCount))
+        .accessibilityAddTraits(savedOnly ? .isSelected : [])
+    }
+
+    /// iPad's chips: All, Saved, Stretch, then the groups, each with what it
+    /// would list. Stretch shows a lock without a plan.
     @ViewBuilder
     private var chipButtons: some View {
         ForEach(MuscleGroupName.allCases) { group in
             FilterChip(title: "\(group.title) · \(count(in: group))",
-                       selected: !savedOnly && !stretchOnly && group == filter) {
-                withAnimation(.easeOut(duration: 0.18)) {
-                    savedOnly = false
-                    stretchOnly = false
-                    filter = group
-                }
+                       selected: !savedOnly && !showsStretches && group == filter) {
+                withAnimation(.easeOut(duration: 0.18)) { selectGroup(group) }
             }
             if group == .all {
                 FilterChip(title: store.saved.isEmpty ? "Saved" : "Saved · \(savedCount)",
                            selected: savedOnly) {
-                    withAnimation(.easeOut(duration: 0.18)) { savedOnly = true; stretchOnly = false }
+                    withAnimation(.easeOut(duration: 0.18)) { selectSaved() }
                 }
-                FilterChip(title: "Stretch · \(StretchCatalog.all.count)", selected: stretchOnly) {
-                    withAnimation(.easeOut(duration: 0.18)) { stretchOnly = true; savedOnly = false }
+                FilterChip(title: "Stretch · \(stretchCount)", selected: showsStretches,
+                           symbol: stretchLocked ? "lock.fill" : nil) {
+                    withAnimation(.easeOut(duration: 0.18)) { selectStretch() }
                 }
+                // Read as the phone card and the rail read it: "Stretch, 30,
+                // Premium" when locked.
+                .accessibilityLabel(stretchLocked ? lockedLabel(String(localized: "Stretch"), stretchCount)
+                                                  : countLabel(String(localized: "Stretch"), stretchCount))
+                .accessibilityHint(stretchLocked ? opensPremiumHint : "")
             }
         }
     }
 
     // MARK: - Results
 
+    /// A scroll of the list puts the keyboard away; the search keeps its
+    /// words in the open pill.
     @ViewBuilder
     private var list: some View {
-        if stretchOnly {
+        if showsStretches {
             stretchList
         } else {
             liftList
@@ -468,7 +824,7 @@ struct ExerciseLibraryView: View {
                             .foregroundStyle(DS.silver.opacity(0.45))
                             .padding(.top, kind == .dynamic ? 2 : 14)
                         ForEach(items) { stretch in
-                            Button { playing = stretch } label: { StretchRow(stretch: stretch) }
+                            Button { play(stretch) } label: { StretchRow(stretch: stretch) }
                                 .buttonStyle(.plain)
                         }
                     }
@@ -484,6 +840,7 @@ struct ExerciseLibraryView: View {
             .padding(.horizontal, DS.Metric.gutter)
             .padding(.bottom, 8)
         }
+        .scrollDismissesKeyboard(.immediately)
     }
 
     private var stretches: [Stretch] {
@@ -519,6 +876,7 @@ struct ExerciseLibraryView: View {
             .padding(.horizontal, DS.Metric.gutter)
             .padding(.bottom, 8)
         }
+        .scrollDismissesKeyboard(.immediately)
     }
 
     /// A phone row; a dimmed one still opens, so the lift can be studied.
@@ -703,12 +1061,10 @@ struct ExerciseLibraryView: View {
         VStack(alignment: .leading, spacing: 2) {
             railEyebrow("BROWSE")
 
-            railRow(MuscleGroupName.all.title, count: count(in: .all), isOn: !savedOnly && !stretchOnly && filter == .all) {
-                GroupGlyph(group: .all, isOn: !savedOnly && !stretchOnly && filter == .all)
+            railRow(MuscleGroupName.all.title, count: count(in: .all), isOn: !savedOnly && !showsStretches && filter == .all) {
+                GroupGlyph(group: .all, isOn: !savedOnly && !showsStretches && filter == .all)
             } action: {
-                savedOnly = false
-                stretchOnly = false
-                filter = .all
+                selectGroup(.all)
             }
 
             railRow(String(localized: "Saved"), count: savedCount, isOn: savedOnly) {
@@ -716,27 +1072,26 @@ struct ExerciseLibraryView: View {
                     .font(.system(size: 14, weight: .medium))
                     .foregroundStyle(DS.silver.opacity(savedOnly ? 1 : 0.55))
             } action: {
-                savedOnly = true
-                stretchOnly = false
+                selectSaved()
             }
 
-            railRow(String(localized: "Stretch"), count: StretchCatalog.all.count, isOn: stretchOnly) {
+            // Without a plan: the lock and PREMIUM in place of the count, and
+            // the paywall on a tap.
+            railRow(String(localized: "Stretch"), count: stretchCount, isOn: showsStretches,
+                    locked: stretchLocked) {
                 Image(systemName: "figure.flexibility")
                     .font(.system(size: 14, weight: .medium))
-                    .foregroundStyle(DS.silver.opacity(stretchOnly ? 1 : 0.55))
+                    .foregroundStyle(DS.silver.opacity(showsStretches ? 1 : 0.55))
             } action: {
-                stretchOnly = true
-                savedOnly = false
+                selectStretch()
             }
 
             ForEach(MuscleGroupName.allCases.filter { $0 != .all }) { group in
-                let isOn = !savedOnly && !stretchOnly && filter == group
+                let isOn = !savedOnly && !showsStretches && filter == group
                 railRow(group.title, count: count(in: group), isOn: isOn) {
                     GroupGlyph(group: group, isOn: isOn)
                 } action: {
-                    savedOnly = false
-                    stretchOnly = false
-                    filter = group
+                    selectGroup(group)
                 }
             }
 
@@ -796,20 +1151,20 @@ struct ExerciseLibraryView: View {
     /// bar's own silver wash, so the rail reads as navigation, not as a
     /// form.
     private func railRow<Glyph: View>(
-        _ title: String, count: Int, isOn: Bool,
+        _ title: String, count: Int, isOn: Bool, locked: Bool = false,
         @ViewBuilder glyph: () -> Glyph,
         action: @escaping () -> Void
     ) -> some View {
         railRow(title, detail: "\(count)",
-                accessibility: count == 1 ? String(localized: "\(title), 1 exercise")
-                                          : String(localized: "\(title), \(count) exercises"),
-                isOn: isOn, glyph: glyph, action: action)
+                accessibility: locked ? lockedLabel(title, count) : countLabel(title, count),
+                isOn: isOn, locked: locked, glyph: glyph, action: action)
     }
 
     /// The same row with any short text on the trailing side (the equipment
-    /// rows show the preset name, or nothing).
+    /// rows show the preset name, or nothing). `locked` puts the lock and
+    /// PREMIUM there instead (Stretch without a plan).
     private func railRow<Glyph: View>(
-        _ title: String, detail: String, accessibility: String? = nil, isOn: Bool,
+        _ title: String, detail: String, accessibility: String? = nil, isOn: Bool, locked: Bool = false,
         @ViewBuilder glyph: () -> Glyph,
         action: @escaping () -> Void
     ) -> some View {
@@ -824,11 +1179,15 @@ struct ExerciseLibraryView: View {
                     .foregroundStyle(isOn ? DS.silver : DS.silver.opacity(0.6))
                     .lineLimit(1)
                 Spacer(minLength: 8)
-                Text(detail)
-                    .font(.mono(10.5, .semibold))
-                    .trackingEm(0.04, size: 10.5)
-                    .foregroundStyle(DS.silver.opacity(isOn ? 0.6 : 0.35))
-                    .lineLimit(1)
+                if locked {
+                    PremiumLockBadge(size: 8.5)
+                } else {
+                    Text(detail)
+                        .font(.mono(10.5, .semibold))
+                        .trackingEm(0.04, size: 10.5)
+                        .foregroundStyle(DS.silver.opacity(isOn ? 0.6 : 0.35))
+                        .lineLimit(1)
+                }
             }
             .padding(.horizontal, 12)
             .frame(height: 44)
@@ -843,6 +1202,7 @@ struct ExerciseLibraryView: View {
         .buttonStyle(.plain)
         .dsHover(.highlight, radius: 12)
         .accessibilityLabel(accessibility ?? (detail.isEmpty ? title : "\(title), \(detail)"))
+        .accessibilityHint(locked ? opensPremiumHint : "")
         .accessibilityAddTraits(isOn ? .isSelected : [])
     }
 
@@ -864,10 +1224,10 @@ struct ExerciseLibraryView: View {
 
         return ScrollView(showsIndicators: false) {
             Group {
-                if stretchOnly {
+                if showsStretches {
                     LazyVStack(spacing: 10) {
                         ForEach(stretches) { stretch in
-                            Button { playing = stretch } label: { StretchRow(stretch: stretch) }
+                            Button { play(stretch) } label: { StretchRow(stretch: stretch) }
                                 .buttonStyle(.plain)
                         }
                     }
@@ -1107,15 +1467,23 @@ private struct GroupGlyph: View {
         let color = group == .all
             ? DS.silver.opacity(isOn ? 0.6 : 0.35)
             : DS.silver.opacity(isOn ? 0.9 : 0.5)
-        BodyMapCanvas(side: group == .back ? .back : .front,
-                      fills: Dictionary(regions.map { ($0, color) }, uniquingKeysWith: { a, _ in a }),
+        BodyMapCanvas(side: group.mapSide,
+                      fills: Dictionary(group.mapRegions.map { ($0, color) }, uniquingKeysWith: { a, _ in a }),
                       lineWidth: 0.4)
             .frame(width: 26 * BodyMapCanvas.aspect, height: 26)
             .accessibilityHidden(true)
     }
+}
 
-    private var regions: [BodyRegion] {
-        switch group {
+private extension MuscleGroupName {
+    /// The view a group's figure is drawn from: the back for Back, the front
+    /// for the rest (Arms shows its biceps and forearms there).
+    var mapSide: BodySide { self == .back ? .back : .front }
+
+    /// What the figure lights; "All" is every muscle the front view shows
+    /// (the card's figure adds the neck, `GroupFigure`).
+    var mapRegions: [BodyRegion] {
+        switch self {
         case .all:
             return BodyRegion.chestHeads + [.obliques, .abs, .biceps, .triceps, .trapezius, .deltoids,
                                             .adductors, .quadriceps, .tibialis, .calves, .forearm]
@@ -1126,6 +1494,154 @@ private struct GroupGlyph: View {
         case .legs: return [.quadriceps, .adductors, .tibialis, .calves]
         case .core: return [.abs, .obliques]
         }
+    }
+}
+
+// MARK: - Group card (phone)
+
+/// One card of the phone's group row: art on the studio ground the Muscles
+/// tab's map stands on, then the name and its count. The chosen card wears a
+/// 2pt ring in the foreground colour (selection is interaction: silver,
+/// never the activation orange); the others a hairline.
+private struct LibraryCard<Art: View>: View {
+    var title: String
+    /// Nil leaves the number off (Saved, with nothing saved yet).
+    var count: Int?
+    var isOn: Bool
+    var width: CGFloat
+    /// The row's one label size (`CardLabel.fittingSize`).
+    var labelSize: CGFloat = CardLabel.size
+    /// A lock and PREMIUM over the art: a filter only Premium and Pro open.
+    var locked = false
+    @ViewBuilder var art: Art
+
+    private var card: RoundedRectangle {
+        RoundedRectangle(cornerRadius: 18, style: .continuous)
+    }
+
+    var body: some View {
+        VStack(spacing: 0) {
+            studio
+                .padding([.horizontal, .top], 5)
+            // The label has the card's width but `CardLabel.inset` either
+            // side, not the art's 5.
+            Text(CardLabel.text(title, count: count, size: labelSize))
+                .lineLimit(1)
+                // Only a count wider than the catalog's (other digits) can
+                // outgrow the size the row was measured for.
+                .minimumScaleFactor(0.9)
+                .padding(.horizontal, CardLabel.inset)
+                .frame(maxHeight: .infinity)
+        }
+        .frame(width: width, height: 124)
+        .background(card.fill(DS.surface))
+        .overlay(card.strokeBorder(isOn ? DS.silver : DS.silver.opacity(0.08), lineWidth: isOn ? 2 : 1))
+        .contentShape(card)
+    }
+
+    /// The art on its ground, flattened into one layer: nothing in it moves,
+    /// so scrolling the row never redraws it.
+    private var studio: some View {
+        ZStack {
+            ViewportGround(inner: DS.viewportInner, outer: DS.viewportOuter,
+                           rx: 0.55, ry: 0.75, cx: 0.5, cy: 0.45)
+            art
+        }
+        .frame(height: 86)
+        .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+        .drawingGroup()
+        .overlay(alignment: .top) {
+            if locked {
+                PremiumLockBadge()
+                    .padding(.top, 6)
+            }
+        }
+    }
+}
+
+/// A card's label, "Chest 52": the name in the foreground colour, its count
+/// in grey, at one size for the whole row.
+private enum CardLabel {
+    /// Mockup A's: every card's name at about 12pt.
+    static let size: CGFloat = 12
+    /// Room either side of the label inside the card.
+    static let inset: CGFloat = 3
+
+    static func text(_ title: String, count: Int?, size: CGFloat) -> AttributedString {
+        var name = AttributedString(title)
+        name.font = .ui(size, .semibold)
+        name.foregroundColor = DS.silver
+        guard let count else { return name }
+        var number = AttributedString(" " + count.formatted())
+        number.font = .ui(size, .medium)
+        number.foregroundColor = DS.silver.opacity(0.45)
+        return name + number
+    }
+
+    /// `size`, or the size, a tenth of a point at a time, at which the
+    /// widest of `labels` fits a card `cardWidth` wide (not under 10). On a
+    /// 402pt phone "Shoulders 56" takes the English row to about 11.5; the
+    /// Vietnamese labels fit at 12, and so does everything on a 375pt phone
+    /// (three wider cards).
+    static func fittingSize(_ labels: [(title: String, count: Int?)], cardWidth: CGFloat) -> CGFloat {
+        let room = cardWidth - 2 * inset
+        let widest = labels.map { width($0.title, count: $0.count) }.max() ?? 0
+        guard widest > room, room > 0 else { return size }
+        return max(10, (size * room / widest * 10).rounded(.down) / 10)
+    }
+
+    /// The label's width at `size`, as UIKit sets the same system fonts.
+    private static func width(_ title: String, count: Int?) -> CGFloat {
+        let text = NSMutableAttributedString(
+            string: title, attributes: [.font: UIFont.systemFont(ofSize: size, weight: .semibold)])
+        if let count {
+            text.append(NSAttributedString(
+                string: " " + count.formatted(), attributes: [.font: UIFont.systemFont(ofSize: size, weight: .medium)]))
+        }
+        return text.size().width.rounded(.up)
+    }
+}
+
+/// A group's card art: one view of the body (`mapSide`), the group lit in the
+/// orange the Muscles tab's map gives its hardest-worked groups and the 3D
+/// models paint a worked muscle, everything else idle. "All" lights the
+/// whole figure a step softer. Equatable, so a keystroke in the search, which
+/// re-counts every card, doesn't redraw the figures.
+private struct GroupFigure: View, Equatable {
+    var group: MuscleGroupName
+
+    var body: some View {
+        let color = group == .all ? DS.activationSoft : DS.activation
+        // "All" lights the neck as well, so the whole figure reads lit; the
+        // rail's glyph keeps the regions it always had.
+        let regions = group.mapRegions + (group == .all ? [.neck] : [])
+        BodyMapCanvas(side: group.mapSide,
+                      fills: Dictionary(regions.map { ($0, color) }, uniquingKeysWith: { a, _ in a }),
+                      lineWidth: 0.5)
+            .frame(width: 74 * BodyMapCanvas.aspect, height: 74)
+            .accessibilityHidden(true)
+    }
+}
+
+/// A small lock and PREMIUM: on a filter only Premium and Pro open (the
+/// stretches, 2026-11-30). The paywall's own tag, in miniature.
+private struct PremiumLockBadge: View {
+    var size: CGFloat = 8
+
+    var body: some View {
+        HStack(spacing: 3) {
+            Image(systemName: "lock.fill")
+                .font(.system(size: size - 0.5, weight: .bold))
+            Text(String(localized: "PREMIUM", comment: "Tag: needs a plan"))
+                .font(.mono(size, .semibold))
+                .trackingEm(0.06, size: size)
+                .lineLimit(1)
+        }
+        .foregroundStyle(DS.ink)
+        .padding(.horizontal, 6)
+        .padding(.vertical, 3)
+        .background(Capsule().fill(DS.silver))
+        .accessibilityHidden(true)
     }
 }
 

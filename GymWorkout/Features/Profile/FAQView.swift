@@ -330,7 +330,8 @@ struct FAQView: View {
 
     /// What's free and what Premium adds, in builds without the AI features.
     private var freeAndPremium: String {
-        String(localized: "Every exercise, its 3D model, setup and key tips, the workout log, history, recovery and Preset 1 are free. MUSQ Premium adds the common mistakes drawn over the lifter, Preset 2 and 3 for every muscle group, and removes ads.")
+        String(localized: "Every exercise, its 3D model, setup and key tips, the workout log, history, recovery and Preset 1 are free. MUSQ Premium adds the common mistakes drawn over the lifter, the guided stretches and warm-ups, Preset 2 and 3 for every muscle group, and removes ads.",
+                      comment: "Help & FAQ, what's free, in builds without the AI features: what's free, then what Premium adds")
     }
 
     /// What's free, Premium and Pro, in builds with the AI features: the
@@ -342,7 +343,7 @@ struct FAQView: View {
               let premiumPhotos = premium.goalPhotosPerYear, let proPhotos = pro.goalPhotosPerYear else { return freeAndPremium }
         // Free's chat questions: `AILimits.freeChatPerDay` (2026-11-27). Every
         // goal photo can be made again twice free (`GoalPhotoRedo.perPhoto`).
-        return String(localized: "Every exercise, its 3D model, setup and key tips, the workout log, history, recovery and Preset 1 are free, and so are \(Purchases.AILimits.freeChatPerDay) questions a day to Ask MUSQ, the AI coach, and your first goal photo (for adults). MUSQ Premium adds the common mistakes drawn over the lifter, Preset 2 and 3 for every muscle group and no ads, plus up to \(premium.chatPerDay) questions a day and \(premiumPhotos) goal photos a year. MUSQ Pro has everything in Premium, with up to \(pro.chatPerDay) questions a day, meal scans that log a meal's calories from a photo (up to \(pro.mealScansPerDay) a day) and \(proPhotos) goal photos a year. If you don't like a goal photo, you can make it again \(GoalPhotoRedo.perPhoto) times without using another one.",
+        return String(localized: "Every exercise, its 3D model, setup and key tips, the workout log, history, recovery and Preset 1 are free, and so are \(Purchases.AILimits.freeChatPerDay) questions a day to Ask MUSQ, the AI coach, and your first goal photo (for adults). MUSQ Premium adds the common mistakes drawn over the lifter, the guided stretches and warm-ups, Preset 2 and 3 for every muscle group and no ads, plus up to \(premium.chatPerDay) questions a day and \(premiumPhotos) goal photos a year. MUSQ Pro has everything in Premium, with up to \(pro.chatPerDay) questions a day, meal scans that log a meal's calories from a photo (up to \(pro.mealScansPerDay) a day) and \(proPhotos) goal photos a year. If you don't like a goal photo, you can make it again \(GoalPhotoRedo.perPhoto) times without using another one.",
                       comment: "Help & FAQ, what's free: free questions a day, Premium's questions a day and goal photos a year, then Pro's questions a day, meal scans a day and goal photos a year, then the free redos of a goal photo")
     }
 

@@ -248,6 +248,12 @@ struct PremiumView: View {
         case .preset:
             return (String(localized: "Three presets for every muscle"),
                     String(localized: "Preset 1 is free. Premium adds Preset 2 and 3 for every muscle group, so a different session for each one is a tap away."))
+        // The library's Stretch filter without a plan (2026-11-30).
+        case .stretch:
+            return (String(localized: "Stretches and warm-ups come with Premium",
+                           comment: "Premium sheet headline, opened from the locked Stretch filter in the exercise library"),
+                    String(localized: "\(StretchCatalog.all.count) guided stretches and warm-ups, in 3D.",
+                           comment: "Premium sheet, opened from the Stretch filter: how many guided stretches and warm-ups Premium opens"))
         // The AI features open the sheet for these, and it shows the tiers;
         // this headline is for when Pro isn't on sale.
         case .coach:
@@ -277,6 +283,7 @@ struct PremiumView: View {
             .init(symbol: "square.stack", title: "Basic, Advanced and Preset 1", free: true),
             .init(symbol: "exclamationmark.triangle", title: "Common mistakes over the lifter", free: false),
             .init(symbol: "square.stack.3d.up", title: "Preset 2 and 3 for every group", free: false),
+            .init(symbol: "figure.flexibility", title: "Stretches & warm-ups", free: false),
             .init(symbol: "nosign", title: "No ads", free: false),
         ]
         // Builds with the AI show the tier table (`tierRows`), unless Pro
@@ -301,6 +308,8 @@ struct PremiumView: View {
                        detail: "Drawn over the lifter for every key tip.")
             BenefitRow(symbol: "square.stack.3d.up", title: "Preset 2 and 3",
                        detail: "For every muscle group.")
+            BenefitRow(symbol: "figure.flexibility", title: "Stretches & warm-ups",
+                       detail: "\(StretchCatalog.all.count) guided stretches and warm-ups, in 3D.")
             BenefitRow(symbol: "nosign", title: "No ads",
                        detail: "No banner, no full-screen ads.")
             if AIService.isLive, let ai {
@@ -321,7 +330,7 @@ struct PremiumView: View {
         .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(DS.surfaceAlt))
     }
 
-    /// The same three on iPad, as tiles in a row: icon over title. Builds
+    /// The same four on iPad, as tiles in a row: icon over title. Builds
     /// with the AI show the list instead (`benefits`), which has room for
     /// each tier's allowance.
     private var benefitTiles: some View {
@@ -330,6 +339,8 @@ struct PremiumView: View {
                         detail: "Drawn over the lifter for every key tip.")
             BenefitTile(symbol: "square.stack.3d.up", title: "Preset 2 and 3",
                         detail: "For every muscle group.")
+            BenefitTile(symbol: "figure.flexibility", title: "Stretches & warm-ups",
+                        detail: "\(StretchCatalog.all.count) guided stretches and warm-ups, in 3D.")
             BenefitTile(symbol: "nosign", title: "No ads",
                         detail: "No banner, no full-screen ads.")
         }
@@ -569,7 +580,7 @@ struct PremiumView: View {
                 return (String(localized: "More goal photos with Pro"),
                         String(localized: "Premium includes \(premiumPhotos) goal photos a year. Pro keeps everything in your plan and makes up to \(proPhotos) a year.",
                                comment: "Pro upgrade, opened from the goal photo: Premium's goal photos a year, then Pro's"))
-            case .onboarding, .profile, .mistake, .preset:
+            case .onboarding, .profile, .mistake, .preset, .stretch:
                 return (String(localized: "Get more with Pro"),
                         photos
                         ? String(localized: "Pro keeps everything in your plan and gives you \(proChats) questions a day, meal scans and \(proPhotos) goal photos a year.",
@@ -578,7 +589,7 @@ struct PremiumView: View {
             }
         }
         switch reason {
-        case .mistake, .preset:
+        case .mistake, .preset, .stretch:
             // The Premium feature they tapped; the table shows Pro beside it.
             return headline
         case .coach:
@@ -620,6 +631,7 @@ struct PremiumView: View {
             .init(symbol: "square.stack", title: "Basic, Advanced and Preset 1", free: .check, premium: .check, pro: .check),
             .init(symbol: "exclamationmark.triangle", title: "Common mistakes over the lifter", free: .none, premium: .check, pro: .check),
             .init(symbol: "square.stack.3d.up", title: "Preset 2 and 3 for every group", free: .none, premium: .check, pro: .check),
+            .init(symbol: "figure.flexibility", title: "Stretches & warm-ups", free: .none, premium: .check, pro: .check),
             .init(symbol: "nosign", title: "No ads", free: .none, premium: .check, pro: .check),
             .init(symbol: "sparkles", title: "Ask MUSQ coach", detail: "Your training questions",
                   free: .perDay(Purchases.AILimits.freeChatPerDay), premium: .perDay(premium?.chatPerDay), pro: .perDay(pro?.chatPerDay)),
@@ -1325,8 +1337,10 @@ private struct PlanOption: Identifiable {
             PlanOption(sample: ID.proYearly, tier: .pro, kind: .yearly, price: "$39.99", value: 39.99, perMonth: "$3.33",
                        trial: trials ? String(localized: "\(3) days") : nil),
             PlanOption(sample: ID.proMonthly, tier: .pro, kind: .monthly, price: "$14.99", value: 14.99, perMonth: nil, trial: nil),
+            // Premium has no free trial since 2026-11-30 (owner: paid from
+            // the start; only Pro Yearly keeps its 3 days).
             PlanOption(sample: ID.yearly, tier: .premium, kind: .yearly, price: "$19.99", value: 19.99, perMonth: "$1.67",
-                       trial: trials ? String(localized: "\(7) days") : nil),
+                       trial: nil),
         ]
     }
 

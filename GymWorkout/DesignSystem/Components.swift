@@ -210,36 +210,49 @@ struct WideButton: View {
 struct FilterChip: View {
     var title: String
     var selected: Bool
+    /// A small SF Symbol ahead of the title: the lock on a filter only
+    /// Premium opens (the library's Stretch chip on iPad, 2026-11-30).
+    var symbol: String?
     var action: () -> Void
 
     @Environment(\.dsLayout) private var layout
 
     @_disfavoredOverload
-    init<S: StringProtocol>(title: S, selected: Bool, action: @escaping () -> Void) {
+    init<S: StringProtocol>(title: S, selected: Bool, symbol: String? = nil, action: @escaping () -> Void) {
         self.title = String(title)
         self.selected = selected
+        self.symbol = symbol
         self.action = action
     }
 
-    init(title: String.LocalizationValue, selected: Bool, action: @escaping () -> Void) {
-        self.init(title: String(localized: title), selected: selected, action: action)
+    init(title: String.LocalizationValue, selected: Bool, symbol: String? = nil, action: @escaping () -> Void) {
+        self.init(title: String(localized: title), selected: selected, symbol: symbol, action: action)
     }
 
     var body: some View {
         Button(action: action) {
-            Text(title)
-                .font(.ui(layout.isRegular ? 13.5 : 12.5, .semibold))
-                .foregroundStyle(selected ? DS.ink : DS.silver.opacity(0.6))
-                .padding(.horizontal, layout.isRegular ? 15 : 13)
-                .padding(.vertical, layout.isRegular ? 8 : 7)
-                .background(
-                    RoundedRectangle(cornerRadius: 11, style: .continuous)
-                        .fill(selected ? DS.silver : DS.silver.opacity(0.05))
-                )
-                .overlay(
-                    RoundedRectangle(cornerRadius: 11, style: .continuous)
-                        .strokeBorder(selected ? DS.silver : DS.silver.opacity(0.08), lineWidth: 1)
-                )
+            HStack(spacing: 5) {
+                if let symbol {
+                    // Unread: the chip's own label says what it means
+                    // ("Stretch, 30, Premium"), not the symbol's name.
+                    Image(systemName: symbol)
+                        .font(.system(size: layout.isRegular ? 10 : 9, weight: .semibold))
+                        .accessibilityHidden(true)
+                }
+                Text(title)
+                    .font(.ui(layout.isRegular ? 13.5 : 12.5, .semibold))
+            }
+            .foregroundStyle(selected ? DS.ink : DS.silver.opacity(0.6))
+            .padding(.horizontal, layout.isRegular ? 15 : 13)
+            .padding(.vertical, layout.isRegular ? 8 : 7)
+            .background(
+                RoundedRectangle(cornerRadius: 11, style: .continuous)
+                    .fill(selected ? DS.silver : DS.silver.opacity(0.05))
+            )
+            .overlay(
+                RoundedRectangle(cornerRadius: 11, style: .continuous)
+                    .strokeBorder(selected ? DS.silver : DS.silver.opacity(0.08), lineWidth: 1)
+            )
         }
         .buttonStyle(.plain)
         .dsHover(.highlight, radius: 11)

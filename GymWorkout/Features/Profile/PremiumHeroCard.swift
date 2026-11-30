@@ -288,26 +288,40 @@ struct PremiumHeroCard: View {
 
     private var benefits: some View {
         VStack(alignment: .leading, spacing: 16) {
-            benefitRows
+            featureRows
+            growingRow
         }
     }
 
+    /// The four features as an even grid (two by two where there are two
+    /// columns), and the fifth row, about the plan rather than a feature,
+    /// across the full width under it: five in the grid left it alone on a
+    /// third row beside an empty cell (since the stretches row, 2026-11-30).
     private func benefitGrid(columns: Int) -> some View {
-        LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 24, alignment: .topLeading),
-                                 count: max(1, columns)),
-                  alignment: .leading, spacing: 18) {
-            benefitRows
+        VStack(alignment: .leading, spacing: 18) {
+            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 24, alignment: .topLeading),
+                                     count: max(1, columns)),
+                      alignment: .leading, spacing: 18) {
+                featureRows
+            }
+            growingRow
         }
     }
 
     @ViewBuilder
-    private var benefitRows: some View {
+    private var featureRows: some View {
         BenefitRow(symbol: "exclamationmark.triangle", title: "See the common mistakes",
                    detail: "The form faults most lifters make, shown right on the 3D lifter as it moves.")
         BenefitRow(symbol: "square.stack.3d.up", title: "Save 3 presets per muscle",
                    detail: "Keep Preset 2 and 3 of your own for each group, so a different session is one tap away.")
+        // The stretches, Premium and Pro only since 2026-11-30.
+        BenefitRow(symbol: "figure.flexibility", title: "Stretch and warm up",
+                   detail: "\(StretchCatalog.all.count) guided stretches and warm-ups in 3D, each one timed for you.")
         BenefitRow(symbol: "nosign", title: "Zero ads",
                    detail: "No banners, no full-screen breaks. Just you and the bar.")
+    }
+
+    private var growingRow: some View {
         BenefitRow(symbol: "heart", title: "Keep MUSQ growing",
                    detail: "Your plan funds the new exercises and features still to come.")
     }

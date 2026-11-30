@@ -5,10 +5,11 @@
 //  What MUSQ sells (tiers 2026-11-22, owner: "thêm 2 gói tháng năm là pro",
 //  priced "như cal ai"):
 //  - Premium: the common mistakes in the trainer, Preset 2 and 3 for every
-//    group, no ads, and the AI features at a starter allowance. Yearly in
-//    the MUSQ Premium subscription group. The one-time lifetime unlock was
-//    taken off sale on 2026-11-23 (owner: "bỏ gói lifetime"); everyone who
-//    bought it keeps Premium.
+//    group, the stretches and warm-ups (2026-11-30), no ads, and the AI
+//    features at a starter allowance. Yearly in the MUSQ Premium
+//    subscription group. The one-time lifetime unlock was taken off sale on
+//    2026-11-23 (owner: "bỏ gói lifetime"); everyone who bought it keeps
+//    Premium.
 //  - Pro: everything in Premium with the full AI allowance. Monthly or
 //    yearly, in the same group at a higher level, so a yearly Premium
 //    member upgrades in place (Apple prorates) and nobody pays for both.

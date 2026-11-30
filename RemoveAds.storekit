@@ -49,12 +49,7 @@
           "familyShareable": false,
           "groupNumber": 2,
           "internalID": "6A1B2C02",
-          "introductoryOffer": {
-            "internalID": "6A1B2C04",
-            "numberOfPeriods": 1,
-            "paymentMode": "free",
-            "subscriptionPeriod": "P1W"
-          },
+          "introductoryOffer": null,
           "localizations": [
             {
               "description": "All key tips and mistakes, Preset 2 and 3, no ads.",
