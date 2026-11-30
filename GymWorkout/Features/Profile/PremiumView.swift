@@ -48,6 +48,17 @@ struct PremiumView: View {
     /// The active state's sheet width on iPad.
     private static let activeWidth: CGFloat = 520
 
+    /// `plan` (2026-11-30): a plan to open on, chosen as if tapped, so it
+    /// stays chosen while it's on offer (`productsArrived`). Profile's Pro
+    /// card opens the sheet on Premium Yearly from its "Or Premium" link
+    /// (`Paywall.plan`); nil opens on the sheet's own first plan.
+    init(reason: Paywall.Reason, profile: UserProfile? = nil, plan: String? = nil) {
+        self.reason = reason
+        self.profile = profile
+        _selection = State(initialValue: plan ?? Purchases.ProductID.yearly)
+        _hasChosen = State(initialValue: plan != nil)
+    }
+
     var body: some View {
         sheet
             .task { await load() }
@@ -1668,6 +1679,17 @@ struct BenefitRow: View {
         self.detail = String(localized: detail)
     }
 
+    /// Copy localized at the call, where it can carry its translator's
+    /// comment (Profile's Pro card, 2026-11-30), shown as given. Generic like
+    /// `Text`'s StringProtocol init, so a lone literal still picks the
+    /// localizing init above.
+    @_disfavoredOverload
+    init<Title: StringProtocol, Detail: StringProtocol>(symbol: String, title: Title, detail: Detail) {
+        self.symbol = symbol
+        self.title = String(title)
+        self.detail = String(detail)
+    }
+
     var body: some View {
         HStack(alignment: .top, spacing: 12) {
             Image(systemName: symbol)
@@ -1941,8 +1963,10 @@ private struct PlanTile: View {
 /// its own column on the right; under the price on a tile (`PlanTile`),
 /// whose price sits at the foot. The sheet's text is fixed-size, so Dynamic
 /// Type can't make the capsule outgrow the billed price; on a card a long
-/// currency or translation wraps it rather than clipping it.
-private struct PerMonthPill: View {
+/// currency or translation wraps it rather than clipping it. Profile's Pro
+/// card (`PremiumHeroCard`, 2026-11-30) puts it under Pro Yearly's billed
+/// price by the same rules.
+struct PerMonthPill: View {
     /// The StoreKit-formatted price a month (`Product.priceFormatStyle`), so
     /// it's in the plan's own currency.
     var price: String

@@ -256,7 +256,7 @@ struct RootView: View {
         }
         #endif
         .sheet(item: $paywall.reason) { reason in
-            PremiumView(reason: reason, profile: store.profile)
+            PremiumView(reason: reason, profile: store.profile, plan: paywall.plan)
                 .environment(purchases)
                 .environment(\.dsLayout, layout)
                 .environment(\.dsChrome, chrome)

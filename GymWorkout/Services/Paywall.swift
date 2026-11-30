@@ -31,8 +31,16 @@ final class Paywall {
     }
 
     var reason: Reason?
+    /// The plan the sheet opens on, as if tapped there, when it's on offer:
+    /// set by the tap that opened it (2026-11-30, Profile's Pro card links
+    /// "Or Premium" to Premium Yearly, so the sheet doesn't open on the Pro
+    /// plan the card has just sold); nil opens on the sheet's own first plan.
+    private(set) var plan: String?
 
-    func show(_ reason: Reason) { self.reason = reason }
+    func show(_ reason: Reason, plan: String? = nil) {
+        self.plan = plan
+        self.reason = reason
+    }
 }
 
 /// What Premium unlocks, in one place.

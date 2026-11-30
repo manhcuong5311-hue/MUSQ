@@ -2,7 +2,8 @@
 //  ProfileView.swift
 //  GymWorkout
 //
-//  Tab 4. The Premium offer up top for anyone without it, the name the app
+//  Tab 4. The plan offer up top for anyone without a plan (Pro wherever it's
+//  on sale since 2026-11-30, else Premium; `PremiumHeroCard`), the name the app
 //  greets you by, the onboarding answers and the plan they add up to, the
 //  settings that shape every other tab (units, experience for recovery
 //  estimates, rest timer, Apple Health, Today layout, Balance, card colours), Premium and ad
@@ -12,6 +13,7 @@
 //  and plan, in two columns once the content column reaches 700pt.
 //
 
+import StoreKit
 import SwiftUI
 
 struct ProfileView: View {
@@ -40,6 +42,9 @@ struct ProfileView: View {
     /// The About You card's width on iPad, which decides whether its facts
     /// sit four across or two by two.
     @State private var aboutWidth: CGFloat = 0
+    /// Apple's Manage Subscriptions, from a Premium subscriber's ACTIVE while
+    /// Pro is on sale (`premiumStatus`).
+    @State private var managesSubscription = false
     private let cardColors = CardColorPrefs()
 
     var body: some View {
@@ -93,6 +98,11 @@ struct ProfileView: View {
         }
         .tint(DS.silver)
         .sheet(isPresented: $showsPreferences) { preferencesSheet }
+        .manageSubscriptionsSheet(isPresented: $managesSubscription)
+        // A cancellation or plan change made there shows up here at once.
+        .onChange(of: managesSubscription) { _, showing in
+            if !showing { Task { await purchases.refreshEntitlements() } }
+        }
         // A full-screen cover on iPhone; a page sheet on iPad that a stray
         // swipe can't close with the answers half changed.
         .dsCover(isPresented: $editsProfile) {
@@ -813,11 +823,34 @@ struct ProfileView: View {
         }
     }
 
+    /// The plan rows. Where Pro is on sale (2026-11-30, owner: "ở setting tôi
+    /// muốn hiện gói pro cơ") a member without it sees a MUSQ Pro row to
+    /// upgrade, under their active Premium row when they have one (whose
+    /// ACTIVE is about that plan, `premiumStatus`); a Pro member sees Pro
+    /// active. Where it isn't, the one Premium row as before.
     private var premiumRows: some View {
         VStack(spacing: 0) {
-            settingRow(purchases.isPro ? String(localized: "MUSQ Pro") : String(localized: "MUSQ Premium"), detail: premiumDetail) {
-                pillButton(purchases.isPremium ? "ACTIVE" : "UPGRADE", prominent: !purchases.isPremium) {
-                    paywall.show(.profile)
+            if purchases.isPro {
+                settingRow(String(localized: "MUSQ Pro"), detail: premiumDetail) {
+                    pillButton("ACTIVE") { paywall.show(.profile) }
+                }
+            } else if sellsPro {
+                if purchases.isPremium {
+                    settingRow(String(localized: "MUSQ Premium"), detail: premiumDetail) {
+                        premiumStatus
+                    }
+                    Hairline(opacity: 0.06)
+                }
+                // The paywall opens on Pro: its first plan for a member
+                // without one, the upgrade for a Premium member.
+                settingRow(String(localized: "MUSQ Pro"), detail: proSummary) {
+                    pillButton("UPGRADE", prominent: true) { paywall.show(.profile) }
+                }
+            } else {
+                settingRow(String(localized: "MUSQ Premium"), detail: premiumDetail) {
+                    pillButton(purchases.isPremium ? "ACTIVE" : "UPGRADE", prominent: !purchases.isPremium) {
+                        paywall.show(.profile)
+                    }
                 }
             }
             if ads.privacyOptionsRequired {
@@ -886,6 +919,38 @@ struct ProfileView: View {
         }
     }
 
+    /// Pro is sold here as on the paywall (`PremiumView.showsPro`): with the
+    /// AI live, unless the App Store answered without Pro's plans.
+    private var sellsPro: Bool { AIService.isLive && purchases.sellsPro }
+
+    /// A Premium member's ACTIVE above the MUSQ Pro row: their own plan, not
+    /// another way into the paywall, which for them is Pro's upgrade, the
+    /// MUSQ Pro row's UPGRADE (review, 2026-11-30: both pills opened the
+    /// same Pro offer, so a tap meant to see or manage the plan landed on
+    /// an upsell). A Premium subscription opens Apple's Manage
+    /// Subscriptions; lifetime, or a plan not on record, has nothing to
+    /// manage, so its ACTIVE is a label.
+    @ViewBuilder
+    private var premiumStatus: some View {
+        if [Purchases.ProductID.yearly, Purchases.ProductID.monthly].contains(purchases.activePlan ?? "") {
+            pillButton("ACTIVE") { managesSubscription = true }
+                .accessibilityHint(String(localized: "Opens your subscription in the App Store",
+                                          comment: "VoiceOver hint: Profile, the ACTIVE pill on a Premium subscriber's MUSQ Premium row opens Apple's Manage Subscriptions"))
+        } else {
+            pillLabel(String(localized: "ACTIVE", comment: "Profile: the pill on a plan row whose plan is on (shown in capitals)"),
+                      prominent: false)
+        }
+    }
+
+    /// The MUSQ Pro row's line for a member without Pro, at Pro's own
+    /// allowances (`Purchases.Tier.pro.ai`), so it never says more than
+    /// the server gives.
+    private var proSummary: String {
+        let pro = Purchases.Tier.pro.ai
+        return String(localized: "Everything in Premium, plus stretches, \(pro?.mealScansPerDay ?? 0) meal scans and \(pro?.chatPerDay ?? 0) questions a day.",
+                      comment: "Profile, the MUSQ Pro row for a member without Pro: what Pro has in one line, e.g. Everything in Premium, plus stretches, 20 meal scans and 30 questions a day.")
+    }
+
     // MARK: - Pieces
 
     /// Every settings card: 16pt corners and 14pt sides on iPhone, the
@@ -910,18 +975,24 @@ struct ProfileView: View {
     @_disfavoredOverload
     private func pillButton<Title: StringProtocol>(_ title: Title, prominent: Bool = false,
                                                    action: @escaping () -> Void) -> some View {
-        let size: CGFloat = layout.value(10, 11)
-        return Button(action: action) {
-            Text(title)
-                .font(.mono(size, .semibold))
-                .trackingEm(0.08, size: size)
-                .foregroundStyle(prominent ? DS.ink : DS.silver.opacity(0.8))
-                .padding(.horizontal, layout.value(11, 14))
-                .padding(.vertical, layout.value(8, 9))
-                .background(Capsule().fill(prominent ? DS.silver : DS.silver.opacity(0.07)))
+        Button(action: action) {
+            pillLabel(title, prominent: prominent)
         }
         .buttonStyle(.plain)
         .dsHover()
+    }
+
+    /// The pill's capsule on its own: a pill button's look, or a status
+    /// that does nothing when tapped (`premiumStatus`). Shown as given.
+    private func pillLabel<Title: StringProtocol>(_ title: Title, prominent: Bool) -> some View {
+        let size: CGFloat = layout.value(10, 11)
+        return Text(title)
+            .font(.mono(size, .semibold))
+            .trackingEm(0.08, size: size)
+            .foregroundStyle(prominent ? DS.ink : DS.silver.opacity(0.8))
+            .padding(.horizontal, layout.value(11, 14))
+            .padding(.vertical, layout.value(8, 9))
+            .background(Capsule().fill(prominent ? DS.silver : DS.silver.opacity(0.07)))
     }
 
     /// Title and what it does, then the control. On iPad the text stops at
