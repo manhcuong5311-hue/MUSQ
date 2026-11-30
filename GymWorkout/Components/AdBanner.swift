@@ -11,11 +11,27 @@
 //  banner is re-fitted whenever that column changes width: centred, at most
 //  leaderboard-wide, on a strip of ground.
 //
+//  2026-11-30 (owner: "Cái banner quảng cáo đang chưa sát xuống dưới đang
+//  hở"): the strip is one solid band of the screen's ground from the space
+//  above the ad down to the controls under it. Today kept a clear gap
+//  between the ad and its dock as a padding outside the strip, so the cards
+//  scrolling behind showed through it and the ad looked cut loose from the
+//  buttons below; the gap is now `spaceBelow`, inside the strip and painted.
+//  It stays a gap (AdMob's accidental-click rule: no button right against
+//  the ad), only no longer a see-through one. On iPad the strip also runs
+//  down into the home indicator's area when nothing sits under it (the
+//  sidebar's columns), so no content scrolls by beneath the ad.
+//
 
 import GoogleMobileAds
 import SwiftUI
 
 struct AdBanner: View {
+    /// Clear space under the ad, painted with the strip: Today's gap above
+    /// its dock (`TodayView`). Zero where the tab bar sits right under the
+    /// ad, whose own top padding keeps its tabs clear of it.
+    var spaceBelow: CGFloat = 0
+
     @Environment(Ads.self) private var ads
     @Environment(\.dsLayout) private var layout
     /// iPad: the content column's width, measured even while no ad shows, so
@@ -34,6 +50,8 @@ struct AdBanner: View {
                 // Clear space from the rest timer's buttons above, so a tap
                 // meant for them can't land on the ad.
                 .padding(.top, 6)
+                .padding(.bottom, spaceBelow)
+                // Opaque from that space down: nothing scrolls by in it.
                 .background(DS.ink)
         }
     }
@@ -52,8 +70,12 @@ struct AdBanner: View {
                     .savedMealsAdAnchor()
                     .frame(maxWidth: .infinity)
                     .padding(.top, layout.isRegular ? 8 : 6)
-                    .padding(.bottom, layout.isRegular ? 8 : 0)
-                    .background(DS.ink)
+                    .padding(.bottom, (layout.isRegular ? 8 : 0) + spaceBelow)
+                    // Into the home indicator's area too when the strip is
+                    // the column's last row (the sidebar's tabs other than
+                    // Today); with the dock or the bar under it, it doesn't
+                    // reach that edge and this does nothing.
+                    .background(DS.ink.ignoresSafeArea(edges: .bottom))
             }
         }
         .frame(maxWidth: .infinity)

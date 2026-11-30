@@ -147,8 +147,12 @@ struct TodayView: View {
                     // The ad goes above the dock, not between the dock and
                     // the tab bar: two rows of buttons on either side of it
                     // would invite taps that miss (AdMob's placement rule).
-                    AdBanner()
-                        .padding(.bottom, 10)
+                    // The 10pt under it keeps the dock's buttons clear of
+                    // it, painted with the ad's strip since 2026-11-30: as
+                    // a padding out here it was see-through, and the cards
+                    // scrolling behind showed between the ad and the dock
+                    // (owner: "chưa sát xuống dưới đang hở").
+                    AdBanner(spaceBelow: 10)
                     TodayDock(metrics: metrics, actions: actions)
                         // Water's bounce waits for Today's sheets to close.
                         .environment(\.todaySheetUp, sheetUp)

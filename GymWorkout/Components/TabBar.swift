@@ -73,6 +73,9 @@ struct TabBarView: View {
     /// in previews and wherever no root hosts it.
     @Environment(TabPrimaryAction.self) private var primary: TabPrimaryAction?
     @Environment(Purchases.self) private var purchases: Purchases?
+    /// Whether the banner shows under the rest (`restRow`); absent in
+    /// previews.
+    @Environment(Ads.self) private var ads: Ads?
     @State private var appeared = false
     @State private var barWidth: CGFloat = 0
 
@@ -82,7 +85,7 @@ struct TabBarView: View {
             // ride at the foot of the content column, and take no space
             // while neither is showing.
             VStack(spacing: 0) {
-                RestTimerBar()
+                restRow
                 if showsAd { AdBanner() }
             }
             .frame(maxWidth: .infinity)
@@ -102,7 +105,7 @@ struct TabBarView: View {
             VStack(spacing: 0) {
                 // Every tab root carries the bar, so the running rest rides on it
                 // and stays visible whichever tab is open.
-                RestTimerBar()
+                restRow
                 // Pinned to the tab bar, below the rest: the rest coming and
                 // going never slides the ad under a finger reaching for Skip.
                 if showsAd { AdBanner() }
@@ -110,6 +113,23 @@ struct TabBarView: View {
             }
             .savedMealsChromeAnchor()
         }
+    }
+
+    /// The running rest, on the ad's ground when the banner shows right
+    /// under it (2026-11-30). The rest card floats with clear margins (12pt
+    /// beside it and 8pt under it on iPhone; 16pt under it and the column
+    /// beside the 480pt pill on iPad), and with the ad's strip below them
+    /// the cards scrolling behind showed through right on top of the ad:
+    /// the see-through gap the owner asked to close under the ad ("đang
+    /// hở"), only above it. Painted, the band runs solid from the rest
+    /// card's top down to the bar, and Skip keeps its clear space above the
+    /// ad. No rest, no height, nothing drawn; Today, whose ad sits above its
+    /// dock instead (`showsAd` false), keeps the card floating.
+    private var restRow: some View {
+        RestTimerBar()
+            .background {
+                if showsAd && ads?.showsBanner == true { DS.ink }
+            }
     }
 
     /// Each tab's width in the strip: fixed, so six tabs overflow a phone
