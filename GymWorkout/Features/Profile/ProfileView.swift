@@ -497,11 +497,17 @@ struct ProfileView: View {
                 if LiveActivitySettings.isSupportedDevice {
                     settingRow(String(localized: "Today on Lock Screen & Dynamic Island",
                                       comment: "Preferences: switch for the Today Live Activity"),
-                               detail: LiveActivitySettings.areActivitiesEnabled
-                               ? String(localized: "Water, calories and your next workout, with +250 ml and Log meal buttons. A running workout always shows instead.",
-                                        comment: "Preferences: what the Today Live Activity shows")
-                               : String(localized: "Live Activities are off for MUSQ. Turn them on in Settings › MUSQ.",
-                                        comment: "Preferences: Live Activities are turned off in iOS Settings")) {
+                               // With Apple Health connected it leads with
+                               // today's steps and has no next-workout line
+                               // (2026-11-30).
+                               detail: !LiveActivitySettings.areActivitiesEnabled
+                               ? String(localized: "Live Activities are off for MUSQ. Turn them on in Settings › MUSQ.",
+                                        comment: "Preferences: Live Activities are turned off in iOS Settings")
+                               : health.access == .asked
+                               ? String(localized: "Steps, water and calories, with +250 ml and Log meal buttons. A running workout always shows instead.",
+                                        comment: "Preferences: what the Today Live Activity shows when Apple Health is connected (today's steps lead it)")
+                               : String(localized: "Water, calories and your next workout, with +250 ml and Log meal buttons. A running workout always shows instead.",
+                                        comment: "Preferences: what the Today Live Activity shows")) {
                         Toggle("", isOn: $todayActivityOn)
                             .labelsHidden()
                             .tint(DS.activation)

@@ -48,5 +48,9 @@ final class AppStores {
         // (LiveActivityManager); their buttons act on them (LiveActivityHandler).
         LiveActivityHandler.shared.attach(store: store, daily: daily, restTimer: restTimer)
         LiveActivityManager.shared.attach(store: store, daily: daily, restTimer: restTimer, health: health)
+        // New steps from Health's observer (open, or a background wake):
+        // the snapshot, the Today Live Activity and the Steps widget follow
+        // before HealthKit hears the update was handled (2026-11-30).
+        health.onStepsRead = { await LiveActivityManager.shared.syncNow() }
     }
 }

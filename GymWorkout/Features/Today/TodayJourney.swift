@@ -38,7 +38,8 @@ enum JourneyItem: Hashable, CaseIterable {
         case .meals: return JourneyPalette.meals
         case .workout: return TodayTone.workout
         case .weighIn: return TodayTone.violet
-        case .steps: return JourneyPalette.walk
+        // The member's steps colour (2026-11-30), as on the steps card.
+        case .steps: return HealthTone.steps
         }
     }
 

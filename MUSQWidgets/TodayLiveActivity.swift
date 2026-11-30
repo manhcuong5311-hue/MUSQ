@@ -6,6 +6,18 @@
 //  the next training day, with +250 ml (AddWaterIntent, run in the app) and
 //  Log meal (opens musq://quicklog/food). Drawn in IslandStyle.current.
 //
+//  2026-11-30 (owner: "có thể thêm vào dynamic islands không? Với màn hình
+//  phụ khoá với iphone thường"): with Apple Health connected the activity
+//  leads with today's steps — compact: a steps ring and "6.2K"; minimal:
+//  the ring; expanded: the count big, a goal bar, "1,760 to go · 14:05",
+//  water and kcal small, the two buttons; Lock Screen (what an iPhone
+//  without a Dynamic Island shows, and StandBy): the ring, "6,240 steps",
+//  "1,760 to go · water · kcal" and "as of 14:05", under Apple's 160 pt,
+//  with the buttons. The count is as fresh as MUSQ's last Health read (the
+//  app pushes on each one), so it always says when that was. Without Health
+//  the water and kcal layouts stay as they were. A new day not read yet
+//  shows a dash, never yesterday's count or a 0.
+//
 
 import ActivityKit
 import AppIntents
@@ -18,59 +30,123 @@ struct TodayLiveActivity: Widget {
 
     var body: some WidgetConfiguration {
         ActivityConfiguration(for: TodayActivityAttributes.self) { context in
-            let theme = WidgetTheme(style ?? context.state.style ?? .current)
+            let theme = WidgetTheme(style ?? context.state.style ?? .current,
+                                    stepsHue: context.state.stepsTone ?? .current)
             let isOld = context.state.isOld(attributesDay: context.attributes.day, isStale: context.isStale)
-            TodayLockScreenView(state: isOld ? context.state.newDay : context.state, theme: theme, isNewDay: isOld)
-                .activityBackgroundTint(theme.activityBackground)
-                .activitySystemActionForegroundColor(theme.systemActionTint)
-                .widgetURL(MUSQLink.today)
+            let state = isOld ? context.state.newDay : context.state
+            Group {
+                if state.showsSteps {
+                    TodayStepsLockScreenView(state: state, theme: theme, isNewDay: isOld)
+                } else {
+                    TodayLockScreenView(state: state, theme: theme, isNewDay: isOld)
+                }
+            }
+            .activityBackgroundTint(theme.activityBackground)
+            .activitySystemActionForegroundColor(theme.systemActionTint)
+            .widgetURL(MUSQLink.today)
         } dynamicIsland: { context in
-            let theme = WidgetTheme(style ?? context.state.style ?? .current)
+            let theme = WidgetTheme(style ?? context.state.style ?? .current,
+                                    stepsHue: context.state.stepsTone ?? .current)
             // Past midnight without an update (the app suspended): yesterday's
             // numbers must not read as today's — zeros and "New day".
             let isOld = context.state.isOld(attributesDay: context.attributes.day, isStale: context.isStale)
             let state = isOld ? context.state.newDay : context.state
             return DynamicIsland {
                 DynamicIslandExpandedRegion(.leading) {
-                    TodayIslandMetric(title: L("Water"), value: WidgetFormat.litres(state.waterML), unit: "L",
-                                      progress: state.waterProgress, color: theme.islandWater,
-                                      icon: "drop.fill", theme: theme)
+                    if state.showsSteps {
+                        TodayStepsIslandCount(state: state, theme: theme)
+                    } else {
+                        TodayIslandMetric(title: L("Water"), value: WidgetFormat.litres(state.waterML), unit: "L",
+                                          progress: state.waterProgress, color: theme.islandWater,
+                                          icon: "drop.fill", theme: theme)
+                    }
                 }
                 DynamicIslandExpandedRegion(.trailing) {
-                    TodayIslandMetric(title: L("Kcal"), value: WidgetFormat.number(state.kcalEaten), unit: nil,
-                                      progress: state.kcalProgress, color: theme.islandKcal,
-                                      icon: "flame.fill", theme: theme, trailing: true, sensitive: true)
+                    if state.showsSteps {
+                        TodayStepsIslandSide(state: state, theme: theme)
+                    } else {
+                        TodayIslandMetric(title: L("Kcal"), value: WidgetFormat.number(state.kcalEaten), unit: nil,
+                                          progress: state.kcalProgress, color: theme.islandKcal,
+                                          icon: "flame.fill", theme: theme, trailing: true, sensitive: true)
+                    }
                 }
                 DynamicIslandExpandedRegion(.center) {
-                    TodayIslandCenter(state: state, theme: theme, isNewDay: isOld)
+                    if !state.showsSteps {
+                        TodayIslandCenter(state: state, theme: theme, isNewDay: isOld)
+                    }
                 }
                 DynamicIslandExpandedRegion(.bottom) {
-                    TodayActions(theme: theme, onDark: true, height: 34)
-                        .padding(.top, 6)
+                    if state.showsSteps {
+                        VStack(spacing: 8) {
+                            StepsGoalBar(progress: state.stepsProgress, color: theme.islandSteps,
+                                         track: .white.opacity(0.16))
+                                .frame(height: 6)
+                            Text(state.stepsLine(isNewDay: isOld))
+                                .font(.system(size: 13, weight: .medium, design: .rounded))
+                                .monospacedDigit()
+                                .foregroundStyle(.white.opacity(0.7))
+                                .lineLimit(1)
+                                .minimumScaleFactor(0.8)
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                            TodayActions(theme: theme, onDark: true, height: 32)
+                        }
+                        .padding(.top, 4)
+                    } else {
+                        TodayActions(theme: theme, onDark: true, height: 34)
+                            .padding(.top, 6)
+                    }
                 }
             } compactLeading: {
-                // The glyph alone, at the workout glyph's size: a ring
-                // around an 8 pt drop read as a blob at arm's length.
-                Image(systemName: "drop.fill")
-                    .font(.system(size: 14, weight: .bold))
-                    .foregroundStyle(theme.islandWater)
-                    .padding(.leading, 2)
+                if state.showsSteps {
+                    // The steps ring with the walker small in it.
+                    StepsRingGlyph(progress: state.stepsProgress, color: theme.islandSteps, theme: theme,
+                                   lineWidth: theme.style == .minimal ? 2 : 2.8, glyph: 9)
+                        .frame(width: 23, height: 23)
+                        .padding(.leading, 2)
+                } else {
+                    // The glyph alone, at the workout glyph's size: a ring
+                    // around an 8 pt drop read as a blob at arm's length.
+                    Image(systemName: "drop.fill")
+                        .font(.system(size: 14, weight: .bold))
+                        .foregroundStyle(theme.islandWater)
+                        .padding(.leading, 2)
+                }
             } compactTrailing: {
-                // Compact form ("1.4K"): the full number widened the island
-                // into the status bar.
-                Text(WidgetFormat.compact(state.kcalEaten))
-                    .musqNumber(15, theme.style == .minimal ? .medium : .bold)
-                    .foregroundStyle(theme.islandKcal)
-                    .lineLimit(1)
-                    .frame(maxWidth: 44, alignment: .trailing)
-                    .privacySensitive()
-                    .padding(.trailing, 2)
+                if state.showsSteps {
+                    // "6.2K", "10K" from ten thousand: the full count would
+                    // widen the island, and "10.4K" / "10,4 N" didn't fit
+                    // the 44 pt (2026-11-30 review). The scale factor only
+                    // guards a wider locale.
+                    Text(state.steps.map { WidgetFormat.compactSteps($0) } ?? "—")
+                        .musqNumber(15, theme.style == .minimal ? .medium : .bold)
+                        .foregroundStyle(theme.islandSteps)
+                        .contentTransition(.numericText(value: Double(state.steps ?? 0)))
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.85)
+                        .frame(maxWidth: 44, alignment: .trailing)
+                        .padding(.trailing, 2)
+                } else {
+                    // Compact form ("1.4K"): the full number widened the island
+                    // into the status bar.
+                    Text(WidgetFormat.compact(state.kcalEaten))
+                        .musqNumber(15, theme.style == .minimal ? .medium : .bold)
+                        .foregroundStyle(theme.islandKcal)
+                        .lineLimit(1)
+                        .frame(maxWidth: 44, alignment: .trailing)
+                        .privacySensitive()
+                        .padding(.trailing, 2)
+                }
             } minimal: {
-                // The water ring alone: the progress is the information.
-                MetricRing(progress: state.waterProgress, color: theme.islandWater, theme: theme,
-                           lineWidth: theme.style == .minimal ? 2 : 3.5)
+                if state.showsSteps {
+                    StepsRingGlyph(progress: state.stepsProgress, color: theme.islandSteps, theme: theme,
+                                   lineWidth: theme.style == .minimal ? 2 : 3, glyph: 8)
+                } else {
+                    // The water ring alone: the progress is the information.
+                    MetricRing(progress: state.waterProgress, color: theme.islandWater, theme: theme,
+                               lineWidth: theme.style == .minimal ? 2 : 3.5)
+                }
             }
-            .keylineTint(theme.islandWater)
+            .keylineTint(state.showsSteps ? theme.islandSteps : theme.islandWater)
             .contentMargins(.horizontal, 18, for: .expanded)
             .widgetURL(MUSQLink.today)
         }
@@ -264,6 +340,188 @@ struct TodayLockScreenView: View {
     }
 }
 
+// MARK: - Steps (2026-11-30)
+
+/// A progress ring with the walker in it: the compact and minimal island.
+struct StepsRingGlyph: View {
+    var progress: Double
+    var color: Color
+    var theme: WidgetTheme
+    var lineWidth: CGFloat
+    var glyph: CGFloat
+
+    var body: some View {
+        MetricRing(progress: progress, color: color, theme: theme, lineWidth: lineWidth)
+            .overlay {
+                Image(systemName: "figure.walk")
+                    .font(.system(size: glyph, weight: .heavy))
+                    .foregroundStyle(color)
+            }
+    }
+}
+
+/// A capsule bar of today's steps against the goal.
+struct StepsGoalBar: View {
+    var progress: Double
+    var color: Color
+    var track: Color
+
+    var body: some View {
+        GeometryReader { geo in
+            ZStack(alignment: .leading) {
+                Capsule().fill(track)
+                Capsule().fill(color)
+                    .frame(width: max(geo.size.height, geo.size.width * min(1, progress)))
+                    .opacity(progress > 0 ? 1 : 0)
+                    .widgetAccentable()
+            }
+        }
+    }
+}
+
+/// Expanded island, leading: the steps ring and the count, big.
+private struct TodayStepsIslandCount: View {
+    var state: TodayActivityAttributes.ContentState
+    var theme: WidgetTheme
+
+    var body: some View {
+        HStack(spacing: 9) {
+            StepsRingGlyph(progress: state.stepsProgress, color: theme.islandSteps, theme: theme,
+                           lineWidth: theme.style == .minimal ? 2 : 4, glyph: 13)
+                .frame(width: 40, height: 40)
+            VStack(alignment: .leading, spacing: 0) {
+                TrackedLabel(text: L("Steps"), theme: theme, size: 10, color: .white.opacity(0.55))
+                Text(state.steps.map { WidgetFormat.steps($0) } ?? "—")
+                    .musqNumber(24, theme.numberWeight == .light ? .regular : .heavy)
+                    .foregroundStyle(.white)
+                    .contentTransition(.numericText(value: Double(state.steps ?? 0)))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.6)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.top, 4)
+    }
+}
+
+/// Expanded island, trailing: water and kcal, small.
+private struct TodayStepsIslandSide: View {
+    var state: TodayActivityAttributes.ContentState
+    var theme: WidgetTheme
+
+    var body: some View {
+        VStack(alignment: .trailing, spacing: 4) {
+            HStack(spacing: 4) {
+                Text(WidgetFormat.water(state.waterML))
+                    .musqNumber(14, theme.numberWeight == .light ? .regular : .bold)
+                Image(systemName: "drop.fill")
+                    .font(.system(size: 10, weight: .bold))
+                    .foregroundStyle(theme.islandWater)
+            }
+            HStack(spacing: 4) {
+                Text(verbatim: "\(WidgetFormat.number(state.kcalEaten)) kcal")
+                    .musqNumber(14, theme.numberWeight == .light ? .regular : .bold)
+                    .privacySensitive()
+                Image(systemName: "flame.fill")
+                    .font(.system(size: 10, weight: .bold))
+                    .foregroundStyle(theme.islandKcal)
+            }
+        }
+        .foregroundStyle(.white)
+        .lineLimit(1)
+        .minimumScaleFactor(0.7)
+        .frame(maxWidth: .infinity, alignment: .trailing)
+        .padding(.top, 8)
+    }
+}
+
+/// The Lock Screen card with steps (and what an iPhone without a Dynamic
+/// Island shows on its Lock Screen): the steps ring, "6,240 steps", "1,760
+/// to go · 1.5 L · 1420 kcal", "as of 14:05", and the two buttons — about
+/// 140 pt, under Apple's 160. Always-On dims the colours and the buttons
+/// (they can't be pressed there anyway).
+struct TodayStepsLockScreenView: View {
+    var state: TodayActivityAttributes.ContentState
+    var theme: WidgetTheme
+    var isNewDay = false
+
+    @Environment(\.isLuminanceReduced) private var dimmed
+
+    var body: some View {
+        VStack(spacing: 12) {
+            HStack(alignment: .center, spacing: 14) {
+                StepsRingGlyph(progress: state.stepsProgress, color: theme.cardSteps, theme: theme,
+                               lineWidth: theme.style == .minimal ? 2.5 : 7, glyph: 20)
+                    .frame(width: 64, height: 64)
+                    .opacity(dimmed ? 0.6 : 1)
+                VStack(alignment: .leading, spacing: 2) {
+                    HStack(alignment: .firstTextBaseline, spacing: 5) {
+                        Text(state.steps.map { WidgetFormat.steps($0) } ?? "—")
+                            .musqNumber(28, theme.numberWeight)
+                            .foregroundStyle(theme.cardPrimary)
+                            .contentTransition(.numericText(value: Double(state.steps ?? 0)))
+                        Text(L("steps"))
+                            .font(.system(size: 14, weight: .semibold, design: .rounded))
+                            .foregroundStyle(theme.cardSecondary)
+                    }
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
+                    HStack(spacing: 4) {
+                        Text(state.stepsLeftText(isNewDay: isNewDay))
+                            .foregroundStyle(state.stepsReached && !dimmed ? theme.cardSteps : theme.cardPrimary)
+                        Text(verbatim: "·").foregroundStyle(theme.cardSecondary)
+                        Text(WidgetFormat.water(state.waterML))
+                            .foregroundStyle(theme.cardSecondary)
+                        Text(verbatim: "·").foregroundStyle(theme.cardSecondary)
+                        Text(verbatim: "\(WidgetFormat.number(state.kcalEaten)) kcal")
+                            .foregroundStyle(theme.cardSecondary)
+                            .privacySensitive()
+                    }
+                    .font(.system(size: 13, weight: .semibold, design: .rounded))
+                    .monospacedDigit()
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.75)
+                    if let asOf = state.asOfText(isNewDay: isNewDay) {
+                        Text(asOf)
+                            .font(.system(size: 12, weight: .medium, design: .rounded))
+                            .monospacedDigit()
+                            .foregroundStyle(theme.cardSecondary)
+                            .lineLimit(1)
+                    }
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+            }
+            TodayActions(theme: theme, onDark: false, height: 34)
+                .opacity(dimmed ? 0.45 : 1)
+        }
+        .padding(16)
+    }
+}
+
+extension TodayActivityAttributes.ContentState {
+    /// "1,760 to go", "Goal reached", or "New day" on a card from an
+    /// earlier day (its count is yesterday's).
+    func stepsLeftText(isNewDay: Bool) -> String {
+        if isNewDay || steps == nil { return L("New day") }
+        if stepsReached { return L("Goal reached") }
+        return L("\(WidgetFormat.steps(stepsLeft ?? 0)) to go")
+    }
+
+    /// "as of 14:05": when MUSQ last read Apple Health; nil on a new day.
+    func asOfText(isNewDay: Bool) -> String? {
+        guard !isNewDay, steps != nil, let stepsAsOf else { return nil }
+        return L("as of \(stepsAsOf.formatted(date: .omitted, time: .shortened))")
+    }
+
+    /// The expanded island's line under the goal bar: "1,760 to go · 14:05",
+    /// or "New day · Open MUSQ".
+    func stepsLine(isNewDay: Bool) -> String {
+        guard !isNewDay, steps != nil else { return "\(L("New day")) · \(L("Open MUSQ"))" }
+        guard let stepsAsOf else { return stepsLeftText(isNewDay: false) }
+        return "\(stepsLeftText(isNewDay: false)) · \(stepsAsOf.formatted(date: .omitted, time: .shortened))"
+    }
+}
+
 // MARK: - New day
 
 extension TodayActivityAttributes.ContentState {
@@ -273,6 +531,10 @@ extension TodayActivityAttributes.ContentState {
         var s = self
         s.waterML = 0; s.kcalEaten = 0; s.mealsCount = 0
         s.trainedToday = false
+        // Yesterday's steps aren't today's, and 0 would be a guess: a dash
+        // until the app reads today's (the goal stays, and the layout).
+        s.steps = nil
+        s.stepsAsOf = nil
         return s
     }
 
@@ -313,6 +575,7 @@ extension TodayActivityAttributes.ContentState {
 } contentStates: {
     TodayActivityAttributes.ContentState.sample
     TodayActivityAttributes.ContentState.previewTrained
+    TodayActivityAttributes.ContentState.sampleWithoutSteps
 }
 
 #Preview("Today lock · Glass", as: .content, using: todayPreviewAttributes) {
@@ -333,6 +596,7 @@ extension TodayActivityAttributes.ContentState {
     TodayLiveActivity(style: .bold)
 } contentStates: {
     TodayActivityAttributes.ContentState.sample
+    TodayActivityAttributes.ContentState.sampleWithoutSteps
 }
 
 #Preview("Today expanded · Glass", as: .dynamicIsland(.expanded), using: todayPreviewAttributes) {
@@ -352,6 +616,7 @@ extension TodayActivityAttributes.ContentState {
     TodayLiveActivity(style: .bold)
 } contentStates: {
     TodayActivityAttributes.ContentState.sample
+    TodayActivityAttributes.ContentState.sampleWithoutSteps
 }
 
 #Preview("Today compact · Glass", as: .dynamicIsland(.compact), using: todayPreviewAttributes) {

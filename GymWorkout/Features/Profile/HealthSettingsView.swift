@@ -591,17 +591,20 @@ struct HealthSettingsView: View {
     /// The AI coach is named only in builds that have it, with the one way
     /// sleep reaches it: a Balance question the user includes it in, which
     /// then stays in the chat (kept out of backups) until cleared. What's
-    /// saved follows `AppleHealth`: the goals and the switch always, the
-    /// step band only while the switch is on; and `MealSchedule`'s usual
-    /// wake-up and bedtime worked out from the nights (2026-11-29), which
-    /// time the meal reminders and quiet hours, until 30 days without new
-    /// nights or Health is disconnected.
+    /// saved follows `AppleHealth` (its header lists it): the latest day's
+    /// step count, its read time and whether it reached the goal, for the
+    /// Lock Screen, the Dynamic Island and the Steps widget (2026-11-30, in
+    /// the App Group, so it can be in a backup); the goals and the switch
+    /// always, the step band only while the switch is on; and
+    /// `MealSchedule`'s usual wake-up and bedtime worked out from the
+    /// nights (2026-11-29), which time the meal reminders and quiet hours,
+    /// until 30 days without new nights or Health is disconnected.
     private var privacyText: String {
         AIService.isLive
-            ? String(localized: "MUSQ only reads from Apple Health and never writes to it. What it reads stays on this \(DS.deviceNoun): the readings aren't saved in MUSQ's files or your backups, and they're never sent to MUSQ or advertisers. The one exception is yours to make: if you include your sleep in a question about your Balance, those sleep numbers go to the AI coach, through MUSQ's server and OpenAI, with that question and the next ones in the chat, and stay in the chat on this \(DS.deviceNoun), never in backups, until you clear it. Your step and sleep goals and the calorie-plan switch are kept with your other settings, and, only while your steps set the plan, the activity level they last set. So are the usual wake-up and bedtime your recent nights give, which time the meal reminders and quiet hours, until 30 days pass without new nights.",
-                     comment: "Apple Health settings: privacy paragraph when the AI coach is live; the device noun (iPhone or iPad) twice")
-            : String(localized: "MUSQ only reads from Apple Health and never writes to it. What it reads stays on this \(DS.deviceNoun): the readings are never saved in MUSQ's files, so they aren't in your backups, and they're never sent to MUSQ or advertisers. Your step and sleep goals and the calorie-plan switch are kept with your other settings, and, only while your steps set the plan, the activity level they last set. So are the usual wake-up and bedtime your recent nights give, which time the meal reminders and quiet hours, until 30 days pass without new nights.",
-                     comment: "Apple Health settings: privacy paragraph; the device noun (iPhone or iPad)")
+            ? String(localized: "MUSQ only reads from Apple Health and never writes to it. What it reads stays on this \(DS.deviceNoun) and is never sent to MUSQ or advertisers. The one exception is yours to make: if you include your sleep in a question about your Balance, those sleep numbers go to the AI coach, through MUSQ's server and OpenAI, with that question and the next ones in the chat, and stay in the chat on this \(DS.deviceNoun), never in backups, until you clear it. The only reading MUSQ saves is the latest day's step count, with when it was read and whether it reached your goal, for the Lock Screen, the Dynamic Island and the Steps widget; it can be in your backups. Your step and sleep goals and the calorie-plan switch are kept with your other settings, and, only while your steps set the plan, the activity level they last set. So are the usual wake-up and bedtime your recent nights give, which time the meal reminders and quiet hours, until 30 days pass without new nights.",
+                     comment: "Apple Health settings: privacy paragraph when the AI coach is live; the device noun (iPhone or iPad) twice. Steps is the name of MUSQ's Lock Screen widget")
+            : String(localized: "MUSQ only reads from Apple Health and never writes to it. What it reads stays on this \(DS.deviceNoun) and is never sent to MUSQ or advertisers. The only reading MUSQ saves is the latest day's step count, with when it was read and whether it reached your goal, for the Lock Screen, the Dynamic Island and the Steps widget; it can be in your backups. Your step and sleep goals and the calorie-plan switch are kept with your other settings, and, only while your steps set the plan, the activity level they last set. So are the usual wake-up and bedtime your recent nights give, which time the meal reminders and quiet hours, until 30 days pass without new nights.",
+                     comment: "Apple Health settings: privacy paragraph; the device noun (iPhone or iPad). Steps is the name of MUSQ's Lock Screen widget")
     }
 
     // MARK: - Pieces

@@ -1147,6 +1147,9 @@ struct TodayMetrics {
     var walkingKcalEstimate: Int?
     var distanceTodayKm: Double?
     var stepsGoal: Int
+    /// When Apple Health's count was read (2026-11-30): "updated 14:05" on
+    /// the steps card. Nil before today's first read and without Health.
+    var stepsAsOf: Date?
     /// The last seven days, oldest first, today last.
     var stepsWeek: [HealthDay]
     /// Asleep minutes of the night you woke from today.
@@ -1341,6 +1344,7 @@ struct TodayMetrics {
             for night in appleHealth.nights { asleep[calendar.startOfDay(for: night.day)] = night.asleepMinutes }
             healthStepsToday = appleHealth.stepsToday ?? (appleHealth.dailySteps.isEmpty ? nil : 0)
             stepsToday = appleHealth.stepsTodayTotal ?? (steps.isEmpty ? nil : 0)
+            stepsAsOf = appleHealth.stepsReadAt
             distanceTodayKm = appleHealth.distanceTodayKm.flatMap { $0 >= 0.05 ? $0 : nil }
             stepsWeek = lastSeven.map { HealthDay(day: $0, value: steps[$0]) }
             lastNightMinutes = appleHealth.lastNight?.asleepMinutes
@@ -1448,6 +1452,14 @@ struct TodayMetrics {
 
     var stepsProgress: Double { min(1, Double(stepsToday ?? 0) / Double(max(stepsGoal, 1))) }
     var stepsReached: Bool { (stepsToday ?? 0) >= stepsGoal }
+    /// Steps still to walk to today's goal.
+    var stepsLeft: Int { max(0, stepsGoal - (stepsToday ?? 0)) }
+    /// Today's count is known (2026-11-30): Apple Health read it today, or
+    /// every step is a walk added by hand. Connected with today's read still
+    /// due (or failed: `stepsAsOf` stays nil), `stepsToday` can be a 0 made
+    /// from other days' walks, so the steps card shows a dash and the dock
+    /// its name instead.
+    var stepsKnown: Bool { showsSteps && (healthAccess != .asked || stepsAsOf != nil || stepsAllManual) }
     var sleepProgress: Double { min(1, Double(lastNightMinutes ?? 0) / Double(max(sleepGoalMinutes, 1))) }
     /// An hour either side of the sleep goal is the band (7-9 h for 8 h).
     static let sleepBandMinutes = 60

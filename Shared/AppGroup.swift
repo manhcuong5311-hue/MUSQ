@@ -24,6 +24,15 @@ nonisolated enum AppGroup {
         static let islandStyle = "island.style"
         static let todaySnapshot = "today.snapshot"
         static let pendingActions = "pending.actions"
+        /// The member's steps colour (`StepsHue`, 2026-11-30).
+        static let stepsTone = "steps.tone"
+    }
+
+    /// WidgetKit kinds, so the app can reload one widget by name.
+    enum WidgetKind {
+        static let today = "MUSQToday"
+        /// Today's steps on the Lock Screen (2026-11-30, `StepsWidget`).
+        static let steps = "MUSQSteps"
     }
 }
 

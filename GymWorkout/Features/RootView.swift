@@ -35,7 +35,8 @@ struct RootView: View {
     /// so it opens the same on every tab.
     @State private var primaryAction = TabPrimaryAction()
     /// Steps, sleep and active energy from Apple Health (phase 2), read again
-    /// whenever the app opens or the day changes.
+    /// whenever the app opens or the day changes, and today's steps whenever
+    /// Health has new ones (2026-11-30).
     @State private var health: AppleHealth
     /// Where Progress opens scrolled to when another tab sends the user
     /// there (Today's steps and sleep). One-shot, in memory only.
@@ -292,18 +293,19 @@ struct RootView: View {
         .onChange(of: scenePhase) { _, phase in
             if phase == .active {
                 Task { await purchases.refreshEntitlements() }
-                // Live Activities and widgets: queued taps, then brought up
-                // to date (Today starts here when it's switched on).
-                LiveActivityManager.shared.appBecameActive()
+                // Live Activities and widgets: queued taps at once, then
+                // brought up to date once Apple Health is read (Today starts
+                // here when it's switched on). Read first since 2026-11-30:
+                // the first push used to carry the last open's steps.
+                LiveActivityManager.shared.appBecameActive {
+                    await health.syncAccess()
+                    await health.refresh()
+                }
                 // Water reminders run a day ahead: lay the next ones.
                 daily.refreshRemindersSoon()
                 relayGoal()
                 // A new day may be of the other kind (weekday or weekend).
                 refreshMealSchedule()
-                Task {
-                    await health.syncAccess()
-                    await health.refresh()
-                }
                 // Friends: nudges waiting on the server, the board, the feed,
                 // and this member's new activity posted.
                 if AccountService.shared.isSignedIn {
@@ -337,10 +339,15 @@ struct RootView: View {
         // the goal made or deleted (reviews: check-in not re-laid, GOAL-9).
         .onChange(of: goalInputs) { _, _ in relayGoal() }
         .onReceive(NotificationCenter.default.publisher(for: .NSCalendarDayChanged)) { _ in
-            // Today's activity and the widgets move to the new day; the meal
-            // times take the new day's kind (weekday or weekend).
-            LiveActivityManager.shared.requestSync()
-            Task { await health.refresh() }
+            // Today's activity and the widgets move to the new day once
+            // Apple Health is read, as on a return to the app (2026-11-30
+            // review: synced first, they showed no steps until the next
+            // change); the meal times take the new day's kind (weekday or
+            // weekend).
+            Task {
+                await health.refresh()
+                LiveActivityManager.shared.requestSync()
+            }
             refreshMealSchedule()
         }
         #if DEBUG

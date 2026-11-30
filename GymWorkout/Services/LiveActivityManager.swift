@@ -15,6 +15,12 @@
 //    training. Started when the app is active, ended at the day's end (the
 //    system ends it after 8 h anyway), never beside a running workout: the
 //    workout ends it and Today comes back afterwards.
+//  - Steps (2026-11-30, owner: steps on the Dynamic Island and the Lock
+//    Screen): with Apple Health connected, today's count, its goal and when
+//    it was read go into the snapshot and the Today activity, which then
+//    lead with steps. New counts come from Health's observer — while the
+//    app is open, and in a background wake, where the activity can be
+//    updated but never started — and "Goal reached" alerts once a day.
 //
 //  No hooks in the stores: the manager watches them with Observation
 //  (`withObservationTracking`) and coalesces changes to at most one push a
@@ -113,6 +119,16 @@ final class LiveActivityManager {
         applyPendingActions()
         for activity in Activity<WorkoutActivityAttributes>.activities { watch(activity) }
         for activity in Activity<TodayActivityAttributes>.activities { watch(activity) }
+        // The Start action is kept in memory only, and since 2026-11-30
+        // Apple Health's step wakes launch the app in the background too:
+        // a launch like that, while a workout begun with Start has no set
+        // done yet, would end its activity. The activity still running says
+        // when that workout began.
+        if manualStart == nil, let running = Activity<WorkoutActivityAttributes>.activities.first(where: {
+            $0.activityState == .active || $0.activityState == .stale
+        }) {
+            manualStart = (running.attributes.day, running.attributes.startedAt)
+        }
         #if DEBUG
         if demo != nil {
             Task { await self.startDemo() }
@@ -122,11 +138,17 @@ final class LiveActivityManager {
         requestSync()
     }
 
-    /// The app came to the foreground: actions queued without the app,
-    /// then everything brought up to date (Today starts here when enabled).
-    func appBecameActive() {
+    /// The app came to the foreground: actions queued without the app at
+    /// once, then everything brought up to date once `ready` has run (Today
+    /// starts here when enabled). RootView reads Apple Health in `ready`:
+    /// pushed before that read (as until 2026-11-30), the first update
+    /// carried the steps of the last time the app was open.
+    func appBecameActive(after ready: @escaping () async -> Void = {}) {
         applyPendingActions()
-        requestSync()
+        Task {
+            await ready()
+            self.requestSync()
+        }
     }
 
     /// The Today setting was switched, or the suggestion card turned it on.
@@ -186,6 +208,14 @@ final class LiveActivityManager {
             _ = daily.waterTargetOverride
             _ = daily.profileWaterTarget
             _ = self.health?.measuredActivity
+            // Steps (2026-11-30): Health's count and its time, the walks
+            // added by hand, the goal.
+            _ = self.health?.stepsForSurfaces
+            _ = self.health?.stepsGoal
+            _ = self.health?.stepsReadAt
+            _ = daily.stepEntries
+            // The member's steps colour, stamped on the Today activity.
+            _ = HealthPalette.shared.steps
         } onChange: { [weak self] in
             Task { @MainActor [weak self] in
                 guard let self else { return }
@@ -236,6 +266,7 @@ final class LiveActivityManager {
         let upcoming = upcomingTraining(from: now, store: store)
         let isTrainingDay = upcoming.contains { calendar.isDate($0.day, inSameDayAs: today) }
         let next = upcoming.first { !trained || !calendar.isDate($0.day, inSameDayAs: today) }
+        let steps = stepsReading(now: now)
         return TodaySnapshot(
             day: today,
             waterML: daily.waterDrunk(on: now),
@@ -251,7 +282,36 @@ final class LiveActivityManager {
             nextTrainingDay: next?.day,
             nextTrainingTime: next?.time,
             updatedAt: now,
-            upcoming: upcoming)
+            upcoming: upcoming,
+            steps: steps?.steps,
+            stepsGoal: steps?.goal,
+            stepsAsOf: steps?.asOf)
+    }
+
+    /// Today's steps for the snapshot and the Today activity (2026-11-30):
+    /// Apple Health's latest read with the walks added by hand. Nil without
+    /// Health: the water and kcal layouts.
+    ///
+    /// Until today's count is read (`stepsReadAt` nil: a cold launch, a
+    /// background wake, the new day's first sync, a failed read while the
+    /// phone is locked), what was published stays, so the Lock Screen never
+    /// flips to "no steps" and back, or to a 0: today's count with its time,
+    /// else — a new day — the goal with no count, which every surface draws
+    /// as its "New day" placeholder, as the extension's own new-day handling
+    /// does (`TodaySnapshot.normalized`, `ContentState.newDay`). Once today
+    /// is read, only that read counts: a read that found nothing (access to
+    /// steps turned off in Health) drops steps everywhere rather than
+    /// re-saving the old count all day (2026-11-30 review).
+    private func stepsReading(now: Date) -> (steps: Int?, goal: Int, asOf: Date?)? {
+        guard let health, health.access == .asked else { return nil }
+        if let reading = health.stepsForSurfaces {
+            return (reading.steps, health.stepsGoal, reading.asOf)
+        }
+        guard health.stepsReadAt == nil, let last = TodaySnapshot.load(), last.stepsGoal != nil else { return nil }
+        if calendar.isDate(last.day, inSameDayAs: now), let steps = last.steps, let asOf = last.stepsAsOf {
+            return (steps, health.stepsGoal, asOf)
+        }
+        return (nil, health.stepsGoal, nil)
     }
 
     /// Whether `day` is a training day: the saved schedule's, else (no
@@ -546,7 +606,10 @@ final class LiveActivityManager {
             for activity in running { await end(activity, state: nil, policy: .immediate) }
             return
         }
-        let state = TodayActivityAttributes.ContentState(snapshot)
+        var state = TodayActivityAttributes.ContentState(snapshot)
+        // The steps colour Today's card draws in, whatever the App Group
+        // holds (unsigned lab builds have none shared).
+        state.stepsTone = HealthPalette.shared.stepsHue
         let staleDate = calendar.date(byAdding: .day, value: 1, to: today)
         let foreground = UIApplication.shared.applicationState == .active
 
@@ -561,8 +624,10 @@ final class LiveActivityManager {
         }
         if let activity = current {
             if force || pushedToday[activity.id] != state {
+                let shown = pushedToday[activity.id] ?? activity.content.state
                 pushedToday[activity.id] = state
-                await activity.update(ActivityContent(state: state, staleDate: staleDate, relevanceScore: 10))
+                await activity.update(ActivityContent(state: state, staleDate: staleDate, relevanceScore: 10),
+                                      alertConfiguration: goalAlert(state, after: shown, today: today))
             }
             return
         }
@@ -585,6 +650,32 @@ final class LiveActivityManager {
         } catch {
             // Turned off, or too many activities.
         }
+    }
+
+    /// The day "Goal reached" last alerted (a DayKey).
+    private static let stepsGoalAlertKey = "liveActivity.today.stepsGoalDay"
+
+    /// "Goal reached", once a day (2026-11-30): the update that takes
+    /// today's steps past the goal from a count under it that the card
+    /// already showed alerts — the island expands, and an iPhone without one
+    /// shows a banner, the only one it gets. Not for a card started (or
+    /// opened on a new day) over the goal, and never twice in a day, even if
+    /// the count dips back under it (a walk deleted). Apple's guidance:
+    /// alerts only for what matters, which this is.
+    private func goalAlert(_ state: TodayActivityAttributes.ContentState,
+                           after shown: TodayActivityAttributes.ContentState?, today: Date) -> AlertConfiguration? {
+        let dayKey = DayKey.make(today, calendar: calendar)
+        guard let steps = state.steps, let goal = state.stepsGoal, goal > 0, steps >= goal,
+              let shown, let before = shown.steps, before < goal,
+              calendar.isDate(shown.day ?? today, inSameDayAs: today),
+              UserDefaults.standard.string(forKey: Self.stepsGoalAlertKey) != dayKey else { return nil }
+        UserDefaults.standard.set(dayKey, forKey: Self.stepsGoalAlertKey)
+        return AlertConfiguration(
+            title: LocalizedStringResource("Goal reached",
+                                           comment: "Live Activity alert when today's steps first pass the goal"),
+            body: LocalizedStringResource("\(HealthFormat.steps(steps)) steps today. Nice walking!",
+                                          comment: "Live Activity alert body when today's steps pass the goal: 8,012 steps today. Nice walking!"),
+            sound: .default)
     }
 
     // MARK: Ending and dismissal
@@ -659,7 +750,9 @@ final class LiveActivityManager {
     // MARK: DEBUG demo
 
     #if DEBUG
-    /// `-liveactivity.demo workout|today`: a sample activity for screenshots.
+    /// `-liveactivity.demo workout|today`: a sample activity for screenshots
+    /// (Today's sample has steps; `-steps.demo` puts made-up steps through
+    /// the real Today activity instead).
     private func startDemo() async {
         try? await Task.sleep(for: .seconds(1))
         writeSnapshot()

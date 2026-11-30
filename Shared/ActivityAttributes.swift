@@ -95,6 +95,18 @@ nonisolated struct TodayActivityAttributes: Sendable {
         /// activity from an earlier day updated in the background (no new
         /// one can be started there) carries today's numbers with today's day.
         var day: Date? = nil
+        /// Today's steps, their goal and when MUSQ read them from Apple Health
+        /// (2026-11-30; `TodaySnapshot.steps`). Optional with defaults, so a
+        /// state from an older build still decodes. No goal draws the water
+        /// and kcal layouts of before; a goal with no count (a new day not
+        /// read yet) draws the steps layouts with a placeholder, never a 0.
+        var steps: Int? = nil
+        var stepsGoal: Int? = nil
+        var stepsAsOf: Date? = nil
+        /// The member's steps colour, stamped by the app like `style`
+        /// (2026-11-30 review), so the island draws steps in the colour
+        /// Today's card does. Nil in older states: the shared setting.
+        var stepsTone: StepsHue? = StepsHue.current
 
         /// The numbers are an earlier day's: past midnight with no update,
         /// or the system marked the activity stale (staleDate = midnight).
@@ -105,15 +117,33 @@ nonisolated struct TodayActivityAttributes: Sendable {
         var waterProgress: Double { waterTargetML > 0 ? min(1, Double(waterML) / Double(waterTargetML)) : 0 }
         var kcalProgress: Double { kcalTarget > 0 ? min(1, Double(kcalEaten) / Double(kcalTarget)) : 0 }
 
+        /// Steps are part of this card: the steps layouts.
+        var showsSteps: Bool { stepsGoal != nil }
+        var stepsProgress: Double {
+            guard let steps, let goal = stepsGoal, goal > 0 else { return 0 }
+            return min(1, Double(steps) / Double(goal))
+        }
+        /// Steps still to walk today; nil while the count isn't known.
+        var stepsLeft: Int? {
+            guard let steps, let goal = stepsGoal else { return nil }
+            return max(0, goal - steps)
+        }
+        var stepsReached: Bool {
+            guard let steps, let goal = stepsGoal, goal > 0 else { return false }
+            return steps >= goal
+        }
+
         init(waterML: Int, waterTargetML: Int, kcalEaten: Int, kcalTarget: Int, mealsCount: Int,
              isTrainingDay: Bool, trainedToday: Bool, nextTrainingLabel: String?,
-             nextTrainingDay: Date?, nextTrainingTime: Date?) {
+             nextTrainingDay: Date?, nextTrainingTime: Date?,
+             steps: Int? = nil, stepsGoal: Int? = nil, stepsAsOf: Date? = nil) {
             self.waterML = waterML; self.waterTargetML = waterTargetML
             self.kcalEaten = kcalEaten; self.kcalTarget = kcalTarget
             self.mealsCount = mealsCount
             self.isTrainingDay = isTrainingDay; self.trainedToday = trainedToday
             self.nextTrainingLabel = nextTrainingLabel
             self.nextTrainingDay = nextTrainingDay; self.nextTrainingTime = nextTrainingTime
+            self.steps = steps; self.stepsGoal = stepsGoal; self.stepsAsOf = stepsAsOf
         }
 
         init(_ s: TodaySnapshot) {
@@ -121,7 +151,8 @@ nonisolated struct TodayActivityAttributes: Sendable {
                       kcalEaten: s.kcalEaten, kcalTarget: s.kcalTarget, mealsCount: s.mealsCount,
                       isTrainingDay: s.isTrainingDay, trainedToday: s.trainedToday,
                       nextTrainingLabel: s.nextTrainingLabel, nextTrainingDay: s.nextTrainingDay,
-                      nextTrainingTime: s.nextTrainingTime)
+                      nextTrainingTime: s.nextTrainingTime,
+                      steps: s.steps, stepsGoal: s.stepsGoal, stepsAsOf: s.stepsAsOf)
             day = s.day
         }
     }
@@ -157,5 +188,13 @@ extension WorkoutActivityAttributes.ContentState {
 }
 
 extension TodayActivityAttributes.ContentState {
+    /// With steps (Apple Health connected): the steps layouts.
     static let sample = TodayActivityAttributes.ContentState(TodaySnapshot.sample)
+
+    /// Without Health: the water and kcal layouts.
+    static var sampleWithoutSteps: Self {
+        var s = sample
+        s.steps = nil; s.stepsGoal = nil; s.stepsAsOf = nil
+        return s
+    }
 }

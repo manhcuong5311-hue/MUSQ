@@ -10,6 +10,14 @@
 //              sets green), soft tinted backgrounds
 //    minimal — monochrome, hairline rings, light typographic numerals
 //
+//  Steps (2026-11-30) draw in the member's own steps colour in bold and
+//  glass — teal (the default), lime or aqua, picked in the app and shared
+//  as `StepsHue` — at the shades the app uses on dark, since the island and
+//  these cards are always dark: one steps colour on Today, the dock, the
+//  island and the Lock Screen. None is the workout's orange (bold); glass's
+//  green accent never sits beside them (the steps layouts don't draw it,
+//  and a running workout ends the Today activity). Minimal stays monochrome.
+//
 //  The Dynamic Island is always black, so `island*` colours are tuned for a
 //  black background whatever the style; Lock Screen and Home Screen colours
 //  adapt to light/dark where the style allows.
@@ -35,13 +43,33 @@ extension Color {
     static let musqWater = Color(red: 0.24, green: 0.62, blue: 1.0)
     static let musqWaterDeep = Color(red: 0.16, green: 0.42, blue: 0.96)
     static let musqLime = Color(red: 0.36, green: 0.86, blue: 0.48)
+    /// Steps (2026-11-30): the app's default steps teal (#34D1C4).
+    static let musqSteps = Color(red: 0.20, green: 0.82, blue: 0.77)
     static let musqInk = Color(red: 0.06, green: 0.06, blue: 0.07)
+}
+
+extension StepsHue {
+    /// The pick at the shade the app draws it on dark (`StepsTone.color`'s
+    /// dark side): #34D1C4, #B5E853, #2FD5E8.
+    var onDark: Color {
+        switch self {
+        case .teal: .musqSteps
+        case .lime: Color(red: 0.710, green: 0.910, blue: 0.325)
+        case .aqua: Color(red: 0.184, green: 0.835, blue: 0.910)
+        }
+    }
 }
 
 struct WidgetTheme {
     let style: IslandStyle
+    /// The member's steps colour: the Today activity passes the one stamped
+    /// on its state, everything else reads the shared setting.
+    let stepsHue: StepsHue
 
-    init(_ style: IslandStyle) { self.style = style }
+    init(_ style: IslandStyle, stepsHue: StepsHue = .current) {
+        self.style = style
+        self.stepsHue = stepsHue
+    }
 
     // Metric colours ----------------------------------------------------------
 
@@ -70,9 +98,19 @@ struct WidgetTheme {
         }
     }
 
+    /// Today's steps (2026-11-30): the member's pick, as in the app; never
+    /// the workout's colour in any look.
+    var steps: Color {
+        switch style {
+        case .bold, .glass: stepsHue.onDark
+        case .minimal: .primary
+        }
+    }
+
     /// Same metric colours for the always-black Dynamic Island.
     var islandWorkout: Color { style == .minimal ? .white : workout }
     var islandWater: Color { style == .minimal ? .white : water }
+    var islandSteps: Color { style == .minimal ? .white : steps }
     var islandKcal: Color {
         switch style {
         case .bold: .white
@@ -169,6 +207,7 @@ struct WidgetTheme {
     var cardWorkout: Color { style == .minimal ? .primary : islandWorkout }
     var cardWater: Color { style == .minimal ? .primary : islandWater }
     var cardKcal: Color { style == .minimal ? .primary : islandKcal }
+    var cardSteps: Color { style == .minimal ? .primary : islandSteps }
 
     /// Colour the system uses for its own buttons on the card (e.g. "Clear").
     var systemActionTint: Color {
@@ -446,10 +485,33 @@ enum WidgetFormat {
         n.formatted(.number.grouping(abs(n) >= 10_000 ? .automatic : .never))
     }
 
+    /// Steps with the locale's grouping, "6,240" ("6.240" in Vietnamese), as
+    /// the app writes them: a count never has decimals to mistake.
+    static func steps(_ n: Int) -> String { n.formatted() }
+
     /// "1.4K" / "1,4 N" for the compact island: keeps it narrow.
     static func compact(_ n: Int) -> String {
         guard abs(n) >= 1000 else { return "\(n)" }
         return n.formatted(.number.notation(.compactName).precision(.fractionLength(0...1)))
+    }
+
+    /// Steps in a tight spot — the compact island, the circular widget:
+    /// "6.2K" ("6,2K" in Vietnamese), then whole thousands from 10,000
+    /// ("10K", "16K"), since "10.4K" outgrew the compact island's 44 pt on any
+    /// good walking day (2026-11-30 review). Rounded down, so a count short
+    /// of the goal never reads as the goal. The app's dock writes them the
+    /// same way (`HealthFormat.compactSteps`).
+    ///
+    /// Always with "K", not the locale's compact name: Vietnamese compact
+    /// numbers read "6,2 N" (nghìn), which few people recognise, while
+    /// "6,2K" is how Vietnamese apps write it (2026-11-30). The decimal
+    /// mark still follows the locale.
+    static func compactSteps(_ n: Int) -> String {
+        guard abs(n) >= 1000 else { return n.formatted() }
+        let thousands = (Double(n) / 1000).formatted(.number
+            .precision(.fractionLength(abs(n) >= 10_000 ? 0...0 : 0...1))
+            .rounded(rule: .down))
+        return thousands + "K"
     }
 
     /// The next-training line: "Push · 18:00", "Legs · Tomorrow", "Rest day".

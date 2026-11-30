@@ -50,3 +50,25 @@ nonisolated enum IslandStyle: String, Codable, CaseIterable, Hashable, Sendable 
         return false
     }
 }
+
+/// The steps colour the member picked in the app (Profile › Settings ›
+/// Apple Health › Colors; the app's `StepsTone`, whose raw values these
+/// are), shared through the App Group (2026-11-30 review: one steps colour
+/// everywhere — the island and the Lock Screen card drew a fixed teal while
+/// Today's card, the dock and Progress drew the pick). The app also stamps
+/// it on the Today activity's state, as it does the style, so unsigned lab
+/// builds (no shared App Group) draw it too. Each look decides how to use
+/// it (`WidgetTheme.steps`; minimal stays monochrome).
+nonisolated enum StepsHue: String, Codable, CaseIterable, Hashable, Sendable {
+    case teal, lime, aqua
+
+    /// The pick in the shared suite; teal (the app's default) until the app
+    /// has written one.
+    static var current: StepsHue {
+        get {
+            AppGroup.defaults.string(forKey: AppGroup.Key.stepsTone)
+                .flatMap(StepsHue.init(rawValue:)) ?? .teal
+        }
+        set { AppGroup.defaults.set(newValue.rawValue, forKey: AppGroup.Key.stepsTone) }
+    }
+}

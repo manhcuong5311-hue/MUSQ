@@ -4,11 +4,43 @@
 //
 //  Phase 2 of the all-in-one plan (2026-11-22, owner-approved list): steps,
 //  walking distance, active energy, sleep and Watch workouts, read from Apple
-//  Health. Read-only. Nothing is written to disk here: every number is
-//  queried again when the app opens or the day changes, so no health data
-//  sits in a file that iCloud Backup could copy (App Review 5.1.3). None of
-//  it goes to the ads SDK, and none to the AI coach unless the user turns on
-//  "Include my sleep" for a Balance question (sent as text they read first).
+//  Health. Read-only. Every number is queried again when the app opens, the
+//  day changes or Health has new steps, and none of it goes to the ads SDK,
+//  or to the AI coach unless the user turns on "Include my sleep" for a
+//  Balance question (sent as text they read first).
+//
+//  What is written to disk, all of it (App Review 5.1.3: the privacy page
+//  and the in-app privacy copy — Apple Health settings, Help & FAQ — follow
+//  this list; the page is updated separately):
+//  - The latest day's step count (Health's with the walks added by hand),
+//    the step goal and when the count was read (2026-11-30, changed on
+//    purpose for the owner's ask: steps on the Dynamic Island and the Lock
+//    Screen of every iPhone). In the Today snapshot the widget extension
+//    reads and its `StepsDrawn` copy (what the Steps widget last drew), both
+//    in the App Group, so they can be in an iCloud backup; in the Today Live
+//    Activity's content, which the system keeps, and its "Goal reached"
+//    alert with the count; and the day that alert last played
+//    (LiveActivityManager's `stepsGoalAlertKey`). The extension can't read
+//    Health itself, and Health is locked with the phone, so the Lock Screen
+//    can only show a count the app read and saved.
+//  - The step band the 14-day average last set (`Keys.band`), only while
+//    steps set the plan.
+//  - The usual wake-up and bedtime worked out from Health's nights
+//    (`MealSchedule`, 2026-11-29), which time the meal reminders and quiet
+//    hours, until 30 days pass without new nights.
+//  - Sleep numbers the member chose to include in a Balance question, in
+//    that chat (kept out of backups) until it's cleared.
+//  Everything else read — the 30 days of steps, distance, energy, sleep,
+//  workouts — stays in memory and is read again on each launch.
+//
+//  - Fresh steps (2026-11-30): an observer on step counts, registered at
+//    launch (`AppDelegate`), reads today's total again whenever Health has
+//    new steps — at most every 15 s while MUSQ is open, and through
+//    HealthKit's background delivery (at most hourly for steps, only while
+//    the phone is unlocked) when it isn't — then the snapshot, the Today
+//    Live Activity and the Steps widget follow (`onStepsRead`). A failed
+//    read (the phone locked: errorDatabaseInaccessible) keeps the last count
+//    and its time; it never becomes 0.
 //
 //  - Steps and distance: HealthKit's statistics queries, which merge an
 //    iPhone and a Watch counting the same walk.
@@ -29,6 +61,7 @@
 import Foundation
 import HealthKit
 import Observation
+import UIKit
 
 @MainActor
 @Observable
@@ -96,10 +129,35 @@ final class AppleHealth {
     private var todaySteps: Double?
     private var todayKm: Double?
     private var todayKcal: Double?
+    /// When today's step count was last read (the full read or the
+    /// observer's), for "updated 14:05" on Today and "as of 14:05" on the
+    /// Lock Screen and the island.
+    private var stepsAsOf: Date?
 
     var stepsToday: Int? { isCurrent ? todaySteps.map { Int($0.rounded()) } : nil }
     var distanceTodayKm: Double? { isCurrent ? todayKm : nil }
     var activeKcalToday: Double? { isCurrent ? todayKcal : nil }
+    /// When today's count was read; nil before today's first read.
+    var stepsReadAt: Date? { isCurrent ? stepsAsOf : nil }
+
+    /// Today's steps as the Lock Screen, the island and the widgets get them
+    /// (2026-11-30): Health's count with the walks added by hand, and when
+    /// it was read. Nil without access, before today's first read, or with
+    /// no steps in Health at all for 30 days (access likely off), so "no
+    /// data" never turns into a confident 0. A day Health has counted
+    /// nothing yet, with earlier days in it, is a real 0 (as on Today).
+    var stepsForSurfaces: (steps: Int, asOf: Date)? {
+        guard access == .asked, isCurrent, let asOf = stepsAsOf,
+              let counted = stepsToday ?? (dailySteps.isEmpty ? nil : 0) else { return nil }
+        return (counted + manualStepsToday, asOf)
+    }
+
+    /// Runs after each read of today's steps the observer asked for, and is
+    /// awaited before HealthKit hears the update was handled, so a
+    /// background wake brings the snapshot, the Today Live Activity and the
+    /// Steps widget up to date before iOS suspends the app again. Set at
+    /// launch (`AppStores`): LiveActivityManager's sync.
+    @ObservationIgnored var onStepsRead: (() async -> Void)?
 
     /// MUSQ's logged sessions as time windows (first set − 2 min to the last
     /// set), set by the root view, so their steps can be left out of the plan.
@@ -119,7 +177,8 @@ final class AppleHealth {
     var usesStepsForPlan: Bool {
         didSet {
             defaults.set(usesStepsForPlan, forKey: Keys.usesSteps)
-            // Nothing Health-derived is kept while steps don't set the plan.
+            // The saved step band goes while steps don't set the plan
+            // (today's count for the Lock Screen stays: see the header).
             updateMeasured()
         }
     }
@@ -140,6 +199,16 @@ final class AppleHealth {
     @ObservationIgnored private let store = HKHealthStore()
     @ObservationIgnored private let defaults: UserDefaults
     @ObservationIgnored private var refreshTask: Task<Void, Never>?
+    /// The steps observer (`watchSteps`), while Health is connected.
+    @ObservationIgnored private var stepsObserver: HKObserverQuery?
+    /// The observer's last read while the app is open, and a read waiting
+    /// for the gap to pass (`stepsChanged`).
+    @ObservationIgnored private var lastStepsRead = Date.distantPast
+    @ObservationIgnored private var stepsReadWaiting = false
+    /// Open, Health's new steps are read at most this often: the phone
+    /// saves its count in batches and a Watch syncs in bursts, each one an
+    /// observer call.
+    private static let stepsReadGap: TimeInterval = 15
     private var calendar: Calendar { .current }
 
     private enum Keys {
@@ -154,6 +223,10 @@ final class AppleHealth {
         self.defaults = defaults
         let goal = defaults.integer(forKey: Keys.stepsGoal)
         stepsGoal = goal > 0 ? goal : 8_000
+        #if DEBUG
+        // Set here, where `didSet` doesn't run: the demo's goal is never saved.
+        if let demoGoal = StepsDemo.requested?.goal { stepsGoal = demoGoal }
+        #endif
         let sleep = defaults.integer(forKey: Keys.sleepGoal)
         sleepGoalMinutes = sleep > 0 ? sleep : 480
         usesStepsForPlan = defaults.object(forKey: Keys.usesSteps) as? Bool ?? true
@@ -163,6 +236,9 @@ final class AppleHealth {
         } else if defaults.bool(forKey: Keys.asked) {
             access = .asked
         }
+        #if DEBUG
+        if let demo = StepsDemo.requested { applyDemo(demo) }
+        #endif
     }
 
     // MARK: Types
@@ -181,6 +257,9 @@ final class AppleHealth {
     /// reads.
     func connect() async {
         guard access != .unavailable else { return }
+        #if DEBUG
+        if StepsDemo.requested != nil { return }
+        #endif
         do {
             try await store.requestAuthorization(toShare: [], read: Self.readTypes)
             defaults.set(true, forKey: Keys.asked)
@@ -190,6 +269,8 @@ final class AppleHealth {
             // row as it was.
             return
         }
+        // Fresh steps from now on, in the background too.
+        watchSteps()
         await refresh()
     }
 
@@ -197,11 +278,19 @@ final class AppleHealth {
     /// a reset in Settings makes it ask again.
     func syncAccess() async {
         guard access != .unavailable else { return }
+        #if DEBUG
+        if StepsDemo.requested != nil { return }
+        #endif
         guard let status = try? await store.statusForAuthorizationRequest(toShare: [], read: Self.readTypes) else { return }
         let asked = status == .unnecessary
         defaults.set(asked, forKey: Keys.asked)
         access = asked ? .asked : .notAsked
-        if !asked { forget() }
+        if asked {
+            watchSteps()
+        } else {
+            stopWatchingSteps()
+            forget()
+        }
     }
 
     /// Drops every reading and the saved band (Health reset or reinstalled).
@@ -211,6 +300,7 @@ final class AppleHealth {
         todaySteps = nil
         todayKm = nil
         todayKcal = nil
+        stepsAsOf = nil
         gymSteps = [:]
         sessionEnergy = [:]
         measured = nil
@@ -225,6 +315,9 @@ final class AppleHealth {
     /// from before midnight is followed by a fresh one.
     func refresh() async {
         guard access == .asked else { return }
+        #if DEBUG
+        if StepsDemo.requested != nil { return }
+        #endif
         if let running = refreshTask {
             await running.value
             if isCurrent { return }
@@ -239,6 +332,9 @@ final class AppleHealth {
     private var isCurrent: Bool { loadedDay == calendar.startOfDay(for: Date()) }
 
     private func load() async {
+        // The phone locked (a background wake, a day change seen late): Health
+        // can't be read, and an empty read now would wipe today's numbers.
+        guard UIApplication.shared.isProtectedDataAvailable else { return }
         let today = calendar.startOfDay(for: Date())
         guard let from = calendar.date(byAdding: .day, value: -29, to: today),
               let tomorrow = calendar.date(byAdding: .day, value: 1, to: today) else { return }
@@ -249,10 +345,20 @@ final class AppleHealth {
         async let gym = stepsInSessions(since: calendar.date(byAdding: .day, value: -(MeasuredActivity.windowDays + 1), to: today) ?? from)
         let (stepDays, distanceDays, energyDays, sleepNights, gymDays) = await (steps, distance, energy, sleep, gym)
 
-        dailySteps = stepDays.filter { $0.value > 0 }
-        todaySteps = stepDays.first { $0.day == today }?.value
-        todayKm = distanceDays.first { $0.day == today }?.value
-        todayKcal = energyDays.first { $0.day == today }?.value
+        // A failed query keeps today's last numbers (the Lock Screen shows
+        // them with their time); on a new day they go, so yesterday's never
+        // pass for today's.
+        let sameDay = loadedDay == today
+        if let stepDays {
+            dailySteps = stepDays.filter { $0.value > 0 }
+            todaySteps = stepDays.first { $0.day == today }?.value
+            stepsAsOf = Date()
+        } else if !sameDay {
+            todaySteps = nil
+            stepsAsOf = nil
+        }
+        if let distanceDays { todayKm = distanceDays.first { $0.day == today }?.value } else if !sameDay { todayKm = nil }
+        if let energyDays { todayKcal = energyDays.first { $0.day == today }?.value } else if !sameDay { todayKcal = nil }
         // Sleep that starts this evening belongs to tomorrow's night.
         nights = sleepNights.filter { $0.day <= today }
         gymSteps = gymDays
@@ -278,8 +384,9 @@ final class AppleHealth {
     }
 
     /// One sum per calendar day, through HealthKit's statistics so overlapping
-    /// sources count once.
-    private func dailySums(_ id: HKQuantityTypeIdentifier, unit: HKUnit, from: Date, to: Date) async -> [Day] {
+    /// sources count once. Nil when the query failed (the phone locked:
+    /// errorDatabaseInaccessible), which is not the same as no steps.
+    private func dailySums(_ id: HKQuantityTypeIdentifier, unit: HKUnit, from: Date, to: Date) async -> [Day]? {
         let type = HKQuantityType(id)
         let predicate = HKQuery.predicateForSamples(withStart: from, end: to)
         let descriptor = HKStatisticsCollectionQueryDescriptor(
@@ -287,7 +394,7 @@ final class AppleHealth {
             options: .cumulativeSum,
             anchorDate: from,
             intervalComponents: DateComponents(day: 1))
-        guard let collection = try? await descriptor.result(for: store) else { return [] }
+        guard let collection = try? await descriptor.result(for: store) else { return nil }
         var days: [Day] = []
         collection.enumerateStatistics(from: from, to: to) { statistics, _ in
             if let sum = statistics.sumQuantity() {
@@ -295,6 +402,110 @@ final class AppleHealth {
             }
         }
         return days
+    }
+
+    // MARK: Fresh steps (2026-11-30)
+
+    /// Watches Health for new steps once it was asked: an observer query,
+    /// and HealthKit's background delivery so a new count wakes MUSQ when
+    /// it isn't open (at most hourly for steps, and only while the phone is
+    /// unlocked; a force-quit app isn't woken until it is opened again).
+    /// Called while the app launches (`AppDelegate` — HealthKit wants the
+    /// observer back before the wake that launched the app is delivered)
+    /// and when Health is connected; again is a no-op. Without the
+    /// background-delivery entitlement (unsigned builds) the observer still
+    /// works while the app is open.
+    func watchSteps() {
+        guard access == .asked, stepsObserver == nil else { return }
+        #if DEBUG
+        if StepsDemo.requested != nil { return }
+        #endif
+        let type = HKQuantityType(.stepCount)
+        let query = HKObserverQuery(sampleType: type, predicate: nil) { [weak self] _, completion, error in
+            let handled = ObserverCompletion(call: completion)
+            // HealthKit stops waking an app that misses this three times, so
+            // it is called on every path, after the work.
+            guard error == nil else {
+                handled.call()
+                return
+            }
+            Task { @MainActor in
+                await self?.stepsChanged()
+                handled.call()
+            }
+        }
+        store.execute(query)
+        stepsObserver = query
+        Task { try? await store.enableBackgroundDelivery(for: type, frequency: .hourly) }
+    }
+
+    /// Health disconnected (its permissions reset): no more wakes for steps.
+    /// Only when this launch was watching, so a member who never connected
+    /// Health doesn't make a HealthKit call on every return to the app.
+    private func stopWatchingSteps() {
+        guard let stepsObserver else { return }
+        store.stop(stepsObserver)
+        self.stepsObserver = nil
+        Task { try? await store.disableBackgroundDelivery(for: HKQuantityType(.stepCount)) }
+    }
+
+    /// Health has new steps. Open, at most one read every 15 s; in the
+    /// background (a wake), at once. Then what shows them follows
+    /// (`onStepsRead`), before the observer's completion is called.
+    private func stepsChanged() async {
+        if UIApplication.shared.applicationState == .active {
+            let wait = Self.stepsReadGap - Date().timeIntervalSince(lastStepsRead)
+            if wait > 0 {
+                // One read waits for the gap; the calls meanwhile ride on it.
+                guard !stepsReadWaiting else { return }
+                stepsReadWaiting = true
+                try? await Task.sleep(for: .seconds(wait))
+                stepsReadWaiting = false
+            }
+        }
+        lastStepsRead = Date()
+        guard await refreshToday() else { return }
+        await onStepsRead?()
+    }
+
+    /// Today's steps, distance and active energy again: one small query
+    /// each instead of the full read (a new day takes the full read). Any
+    /// failure keeps the last numbers and their time — HealthKit can't be
+    /// read while the phone is locked, and a failed read must never publish
+    /// a 0. True when today's count was read.
+    @discardableResult
+    func refreshToday() async -> Bool {
+        guard access == .asked, UIApplication.shared.isProtectedDataAvailable else { return false }
+        #if DEBUG
+        if StepsDemo.requested != nil { return false }
+        #endif
+        guard isCurrent, refreshTask == nil else {
+            await refresh()
+            return isCurrent && stepsAsOf != nil
+        }
+        let today = calendar.startOfDay(for: Date())
+        guard let tomorrow = calendar.date(byAdding: .day, value: 1, to: today) else { return false }
+        async let steps = daySum(.stepCount, unit: .count(), on: today, to: tomorrow)
+        async let distance = daySum(.distanceWalkingRunning, unit: .meterUnit(with: .kilo), on: today, to: tomorrow)
+        async let energy = daySum(.activeEnergyBurned, unit: .kilocalorie(), on: today, to: tomorrow)
+        let (count, km, kcal) = await (steps, distance, energy)
+        // The day turned while reading (the full read has it), or it failed.
+        guard loadedDay == today, calendar.isDate(Date(), inSameDayAs: today), let count else { return false }
+        // As the full read keeps them: nil for a day with nothing yet, and
+        // the 30 days' list with today's latest.
+        todaySteps = count > 0 ? count : nil
+        dailySteps = dailySteps.filter { $0.day != today } + (count > 0 ? [Day(day: today, value: count)] : [])
+        if let km { todayKm = km > 0 ? km : nil }
+        if let kcal { todayKcal = kcal > 0 ? kcal : nil }
+        stepsAsOf = Date()
+        return true
+    }
+
+    /// One day's sum: 0 for a day with nothing in it (the collection query
+    /// gives no error for an empty day), nil when the read failed.
+    private func daySum(_ id: HKQuantityTypeIdentifier, unit: HKUnit, on day: Date, to end: Date) async -> Double? {
+        guard let days = await dailySums(id, unit: unit, from: day, to: end) else { return nil }
+        return days.first { $0.day == day }?.value ?? 0
     }
 
     private func sleepNights(from: Date, to: Date) async -> [SleepNight] {
@@ -519,6 +730,69 @@ final class AppleHealth {
         let values = nights.filter { $0.day >= start && $0.day <= today }.map(\.asleepMinutes)
         return values.isEmpty ? nil : values.reduce(0, +) / values.count
     }
+
+    // MARK: DEBUG demo
+
+    #if DEBUG
+    /// `-steps.demo <steps> [goal] [HH:MM]` (2026-11-30): unsigned simulator
+    /// builds have no HealthKit entitlement (and no shared App Group), so
+    /// today's steps are made up here and take the same paths as Health's —
+    /// Today's steps card and dock, the snapshot, the Today Live Activity's
+    /// content. `HH:MM` is the "as of" time (now by default); the goal is
+    /// never saved, and Health isn't read or watched. `-steps.demo 0` is a
+    /// day with no steps yet, `-steps.demo off` Health never connected
+    /// (Today's invite). With `-liveActivity.today.enabled YES` the Today
+    /// Live Activity starts for this launch only, carrying the demo's steps.
+    struct StepsDemo {
+        /// Nil: Health not connected.
+        let steps: Int?
+        let goal: Int?
+        let asOf: Date?
+
+        static let requested: StepsDemo? = {
+            let args = ProcessInfo.processInfo.arguments
+            guard let index = args.firstIndex(of: "-steps.demo") else { return nil }
+            let values = args.dropFirst(index + 1).prefix { !$0.hasPrefix("-") }
+            guard let first = values.first else { return nil }
+            if first == "off" { return StepsDemo(steps: nil, goal: nil, asOf: nil) }
+            guard let steps = Int(first) else { return nil }
+            let rest = values.dropFirst()
+            let goal = rest.compactMap { Int($0) }.first.map { min(max($0, 1), 100_000) }
+            let asOf = rest.first { $0.contains(":") }.flatMap { time -> Date? in
+                let parts = time.split(separator: ":").compactMap { Int($0) }
+                guard parts.count == 2 else { return nil }
+                return Calendar.current.date(bySettingHour: parts[0], minute: parts[1], second: 0, of: Date())
+            }
+            return StepsDemo(steps: max(0, steps), goal: goal, asOf: asOf)
+        }()
+    }
+
+    /// The demo's day as if Health had just been read: today's count, a
+    /// distance at about 74 cm a step, and a day before it (so a demo of 0
+    /// reads as a real 0, as on a day Health hasn't counted yet).
+    private func applyDemo(_ demo: StepsDemo) {
+        guard access != .unavailable else { return }
+        guard let steps = demo.steps else {
+            access = .notAsked
+            return
+        }
+        access = .asked
+        let today = calendar.startOfDay(for: Date())
+        let yesterday = calendar.date(byAdding: .day, value: -1, to: today) ?? today
+        todaySteps = steps > 0 ? Double(steps) : nil
+        todayKm = steps > 0 ? Double(steps) * 0.00074 : nil
+        dailySteps = [Day(day: yesterday, value: 7_412)] + (steps > 0 ? [Day(day: today, value: Double(steps))] : [])
+        loadedDay = today
+        lastRefresh = Date()
+        stepsAsOf = demo.asOf ?? Date()
+    }
+    #endif
+}
+
+/// HealthKit's completion handler for an observer update, carried into the
+/// task that reads the new steps (it is called once that work is done).
+nonisolated private struct ObserverCompletion: @unchecked Sendable {
+    let call: () -> Void
 }
 
 // MARK: - Plan input

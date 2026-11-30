@@ -12,6 +12,9 @@ import WidgetKit
 @main
 struct GymWorkoutApp: App {
     @Environment(\.scenePhase) private var scenePhase
+    /// Apple Health's steps observer is registered while launching, before
+    /// any scene, as HealthKit's background delivery needs (2026-11-30).
+    @UIApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
 
     init() {
         // Firebase, for the Premium AI features' sign-in and server calls.
@@ -19,7 +22,8 @@ struct GymWorkoutApp: App {
         // Set before launch finishes, so a tap that opened the app is routed.
         UNUserNotificationCenter.current().delegate = NudgeNotificationDelegate.shared
         // Live Activity and widget buttons run here (LiveActivityIntent);
-        // set before any intent can arrive. The stores attach in RootView.
+        // set before any intent can arrive. The stores are made as launching
+        // finishes (`AppDelegate`, 2026-11-30), else by RootView.
         LiveActivityActions.handler = LiveActivityHandler.shared
         // DEBUG `-island.style bold|glass|minimal` into the App Group, where
         // the widget extension reads it.

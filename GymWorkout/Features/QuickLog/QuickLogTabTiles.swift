@@ -763,23 +763,25 @@ private extension QuickLogKind {
     }
 
     /// The tab's colour, the app's own for it: the picked tile's border and
-    /// glow, and the glow under its icon.
+    /// glow, and the glow under its icon. The walk is the member's steps
+    /// colour (2026-11-30 review: the "+ Walk" pill and the dock's Walk
+    /// button open this tab in it, and it turned green here).
     var tabTint: Color {
         switch self {
         case .water: return TodayTone.water
-        case .steps: return JourneyPalette.walk
+        case .steps: return HealthTone.steps
         case .food: return FoodPalette.energyEnd
         }
     }
 
     /// The icon's gradient, light at the top to deep at the bottom. In
     /// light mode the deep ends are the tab colours above (water's blue, the
-    /// walk's green, the energy bar's pink); in dark mode both ends sit a
-    /// little deeper, so the icons don't glare off the dark tiles.
+    /// picked steps colour, the energy bar's pink); in dark mode both ends
+    /// sit a little deeper, so the icons don't glare off the dark tiles.
     var iconTop: Color {
         switch self {
         case .water: return Color(light: 0x8EC2FF, dark: 0x7CB2F4)
-        case .steps: return Color(light: 0x7BE8A8, dark: 0x66D695)
+        case .steps: return Self.walkIcon.top
         case .food: return Color(light: 0xFDA35C, dark: 0xF4924C)
         }
     }
@@ -787,8 +789,18 @@ private extension QuickLogKind {
     var iconBottom: Color {
         switch self {
         case .water: return Color(light: 0x1F74E0, dark: 0x1860C2)
-        case .steps: return Color(light: 0x16A34A, dark: 0x11893D)
+        case .steps: return Self.walkIcon.bottom
         case .food: return Color(light: 0xDB2777, dark: 0xBF1E65)
+        }
+    }
+
+    /// The walk icon's two ends in each steps colour (`StepsTone`): the
+    /// deep end is the pick's light-mode colour, the top a light tint of it.
+    private static var walkIcon: (top: Color, bottom: Color) {
+        switch HealthPalette.shared.steps {
+        case .teal: return (Color(light: 0x5EEAD4, dark: 0x55D3BF), Color(light: 0x0F9E94, dark: 0x0C8279))
+        case .lime: return (Color(light: 0xC6F07A, dark: 0xB2D86E), Color(light: 0x5E9E12, dark: 0x4D820F))
+        case .aqua: return (Color(light: 0x67E8F9, dark: 0x5DD1E0), Color(light: 0x0E9FB8, dark: 0x0B8297))
         }
     }
 }

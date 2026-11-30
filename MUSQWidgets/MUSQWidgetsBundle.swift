@@ -2,9 +2,9 @@
 //  MUSQWidgetsBundle.swift
 //  MUSQWidgets
 //
-//  Entry point of the widget extension: the two Live Activities and the
-//  Today widget, drawn in the picked look (IslandStyle: bold / glass /
-//  minimal). Text is localized in MUSQWidgets/Localizable.xcstrings
+//  Entry point of the widget extension: the two Live Activities, the Today
+//  widget and the Steps widget (Lock Screen, 2026-11-30), drawn in the
+//  picked look (IslandStyle: bold / glass / minimal). Text is localized in MUSQWidgets/Localizable.xcstrings
 //  (English + Vietnamese, like the app).
 //
 
@@ -17,5 +17,6 @@ struct MUSQWidgetsBundle: WidgetBundle {
         WorkoutLiveActivity()
         TodayLiveActivity()
         TodayWidget()
+        StepsWidget()
     }
 }

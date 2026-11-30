@@ -471,19 +471,19 @@ struct TodayNote: View {
 
 /// The notes every layout carries: the doctor's check (the onboarding's own
 /// card), finishing a plan begun before the plan questions existed, a
-/// reached target, and the one-time invitation to connect Apple Health.
+/// reached target, and the goal photo's invitation. Apple Health's
+/// invitation moved into the steps card's place on 2026-11-30
+/// (`TodayStepsCard`), a slim row that turns into the steps.
 struct TodayNotices: View {
     var metrics: TodayMetrics
     var actions: TodayActions
     var showsTargetReached = true
 
-    @Environment(AppleHealth.self) private var health
     @Environment(Purchases.self) private var purchases
-    @AppStorage(TodayNotices.healthInviteKey) private var healthInviteDismissed = false
     @AppStorage(TodayNotices.goalInviteKey) private var goalInviteDismissed = false
 
-    /// Set once the invitation is closed; Profile › Settings › Apple Health
-    /// still connects later.
+    /// Set once Apple Health's invitation is closed; Profile › Settings ›
+    /// Apple Health still connects later.
     static let healthInviteKey = "today.healthInvite.dismissed"
     /// Set once "No data from Apple Health" is closed; Progress › Overview
     /// still says where access is changed.
@@ -500,10 +500,13 @@ struct TodayNotices: View {
         metrics.offersGoal && !dismissed && !metrics.needsPlan
     }
 
-    /// Only before Health's sheet was ever shown, never on a device without
-    /// Health, and not on top of finishing the plan.
-    static func showsHealthInvite(_ metrics: TodayMetrics, dismissed: Bool) -> Bool {
+    /// Apple Health's invitation (the steps card's slim one since
+    /// 2026-11-30): only before Health's sheet was ever shown, never on a
+    /// device without Health, not on top of finishing the plan, and after
+    /// the goal photo's invitation — one offer at a time for a new member.
+    static func showsHealthInvite(_ metrics: TodayMetrics, dismissed: Bool, goalInviteDismissed: Bool) -> Bool {
         metrics.healthAccess == .notAsked && !dismissed && !metrics.needsPlan
+            && !showsGoalInvite(metrics, dismissed: goalInviteDismissed)
     }
 
     var body: some View {
@@ -522,8 +525,7 @@ struct TodayNotices: View {
                       lines: [String(localized: "Your plan now eats what you burn. Set a new goal when you're ready.")],
                       button: String(localized: "Set a new goal"), prominent: false, action: actions.editProfile)
         }
-        let showsGoalInvite = Self.showsGoalInvite(metrics, dismissed: goalInviteDismissed)
-        if showsGoalInvite {
+        if Self.showsGoalInvite(metrics, dismissed: goalInviteDismissed) {
             // Tinted like the other offers: the session keeps the filled button.
             // "Free" only while it is: no plan, and the free photo not used.
             let free = !purchases.isPremium && AIService.shared.freeGoalPhotoUsed != true
@@ -534,16 +536,8 @@ struct TodayNotices: View {
                       action: actions.openGoal,
                       onDismiss: { withAnimation(.easeOut(duration: 0.2)) { goalInviteDismissed = true } })
         }
-        // One offer at a time for a new member: Apple Health's after the goal's.
-        if !showsGoalInvite, Self.showsHealthInvite(metrics, dismissed: healthInviteDismissed) {
-            // Tinted, never the page's filled control: an offer, not a task.
-            TodayNote(symbol: "heart.text.square", title: HealthCopy.connectTitle,
-                      lines: [HealthCopy.connectDetail],
-                      button: String(localized: "Connect", comment: "Connects Apple Health from the Today note"),
-                      prominent: false,
-                      action: { Task { await health.connect() } },
-                      onDismiss: { withAnimation(.easeOut(duration: 0.2)) { healthInviteDismissed = true } })
-        }
+        // Apple Health's invitation follows the goal's in the steps card's
+        // place (`TodayStepsCard`, `showsHealthInvite`).
     }
 }
 

@@ -38,7 +38,6 @@ struct TodayCoachLayout: View {
     /// For the Overview card's coach line (sleep comes from it); optional,
     /// as on Balance's card, so the layout still draws where it's left out.
     @Environment(AppleHealth.self) private var health: AppleHealth?
-    @AppStorage(TodayNotices.healthInviteKey) private var healthInviteDismissed = false
     @AppStorage(TodayNotices.goalInviteKey) private var goalInviteDismissed = false
     /// The water-reminders offer closed for good (the Your day sheet still
     /// has the reminders).
@@ -46,7 +45,6 @@ struct TodayCoachLayout: View {
 
     var body: some View {
         let hasNotices = metrics.needsPlan || !metrics.clearanceReasons.isEmpty || metrics.targetReached
-            || TodayNotices.showsHealthInvite(metrics, dismissed: healthInviteDismissed)
             || TodayNotices.showsGoalInvite(metrics, dismissed: goalInviteDismissed)
         VStack(alignment: .leading, spacing: 0) {
             CoachHeader(metrics: metrics)
@@ -70,6 +68,9 @@ struct TodayCoachLayout: View {
             // Dynamic Island / Lock Screen: offered once (2026-11-28).
             TodayLiveActivityCard()
             VStack(spacing: 10) {
+                // Today's steps first (2026-11-30, the owner's mockup A):
+                // the big ring, or Apple Health's slim invite in its place.
+                TodayStepsCard(metrics: metrics, actions: actions)
                 TodayFoodCard(metrics: metrics, action: actions.openFood, logMeal: actions.logMeal)
                 if let goal = metrics.goal, let photo = metrics.goalPhoto {
                     GoalTodayCard(progress: goal, photo: photo, onOpen: actions.openGoal)

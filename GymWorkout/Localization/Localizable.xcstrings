@@ -1156,6 +1156,17 @@
         }
       }
     },
+    "%@ kcal active" : {
+      "comment" : "Today's steps card: today's active energy from Apple Health, 420 kcal active",
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ kcal hoạt động"
+          }
+        }
+      }
+    },
     "%@ kcal left" : {
       "comment" : "Eat page card note: calories left today",
       "localizations" : {
@@ -1629,7 +1640,7 @@
       }
     },
     "%@ steps" : {
-      "comment" : "Steps today: 6,240 steps",
+      "comment" : "Dock walk button, VoiceOver: today's steps, 6,240 steps\nSteps today: 6,240 steps",
       "localizations" : {
         "vi" : {
           "stringUnit" : {
@@ -1674,6 +1685,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ bước hôm nay"
+          }
+        }
+      }
+    },
+    "%@ steps today. Nice walking!" : {
+      "comment" : "Live Activity alert body when today's steps pass the goal: 8,012 steps today. Nice walking!",
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hôm nay đã đi %@ bước. Tuyệt lắm!"
           }
         }
       }
@@ -4182,6 +4204,17 @@
         }
       }
     },
+    "≈ %@ kcal" : {
+      "comment" : "Today's steps card: walking energy estimated from today's steps, ≈ 180 kcal",
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "≈ %@ kcal"
+          }
+        }
+      }
+    },
     "≈ %@ km · %lld min · %lld kcal" : {
       "comment" : "A walk's estimated distance, time and energy",
       "localizations" : {
@@ -5217,6 +5250,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "¾ bình · %@"
+          }
+        }
+      }
+    },
+    "A 10-minute walk is about %@ steps." : {
+      "comment" : "Today's steps card when no steps are counted yet today: A 10-minute walk is about 1,000 steps.",
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đi bộ 10 phút được khoảng %@ bước."
           }
         }
       }
@@ -10907,6 +10951,17 @@
         }
       }
     },
+    "Count your steps with Apple Health" : {
+      "comment" : "Today: the slim invite to connect Apple Health, in the steps card's place",
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đếm bước chân bằng Apple Health"
+          }
+        }
+      }
+    },
     "Coverage" : {
       "comment" : "Balance part",
       "localizations" : {
@@ -14760,6 +14815,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Vóc dáng mục tiêu: %@"
+          }
+        }
+      }
+    },
+    "Goal reached" : {
+      "comment" : "Live Activity alert when today's steps first pass the goal\nToday's steps card: today's steps reached the goal",
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đã đạt mục tiêu"
           }
         }
       }
@@ -20619,8 +20685,31 @@
         }
       }
     },
+    "MUSQ only reads from Apple Health and never writes to it. What it reads stays on this %@ and is never sent to MUSQ or advertisers. The one exception is yours to make: if you include your sleep in a question about your Balance, those sleep numbers go to the AI coach, through MUSQ's server and OpenAI, with that question and the next ones in the chat, and stay in the chat on this %@, never in backups, until you clear it. The only reading MUSQ saves is the latest day's step count, with when it was read and whether it reached your goal, for the Lock Screen, the Dynamic Island and the Steps widget; it can be in your backups. Your step and sleep goals and the calorie-plan switch are kept with your other settings, and, only while your steps set the plan, the activity level they last set. So are the usual wake-up and bedtime your recent nights give, which time the meal reminders and quiet hours, until 30 days pass without new nights." : {
+      "comment" : "Apple Health settings: privacy paragraph when the AI coach is live; the device noun (iPhone or iPad) twice. Steps is the name of MUSQ's Lock Screen widget",
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MUSQ chỉ đọc từ Apple Health và không bao giờ ghi vào đó. Dữ liệu MUSQ đọc chỉ ở trên %@ này và không bao giờ được gửi cho MUSQ hay nhà quảng cáo. Ngoại lệ duy nhất là do bạn quyết định: nếu bạn gửi kèm giấc ngủ trong một câu hỏi về điểm Cân bằng, các số liệu giấc ngủ đó sẽ được gửi đến huấn luyện viên AI, qua máy chủ của MUSQ và OpenAI, cùng với câu hỏi đó và các câu hỏi tiếp theo trong cuộc trò chuyện, và được lưu trong cuộc trò chuyện trên %@ này, không bao giờ có trong bản sao lưu, cho đến khi bạn xoá. Số liệu duy nhất MUSQ lưu lại là số bước của ngày gần nhất, kèm thời điểm đọc và việc đã đạt mục tiêu hay chưa, để hiện trên Màn hình khóa, Dynamic Island và tiện ích Bước chân; số liệu này có thể có trong bản sao lưu của bạn. Mục tiêu số bước, mục tiêu giấc ngủ và công tắc kế hoạch calo được lưu cùng các cài đặt khác của bạn; và chỉ khi số bước đang quyết định kế hoạch, mức vận động mà số bước xác định gần nhất cũng được lưu. Giờ thức dậy và giờ đi ngủ thường lệ mà các đêm gần đây cho thấy cũng được lưu, để canh giờ nhắc bữa ăn và khoảng giờ không gửi nhắc, cho đến khi 30 ngày trôi qua mà không có đêm mới."
+          }
+        }
+      }
+    },
+    "MUSQ only reads from Apple Health and never writes to it. What it reads stays on this %@ and is never sent to MUSQ or advertisers. The only reading MUSQ saves is the latest day's step count, with when it was read and whether it reached your goal, for the Lock Screen, the Dynamic Island and the Steps widget; it can be in your backups. Your step and sleep goals and the calorie-plan switch are kept with your other settings, and, only while your steps set the plan, the activity level they last set. So are the usual wake-up and bedtime your recent nights give, which time the meal reminders and quiet hours, until 30 days pass without new nights." : {
+      "comment" : "Apple Health settings: privacy paragraph; the device noun (iPhone or iPad). Steps is the name of MUSQ's Lock Screen widget",
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MUSQ chỉ đọc từ Apple Health và không bao giờ ghi vào đó. Dữ liệu MUSQ đọc chỉ ở trên %@ này và không bao giờ được gửi cho MUSQ hay nhà quảng cáo. Số liệu duy nhất MUSQ lưu lại là số bước của ngày gần nhất, kèm thời điểm đọc và việc đã đạt mục tiêu hay chưa, để hiện trên Màn hình khóa, Dynamic Island và tiện ích Bước chân; số liệu này có thể có trong bản sao lưu của bạn. Mục tiêu số bước, mục tiêu giấc ngủ và công tắc kế hoạch calo được lưu cùng các cài đặt khác của bạn; và chỉ khi số bước đang quyết định kế hoạch, mức vận động mà số bước xác định gần nhất cũng được lưu. Giờ thức dậy và giờ đi ngủ thường lệ mà các đêm gần đây cho thấy cũng được lưu, để canh giờ nhắc bữa ăn và khoảng giờ không gửi nhắc, cho đến khi 30 ngày trôi qua mà không có đêm mới."
+          }
+        }
+      }
+    },
     "MUSQ only reads from Apple Health and never writes to it. What it reads stays on this %@: the readings are never saved in MUSQ's files, so they aren't in your backups, and they're never sent to MUSQ or advertisers. Your step and sleep goals and the calorie-plan switch are kept with your other settings, and, only while your steps set the plan, the activity level they last set. So are the usual wake-up and bedtime your recent nights give, which time the meal reminders and quiet hours, until 30 days pass without new nights." : {
       "comment" : "Apple Health settings: privacy paragraph; the device noun (iPhone or iPad)",
+      "extractionState" : "stale",
       "localizations" : {
         "vi" : {
           "stringUnit" : {
@@ -20632,6 +20721,7 @@
     },
     "MUSQ only reads from Apple Health and never writes to it. What it reads stays on this %@: the readings aren't saved in MUSQ's files or your backups, and they're never sent to MUSQ or advertisers. The one exception is yours to make: if you include your sleep in a question about your Balance, those sleep numbers go to the AI coach, through MUSQ's server and OpenAI, with that question and the next ones in the chat, and stay in the chat on this %@, never in backups, until you clear it. Your step and sleep goals and the calorie-plan switch are kept with your other settings, and, only while your steps set the plan, the activity level they last set. So are the usual wake-up and bedtime your recent nights give, which time the meal reminders and quiet hours, until 30 days pass without new nights." : {
       "comment" : "Apple Health settings: privacy paragraph when the AI coach is live; the device noun (iPhone or iPad) twice",
+      "extractionState" : "stale",
       "localizations" : {
         "vi" : {
           "stringUnit" : {
@@ -23438,8 +23528,31 @@
         }
       }
     },
+    "Once you connect it in Profile › Settings › Apple Health, MUSQ reads your steps, walking distance, active energy, sleep and workouts, and never writes to Health. Steps and last night's sleep show on Today, with their trends in Progress. Your average steps over the last %@ full days (at least %@ needed) set how active your days are in the calorie plan, in place of your answer to the daily-activity question; steps during your logged MUSQ workouts don't count, since your training days already do. You can stop steps setting the plan on the same screen. Active energy is shown beside your calorie target but never added to it. What MUSQ reads stays on your %@ and is never sent to MUSQ or advertisers. The one exception is yours to make: sleep is never sent to the AI coach unless you choose to include it in a question about your Balance; it then goes, through MUSQ's server and OpenAI, with that question and the next ones in the chat, and stays in the chat on your %@, never in backups, until you clear it. The only reading MUSQ saves is the latest day's step count, with when it was read and whether it reached your goal, for the Lock Screen, the Dynamic Island and the Steps widget. Your step and sleep goals and the calorie-plan switch are kept with your settings, plus, while your steps set the plan, the activity level they last set, and the usual wake-up and bedtime your recent nights give, which time the meal reminders. To stop MUSQ reading Apple Health, go to Settings › Privacy & Security › Health › MUSQ (or in the Health app, tap your picture › Apps › MUSQ)." : {
+      "comment" : "Help & FAQ answer about Apple Health when the AI coach is live: the full-day window, the days needed, then the device noun (iPhone or iPad) twice. Steps is the name of MUSQ's Lock Screen widget",
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Khi bạn kết nối Apple Health trong Cá nhân › Cài đặt › Apple Health, MUSQ sẽ đọc số bước, quãng đường đi bộ, năng lượng hoạt động, giấc ngủ và các buổi tập của bạn, và không bao giờ ghi vào Apple Health. Số bước và giấc ngủ đêm qua hiện ở tab Hôm nay, còn xu hướng của chúng ở tab Tiến độ. Số bước trung bình của bạn trong %@ ngày trọn vẹn gần nhất (cần ít nhất %@ ngày) sẽ quyết định mức vận động của bạn trong kế hoạch calo, thay cho câu trả lời của bạn ở câu hỏi về mức vận động hằng ngày; số bước trong các buổi tập MUSQ đã ghi không được tính, vì ngày tập đã được tính rồi. Bạn có thể tắt việc dùng số bước để đặt kế hoạch ngay trên màn hình đó. Năng lượng hoạt động được hiển thị bên cạnh mục tiêu calo nhưng không bao giờ được cộng vào mục tiêu đó. Những gì MUSQ đọc chỉ ở trên %@ của bạn và không bao giờ được gửi cho MUSQ hay nhà quảng cáo. Ngoại lệ duy nhất do bạn quyết định: giấc ngủ không bao giờ được gửi cho huấn luyện viên AI, trừ khi bạn chọn gửi kèm trong một câu hỏi về điểm Cân bằng; khi đó, dữ liệu giấc ngủ được gửi qua máy chủ của MUSQ và OpenAI, cùng câu hỏi đó và các câu hỏi tiếp theo trong cuộc trò chuyện, và nằm trong cuộc trò chuyện trên %@ của bạn, không bao giờ có trong bản sao lưu, cho đến khi bạn xoá. Số liệu duy nhất MUSQ lưu lại là số bước của ngày gần nhất, kèm thời điểm đọc và việc đã đạt mục tiêu hay chưa, để hiện trên Màn hình khóa, Dynamic Island và tiện ích Bước chân. Mục tiêu số bước, mục tiêu giấc ngủ và công tắc kế hoạch calo được lưu cùng phần cài đặt của bạn, kèm theo mức vận động mà số bước đặt gần nhất trong thời gian số bước còn quyết định kế hoạch, và giờ thức dậy, giờ đi ngủ thường lệ mà các đêm gần đây cho thấy, dùng để canh giờ nhắc bữa ăn. Để MUSQ ngừng đọc Apple Health, hãy vào Cài đặt › Quyền riêng tư & Bảo mật › Sức khỏe › MUSQ (hoặc trong ứng dụng Sức khỏe, chạm vào ảnh hồ sơ › Ứng dụng › MUSQ)."
+          }
+        }
+      }
+    },
+    "Once you connect it in Profile › Settings › Apple Health, MUSQ reads your steps, walking distance, active energy, sleep and workouts, and never writes to Health. Steps and last night's sleep show on Today, with their trends in Progress. Your average steps over the last %@ full days (at least %@ needed) set how active your days are in the calorie plan, in place of your answer to the daily-activity question; steps during your logged MUSQ workouts don't count, since your training days already do. You can stop steps setting the plan on the same screen. Active energy is shown beside your calorie target but never added to it. What MUSQ reads stays on your %@ and is never sent to MUSQ or advertisers. The only reading MUSQ saves is the latest day's step count, with when it was read and whether it reached your goal, for the Lock Screen, the Dynamic Island and the Steps widget. Your step and sleep goals and the calorie-plan switch are kept with your settings, plus, while your steps set the plan, the activity level they last set, and the usual wake-up and bedtime your recent nights give, which time the meal reminders. To stop MUSQ reading Apple Health, go to Settings › Privacy & Security › Health › MUSQ (or in the Health app, tap your picture › Apps › MUSQ)." : {
+      "comment" : "Help & FAQ answer about Apple Health: the full-day window, the days needed, then the device noun (iPhone or iPad). Steps is the name of MUSQ's Lock Screen widget",
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Khi bạn kết nối Apple Health trong Cá nhân › Cài đặt › Apple Health, MUSQ sẽ đọc số bước, quãng đường đi bộ, năng lượng hoạt động, giấc ngủ và các buổi tập của bạn, và không bao giờ ghi vào Apple Health. Số bước và giấc ngủ đêm qua hiện ở tab Hôm nay, còn xu hướng của chúng ở tab Tiến độ. Số bước trung bình của bạn trong %@ ngày trọn vẹn gần nhất (cần ít nhất %@ ngày) sẽ quyết định mức vận động của bạn trong kế hoạch calo, thay cho câu trả lời của bạn ở câu hỏi về mức vận động hằng ngày; số bước trong các buổi tập MUSQ đã ghi không được tính, vì ngày tập đã được tính rồi. Bạn có thể tắt việc dùng số bước để đặt kế hoạch ngay trên màn hình đó. Năng lượng hoạt động được hiển thị bên cạnh mục tiêu calo nhưng không bao giờ được cộng vào mục tiêu đó. Những gì MUSQ đọc chỉ ở trên %@ của bạn và không bao giờ được gửi cho MUSQ hay nhà quảng cáo. Số liệu duy nhất MUSQ lưu lại là số bước của ngày gần nhất, kèm thời điểm đọc và việc đã đạt mục tiêu hay chưa, để hiện trên Màn hình khóa, Dynamic Island và tiện ích Bước chân. Mục tiêu số bước, mục tiêu giấc ngủ và công tắc kế hoạch calo được lưu cùng phần cài đặt của bạn, kèm theo mức vận động mà số bước đặt gần nhất trong thời gian số bước còn quyết định kế hoạch, và giờ thức dậy, giờ đi ngủ thường lệ mà các đêm gần đây cho thấy, dùng để canh giờ nhắc bữa ăn. Để MUSQ ngừng đọc Apple Health, hãy vào Cài đặt › Quyền riêng tư & Bảo mật › Sức khỏe › MUSQ (hoặc trong ứng dụng Sức khỏe, chạm vào ảnh hồ sơ › Ứng dụng › MUSQ)."
+          }
+        }
+      }
+    },
     "Once you connect it in Profile › Settings › Apple Health, MUSQ reads your steps, walking distance, active energy, sleep and workouts, and never writes to Health. Steps and last night's sleep show on Today, with their trends in Progress. Your average steps over the last %@ full days (at least %@ needed) set how active your days are in the calorie plan, in place of your answer to the daily-activity question; steps during your logged MUSQ workouts don't count, since your training days already do. You can stop steps setting the plan on the same screen. Active energy is shown beside your calorie target but never added to it. What MUSQ reads stays on your %@: the readings are never saved, and never sent to MUSQ or advertisers. Only your step and sleep goals and the calorie-plan switch are kept with your settings, plus, while your steps set the plan, the activity level they last set. To stop MUSQ reading Apple Health, go to Settings › Privacy & Security › Health › MUSQ (or in the Health app, tap your picture › Apps › MUSQ)." : {
       "comment" : "The text is the same, but with",
+      "extractionState" : "stale",
       "isCommentAutoGenerated" : true,
       "localizations" : {
         "en" : {
@@ -23458,6 +23571,7 @@
     },
     "Once you connect it in Profile › Settings › Apple Health, MUSQ reads your steps, walking distance, active energy, sleep and workouts, and never writes to Health. Steps and last night's sleep show on Today, with their trends in Progress. Your average steps over the last %@ full days (at least %@ needed) set how active your days are in the calorie plan, in place of your answer to the daily-activity question; steps during your logged MUSQ workouts don't count, since your training days already do. You can stop steps setting the plan on the same screen. Active energy is shown beside your calorie target but never added to it. What MUSQ reads stays on your %@: the readings are never saved, and never sent to MUSQ or advertisers. The one exception is yours to make: sleep is never sent to the AI coach unless you choose to include it in a question about your Balance; it then goes, through MUSQ's server and OpenAI, with that question and the next ones in the chat, and stays in the chat on your %@, never in backups, until you clear it. Only your step and sleep goals and the calorie-plan switch are kept with your settings, plus, while your steps set the plan, the activity level they last set. To stop MUSQ reading Apple Health, go to Settings › Privacy & Security › Health › MUSQ (or in the Health app, tap your picture › Apps › MUSQ)." : {
       "comment" : "Text for the Apple Health section of the FAQ.",
+      "extractionState" : "stale",
       "isCommentAutoGenerated" : true,
       "localizations" : {
         "en" : {
@@ -26411,7 +26525,7 @@
       }
     },
     "Reading Apple Health…" : {
-      "comment" : "Apple Health settings: the first read is running",
+      "comment" : "Apple Health settings: the first read is running\nToday's steps card while today's count is being read",
       "localizations" : {
         "vi" : {
           "stringUnit" : {
@@ -29543,6 +29657,17 @@
         }
       }
     },
+    "Shows Apple Health's permission sheet" : {
+      "comment" : "VoiceOver hint on the steps invite's Connect button",
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hiện bảng cấp quyền của Apple Health"
+          }
+        }
+      }
+    },
     "Shows every group again" : {
       "localizations" : {
         "vi" : {
@@ -31037,6 +31162,50 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Số bước đã đi"
+          }
+        }
+      }
+    },
+    "Steps, %@ of %@, %@" : {
+      "comment" : "VoiceOver: Today's steps card, Steps, 6,240 of 8,000, 1,760 to go",
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bước chân, %@ trên %@, %@"
+          }
+        }
+      }
+    },
+    "Steps, reading Apple Health" : {
+      "comment" : "VoiceOver: Today's steps card while the count is read",
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bước chân, đang đọc Apple Health"
+          }
+        }
+      }
+    },
+    "Steps, water and calories in the Dynamic Island and on the Lock Screen, with a +250 ml button." : {
+      "comment" : "Today: suggestion card text for the Today Live Activity when Apple Health is connected (today's steps lead it)",
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Số bước, nước và calo trên Dynamic Island và Màn hình khóa, kèm nút +250 ml."
+          }
+        }
+      }
+    },
+    "Steps, water and calories, with +250 ml and Log meal buttons. A running workout always shows instead." : {
+      "comment" : "Preferences: what the Today Live Activity shows when Apple Health is connected (today's steps lead it)",
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Số bước, nước và calo, kèm nút +250 ml và Ghi bữa ăn. Khi đang tập, buổi tập luôn được hiện thay thế."
           }
         }
       }
@@ -34114,6 +34283,60 @@
         }
       }
     },
+    "today.steps.eyebrow" : {
+      "comment" : "Today's steps card: the small heading over the count (shown in capitals)",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Steps"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bước chân"
+          }
+        }
+      }
+    },
+    "today.steps.source" : {
+      "comment" : "Today's steps card footer: where the count comes from",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Apple Health"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Health"
+          }
+        }
+      }
+    },
+    "today.steps.toGo" : {
+      "comment" : "Today's steps card: steps left to the day's goal, 1,760 to go",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%@ to go"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Còn %@ bước"
+          }
+        }
+      }
+    },
     "Today's count, your goal and trend, and how active your calorie plan assumes you are." : {
       "localizations" : {
         "vi" : {
@@ -35414,7 +35637,7 @@
       }
     },
     "updated %@" : {
-      "comment" : "Sleep page meta line: when Apple Health was last read",
+      "comment" : "Sleep page meta line: when Apple Health was last read\nToday's steps card footer: when Apple Health's count was last read, updated 14:05",
       "localizations" : {
         "vi" : {
           "stringUnit" : {
@@ -35900,7 +36123,7 @@
       }
     },
     "Walk" : {
-      "comment" : "Dock: log a walk\nJourney: today's undone action, steps\nQuick log menu item: steps from a walk without the phone or Watch\nQuick log tab, as VoiceOver says it: logs a walk without the phone or Watch",
+      "comment" : "Dock: log a walk\nJourney: today's undone action, steps\nQuick log menu item: steps from a walk without the phone or Watch\nQuick log tab, as VoiceOver says it: logs a walk without the phone or Watch\nToday's steps card: the pill that logs a walk without the phone or Watch",
       "localizations" : {
         "vi" : {
           "stringUnit" : {

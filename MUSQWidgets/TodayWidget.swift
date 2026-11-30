@@ -46,7 +46,7 @@ struct TodayProvider: TimelineProvider {
 
 struct TodayWidget: Widget {
     var body: some WidgetConfiguration {
-        StaticConfiguration(kind: "MUSQToday", provider: TodayProvider()) { entry in
+        StaticConfiguration(kind: AppGroup.WidgetKind.today, provider: TodayProvider()) { entry in
             TodayWidgetView(entry: entry)
         }
         .configurationDisplayName(L("Today"))

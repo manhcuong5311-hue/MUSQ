@@ -71,6 +71,13 @@ extension SleepTone: ToneOption {}
 
 /// The two picks, saved with the settings. Observable, so every screen that
 /// draws steps or sleep redraws the moment one changes.
+///
+/// The steps pick is copied into the App Group too (`StepsHue`, 2026-11-30
+/// review): the Dynamic Island, the Lock Screen card and the widgets draw
+/// steps in it, as Today does. Written on every change and once a launch
+/// (the first use), so a pick made before then reaches them as well; the
+/// Today activity follows at its next update (LiveActivityManager watches
+/// the pick and stamps it on the state).
 @Observable
 final class HealthPalette {
     static let shared = HealthPalette()
@@ -79,16 +86,23 @@ final class HealthPalette {
     static let sleepKey = "health.tone.sleep"
 
     var steps: StepsTone {
-        didSet { UserDefaults.standard.set(steps.rawValue, forKey: Self.stepsKey) }
+        didSet {
+            UserDefaults.standard.set(steps.rawValue, forKey: Self.stepsKey)
+            StepsHue.current = stepsHue
+        }
     }
     var sleep: SleepTone {
         didSet { UserDefaults.standard.set(sleep.rawValue, forKey: Self.sleepKey) }
     }
 
+    /// The steps pick as the widget extension knows it.
+    var stepsHue: StepsHue { StepsHue(rawValue: steps.rawValue) ?? .teal }
+
     private init() {
         let defaults = UserDefaults.standard
         steps = defaults.string(forKey: Self.stepsKey).flatMap(StepsTone.init(rawValue:)) ?? .teal
         sleep = defaults.string(forKey: Self.sleepKey).flatMap(SleepTone.init(rawValue:)) ?? .periwinkle
+        if StepsHue.current != stepsHue { StepsHue.current = stepsHue }
     }
 }
 
@@ -101,6 +115,23 @@ enum HealthTone {
 enum HealthFormat {
     /// "8,240".
     static func steps(_ value: Int) -> String { value.formatted() }
+
+    /// "6.2K" ("6,2 N" in Vietnamese), "640" under a thousand, whole
+    /// thousands from 10,000 ("10K"): the dock's Walk button, where the full
+    /// number doesn't fit under the ring. Rounded down, so a count short of
+    /// the goal never reads as the goal. Written as the compact island
+    /// writes them (`WidgetFormat.compactSteps`, 2026-11-30 review), so the
+    /// two never disagree.
+    static func compactSteps(_ value: Int) -> String {
+        // "K" in every language, as the island writes it
+        // (`WidgetFormat.compactSteps`): the Vietnamese compact name reads
+        // "6,2 N", which few people recognise.
+        guard abs(value) >= 1_000 else { return value.formatted() }
+        let thousands = (Double(value) / 1000).formatted(.number
+            .precision(.fractionLength(abs(value) >= 10_000 ? 0...0 : 0...1))
+            .rounded(rule: .down))
+        return thousands + "K"
+    }
 
     /// "7 h 12", "45 min".
     static func sleep(minutes: Int) -> String {

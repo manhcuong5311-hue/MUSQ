@@ -7,6 +7,10 @@
 //  Activity on (Profile › Preferences keeps the switch); the cross closes the
 //  card for good. iPhone only, and only while Live Activities are allowed.
 //
+//  2026-11-30 review: with Apple Health connected the activity leads with
+//  today's steps and has no next-workout line, so the card says steps,
+//  water and calories then; without Health it keeps the old words.
+//
 
 import SwiftUI
 
@@ -14,6 +18,7 @@ struct TodayLiveActivityCard: View {
     @AppStorage(LiveActivitySettings.todayKey) private var todayActivityOn = false
     @AppStorage(LiveActivitySettings.suggestionDismissedKey) private var dismissed = false
     @Environment(\.colorScheme) private var scheme
+    @Environment(AppleHealth.self) private var health: AppleHealth?
 
     var body: some View {
         if !todayActivityOn && !dismissed && LiveActivitySettings.isSupportedDevice
@@ -42,11 +47,18 @@ struct TodayLiveActivityCard: View {
                 Text("Your day on the Lock Screen", comment: "Today: suggestion card title for the Today Live Activity")
                     .font(.ui(15, .semibold))
                     .foregroundStyle(DS.silver)
-                Text("Water, calories and your next workout in the Dynamic Island, with a +250 ml button.",
-                     comment: "Today: suggestion card text for the Today Live Activity")
-                    .font(.ui(12.5, .medium))
-                    .foregroundStyle(DS.silver.opacity(0.6))
-                    .fixedSize(horizontal: false, vertical: true)
+                Group {
+                    if health?.access == .asked {
+                        Text("Steps, water and calories in the Dynamic Island and on the Lock Screen, with a +250 ml button.",
+                             comment: "Today: suggestion card text for the Today Live Activity when Apple Health is connected (today's steps lead it)")
+                    } else {
+                        Text("Water, calories and your next workout in the Dynamic Island, with a +250 ml button.",
+                             comment: "Today: suggestion card text for the Today Live Activity")
+                    }
+                }
+                .font(.ui(12.5, .medium))
+                .foregroundStyle(DS.silver.opacity(0.6))
+                .fixedSize(horizontal: false, vertical: true)
             }
             Spacer(minLength: 4)
             Button {

@@ -22,6 +22,12 @@
 //  haptic. The button stays at full strength until its bounce has played,
 //  then fades back with its check like every done habit.
 //
+//  2026-11-30 (owner: steps were hard to find): the Walk button shows
+//  today's count under its ring ("6.2K") once it is known, in the member's
+//  steps colour (`HealthTone.steps`, as on the steps card and in Progress);
+//  a tap still logs a walk. With the goal reached the disc fades with its
+//  check like every done habit, but the count keeps its strength.
+//
 
 import SwiftUI
 
@@ -89,13 +95,25 @@ struct TodayDock: View {
                 Button(TodayWaterText.custom) { actions.quickLog(.water) }
             }
 
-            DockButton(symbol: "figure.walk", title: String(localized: "Walk", comment: "Dock: log a walk"),
-                       tint: JourneyPalette.walk,
+            // Today's count under the ring once it's known, in full
+            // ("6,240": the dock has the room, and the owner found steps
+            // hard to read), the name otherwise; VoiceOver hears both,
+            // "Walk, 6,240 steps".
+            DockButton(symbol: "figure.walk",
+                       title: metrics.stepsKnown ? (metrics.stepsToday ?? 0).formatted()
+                                                 : String(localized: "Walk", comment: "Dock: log a walk"),
+                       titleIsValue: metrics.stepsKnown,
+                       tint: HealthTone.steps,
                        progress: metrics.showsSteps ? metrics.stepsProgress : nil,
                        done: metrics.showsSteps && metrics.stepsProgress >= 1) {
                 actions.quickLog(.steps)
             }
-            .accessibilityLabel(String(localized: "Log a walk", comment: "Dock walk button"))
+            .accessibilityLabel(String(localized: "Walk", comment: "Dock: log a walk"))
+            .accessibilityValue(metrics.stepsKnown
+                                ? String(localized: "\(HealthFormat.steps(metrics.stepsToday ?? 0)) steps",
+                                         comment: "Dock walk button, VoiceOver: today's steps, 6,240 steps")
+                                : "")
+            .accessibilityHint(String(localized: "Log a walk", comment: "Dock walk button"))
 
             DockButton(symbol: "bed.double.fill", title: String(localized: "Sleep", comment: "Dock: log last night's sleep"),
                        tint: SleepLogSheet.tint,
@@ -242,6 +260,12 @@ private struct DockButton: View {
     /// Drawn in place of the symbol: the default water bottle's glyph.
     var bottle: WaterBottle.Style? = nil
     var title: String
+    /// The title is a reading (the Walk button's step count), not the
+    /// button's name: it keeps its strength when the habit is done, and
+    /// only the disc fades with its check — the count faded to the dock's
+    /// faintest text on goal days (2026-11-30 review; the owner's
+    /// complaint was that steps were hard to see).
+    var titleIsValue = false
     var tint: Color
     var progress: Double? = nil
     var filled = false
@@ -305,7 +329,7 @@ private struct DockButton: View {
             Text(title)
                 .font(.ui(11, .semibold))
                 .monospacedDigit()
-                .foregroundStyle(DS.silver.opacity(done ? 0.4 : 0.75))
+                .foregroundStyle(DS.silver.opacity(done && !titleIsValue ? 0.4 : 0.75))
                 .lineLimit(1)
                 .minimumScaleFactor(0.75)
         }
