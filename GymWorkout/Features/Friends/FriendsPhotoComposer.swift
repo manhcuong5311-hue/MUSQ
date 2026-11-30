@@ -229,7 +229,7 @@ struct FriendsPhotoComposer: View {
             .disabled(photos.isPosting)
             HStack(spacing: 5) {
                 Image(systemName: "lock.fill").font(.system(size: 10, weight: .semibold))
-                Text("Only your friends see it. Removed after 30 days.")
+                Text("Only your friends see it, after an automatic safety check by OpenAI. Removed after 30 days.")
             }
             .font(.ui(12))
             .foregroundStyle(DS.silver.opacity(0.45))

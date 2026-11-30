@@ -9581,13 +9581,13 @@
         }
       }
     },
-    "By continuing you agree to the [community rules](https://musq.app/terms.html#friends): no abuse, spam or offensive names." : {
+    "By continuing you agree to the [community rules](https://musq.app/terms.html#friends): no abuse, spam or offensive names. Photos, captions and comments you post are checked by OpenAI's moderation tool before your friends see them." : {
       "comment" : "Friends setup: agreement line above Continue; the link opens the community rules",
       "localizations" : {
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Khi tiếp tục, bạn đồng ý với [quy tắc cộng đồng](https://musq.app/terms.html#friends): không xúc phạm, không spam, không đặt tên phản cảm."
+            "value" : "Khi tiếp tục, bạn đồng ý với [quy tắc cộng đồng](https://musq.app/terms.html#friends): không xúc phạm, không spam, không đặt tên phản cảm. Ảnh, chú thích và bình luận bạn đăng được công cụ kiểm duyệt của OpenAI kiểm tra trước khi bạn bè thấy."
           }
         }
       }
@@ -23878,12 +23878,12 @@
         }
       }
     },
-    "Only your friends see it. Removed after 30 days." : {
+    "Only your friends see it, after an automatic safety check by OpenAI. Removed after 30 days." : {
       "localizations" : {
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Chỉ bạn bè thấy. Tự xoá sau 30 ngày."
+            "value" : "Chỉ bạn bè thấy, sau khi OpenAI kiểm tra an toàn tự động. Tự xoá sau 30 ngày."
           }
         }
       }

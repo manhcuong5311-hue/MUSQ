@@ -135,7 +135,7 @@ struct FriendsSetupView: View {
                 if !editing {
                     // Agreement shown in the app itself (App Review, UGC 1.2),
                     // not only in the terms page (2026-11-28).
-                    Text("By continuing you agree to the [community rules](https://musq.app/terms.html#friends): no abuse, spam or offensive names.")
+                    Text("By continuing you agree to the [community rules](https://musq.app/terms.html#friends): no abuse, spam or offensive names. Photos, captions and comments you post are checked by OpenAI's moderation tool before your friends see them.")
                         .font(.ui(12.5))
                         .foregroundStyle(DS.silver.opacity(0.55))
                         .tint(DS.silver)
