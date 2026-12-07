@@ -161,7 +161,9 @@ struct FriendsPhotoCard: View {
 
     private var header: some View {
         HStack(spacing: 10) {
-            FriendAvatar(emoji: post.emoji, size: 34, highlighted: post.isMine)
+            FriendAvatar(emoji: post.emoji,
+                         photoPath: FriendsAvatarService.shared.path(for: post.isMine ? "me" : post.authorId),
+                         size: 34, highlighted: post.isMine)
             VStack(alignment: .leading, spacing: 0) {
                 Text(post.isMine ? String(localized: "You") : post.displayName)
                     .font(.ui(15, .bold))

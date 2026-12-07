@@ -87,6 +87,18 @@
       "indexes": []
     },
     {
+      "collectionGroup": "requestCounters",
+      "fieldPath": "expireAt",
+      "ttl": true,
+      "indexes": []
+    },
+    {
+      "collectionGroup": "friendDeclines",
+      "fieldPath": "expireAt",
+      "ttl": true,
+      "indexes": []
+    },
+    {
       "collectionGroup": "friendPhotos",
       "fieldPath": "expireAt",
       "ttl": true,

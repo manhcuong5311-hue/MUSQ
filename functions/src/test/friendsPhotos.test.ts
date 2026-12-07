@@ -84,7 +84,7 @@ test("report reasons, ids, paths and daily counters", () => {
   assert.equal(counted({ day: "2026-11-27", posts: 9 }, "posts", "2026-11-28"), 0);
   assert.equal(counted({ day: "2026-11-28", posts: 9, comments: 3 }, "comments", "2026-11-28"), 3);
   assert.deepEqual(counterAfter({ day: "2026-11-28", posts: 2, comments: 3 }, "reactions", "2026-11-28"),
-    { day: "2026-11-28", posts: 2, comments: 3, reactions: 1 });
+    { day: "2026-11-28", posts: 2, comments: 3, reactions: 1, avatars: 0 });
   assert.deepEqual(counterAfter({ day: "2026-11-27", posts: 2, reactions: 300 }, "posts", "2026-11-28"),
-    { day: "2026-11-28", posts: 1, comments: 0, reactions: 0 });
+    { day: "2026-11-28", posts: 1, comments: 0, reactions: 0, avatars: 0 });
 });

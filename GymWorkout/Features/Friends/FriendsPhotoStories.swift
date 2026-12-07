@@ -15,6 +15,7 @@ struct FriendsPhotoStories: View {
     var onOpen: ([FriendPhotoStory], Int) -> Void
 
     private var photos: FriendsPhotoService { .shared }
+    private var avatars: FriendsAvatarService { .shared }
 
     var body: some View {
         let stories = FriendsPhotoRing.ordered()
@@ -44,7 +45,8 @@ struct FriendsPhotoStories: View {
                     onPost()
                 }
             } label: {
-                FriendPhotoStoryAvatar(emoji: myEmoji, size: 64, story: mine, highlighted: mine == nil)
+                FriendPhotoStoryAvatar(emoji: myEmoji, photoPath: avatars.myPath, size: 64, story: mine,
+                                       highlighted: mine == nil)
             }
             .buttonStyle(.plain)
             .overlay(alignment: .bottomTrailing) {
@@ -72,7 +74,8 @@ struct FriendsPhotoStories: View {
     private func tile(_ story: FriendPhotoStory, open: @escaping () -> Void) -> some View {
         Button(action: open) {
             VStack(spacing: 6) {
-                FriendPhotoStoryAvatar(emoji: story.emoji, size: 64, story: story)
+                FriendPhotoStoryAvatar(emoji: story.emoji, photoPath: avatars.path(for: story.authorId),
+                                       size: 64, story: story)
                 Text(story.displayName)
                     .font(.ui(12, story.hasUnseen ? .bold : .medium))
                     .foregroundStyle(DS.silver.opacity(story.hasUnseen ? 0.95 : 0.55))

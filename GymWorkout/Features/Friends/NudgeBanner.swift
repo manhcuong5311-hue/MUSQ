@@ -18,7 +18,9 @@ struct NudgeBanner: View {
 
     var body: some View {
         HStack(spacing: 12) {
-            FriendAvatar(emoji: nudge.fromEmoji, size: 40)
+            FriendAvatar(emoji: nudge.fromEmoji,
+                         photoPath: FriendsAvatarService.shared.path(for: nudge.fromId, fallback: nudge.fromAvatarPath),
+                         size: 40)
             VStack(alignment: .leading, spacing: 2) {
                 Text(nudge.fromName)
                     .font(.ui(14, .semibold))

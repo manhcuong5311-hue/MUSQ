@@ -151,7 +151,9 @@ struct FriendsPhotoDetail: View {
     private var meta: some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(spacing: 10) {
-                FriendAvatar(emoji: post.emoji, size: 40, highlighted: post.isMine)
+                FriendAvatar(emoji: post.emoji,
+                             photoPath: FriendsAvatarService.shared.path(for: post.isMine ? "me" : post.authorId),
+                             size: 40, highlighted: post.isMine)
                 VStack(alignment: .leading, spacing: 1) {
                     Text(post.isMine ? String(localized: "You") : post.displayName)
                         .font(.ui(16, .bold))
@@ -212,7 +214,11 @@ struct FriendsPhotoDetail: View {
 
     private func commentRow(_ c: FriendPhotoComment) -> some View {
         HStack(alignment: .top, spacing: 10) {
-            FriendAvatar(emoji: c.emoji, size: 32, highlighted: c.isMine)
+            // A commenter who isn't the member's friend has no photo here
+            // (their id matches no copy): the emoji.
+            FriendAvatar(emoji: c.emoji,
+                         photoPath: FriendsAvatarService.shared.path(for: c.isMine ? "me" : c.authorId),
+                         size: 32, highlighted: c.isMine)
             VStack(alignment: .leading, spacing: 3) {
                 HStack(spacing: 6) {
                     Text(c.isMine ? String(localized: "You") : c.displayName)

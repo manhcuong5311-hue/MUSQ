@@ -8,15 +8,27 @@
 //  Everything goes through `FriendsService` (callables); nothing from
 //  Apple Health is ever shared, and the rest of MUSQ needs no account.
 //
+//  2026-12-05: the member's code is copied or shared as two clear actions
+//  (the header chip, the invite card; `FriendCodeActions`), and a friend's
+//  invite link opened in MUSQ (musq://friends/add?code=…) opens Add a
+//  friend with the code, after sign-in and the profile when those come
+//  first (`offerLinkedCode`).
+//
+//  2026-12-05: profile photos (FriendsAvatars.swift). The header shows the
+//  member's (and one on its way, with a spinner); a photo sent from the
+//  first setup reports a failure here, as a toast. Requests stay emoji.
+//
 
 import AuthenticationServices
 import SwiftUI
+import UIKit
 
 struct FriendsView: View {
     @Binding var tab: AppTab
 
     private var service: FriendsService { .shared }
     private var photos: FriendsPhotoService { .shared }
+    private var avatars: FriendsAvatarService { .shared }
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.colorScheme) private var scheme
 
@@ -65,6 +77,9 @@ struct FriendsView: View {
                 .toolbar(.hidden, for: .navigationBar)
         }
         .task { await service.refresh() }
+        // A friend's invite link: Add a friend opens with its code once
+        // Friends is set up (the code waits through sign-in and the profile).
+        .task(id: linkedCodeToOffer) { await offerLinkedCode() }
         .onChange(of: scenePhase) { _, phase in
             if phase == .active {
                 nudged = NudgedToday.ids()
@@ -73,7 +88,12 @@ struct FriendsView: View {
             syncPhotoListening()
         }
         // Photos, reactions and comments arrive live while the tab is up.
-        .onAppear { syncPhotoListening() }
+        .onAppear {
+            syncPhotoListening()
+            showAvatarNotice()
+        }
+        // A profile photo sent from the first setup didn't make it.
+        .onChange(of: avatars.notice) { _, _ in showAvatarNotice() }
         // A full-screen cover (the story viewer) also fires onDisappear
         // here while the tab is still up: keep the feed live then. Leaving
         // the tab (or the app going to the background, above) stops it.
@@ -113,7 +133,8 @@ struct FriendsView: View {
                             isPresented: Binding(get: { reportingRequest != nil },
                                                  set: { if !$0 { reportingRequest = nil } }),
                             titleVisibility: .visible, presenting: reportingRequest) { r in
-            ForEach(FriendReportReason.allCases) { reason in
+            // No photo reason: someone not a friend yet has none to see.
+            ForEach(FriendReportReason.offered(hasPhoto: false)) { reason in
                 Button(reason.title) { report(r, reason) }
             }
         } message: { _ in
@@ -129,6 +150,15 @@ struct FriendsView: View {
             signedOut
         case .needsProfile:
             FriendsSetupView()
+                .safeAreaInset(edge: .top, spacing: 0) {
+                    if let code = DeepLinkRouter.shared.friendCode {
+                        linkedCodeNote(code, "Finish your profile to add this friend.")
+                            .padding(.horizontal, DS.Metric.gutter)
+                            .padding(.top, 8)
+                            .friendsColumn()
+                            .background(DS.ink)
+                    }
+                }
         case .loading:
             if service.me != nil { ready } else { loading }
         case .ready:
@@ -188,6 +218,10 @@ struct FriendsView: View {
                     .font(.ui(34, .bold))
                     .foregroundStyle(DS.silver)
                     .padding(.top, 12)
+
+                if let code = DeepLinkRouter.shared.friendCode {
+                    linkedCodeNote(code, "Sign in to add this friend.")
+                }
 
                 VStack(spacing: 14) {
                     StyledSymbol(name: "person.2.fill", size: 34)
@@ -342,7 +376,7 @@ struct FriendsView: View {
         HStack(spacing: 12) {
             Button { showEdit = true } label: {
                 HStack(spacing: 10) {
-                    FriendAvatar(emoji: service.me?.emoji ?? "🙂", size: 48, highlighted: true)
+                    FriendMyAvatar(emoji: service.me?.emoji ?? "🙂", size: 48)
                     VStack(alignment: .leading, spacing: 1) {
                         Text("Friends")
                             .font(.ui(13, .semibold))
@@ -358,7 +392,7 @@ struct FriendsView: View {
             .accessibilityHint(String(localized: "Edits your friend profile"))
             Spacer(minLength: 6)
             if let code = service.me?.code {
-                codeChip(code)
+                FriendCodeChip(code: code, url: service.inviteURL, message: service.inviteMessage)
             }
             Button { showAdd = true } label: {
                 StyledSymbol(name: "person.badge.plus", size: 17)
@@ -370,41 +404,6 @@ struct FriendsView: View {
             .accessibilityLabel(String(localized: "Add friend"))
         }
         .padding(.top, 12)
-    }
-
-    private func codeChip(_ code: String) -> some View {
-        HStack(spacing: 0) {
-            Button {
-                UIPasteboard.general.string = code
-                toast = String(localized: "Code copied")
-            } label: {
-                VStack(alignment: .leading, spacing: 0) {
-                    Text("MY CODE")
-                        .font(.mono(9.5))
-                        .tracking(1.2)
-                        .foregroundStyle(DS.silver.opacity(0.45))
-                    Text(code)
-                        .font(.system(size: 17, weight: .bold, design: .monospaced))
-                        .tracking(2)
-                        .foregroundStyle(DS.silver)
-                }
-                .padding(.leading, 12)
-                .padding(.trailing, 8)
-                .frame(height: 46)
-            }
-            .buttonStyle(.plain)
-            .accessibilityLabel(String(localized: "My code \(code). Copy", comment: "VoiceOver, the friend code chip"))
-            if let invite = service.inviteText {
-                ShareLink(item: invite) {
-                    Image(systemName: "square.and.arrow.up")
-                        .font(.system(size: 15, weight: .semibold))
-                        .foregroundStyle(DS.silver)
-                        .frame(width: 40, height: 46)
-                }
-                .accessibilityLabel(String(localized: "Share my invite"))
-            }
-        }
-        .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(DS.surface))
     }
 
     private var incomingStrip: some View {
@@ -469,12 +468,9 @@ struct FriendsView: View {
                 .font(.ui(14))
                 .foregroundStyle(DS.silver.opacity(0.55))
                 .multilineTextAlignment(.center)
-            if let invite = service.inviteText {
-                ShareLink(item: invite) {
-                    Label(String(localized: "Invite a friend"), systemImage: "square.and.arrow.up")
-                }
-                .buttonStyle(FriendsPrimaryButtonStyle())
-                .padding(.top, 4)
+            if let me = service.me, let url = service.inviteURL, let invite = service.inviteMessage {
+                FriendCodeActions(code: me.code, url: url, message: invite, sharesFirst: true)
+                    .padding(.top, 4)
             }
         }
         .padding(18)
@@ -557,6 +553,13 @@ struct FriendsView: View {
         }
     }
 
+    /// The profile photo service's message, once, as a toast.
+    private func showAvatarNotice() {
+        guard let notice = avatars.notice else { return }
+        avatars.notice = nil
+        toast = notice
+    }
+
     /// Listens for photos only while signed in with a profile and the app
     /// is in front; stops otherwise.
     private func syncPhotoListening() {
@@ -577,6 +580,153 @@ struct FriendsView: View {
     private func markNudged(_ f: Friend) {
         NudgedToday.add(f.id)
         nudged = NudgedToday.ids()
+    }
+
+    // MARK: - A friend's invite link
+
+    /// The code of a friend's invite link (`DeepLinkRouter.friendCode`, set
+    /// when RootView follows musq://friends/add?code=…) once Friends is set
+    /// up; nil before sign-in and the profile, which come first.
+    private var linkedCodeToOffer: String? {
+        service.me == nil ? nil : DeepLinkRouter.shared.friendCode
+    }
+
+    /// Opens Add a friend for an invite link's code; the sheet takes the
+    /// code into its field itself (an open one takes it at once). What only
+    /// shows something (a friend, a photo, a dialog) closes for it; a form,
+    /// the camera or one of the root's sheets is left to finish, and the
+    /// code waits until nothing covers the tab.
+    private func offerLinkedCode() async {
+        guard linkedCodeToOffer != nil, !showAdd else { return }
+        detail = nil
+        photoDetail = nil
+        viewer = nil
+        reportingRequest = nil
+        // A moment for the tab switch, the app coming to the front or a
+        // closing sheet.
+        try? await Task.sleep(for: .milliseconds(400))
+        while !Task.isCancelled, linkedCodeToOffer != nil, !showAdd {
+            if !Self.isCoveredByModal {
+                showAdd = true
+                return
+            }
+            try? await Task.sleep(for: .milliseconds(500))
+        }
+    }
+
+    /// Something is presented over the window (a sheet, a cover, a dialog,
+    /// the camera, one of the root's sheets), or the app isn't in front: a
+    /// sheet opened now wouldn't show.
+    private static var isCoveredByModal: Bool {
+        let scene = UIApplication.shared.connectedScenes
+            .compactMap { $0 as? UIWindowScene }
+            .first { $0.activationState == .foregroundActive }
+        guard let scene else { return true }
+        return scene.windows.contains { $0.isKeyWindow && $0.rootViewController?.presentedViewController != nil }
+    }
+
+    /// The friend's code from an invite link while sign-in or the profile
+    /// comes first: it's kept, and Add a friend opens with it after.
+    private func linkedCodeNote(_ code: String, _ hint: LocalizedStringKey) -> some View {
+        HStack(spacing: 12) {
+            StyledSymbol(name: "person.badge.plus", size: 16)
+                .foregroundStyle(DS.activation)
+                .frame(width: 38, height: 38)
+                .background(Circle().fill(DS.activation.opacity(0.14)))
+            VStack(alignment: .leading, spacing: 2) {
+                Text("Friend code \(code)", comment: "Friends: a code from an invite link, kept until sign-in and the profile are done")
+                    .font(.ui(15, .semibold))
+                    .foregroundStyle(DS.silver)
+                Text(hint)
+                    .font(.ui(13))
+                    .foregroundStyle(DS.silver.opacity(0.55))
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            Spacer(minLength: 0)
+        }
+        .padding(12)
+        .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(DS.surface))
+        .accessibilityElement(children: .combine)
+    }
+}
+
+/// The header's code chip (2026-12-05): a tap copies just the code, and
+/// "MY CODE" (with a copy icon that says it can) turns into "COPIED" with a
+/// tick for 1.5 s, with a success tap; the arrow shares the invite link.
+/// The caption sits over the code's own width and shrinks to fit there, so
+/// the chip keeps its size in every language and state.
+private struct FriendCodeChip: View {
+    let code: String
+    let url: URL?
+    let message: String?
+
+    @State private var copied = false
+    @State private var copyTick = 0
+
+    var body: some View {
+        HStack(spacing: 0) {
+            Button(action: copy) {
+                Text(code)
+                    .font(.system(size: 17, weight: .bold, design: .monospaced))
+                    .tracking(2)
+                    .foregroundStyle(DS.silver)
+                    .padding(.top, 12)
+                    .overlay(alignment: .topLeading) {
+                        ZStack(alignment: .leading) {
+                            caption("doc.on.doc", Text("MY CODE"), DS.silver.opacity(0.45))
+                                .opacity(copied ? 0 : 1)
+                            caption("checkmark", Text("COPIED", comment: "Friends header chip: the code was just copied (shown in capitals)"),
+                                    DS.rhythmDue)
+                                .opacity(copied ? 1 : 0)
+                        }
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.6)
+                    }
+                    .padding(.leading, 12)
+                    .padding(.trailing, 8)
+                    .frame(height: 46)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(copied ? FriendCodeText.copied
+                                : String(localized: "My code \(code). Copy", comment: "VoiceOver, the friend code chip"))
+            if let url, let message {
+                FriendInviteShareLink(url: url, message: message) {
+                    Image(systemName: "square.and.arrow.up")
+                        .font(.system(size: 15, weight: .semibold))
+                        .foregroundStyle(DS.silver)
+                        .frame(width: 40, height: 46)
+                }
+                .accessibilityLabel(FriendCodeText.shareLink)
+            }
+        }
+        .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(DS.surface))
+        .sensoryFeedback(.success, trigger: copyTick)
+        // "COPIED" for 1.5 s after the last tap (a new tap starts it again).
+        .task(id: copyTick) {
+            guard copyTick > 0 else { return }
+            try? await Task.sleep(for: .seconds(1.5))
+            guard !Task.isCancelled else { return }
+            withAnimation(.easeOut(duration: 0.2)) { copied = false }
+        }
+    }
+
+    private func caption(_ symbol: String, _ text: Text, _ color: Color) -> some View {
+        HStack(spacing: 3) {
+            Image(systemName: symbol)
+                .font(.system(size: 8, weight: .bold))
+            text
+                .font(.mono(9.5))
+                .tracking(1.2)
+        }
+        .foregroundStyle(color)
+    }
+
+    private func copy() {
+        UIPasteboard.general.string = code
+        withAnimation(.easeOut(duration: 0.2)) { copied = true }
+        copyTick += 1
+        AccessibilityNotification.Announcement(String(localized: "Code copied")).post()
     }
 }
 

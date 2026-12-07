@@ -6,12 +6,24 @@
 //  the big bottom button, the toast, the goal ring and the on-device
 //  "nudged today" list that greys a friend's nudge button until tomorrow.
 //
+//  2026-12-05: the avatar shows the person's profile photo over the emoji
+//  when they have one (FriendsAvatars.swift); the emoji stays underneath,
+//  so it's what shows while the photo loads or when it can't.
+//
 
 import SwiftUI
+import UIKit
 
-/// A friend's emoji on a soft round well.
+/// A friend's emoji on a soft round well, or their profile photo in the
+/// same circle.
 struct FriendAvatar: View {
     var emoji: String
+    /// The person's profile photo (a Storage path from
+    /// `FriendsAvatarService.path(for:fallback:)`); nil shows the emoji.
+    var photoPath: String? = nil
+    /// A picture shown as it is, over `photoPath` (the member's own photo
+    /// while it's sent, or the one just picked).
+    var photo: UIImage? = nil
     var size: CGFloat = 44
     var highlighted = false
 
@@ -20,9 +32,97 @@ struct FriendAvatar: View {
             .font(.system(size: size * 0.52))
             .frame(width: size, height: size)
             .background(Circle().fill(highlighted ? DS.activation.opacity(0.18) : DS.surfaceRaised))
+            .overlay {
+                if photo != nil || photoPath != nil {
+                    FriendAvatarPhoto(path: photoPath, local: photo)
+                        .frame(width: size, height: size)
+                        .clipShape(Circle())
+                }
+            }
             .overlay(Circle().strokeBorder(highlighted ? DS.activation.opacity(0.6) : DS.silver.opacity(0.08),
                                            lineWidth: highlighted ? 2 : 1))
             .accessibilityHidden(true)
+    }
+}
+
+/// A profile photo filling its circle, through FriendsAvatarService's
+/// caches. Nothing (so the emoji under it) until it's there, and when it
+/// can't be had.
+private struct FriendAvatarPhoto: View {
+    let path: String?
+    let local: UIImage?
+
+    @State private var loaded: UIImage?
+    /// The path `loaded` belongs to: a new path never shows the last one's.
+    @State private var loadedPath: String?
+
+    init(path: String?, local: UIImage?) {
+        self.path = path
+        self.local = local
+        // From memory on the first frame, so a row coming back on screen
+        // doesn't flash its emoji.
+        let cached = path.flatMap { FriendsAvatarService.shared.cachedImage(path: $0) }
+        _loaded = State(initialValue: cached)
+        _loadedPath = State(initialValue: cached == nil ? nil : path)
+    }
+
+    private var shown: UIImage? {
+        if let local { return local }
+        guard let path else { return nil }
+        if loadedPath == path, let loaded { return loaded }
+        return FriendsAvatarService.shared.cachedImage(path: path)
+    }
+
+    var body: some View {
+        ZStack {
+            if let shown {
+                Image(uiImage: shown)
+                    .resizable()
+                    .scaledToFill()
+                    .transition(.opacity)
+            }
+        }
+        .task(id: path) {
+            guard let path else { return }
+            let service = FriendsAvatarService.shared
+            if let hit = service.cachedImage(path: path) {
+                loaded = hit
+                loadedPath = path
+                return
+            }
+            let image = await service.image(path: path)
+            guard !Task.isCancelled else { return }
+            withAnimation(.easeOut(duration: 0.2)) {
+                loaded = image
+                loadedPath = path
+            }
+        }
+    }
+}
+
+/// The member's own avatar: the photo on its way (with a spinner), else
+/// their profile photo, else their emoji.
+struct FriendMyAvatar: View {
+    var emoji: String
+    var size: CGFloat = 44
+    var highlighted = true
+
+    private var avatars: FriendsAvatarService { .shared }
+
+    var body: some View {
+        let pending = avatars.pendingMine
+        FriendAvatar(emoji: emoji, photoPath: pending == nil ? avatars.myPath : nil, photo: pending,
+                     size: size, highlighted: highlighted)
+            .overlay {
+                if avatars.isSaving || pending != nil {
+                    ZStack {
+                        Circle().fill(.black.opacity(0.35))
+                        ProgressView().tint(.white)
+                    }
+                    .frame(width: size, height: size)
+                    .accessibilityHidden(true)
+                }
+            }
     }
 }
 

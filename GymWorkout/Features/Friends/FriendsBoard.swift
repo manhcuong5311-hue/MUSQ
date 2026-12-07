@@ -16,17 +16,19 @@ struct FriendsBoard: View {
     var onStory: ((FriendPhotoStory) -> Void)? = nil
 
     private var service: FriendsService { .shared }
+    private var avatars: FriendsAvatarService { .shared }
 
     var body: some View {
         VStack(spacing: 8) {
             ForEach(Array(service.board.enumerated()), id: \.element.id) { index, row in
                 if row.isMe {
-                    FriendRow(rank: index + 1, emoji: row.emoji, name: String(localized: "You"),
+                    FriendRow(rank: index + 1, emoji: row.emoji, photoPath: avatars.myPath, name: String(localized: "You"),
                               week: row.week, isMe: true,
                               story: FriendsPhotoRing.story(friendId: nil, isMe: true),
                               onStory: onStory)
                 } else if let f = service.friend(row.id) {
-                    FriendRow(rank: index + 1, emoji: f.emoji, name: f.displayName, week: f.week, isMe: false,
+                    FriendRow(rank: index + 1, emoji: f.emoji, photoPath: avatars.path(for: f.id, fallback: f.avatarPath),
+                              name: f.displayName, week: f.week, isMe: false,
                               nudgedToday: nudged.contains(f.id),
                               onNudge: { kind in onNudge(f, kind) },
                               onOpen: { onOpen(f) },
@@ -45,6 +47,8 @@ struct FriendsBoard: View {
 struct FriendRow: View {
     var rank: Int
     var emoji: String
+    /// Their profile photo (FriendAvatar's `photoPath`); nil shows the emoji.
+    var photoPath: String? = nil
     var name: String
     var week: FriendWeek
     var isMe: Bool
@@ -111,13 +115,13 @@ struct FriendRow: View {
     @ViewBuilder private var avatar: some View {
         if let story, let onStory {
             Button { onStory(story) } label: {
-                FriendPhotoStoryAvatar(emoji: emoji, size: 44, story: story, highlighted: isMe)
+                FriendPhotoStoryAvatar(emoji: emoji, photoPath: photoPath, size: 44, story: story, highlighted: isMe)
             }
             .buttonStyle(.plain)
             .accessibilityLabel(isMe ? String(localized: "Your photo", comment: "VoiceOver, my story in the stories row")
                                 : String(localized: "Photo from \(name)", comment: "VoiceOver, a friend's photo"))
         } else {
-            FriendAvatar(emoji: emoji, size: 44, highlighted: isMe)
+            FriendAvatar(emoji: emoji, photoPath: photoPath, size: 44, highlighted: isMe)
         }
     }
 

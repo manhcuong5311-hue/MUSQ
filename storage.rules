@@ -1,12 +1,15 @@
 rules_version = '2';
 
-// MUSQ Friends photo check-ins (functions/src/friendsPhotos.ts). Only the
-// Cloud Functions write (Admin SDK, which skips these rules). A signed-in
-// member may read friendPhotos/{postId}.jpg only while their own Firestore
-// inbox holds that post, so unfriending, a block, a report or a delete
-// takes access away at once. Never hand out download URLs (getDownloadURL
-// mints a token that skips these rules): the app reads with getData or the
-// REST endpoint with its ID token. Everything else is refused.
+// MUSQ Friends photo check-ins (functions/src/friendsPhotos.ts) and profile
+// photos (functions/src/friendsAvatar.ts). Only the Cloud Functions write
+// (Admin SDK, which skips these rules). A signed-in member may read
+// friendPhotos/{postId}.jpg only while their own Firestore inbox holds that
+// post, and friendAvatars/{avatarId}.jpg only while their inbox holds that
+// profile photo (theirs or an accepted friend's), so unfriending, a block,
+// a report, a delete or a new photo takes access away at once. Never hand
+// out download URLs (getDownloadURL mints a token that skips these rules):
+// the app reads with getData or the REST endpoint with its ID token.
+// Everything else is refused.
 service firebase.storage {
   match /b/{bucket}/o {
     match /{allPaths=**} {
@@ -17,6 +20,12 @@ service firebase.storage {
       allow get: if request.auth != null
         && file.matches('^[0-9a-f]{32}[.]jpg$')
         && firestore.exists(/databases/(default)/documents/friendInbox/$(request.auth.uid)/posts/$(file.split('[.]')[0]));
+    }
+
+    match /friendAvatars/{file} {
+      allow get: if request.auth != null
+        && file.matches('^[0-9a-f]{32}[.]jpg$')
+        && firestore.exists(/databases/(default)/documents/friendInbox/$(request.auth.uid)/avatars/$(file.split('[.]')[0]));
     }
   }
 }

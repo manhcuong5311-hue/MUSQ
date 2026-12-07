@@ -130,7 +130,9 @@ struct FriendsPhotoViewer: View {
             }
             HStack(spacing: 10) {
                 if let story {
-                    FriendAvatar(emoji: story.emoji, size: 36)
+                    FriendAvatar(emoji: story.emoji,
+                                 photoPath: FriendsAvatarService.shared.path(for: story.isMine ? "me" : story.authorId),
+                                 size: 36)
                     VStack(alignment: .leading, spacing: 0) {
                         Text(story.isMine ? String(localized: "You") : story.displayName)
                             .font(.ui(15, .bold))

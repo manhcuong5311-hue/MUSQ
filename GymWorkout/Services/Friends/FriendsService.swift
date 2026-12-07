@@ -13,6 +13,11 @@
 //  member logged since the last post goes out (FriendsActivity). Call it when
 //  the app becomes active and when the Friends tab appears.
 //
+//  Profile photos (2026-12-05): `setAvatar` / `removeAvatar` (callables
+//  friendsAvatarSet / friendsAvatarRemove) update `me`; the on-screen state,
+//  the live copies and the caches are FriendsAvatarService's
+//  (FriendsAvatars.swift).
+//
 //  DEBUG: the launch argument `-friends.sample` (or `-friends.sample YES`)
 //  fills everything with sample people and makes every action succeed on
 //  the device, so the screens can be shot without a server.
@@ -116,15 +121,56 @@ final class FriendsService {
     var hasProfile: Bool { me != nil }
     var isSignedIn: Bool { AccountService.shared.isSignedIn || usesSampleData }
 
-    /// "Add me on MUSQ 💪 Code: ABC123 https://musq.app/f/ABC123"
+    /// The member's invite page (`inviteURL(code:)`): what Share link sends.
+    var inviteURL: URL? {
+        me.flatMap { Self.inviteURL(code: $0.code) }
+    }
+
+    /// What goes beside the shared link: "Add me on MUSQ 💪 My code: ABC234".
+    /// The link travels as its own item (Messages and the chat apps show it
+    /// as a preview card), so it isn't in the text twice.
+    var inviteMessage: String? {
+        guard let code = me?.code else { return nil }
+        return String(localized: "Add me on MUSQ 💪 My code: \(code)",
+                      comment: "Friends invite: the message shared beside the invite link (the link is not in it)")
+    }
+
+    /// The whole invite as one text, for wherever only text goes:
+    /// "Add me on MUSQ 💪 My code: ABC234 — https://musq.app/f/?i=ABC234".
     var inviteText: String? {
         guard let code = me?.code, let url = inviteURL else { return nil }
-        return String(localized: "Add me on MUSQ 💪 Code: \(code) \(url.absoluteString)",
+        return String(localized: "Add me on MUSQ 💪 My code: \(code) — \(url.absoluteString)",
                       comment: "Friends invite share text: the friend code, then the invite link")
     }
 
-    var inviteURL: URL? {
-        me.map { URL(string: "https://musq.app/f/\($0.code)")! }
+    /// A code's invite page, https://musq.app/f/?i=ABC234 (2026-12-05): a
+    /// real page of the site (musq-site/f/index.html) that shows the code
+    /// with Copy code, Open in MUSQ (musq://friends/add?code=…) and the App
+    /// Store. The first links, https://musq.app/f/ABC234, had no page and
+    /// showed GitHub's error; the site's 404 page now forwards them here.
+    /// The key is "i" because I isn't a code character: MUSQ 1.5's Add a
+    /// friend takes the code characters after "/f/" in a pasted link, so it
+    /// reads ABC234 out of this link too (with "c" it read CABC23).
+    nonisolated static func inviteURL(code: String) -> URL? {
+        var parts = URLComponents()
+        parts.scheme = "https"
+        parts.host = "musq.app"
+        parts.path = "/f/"
+        parts.queryItems = [URLQueryItem(name: "i", value: code)]
+        return parts.url
+    }
+
+    /// The friend code an invite link carries, cleaned up like a typed one:
+    /// the page's `i` (https://musq.app/f/?i=ABC234; `c` too), the app
+    /// link's `code` (musq://friends/add?code=ABC234) or the first links'
+    /// path (https://musq.app/f/ABC234); nil when it holds none.
+    nonisolated static func inviteCode(in url: URL) -> String? {
+        let items = URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems ?? []
+        if let raw = items.first(where: { ["i", "c", "code"].contains($0.name) })?.value {
+            return FriendsCatalog.normalizedCode(raw)
+        }
+        let path = url.path(percentEncoded: false)
+        return path.contains("/f/") ? FriendsCatalog.normalizedCode(path) : nil
     }
 
     /// The weekly board: friends and the member, most workouts first, then
@@ -281,7 +327,8 @@ final class FriendsService {
         #if DEBUG
         if usesSampleData {
             let code = regenerateCode || me == nil ? Self.sampleCode() : me!.code
-            let saved = FriendMe(displayName: trimmed, emoji: pick, code: code, share: share)
+            let saved = FriendMe(displayName: trimmed, emoji: pick, code: code, share: share,
+                                 avatarPath: me?.avatarPath)
             me = saved
             state = .ready
             return saved
@@ -297,6 +344,64 @@ final class FriendsService {
         state = .ready
         if first { await refresh() } else if shareChanged { await FriendsActivity.shared.postIfNeeded(force: true) }
         return response.me
+    }
+
+    // MARK: Profile photo
+
+    /// Sends a profile photo made by FriendsPhotoImage.prepareAvatar
+    /// (friendsAvatarSet). The server checks it with OpenAI moderation and,
+    /// once it passes, it's live for the member and every friend before this
+    /// returns; `me` then carries its path. Needs the profile first. Errors
+    /// are `FriendAvatarError` (10 changes a day; a refused photo counts).
+    /// FriendsAvatarService wraps this with what the screen shows.
+    @discardableResult
+    func setAvatar(_ prepared: FriendsPhotoImage.PreparedAvatar) async throws -> FriendMe {
+        guard me != nil else { throw FriendAvatarError.failed }
+        #if DEBUG
+        if usesSampleData, var updated = me {
+            updated.avatarPath = "friendAvatars/\(Self.sampleAvatarId()).jpg"
+            me = updated
+            return updated
+        }
+        #endif
+        let request = FriendsAvatarSetRequest(imageBase64: prepared.data.base64EncodedString())
+        var attempt = 0
+        while true {
+            attempt += 1
+            do {
+                // Moderation can take a few seconds: the server allows 60.
+                let response = try await rawCall("friendsAvatarSet", request, as: FriendsProfileSetResponse.self,
+                                                 timeout: 60)
+                me = response.me
+                return response.me
+            } catch {
+                // A rare clash with another write to the profile: once more.
+                if attempt < 2, FriendAvatarError.isConflict(error) { continue }
+                throw FriendAvatarError.map(error)
+            }
+        }
+    }
+
+    /// Takes the member's photo down for every friend at once and deletes
+    /// it (friendsAvatarRemove; never capped, safe to repeat).
+    @discardableResult
+    func removeAvatar() async throws -> FriendMe {
+        guard me != nil else { throw FriendAvatarError.failed }
+        #if DEBUG
+        if usesSampleData, var updated = me {
+            updated.avatarPath = nil
+            me = updated
+            return updated
+        }
+        #endif
+        do {
+            let response = try await rawCall("friendsAvatarRemove", FriendsEmpty(), as: FriendsProfileSetResponse.self,
+                                             timeout: 30)
+            me = response.me
+            return response.me
+        } catch {
+            throw FriendAvatarError.map(error)
+        }
     }
 
     // MARK: Friends
@@ -400,9 +505,13 @@ final class FriendsService {
     }
 
     private func dropLocally(_ id: String) {
+        let photo = friend(id)?.avatarPath
         friends.removeAll { $0.id == id }
         feed.removeAll { $0.friendId == id }
         inbox.removeAll { $0.fromId == id }
+        // Their profile photo leaves memory and disk now, not with the
+        // next snapshot.
+        FriendsAvatarService.shared.forget(authorId: id, path: photo)
     }
 
     // MARK: Nudges
@@ -498,15 +607,23 @@ final class FriendsService {
     private func call<Request: Encodable & Sendable, Response: Decodable & Sendable>(
         _ name: String, _ request: Request, as: Response.Type, context: CallContext = .plain
     ) async throws -> Response {
-        guard let functions = functionsInstance() else { throw FriendsError.unavailable }
-        guard Auth.auth().currentUser != nil else { throw FriendsError.notSignedIn }
-        var callable = functions.httpsCallable(name, requestAs: Request.self, responseAs: Response.self)
-        callable.timeoutInterval = 30
         do {
-            return try await callable.call(request)
+            return try await rawCall(name, request, as: Response.self)
         } catch {
             throw Self.map(error, context: context)
         }
+    }
+
+    /// The call, with the server's error as it came (the profile photo calls
+    /// read reasons `map` doesn't know).
+    private func rawCall<Request: Encodable & Sendable, Response: Decodable & Sendable>(
+        _ name: String, _ request: Request, as: Response.Type, timeout: TimeInterval = 30
+    ) async throws -> Response {
+        guard let functions = functionsInstance() else { throw FriendsError.unavailable }
+        guard Auth.auth().currentUser != nil else { throw FriendsError.notSignedIn }
+        var callable = functions.httpsCallable(name, requestAs: Request.self, responseAs: Response.self)
+        callable.timeoutInterval = timeout
+        return try await callable.call(request)
     }
 
     /// The same Functions instance AIService set up (Firebase keeps one per
@@ -578,20 +695,32 @@ final class FriendsService {
         String((0..<FriendsCatalog.codeLength).map { _ in FriendsCatalog.codeAlphabet.randomElement()! })
     }
 
+    /// A made-up avatar id (32 lowercase hex), as the server makes them.
+    private static func sampleAvatarId() -> String {
+        UUID().uuidString.replacingOccurrences(of: "-", with: "").lowercased()
+    }
+
+    /// Two sample friends with a profile photo (generated placeholders),
+    /// the others with their emoji.
+    private static let sampleLinhPhoto = "friendAvatars/5a3e1f0c9b7d4e2a8c6f1b3d5e7a9c01.jpg"
+    private static let sampleMinhPhoto = "friendAvatars/5a3e1f0c9b7d4e2a8c6f1b3d5e7a9c02.jpg"
+
     private func loadSample() {
         let now = Date()
         func ago(_ minutes: Double) -> String { FriendsTime.string(now.addingTimeInterval(-minutes * 60)) }
         func day(_ back: Int) -> String {
             DayKey.make(Calendar.current.date(byAdding: .day, value: -back, to: now) ?? now)
         }
+        let linhPhoto = Self.sampleLinhPhoto
+        let minhPhoto = Self.sampleMinhPhoto
         me = FriendMe(displayName: "Cường", emoji: "🔥", code: "MUSQ27", share: FriendShare())
         friends = [
             Friend(id: "s-linh", displayName: "Linh Nguyễn", emoji: "🦊", since: ago(60 * 24 * 40), muted: false,
-                   week: FriendWeek(workouts: 4, streak: 3, goalPct: 62), lastActive: ago(35)),
+                   week: FriendWeek(workouts: 4, streak: 3, goalPct: 62), lastActive: ago(35), avatarPath: linhPhoto),
             Friend(id: "s-alex", displayName: "Alex Carter", emoji: "🦁", since: ago(60 * 24 * 21), muted: false,
                    week: FriendWeek(workouts: 3, streak: 2, goalPct: nil), lastActive: ago(60 * 5)),
             Friend(id: "s-minh", displayName: "Minh Trần", emoji: "🐯", since: ago(60 * 24 * 12), muted: false,
-                   week: FriendWeek(workouts: 5, streak: 5, goalPct: 81), lastActive: ago(12)),
+                   week: FriendWeek(workouts: 5, streak: 5, goalPct: 81), lastActive: ago(12), avatarPath: minhPhoto),
             Friend(id: "s-sarah", displayName: "Sarah Kim", emoji: "🧘", since: ago(60 * 24 * 9), muted: true,
                    week: FriendWeek(workouts: 1, streak: 0, goalPct: nil), lastActive: ago(60 * 30)),
             Friend(id: "s-huy", displayName: "Huy Phạm", emoji: "🏋️", since: ago(60 * 24 * 3), muted: false,
@@ -606,18 +735,21 @@ final class FriendsService {
             FriendFeedItem(id: "s-e1", friendId: "s-minh", displayName: "Minh Trần", emoji: "🐯", kind: "workout",
                            day: day(0), createdAt: ago(14),
                            data: FriendEventData(title: "Chest · Triceps", minutes: 52, sets: 18, groups: ["chest", "triceps"]),
-                           reactions: ["🔥": 3, "💪": 1], myReaction: "🔥"),
+                           reactions: ["🔥": 3, "💪": 1], myReaction: "🔥", avatarPath: minhPhoto),
             FriendFeedItem(id: "s-e2", friendId: "s-minh", displayName: "Minh Trần", emoji: "🐯", kind: "pr",
                            day: day(0), createdAt: ago(15),
-                           data: FriendEventData(exercise: "Barbell Bench Press", kg: 85), reactions: ["👏": 2]),
+                           data: FriendEventData(exercise: "Barbell Bench Press", kg: 85), reactions: ["👏": 2],
+                           avatarPath: minhPhoto),
             FriendFeedItem(id: "s-e3", friendId: "s-linh", displayName: "Linh Nguyễn", emoji: "🦊", kind: "water",
-                           day: day(0), createdAt: ago(40), data: FriendEventData(), reactions: ["❤️": 1]),
+                           day: day(0), createdAt: ago(40), data: FriendEventData(), reactions: ["❤️": 1],
+                           avatarPath: linhPhoto),
             FriendFeedItem(id: "s-e4", friendId: "me", displayName: "Cường", emoji: "🔥", kind: "workout",
                            day: day(0), createdAt: ago(95),
                            data: FriendEventData(title: "Back · Biceps", minutes: 47, sets: 16, groups: ["back", "biceps"]),
                            reactions: ["💪": 2, "🔥": 1]),
             FriendFeedItem(id: "s-e5", friendId: "s-linh", displayName: "Linh Nguyễn", emoji: "🦊", kind: "streak",
-                           day: day(1), createdAt: ago(60 * 22), data: FriendEventData(days: 7), reactions: ["🔥": 4]),
+                           day: day(1), createdAt: ago(60 * 22), data: FriendEventData(days: 7), reactions: ["🔥": 4],
+                           avatarPath: linhPhoto),
             FriendFeedItem(id: "s-e6", friendId: "s-huy", displayName: "Huy Phạm", emoji: "🏋️", kind: "meals",
                            day: day(1), createdAt: ago(60 * 25), data: FriendEventData(count: 3)),
             FriendFeedItem(id: "s-e7", friendId: "s-alex", displayName: "Alex Carter", emoji: "🦁", kind: "workout",
@@ -634,8 +766,10 @@ final class FriendsService {
                                                  groups: ["shoulders", "abs"])),
         ]
         inbox = [
-            FriendNudge(id: "s-n1", fromId: "s-minh", fromName: "Minh Trần", fromEmoji: "🐯", kind: .train, createdAt: ago(20)),
-            FriendNudge(id: "s-n2", fromId: "s-linh", fromName: "Linh Nguyễn", fromEmoji: "🦊", kind: .water, createdAt: ago(70)),
+            FriendNudge(id: "s-n1", fromId: "s-minh", fromName: "Minh Trần", fromEmoji: "🐯", kind: .train, createdAt: ago(20),
+                        fromAvatarPath: minhPhoto),
+            FriendNudge(id: "s-n2", fromId: "s-linh", fromName: "Linh Nguyễn", fromEmoji: "🦊", kind: .water, createdAt: ago(70),
+                        fromAvatarPath: linhPhoto),
         ]
         feedLoaded = true
         state = .ready

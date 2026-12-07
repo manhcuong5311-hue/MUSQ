@@ -24,6 +24,10 @@
 //  stories and comments with generated photos and makes actions succeed on
 //  the device.
 //
+//  Profile photos (2026-12-05, FriendsAvatars.swift) listen beside the feed:
+//  starting, stopping and clearing here does the same for
+//  FriendsAvatarService's live inbox of avatars.
+//
 
 import FirebaseAuth
 import FirebaseCore
@@ -139,6 +143,8 @@ final class FriendsPhotoService {
         }
         if let previous = listeningUID ?? UserDefaults.standard.string(forKey: Self.uidKey), previous != uid { clear() }
         UserDefaults.standard.set(uid, forKey: Self.uidKey)
+        // Profile photos, on the same Firestore (its settings are set once).
+        FriendsAvatarService.shared.startListening(uid: uid, db: db)
         guard postsListener == nil else { return }
         listeningUID = uid
         isListening = true
@@ -184,6 +190,7 @@ final class FriendsPhotoService {
         for registration in commentListeners.values { registration.remove() }
         commentListeners = [:]
         isListening = false
+        FriendsAvatarService.shared.stopListening()
     }
 
     /// Live comments for a post's detail.
@@ -239,6 +246,9 @@ final class FriendsPhotoService {
         UserDefaults.standard.removeObject(forKey: Self.seenKey)
         UserDefaults.standard.removeObject(forKey: Self.uidKey)
         Task.detached(priority: .utility) { FriendsPhotoImage.cleanDisk(all: true) }
+        // Profile photos go with the account too (memory and
+        // Caches/friend-avatars).
+        FriendsAvatarService.shared.clear()
     }
 
     /// Hides a friend's posts and comments at once after they were removed

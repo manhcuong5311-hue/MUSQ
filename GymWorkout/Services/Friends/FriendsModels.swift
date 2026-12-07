@@ -12,15 +12,22 @@
 //  Only summaries of what the member logged in MUSQ go to the server, never
 //  Apple Health data, calories, meal photos or body weight.
 //
+//  2026-12-05: profile photos (FriendsAvatars.swift). The people the member
+//  and their friends see carry the photo's Storage path (`avatarPath`,
+//  "friendAvatars/{id}.jpg", nil without one); requests never do, since
+//  only accepted friends see a photo.
+//
 
 import Foundation
 
 // MARK: - Fixed sets
 
 nonisolated enum FriendsCatalog {
-    /// The avatars a member can pick (no photos in v1): exactly the
-    /// server's AVATAR_EMOJIS (functions/src/friendsRules.ts), spelled as it
-    /// stores them, so a saved avatar matches its cell again.
+    /// The avatars a member can pick: exactly the server's AVATAR_EMOJIS
+    /// (functions/src/friendsRules.ts), spelled as it stores them, so a
+    /// saved avatar matches its cell again. The emoji stays required with a
+    /// profile photo too: it's what everyone else sees, and what shows
+    /// while the photo loads.
     static let emojis: [String] = [
         "💪", "🔥", "🏋️", "🏃", "🚴", "🧘", "🥊", "⚡",
         "🦁", "🐯", "🐻", "🦊", "🐼", "🐨", "🦅", "🐺",
@@ -107,6 +114,8 @@ nonisolated enum FriendNudgeKind: String, Codable, CaseIterable, Identifiable, S
 nonisolated enum FriendReportReason: String, Codable, CaseIterable, Identifiable, Sendable {
     case spam
     case abusiveName = "abusive-name"
+    /// Their profile photo (2026-12-05): the report keeps its path for review.
+    case inappropriatePhoto = "inappropriate-photo"
     case other
 
     var id: String { rawValue }
@@ -115,8 +124,16 @@ nonisolated enum FriendReportReason: String, Codable, CaseIterable, Identifiable
         switch self {
         case .spam: return String(localized: "Spam", comment: "Friends report reason")
         case .abusiveName: return String(localized: "Abusive name", comment: "Friends report reason")
+        case .inappropriatePhoto:
+            return String(localized: "Inappropriate photo", comment: "Friends report reason: the person's profile photo")
         case .other: return String(localized: "Something else", comment: "Friends report reason")
         }
+    }
+
+    /// The reasons to offer: "Inappropriate photo" only for a friend whose
+    /// profile photo the member sees (never on a request, which has none).
+    static func offered(hasPhoto: Bool) -> [FriendReportReason] {
+        allCases.filter { hasPhoto || $0 != .inappropriatePhoto }
     }
 }
 
@@ -132,6 +149,9 @@ nonisolated struct FriendMe: Codable, Hashable, Sendable {
     var emoji: String
     var code: String
     var share: FriendShare
+    /// The member's profile photo, "friendAvatars/{id}.jpg"; nil without
+    /// one (and from a server before 2026-12-05).
+    var avatarPath: String? = nil
 }
 
 nonisolated struct FriendWeek: Codable, Hashable, Sendable {
@@ -149,6 +169,8 @@ nonisolated struct Friend: Codable, Hashable, Identifiable, Sendable {
     var muted: Bool
     var week: FriendWeek
     var lastActive: String?
+    /// Their profile photo when they have one ("friendAvatars/{id}.jpg").
+    var avatarPath: String? = nil
 
     var sinceDate: Date? { FriendsTime.date(since) }
     var lastActiveDate: Date? { lastActive.flatMap(FriendsTime.date) }
@@ -171,6 +193,8 @@ nonisolated struct FriendNudge: Codable, Hashable, Identifiable, Sendable {
     var fromEmoji: String
     var kind: FriendNudgeKind
     var createdAt: String
+    /// The nudger's profile photo (always a friend) when they have one.
+    var fromAvatarPath: String? = nil
 
     var createdDate: Date? { FriendsTime.date(createdAt) }
 }
@@ -222,13 +246,16 @@ nonisolated struct FriendFeedItem: Codable, Hashable, Identifiable, Sendable {
     /// Count per reaction emoji.
     var reactions: [String: Int]
     var myReaction: String?
+    /// The author's profile photo (the member's own for "me").
+    var avatarPath: String?
 
     var isMine: Bool { friendId == "me" }
     var eventKind: FriendEventKind? { FriendEventKind(rawValue: kind) }
     var createdDate: Date? { FriendsTime.date(createdAt) }
 
     init(id: String, friendId: String, displayName: String, emoji: String, kind: String, day: String,
-         createdAt: String, data: FriendEventData, reactions: [String: Int] = [:], myReaction: String? = nil) {
+         createdAt: String, data: FriendEventData, reactions: [String: Int] = [:], myReaction: String? = nil,
+         avatarPath: String? = nil) {
         self.id = id
         self.friendId = friendId
         self.displayName = displayName
@@ -239,6 +266,7 @@ nonisolated struct FriendFeedItem: Codable, Hashable, Identifiable, Sendable {
         self.data = data
         self.reactions = reactions
         self.myReaction = myReaction
+        self.avatarPath = avatarPath
     }
 
     /// Lenient: a missing `data` or `reactions` reads as empty.
@@ -254,10 +282,11 @@ nonisolated struct FriendFeedItem: Codable, Hashable, Identifiable, Sendable {
         data = (try? c.decodeIfPresent(FriendEventData.self, forKey: .data)) ?? FriendEventData()
         reactions = (try? c.decodeIfPresent([String: Int].self, forKey: .reactions)) ?? [:]
         myReaction = try? c.decodeIfPresent(String.self, forKey: .myReaction)
+        avatarPath = try? c.decodeIfPresent(String.self, forKey: .avatarPath)
     }
 
     private enum CodingKeys: String, CodingKey {
-        case id, friendId, displayName, emoji, kind, day, createdAt, data, reactions, myReaction
+        case id, friendId, displayName, emoji, kind, day, createdAt, data, reactions, myReaction, avatarPath
     }
 }
 
@@ -286,8 +315,18 @@ nonisolated struct FriendsProfileSetRequest: Encodable, Sendable {
     var regenerateCode: Bool?
 }
 
+/// The answer of friendsProfileSet, and of friendsAvatarSet and
+/// friendsAvatarRemove too (`me.avatarPath` set, or null after a remove).
 nonisolated struct FriendsProfileSetResponse: Decodable, Sendable {
     var me: FriendMe
+}
+
+/// friendsAvatarSet (2026-12-05): the profile photo as base64 (standard
+/// alphabet, no line breaks) of a square JPEG, 64–512 px, ≤ 300 KB, with no
+/// metadata (FriendsPhotoImage.prepareAvatar). friendsAvatarRemove takes
+/// `FriendsEmpty`.
+nonisolated struct FriendsAvatarSetRequest: Encodable, Sendable {
+    var imageBase64: String
 }
 
 nonisolated struct FriendsSyncResponse: Decodable, Sendable {

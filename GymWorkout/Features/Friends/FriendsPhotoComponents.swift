@@ -42,10 +42,13 @@ enum FriendsPhotoRing {
         center: .center)
 }
 
-/// The emoji avatar, with a gradient ring while its owner has a photo not
-/// seen yet and a grey one once seen (24 h after the photo, no ring).
+/// The emoji avatar (or profile photo), with a gradient ring while its
+/// owner has a photo not seen yet and a grey one once seen (24 h after the
+/// photo, no ring).
 struct FriendPhotoStoryAvatar: View {
     var emoji: String
+    /// Their profile photo (FriendAvatar's `photoPath`); nil shows the emoji.
+    var photoPath: String? = nil
     var size: CGFloat = 44
     var story: FriendPhotoStory?
     var highlighted = false
@@ -54,7 +57,7 @@ struct FriendPhotoStoryAvatar: View {
 
     var body: some View {
         if let story, FriendsPhotoRing.isFresh(story) {
-            FriendAvatar(emoji: emoji, size: size - ringWidth * 2 - 4, highlighted: highlighted)
+            FriendAvatar(emoji: emoji, photoPath: photoPath, size: size - ringWidth * 2 - 4, highlighted: highlighted)
                 .padding(ringWidth + 2)
                 .overlay {
                     if story.hasUnseen && !story.isMine {
@@ -67,7 +70,7 @@ struct FriendPhotoStoryAvatar: View {
                 }
                 .frame(width: size, height: size)
         } else {
-            FriendAvatar(emoji: emoji, size: size, highlighted: highlighted)
+            FriendAvatar(emoji: emoji, photoPath: photoPath, size: size, highlighted: highlighted)
         }
     }
 }

@@ -15,9 +15,10 @@
  * deleted and re-created account from getting another free photo. MUSQ
  * Friends data goes too (friendsAccount.ts: profile, code, friendships both
  * sides, requests, feed events, reactions, nudges, blocks; reports keep no
- * link to them; photo check-ins: their posts, photo files, comments,
- * reactions and inbox, finished by friendsPhotoSweep within minutes when
- * there are too many for this call). Meal and goal photos and chats are
+ * link to them; their profile photo (file, record and every friend's copy);
+ * photo check-ins: their posts, photo files, comments, reactions and inbox,
+ * finished by friendsPhotoSweep within minutes when there are too many for
+ * this call). Meal and goal photos and chats are
  * never stored on the server; Cloud Logging keeps request logs (with the
  * uid) for 30 days.
  */

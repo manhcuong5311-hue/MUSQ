@@ -64,6 +64,8 @@ test("avatars and reactions come from fixed lists, with or without the variation
   assert.equal(code(() => readNudgeKind("hey")), "invalid-argument:kind invalid");
   assert.equal(readReportReason("abusive name"), "abusive name");
   assert.equal(readReportReason("abusive-name"), "abusive name");
+  assert.equal(readReportReason("inappropriate photo"), "inappropriate photo");
+  assert.equal(readReportReason("inappropriate-photo"), "inappropriate photo");
   assert.equal(code(() => readReportReason("bad")), "invalid-argument:reason invalid");
 });
 

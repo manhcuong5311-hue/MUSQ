@@ -42,4 +42,9 @@ export const Reason = {
   commentLimit: "friends-comment-limit",
   /** 300 reaction changes today (resource-exhausted). */
   reactionLimit: "friends-reaction-limit",
+  // Profile photos (friendsAvatar.ts).
+  /** The profile photo didn't pass moderation (failed-precondition). */
+  avatarRejected: "friends-avatar-not-allowed",
+  /** 10 profile photos set today, refused ones included (resource-exhausted). */
+  avatarLimit: "friends-avatar-limit",
 } as const;

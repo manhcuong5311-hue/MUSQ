@@ -4,9 +4,11 @@
  * doc), requests and declines either way, the member's feed events, their
  * reactions on others' events, nudges to and from them, their nudge and
  * code-lookup counters, blocks either way and the reports they filed, and
- * their photo check-ins (posts, photos, comments, reactions, inbox).
- * Reports about them lose the subject uid and the reported name and avatar,
- * keeping only the reason, date and status (anonymous, for the owner).
+ * their photo check-ins (posts, photos, comments, reactions, inbox) and
+ * profile photos (every friend's copy, the file and its record,
+ * friendsAvatar.ts). Reports about them lose the subject uid and the
+ * reported name, avatar and profile photo path, keeping only the reason,
+ * date and status (anonymous, for the owner).
  *
  * The profile goes first, on its own: every call that creates a friendship,
  * a request or a feed event checks the profile in its transaction, so none
@@ -65,8 +67,10 @@ export async function deleteFriendsData(db: Firestore, uid: string, store: Photo
   // A transaction that read the profile just before it went may have
   // written after the sweep's queries ran: once more for those.
   await sweep(db, uid);
-  // Photo check-ins: their posts (copies and photos), comments, reactions,
-  // inbox and counter (friendsPhotos.ts). Reports go with the sweep above.
+  // Profile photos and photo check-ins: their photos (copies, files and
+  // records), posts (copies and photos), comments, reactions, inbox and
+  // counter (friendsPhotos.ts deletePhotoData). Reports go with the sweep
+  // above.
   try {
     const photos = await deletePhotoData(db, uid, store, deadline);
     if (photos.complete) await jobRef.delete();
@@ -104,6 +108,8 @@ async function sweep(db: Firestore, uid: string): Promise<number> {
     if (deleted.has(doc.ref.path)) continue;
     track(writer.update(doc.ref, {
       subject: FieldValue.delete(), subjectName: FieldValue.delete(), subjectEmoji: FieldValue.delete(),
+      // Their profile photo's path (the file itself goes with deletePhotoData).
+      subjectAvatarPath: FieldValue.delete(),
       // Photo reports: the reported caption or comment and the photo's path.
       subjectText: FieldValue.delete(), imagePath: FieldValue.delete(),
     }));

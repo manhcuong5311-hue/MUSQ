@@ -18,6 +18,10 @@ export const COMMENTS_PER_DAY = 100;
 /** Reaction changes a day (each one rewrites every reader's copy, so it's
  *  capped like posts and comments; far above what tapping ever needs). */
 export const REACTIONS_PER_DAY = 300;
+/** Profile photos set a day (friendsAvatar.ts): each is moderated and
+ *  fanned out to every friend, so it's capped like posts. Removing one is
+ *  never capped. */
+export const AVATARS_PER_DAY = 10;
 /** The poster and up to 50 friends (friends.ts MAX_FRIENDS). */
 export const MAX_RECIPIENTS = 51;
 /** A post reported by this many different friends is hidden for review. */
@@ -182,10 +186,10 @@ export function readPhotoReportReason(value: unknown): PhotoReportReason {
 
 // MARK: - Daily limits
 
-export type CounterKind = "posts" | "comments" | "reactions";
-export const COUNTER_KINDS: readonly CounterKind[] = ["posts", "comments", "reactions"];
+export type CounterKind = "posts" | "comments" | "reactions" | "avatars";
+export const COUNTER_KINDS: readonly CounterKind[] = ["posts", "comments", "reactions", "avatars"];
 export const DAILY_LIMIT: Record<CounterKind, number> = {
-  posts: PHOTOS_PER_DAY, comments: COMMENTS_PER_DAY, reactions: REACTIONS_PER_DAY,
+  posts: PHOTOS_PER_DAY, comments: COMMENTS_PER_DAY, reactions: REACTIONS_PER_DAY, avatars: AVATARS_PER_DAY,
 };
 
 /** How many of `kind` the counter doc (one per member, reset each UTC day)

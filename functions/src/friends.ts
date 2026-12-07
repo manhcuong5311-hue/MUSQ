@@ -14,7 +14,9 @@
  * friendsRules.ts). Blocks look like a missing code from both sides.
  *
  * Firestore layout (all server-only):
- * - friendProfiles/{uid}: displayName, emoji, code, share, week, lastActive
+ * - friendProfiles/{uid}: displayName, emoji, code, share, week, lastActive,
+ *   avatarId (the profile photo now, absent without one: friendsAvatar.ts;
+ *   the callables that return people send its path as avatarPath)
  * - friendCodes/{CODE}: uid
  * - friendships/{pairId}: uids [a, b] sorted, since, mutedBy [uid]
  * - friendRequests/{requestId}: from, to, createdAt, expireAt (+30 days)
@@ -30,8 +32,11 @@
  * - friendBlocks/{blockId}: by, uid, createdAt
  * - photo check-ins: friendPhotos, friendPhotoComments, photoCounters and
  *   the app-readable friendInbox/{uid}/posts (see friendsPhotos.ts)
+ * - profile photos: friendAvatars and the app-readable
+ *   friendInbox/{uid}/avatars (see friendsAvatar.ts)
  * - friendReports/{reportId}: reporter, subject, reason, subjectName,
- *   subjectEmoji, createdAt, status "new" (for the owner, in the console;
+ *   subjectEmoji, subjectAvatarPath (the profile photo then, or null),
+ *   createdAt, status "new" (for the owner, in the console;
  *   each new one also logs "friends report" at warning level, for a
  *   log-based alert, see Tools/friends/README.md)
  */
@@ -42,6 +47,8 @@ import { REGION, aiConfig, inEmulator } from "./config.js";
 import { appleSubject } from "./access.js";
 import { Reason } from "./reasons.js";
 import { INLINE_CLEANUP_MS, cleanupJob, cleanupRef, commentAuthor, firebaseStore, settleCleanup } from "./friendsPhotos.js";
+import { prepareAvatarLink } from "./friendsAvatar.js";
+import { avatarPathOf, isAvatarId } from "./friendsAvatarRules.js";
 import {
   DEFAULT_SHARE, EVENTS_PER_DAY, EVENT_SHARE, MAX_FRIENDS, MAX_OUTGOING, REACTIONS, afterCursor, blockId, boardWeek,
   decodeCursor, encodeCursor, eventId, feedOrder, newCode, nudgeCheck, pairId, readAvatar, readCode, readDisplayName,
@@ -76,16 +83,18 @@ export const COL = {
 
 // MARK: - Shared helpers
 
-interface Profile {
+export interface Profile {
   displayName: string;
   emoji: string;
   code: string;
   share: Share;
   week?: Week;
   lastActive?: Timestamp;
+  /** The profile photo now (friendsAvatar.ts). */
+  avatarId?: string;
 }
 
-function readProfile(snap: DocumentSnapshot): Profile | undefined {
+export function readProfile(snap: DocumentSnapshot): Profile | undefined {
   if (!snap.exists) return undefined;
   const d = snap.data() as DocumentData;
   return {
@@ -95,6 +104,7 @@ function readProfile(snap: DocumentSnapshot): Profile | undefined {
     share: readShare(d.share),
     week: d.week as Week | undefined,
     lastActive: d.lastActive instanceof Timestamp ? d.lastActive : undefined,
+    avatarId: isAvatarId(d.avatarId) ? d.avatarId : undefined,
   };
 }
 
@@ -103,8 +113,10 @@ const ms = (t: unknown): number => (t instanceof Timestamp ? t.toMillis() : 0);
 const obj = (data: unknown) => (data && typeof data === "object" ? data : {}) as Record<string, unknown>;
 const notFound = () => new HttpsError("not-found", Reason.friendNotFound);
 
-function meOf(p: Profile) {
-  return { displayName: p.displayName, emoji: p.emoji, code: p.code, share: p.share };
+/** The member's own profile as the app gets it (friendsSync, friendsProfileSet,
+ *  friendsAvatarSet/Remove): avatarPath is "friendAvatars/{id}.jpg" or null. */
+export function meOf(p: Profile) {
+  return { displayName: p.displayName, emoji: p.emoji, code: p.code, share: p.share, avatarPath: avatarPathOf(p.avatarId) };
 }
 
 /** Sign-in, Sign in with Apple (except in the emulator) and App Check. */
@@ -208,7 +220,7 @@ export async function profileSet(db: Firestore, uid: string, data: unknown, now 
       displayName, emoji, code, share, updatedAt: Timestamp.fromMillis(now),
       ...(current ? goalOff : { createdAt: Timestamp.fromMillis(now) }),
     }, { merge: true });
-    return { me: { displayName, emoji, code, share } };
+    return { me: { displayName, emoji, code, share, avatarPath: avatarPathOf(current?.avatarId) } };
   });
   // A switch turned off takes back what was already shared of that kind,
   // so turning it on again later doesn't bring old items back.
@@ -251,12 +263,14 @@ export async function sync(db: Firestore, uid: string, _data: unknown, now = Dat
     const p = profiles.get(other);
     if (!p) return [];
     return [{
-      id: f.id, displayName: p.displayName, emoji: p.emoji, since: iso(f.since), muted: f.muted,
+      id: f.id, displayName: p.displayName, emoji: p.emoji, avatarPath: avatarPathOf(p.avatarId), since: iso(f.since), muted: f.muted,
       week: boardWeek(p.week, p.lastActive?.toMillis(), p.share, now),
       lastActive: iso(p.lastActive),
     }];
   }).sort((a, b) => b.week.workouts - a.week.workouts || b.week.streak - a.week.streak || a.displayName.localeCompare(b.displayName));
 
+  // Requests carry no profile photo: only friends may see it (the emoji
+  // shows until then).
   const req = (doc: DocumentSnapshot, other: string) => {
     const p = profiles.get(other);
     return p ? [{ id: doc.id, displayName: p.displayName, emoji: p.emoji, createdAt: iso(doc.get("createdAt")) }] : [];
@@ -270,7 +284,10 @@ export async function sync(db: Firestore, uid: string, _data: unknown, now = Dat
     const f = friendOf.get(from);
     const p = profiles.get(from);
     if (!f || !p || f.muted || !live(doc)) return [];
-    return [{ id: doc.id, fromId: f.id, fromName: p.displayName, fromEmoji: p.emoji, kind: String(doc.get("kind")), createdAt: iso(doc.get("createdAt")) }];
+    return [{
+      id: doc.id, fromId: f.id, fromName: p.displayName, fromEmoji: p.emoji, fromAvatarPath: avatarPathOf(p.avatarId),
+      kind: String(doc.get("kind")), createdAt: iso(doc.get("createdAt")),
+    }];
   }).sort(byNewest);
   if (nudges.size > 0) {
     const batch = db.batch();
@@ -313,7 +330,7 @@ export async function request(db: Firestore, uid: string, data: unknown, now = D
   await requireProfile(db, uid);
   await countLookup(db, uid, now);
   return db.runTransaction(async (tx) => {
-    await requireProfile(db, uid, tx);
+    const me = await requireProfile(db, uid, tx);
     const codeSnap = await tx.get(db.doc(`${COL.codes}/${code}`));
     const target = codeSnap.get("uid");
     if (!codeSnap.exists || typeof target !== "string") throw notFound();
@@ -334,7 +351,11 @@ export async function request(db: Firestore, uid: string, data: unknown, now = D
     ]);
     if (theirs.exists && ms(theirs.get("expireAt")) > now) {
       if (myFriends >= MAX_FRIENDS || theirFriends >= MAX_FRIENDS) throw new HttpsError("resource-exhausted", Reason.friendLimit);
+      // Each sees the other's profile photo from now on (friendsAvatar.ts).
+      const link = await prepareAvatarLink(db, tx,
+        { uid, avatarId: me.avatarId }, { uid: target, avatarId: readProfile(targetProfile)?.avatarId });
       newFriendship(tx, db, uid, target, now);
+      link();
       return { status: "accepted" as const };
     }
     const mineLive = mine.exists && ms(mine.get("expireAt")) > now;
@@ -377,8 +398,12 @@ export async function respond(db: Firestore, uid: string, data: unknown, now = D
     }
     const [mine, theirs] = await Promise.all([friendCount(db, tx, uid), friendCount(db, tx, from)]);
     if (mine >= MAX_FRIENDS || theirs >= MAX_FRIENDS) throw new HttpsError("resource-exhausted", Reason.friendLimit);
-    await requireProfile(db, uid, tx);
+    const me = await requireProfile(db, uid, tx);
+    // Each sees the other's profile photo from now on (friendsAvatar.ts).
+    const link = await prepareAvatarLink(db, tx,
+      { uid, avatarId: me.avatarId }, { uid: from, avatarId: readProfile(fromProfile)?.avatarId });
     newFriendship(tx, db, uid, from, now);
+    link();
   });
   return {};
 }
@@ -433,9 +458,11 @@ export async function block(db: Firestore, uid: string, data: unknown, now = Dat
 }
 
 /** A report for the owner to review (Firestore console, friendReports):
- *  the reason and a snapshot of the name and avatar as reported. One per
- *  reporter and person; a new one replaces it. Call it before block, which
- *  makes the id unknown. */
+ *  the reason and a snapshot of the name and avatar as reported, and the
+ *  profile photo's path (Cloud Storage; it stays while it's still their
+ *  photo: to take it down, see friendsAvatar.ts). One per reporter and
+ *  person; a new one replaces it. Call it before block, which makes the id
+ *  unknown. */
 export async function report(db: Firestore, uid: string, data: unknown, now = Date.now()) {
   const d = obj(data);
   const id = readId(d.friendId, "friendId");
@@ -445,7 +472,7 @@ export async function report(db: Firestore, uid: string, data: unknown, now = Da
   const ref = db.doc(`${COL.reports}/${reportId(uid, other)}`);
   await ref.set({
     reporter: uid, subject: other, reason, subjectName: subject?.displayName ?? null, subjectEmoji: subject?.emoji ?? null,
-    createdAt: Timestamp.fromMillis(now), status: "new",
+    subjectAvatarPath: avatarPathOf(subject?.avatarId), createdAt: Timestamp.fromMillis(now), status: "new",
   });
   // For the owner's log-based alert (Tools/friends/README.md): reports are
   // acted on within 24 hours. No uid or name in the log, only the doc id.
@@ -555,7 +582,7 @@ export async function feed(db: Firestore, uid: string, data: unknown, now = Date
     const reactions = obj(doc.get("reactions"));
     const mine = reactions[uid];
     return {
-      id: doc.id, friendId: friendIdOf.get(author)!, displayName: p.displayName, emoji: p.emoji,
+      id: doc.id, friendId: friendIdOf.get(author)!, displayName: p.displayName, emoji: p.emoji, avatarPath: avatarPathOf(p.avatarId),
       kind: doc.get("kind"), day: doc.get("day"), createdAt: iso(doc.get("createdAt")), data: obj(doc.get("data")),
       reactions: reactionCounts(reactions), myReaction: typeof mine === "string" ? mine : null,
     };

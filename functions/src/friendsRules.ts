@@ -344,11 +344,13 @@ export function nudgeCheck(counter: { day?: unknown; total?: unknown; pairs?: un
 export const MAX_FRIENDS = 50;
 export const MAX_OUTGOING = 20;
 
-export const REPORT_REASONS = ["spam", "abusive name", "other"] as const;
+/** "inappropriate photo": the person's profile photo (friendsAvatar.ts). */
+export const REPORT_REASONS = ["spam", "abusive name", "inappropriate photo", "other"] as const;
 export type ReportReason = (typeof REPORT_REASONS)[number];
 
 export function readReportReason(value: unknown): ReportReason {
-  // The app sends "abusive-name" (its enum's raw value); both spellings count.
+  // The app sends "abusive-name" and "inappropriate-photo" (its enum's raw
+  // values); both spellings count.
   const reason = REPORT_REASONS.find((r) => r === value || r.replace(" ", "-") === value);
   if (!reason) throw new HttpsError("invalid-argument", "reason invalid");
   return reason;

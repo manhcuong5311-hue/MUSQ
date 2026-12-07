@@ -4,6 +4,8 @@
 //
 //  One friend (2026-11-28): their week, the four nudges, mute, and the
 //  safety actions (remove, block, report), each behind a confirmation.
+//  2026-12-05: their profile photo, and "Inappropriate photo" among the
+//  report reasons while they have one.
 //
 
 import SwiftUI
@@ -17,6 +19,7 @@ struct FriendDetailSheet: View {
     var onToast: (String) -> Void
 
     private var service: FriendsService { .shared }
+    private var avatars: FriendsAvatarService { .shared }
     @Environment(\.dismiss) private var dismiss
 
     @State private var confirmRemove = false
@@ -28,6 +31,9 @@ struct FriendDetailSheet: View {
     @State private var isReporting = false
 
     private var friend: Friend? { service.friend(friendId) }
+
+    /// Their profile photo, when they have one the member may see.
+    private func photoPath(_ f: Friend) -> String? { avatars.path(for: f.id, fallback: f.avatarPath) }
 
     var body: some View {
         Group {
@@ -59,7 +65,7 @@ struct FriendDetailSheet: View {
         ScrollView {
             VStack(spacing: 18) {
                 VStack(spacing: 8) {
-                    FriendAvatar(emoji: f.emoji, size: 76)
+                    FriendAvatar(emoji: f.emoji, photoPath: photoPath(f), size: 76)
                     Text(f.displayName)
                         .font(.ui(24, .bold))
                         .foregroundStyle(DS.silver)
@@ -154,7 +160,7 @@ struct FriendDetailSheet: View {
             Text("They're removed and can't send you requests or nudges again.")
         }
         .confirmationDialog(String(localized: "Report \(f.displayName)?"), isPresented: $confirmReport, titleVisibility: .visible) {
-            ForEach(FriendReportReason.allCases) { reason in
+            ForEach(FriendReportReason.offered(hasPhoto: photoPath(f) != nil)) { reason in
                 Button(reason.title) { report(f, reason) }
             }
         } message: {

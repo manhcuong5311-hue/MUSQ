@@ -59,7 +59,9 @@ struct FeedCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack(alignment: .top, spacing: 12) {
-                FriendAvatar(emoji: item.emoji, size: 42, highlighted: isMe)
+                FriendAvatar(emoji: item.emoji,
+                             photoPath: FriendsAvatarService.shared.path(for: item.friendId, fallback: item.avatarPath),
+                             size: 42, highlighted: isMe)
                 VStack(alignment: .leading, spacing: 4) {
                     Text(headline)
                         .font(.ui(16, .semibold))

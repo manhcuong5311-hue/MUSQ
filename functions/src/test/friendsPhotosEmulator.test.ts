@@ -328,10 +328,12 @@ test("cleanups a call couldn't finish are finished by the sweep", { skip: !ON },
   assert.equal(await P.settleCleanup(db, jobRef, P.cleanupJob("block", a, b, NOW), deps.store, Date.now() - 1), false);
   assert.equal((await jobRef.get()).exists, true);
   assert.equal((await copy(b, posts[0].id)).exists, true);
-  // Jobs younger than 2 minutes are left to the call doing them.
-  await P.sweepPhotos(db, deps.store, NOW + 60_000);
+  // Jobs younger than 2 minutes are left to the call doing them. (The
+  // deadline is real time: the default, `now` + 8 minutes, has passed for
+  // a fixed NOW.)
+  await P.sweepPhotos(db, deps.store, NOW + 60_000, Date.now() + 60_000);
   assert.equal((await jobRef.get()).exists, true);
-  const result = await P.sweepPhotos(db, deps.store, NOW + 3 * 60_000);
+  const result = await P.sweepPhotos(db, deps.store, NOW + 3 * 60_000, Date.now() + 60_000);
   assert.ok(result.jobs >= 1);
   assert.equal((await jobRef.get()).exists, false);
   assert.equal((await copy(b, posts[0].id)).exists, false);
@@ -346,7 +348,7 @@ test("the sweep deletes posts past 30 days with their photo files", { skip: !ON 
   await befriend(a, b);
   const old = await post(a, {}, NOW - 31 * 86400000);
   const fresh = await post(a);
-  await P.sweepPhotos(db, deps.store, NOW);
+  await P.sweepPhotos(db, deps.store, NOW, Date.now() + 60_000);
   assert.equal((await db.doc(`friendPhotos/${old.id}`).get()).exists, false);
   assert.equal((await copy(b, old.id)).exists, false);
   assert.equal(objects.has(`friendPhotos/${old.id}.jpg`), false);

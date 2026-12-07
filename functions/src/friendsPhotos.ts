@@ -37,10 +37,12 @@
  * - friendPhotoComments/{commentId}: postId, postUid, uid, displayName, emoji,
  *   text, createdAt, expireAt (the post's), recipients [uid] (who got a copy:
  *   the post's readers at the time, minus blocks either way)
- * - photoCounters/{uid}: day (UTC), posts, comments, reactions, expireAt (+2 days)
+ * - photoCounters/{uid}: day (UTC), posts, comments, reactions, avatars
+ *   (profile photos set, friendsAvatar.ts), expireAt (+2 days)
  * - photoCleanups/{kind-id}: kind "unlink" | "block" | "account", a, b (uids),
  *   createdAt: the copies still to take away after an unfriend, a block or
- *   an account deletion. Written in the same commit as the friendship
+ *   an account deletion (profile photo copies too, friendsAvatar.ts).
+ *   Written in the same commit as the friendship
  *   delete, the block or the profile delete; the call then does the work
  *   (in parallel, against a deadline) and deletes the job when done. What a
  *   call couldn't finish in time (or a crash) is finished by
@@ -103,6 +105,8 @@ import {
 } from "./friendsPhotosRules.js";
 // Only used inside handlers (friends.ts imports this module for its hooks).
 import { requireFriendsUser } from "./friends.js";
+// Only used inside functions (friendsAvatar.ts imports this module).
+import { deleteAvatarData, sweepAvatars, unlinkAvatars } from "./friendsAvatar.js";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -282,10 +286,10 @@ async function profileOf(db: Firestore, uid: string, tx?: Transaction) {
   return { displayName: String(snap.get("displayName") ?? ""), emoji: String(snap.get("emoji") ?? "") };
 }
 
-/** Takes one of today's posts or comments (committed on its own, so a
- *  rejected photo or comment still counts and the moderator can't be
- *  spammed); refuses once today's are used. */
-async function takeUnit(db: Firestore, uid: string, kind: CounterKind, now: number) {
+/** Takes one of today's posts, comments or profile photos (committed on its
+ *  own, so a rejected photo or comment still counts and the moderator can't
+ *  be spammed); refuses once today's are used. */
+export async function takeUnit(db: Firestore, uid: string, kind: CounterKind, now: number) {
   const today = utcDay(now);
   await db.runTransaction(async (tx) => {
     const ref = db.doc(`${PCOL.counters}/${uid}`);
@@ -297,11 +301,11 @@ async function takeUnit(db: Firestore, uid: string, kind: CounterKind, now: numb
 }
 
 const LIMIT_REASON: Record<CounterKind, string> = {
-  posts: Reason.photoLimit, comments: Reason.commentLimit, reactions: Reason.reactionLimit,
+  posts: Reason.photoLimit, comments: Reason.commentLimit, reactions: Reason.reactionLimit, avatars: Reason.avatarLimit,
 };
 
 /** Gives a unit back when the server failed (not when moderation said no). */
-async function giveBack(db: Firestore, uid: string, kind: CounterKind, now: number) {
+export async function giveBack(db: Firestore, uid: string, kind: CounterKind, now: number) {
   const today = utcDay(now);
   await db.runTransaction(async (tx) => {
     const ref = db.doc(`${PCOL.counters}/${uid}`);
@@ -673,16 +677,20 @@ export async function commentAuthor(db: Firestore, uid: string, data: unknown): 
   return c.uid;
 }
 
-/** Account deletion: the member's posts (every copy and photo), their
- *  comments everywhere, their reactions, their uid off every post and
- *  comment they could read or reported, their inbox and counter. Reports
- *  by them and about them are handled with the other reports
- *  (friendsAccount.ts). Call after the friends profile is gone, so nothing
- *  new can name them. `count`: docs removed or changed; `complete`: false
- *  when the deadline stopped it (run it again: every step can be repeated). */
+/** Account deletion: the member's profile photos (every copy, file and
+ *  record, and their uid off friends' photos: friendsAvatar.ts), their
+ *  posts (every copy and photo), their comments everywhere, their
+ *  reactions, their uid off every post and comment they could read or
+ *  reported, their inbox and counter. Reports by them and about them are
+ *  handled with the other reports (friendsAccount.ts). Call after the
+ *  friends profile is gone, so nothing new can name them. `count`: docs
+ *  removed or changed; `complete`: false when the deadline stopped it (run
+ *  it again: every step can be repeated). */
 export async function deletePhotoData(db: Firestore, uid: string, store: PhotoStore, deadline = Infinity): Promise<{ count: number; complete: boolean }> {
-  let count = 0;
-  let complete = true;
+  // Profile photos first: few, and seen by every friend.
+  const avatars = await deleteAvatarData(db, uid, store, deadline);
+  let count = avatars.count;
+  let complete = avatars.complete;
   const posts = await db.collection(PCOL.posts).where("uid", "==", uid).select().get();
   complete = (await forEachLimited(posts.docs, PARALLEL, async (doc) => { await deletePost(db, store, doc.id); count++; }, deadline)) && complete;
   const comments = await db.collection(PCOL.comments).where("uid", "==", uid).select("postId").get();
@@ -754,8 +762,23 @@ function readJob(snap: DocumentSnapshot): CleanupJob | undefined {
 async function runCleanup(db: Firestore, job: CleanupJob, store: PhotoStore, deadline: number): Promise<boolean> {
   const options = { deadline, before: job.createdAt.toMillis() };
   switch (job.kind) {
-    case "unlink": return unlinkPhotos(db, job.a, String(job.b), options);
-    case "block": return blockPhotos(db, job.a, String(job.b), options);
+    case "unlink":
+    case "block": {
+      // Profile photos first (one small transaction): each stops seeing
+      // the other's at once (friendsAvatar.ts). Their failure doesn't hold
+      // up the posts: the job stays for the sweep, which repeats both.
+      let avatars = Date.now() < deadline;
+      if (avatars) {
+        avatars = await unlinkAvatars(db, job.a, String(job.b)).then(() => true, (error: unknown) => {
+          logger.warn("friends avatar unlink unfinished", { kind: job.kind, error: String(error) });
+          return false;
+        });
+      }
+      const photos = job.kind === "unlink"
+        ? await unlinkPhotos(db, job.a, String(job.b), options)
+        : await blockPhotos(db, job.a, String(job.b), options);
+      return avatars && photos;
+    }
     case "account": return (await deletePhotoData(db, job.a, store, deadline)).complete;
   }
 }
@@ -776,11 +799,13 @@ export async function settleCleanup(db: Firestore, ref: DocumentReference, job: 
 }
 
 /** friendsPhotoSweep's work: cleanup jobs older than 2 minutes (so not one
- *  a call is still doing), posts past 30 days (deletePost: copies, comments
+ *  a call is still doing), profile photos whose cleanupAt has passed
+ *  (friendsAvatar.ts sweepAvatars: replaced, removed, unfinished uploads,
+ *  taken down by hand), posts past 30 days (deletePost: copies, comments
  *  and the photo file) and photo files older than 31 days whose post TTL
  *  removed first. */
 export async function sweepPhotos(db: Firestore, store: PhotoStore, now = Date.now(), deadline = now + 8 * 60_000) {
-  const result = { jobs: 0, unfinished: 0, expired: 0, files: 0 };
+  const result = { jobs: 0, unfinished: 0, avatars: 0, expired: 0, files: 0 };
   const jobs = await db.collection(PCOL.cleanups)
     .where("createdAt", "<=", Timestamp.fromMillis(now - 2 * 60_000)).orderBy("createdAt").limit(50).get();
   for (const doc of jobs.docs) {
@@ -789,6 +814,14 @@ export async function sweepPhotos(db: Firestore, store: PhotoStore, now = Date.n
     if (!job) { await doc.ref.delete(); continue; }
     result.jobs++;
     if (!(await settleCleanup(db, doc.ref, job, store, deadline))) result.unfinished++;
+  }
+  // Profile photos apart: their failure doesn't hold up the posts' 30 days
+  // (the next run repeats them).
+  if (Date.now() < deadline) {
+    result.avatars = await sweepAvatars(db, store, now, deadline).catch((error: unknown) => {
+      logger.warn("friends avatar sweep unfinished", { error: String(error) });
+      return 0;
+    });
   }
   const expired = await db.collection(PCOL.posts)
     .where("createdAt", "<=", Timestamp.fromMillis(now - POST_TTL_DAYS * DAY_MS)).select().limit(500).get();
@@ -820,11 +853,12 @@ export const friendsCommentAdd = callable((db, uid, data, deps) => commentAdd(db
 export const friendsCommentDelete = callable((db, uid, data) => commentDelete(db, uid, data));
 export const friendsPhotoReport = callable((db, uid, data) => photoReport(db, uid, data), { timeoutSeconds: 60 });
 
-/** Finishes unfriend/block/account cleanups a call couldn't, and deletes
- *  expired posts with their photo files (see the top of this file). */
+/** Finishes unfriend/block/account cleanups a call couldn't, deletes
+ *  profile photos taken down (friendsAvatar.ts) and expired posts with
+ *  their photo files (see the top of this file). */
 export const friendsPhotoSweep = onSchedule({
   schedule: "every 10 minutes", region: REGION, timeoutSeconds: 540, memory: "512MiB", maxInstances: 1, retryCount: 0,
 }, async () => {
   const result = await sweepPhotos(getFirestore(), firebaseStore());
-  if (result.jobs || result.expired || result.files) logger.info("friends photo sweep", result);
+  if (result.jobs || result.avatars || result.expired || result.files) logger.info("friends photo sweep", result);
 });

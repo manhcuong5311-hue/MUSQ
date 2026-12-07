@@ -2420,6 +2420,7 @@
       }
     },
     "%lld / %lld" : {
+      "extractionState" : "stale",
       "localizations" : {
         "vi" : {
           "stringUnit" : {
@@ -6709,19 +6710,41 @@
         }
       }
     },
-    "Add me on MUSQ 💪 Code: %@ %@" : {
+    "Add me on MUSQ" : {
+      "comment" : "Friends invite: the share sheet's title and an email's subject",
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kết bạn với tôi trên MUSQ"
+          }
+        }
+      }
+    },
+    "Add me on MUSQ 💪 My code: %@" : {
+      "comment" : "Friends invite: the message shared beside the invite link (the link is not in it)",
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kết bạn với tôi trên MUSQ 💪 Mã của tôi: %@"
+          }
+        }
+      }
+    },
+    "Add me on MUSQ 💪 My code: %@ — %@" : {
       "comment" : "Friends invite share text: the friend code, then the invite link",
       "localizations" : {
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kết bạn với mình trên MUSQ 💪 Mã: %@ %@"
+            "value" : "Kết bạn với tôi trên MUSQ 💪 Mã của tôi: %@ — %@"
           }
         }
       }
     },
     "Add photo" : {
-      "comment" : "My meals: a small hint on the card of a meal just saved without a photo",
+      "comment" : "Friends profile photo: opens take / choose\nMy meals: a small hint on the card of a meal just saved without a photo",
       "localizations" : {
         "vi" : {
           "stringUnit" : {
@@ -7105,6 +7128,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Thêm món vào bữa này"
+          }
+        }
+      }
+    },
+    "Adds or changes your profile photo" : {
+      "comment" : "VoiceOver hint, the avatar at the top of the Friends profile",
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thêm hoặc đổi ảnh đại diện"
           }
         }
       }
@@ -10055,6 +10089,17 @@
         }
       }
     },
+    "Change photo" : {
+      "comment" : "Friends profile photo: opens take / choose / remove",
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đổi ảnh"
+          }
+        }
+      }
+    },
     "Change rest" : {
       "localizations" : {
         "vi" : {
@@ -10383,7 +10428,7 @@
       }
     },
     "Choose photo" : {
-      "comment" : "Button that picks a photo from the library; half the screen's width, beside Take photo\nMy meals editor: picks a photo of the meal from the library",
+      "comment" : "Button that picks a photo from the library; half the screen's width, beside Take photo\nFriends profile photo: picks one from the library\nMy meals editor: picks a photo of the meal from the library",
       "localizations" : {
         "vi" : {
           "stringUnit" : {
@@ -10936,6 +10981,28 @@
         }
       }
     },
+    "Copied" : {
+      "comment" : "Friends: the Copy code button for a moment after a tap (also read by VoiceOver)",
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đã sao chép"
+          }
+        }
+      }
+    },
+    "COPIED" : {
+      "comment" : "Friends header chip: the code was just copied (shown in capitals)",
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ĐÃ SAO CHÉP"
+          }
+        }
+      }
+    },
     "Copy" : {
       "comment" : "Menu on a coach answer: copies its text",
       "localizations" : {
@@ -10943,6 +11010,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sao chép"
+          }
+        }
+      }
+    },
+    "Copy code" : {
+      "comment" : "Friends: button that copies the member's own friend code",
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sao chép mã"
           }
         }
       }
@@ -10985,6 +11063,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Không tải được Bạn bè"
+          }
+        }
+      }
+    },
+    "Couldn't save your photo. Try again." : {
+      "comment" : "Friends profile photo error: the server failed storing it",
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Không lưu được ảnh. Hãy thử lại."
           }
         }
       }
@@ -13435,6 +13524,16 @@
         }
       }
     },
+    "Finish your profile to add this friend." : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hoàn tất hồ sơ để thêm người bạn này."
+          }
+        }
+      }
+    },
     "First trimester" : {
       "comment" : "First trimester of pregnancy.",
       "isCommentAutoGenerated" : true,
@@ -13924,6 +14023,17 @@
         }
       }
     },
+    "Friend code %@" : {
+      "comment" : "Friends: a code from an invite link, kept until sign-in and the profile are done",
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mã kết bạn %@"
+          }
+        }
+      }
+    },
     "Friend nudges" : {
       "localizations" : {
         "vi" : {
@@ -14114,6 +14224,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "bằng nút giấc ngủ ở tab Hôm nay."
+          }
+        }
+      }
+    },
+    "From your friend's invite link. Tap Add to send them a request." : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Từ liên kết mời của bạn bè. Chạm Thêm để gửi lời mời kết bạn."
           }
         }
       }
@@ -16608,6 +16728,17 @@
         }
       }
     },
+    "Inappropriate photo" : {
+      "comment" : "Friends report reason: the person's profile photo",
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ảnh không phù hợp"
+          }
+        }
+      }
+    },
     "Incl. %@ added · Apple Health" : {
       "comment" : "Steps caption: today's steps include some the user added by hand, Incl. 2,000 added · Apple Health",
       "localizations" : {
@@ -16704,16 +16835,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Trung cấp"
-          }
-        }
-      }
-    },
-    "Invite a friend" : {
-      "localizations" : {
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mời một người bạn"
           }
         }
       }
@@ -23888,6 +24009,17 @@
         }
       }
     },
+    "Only your friends see your photo, after an automatic safety check by OpenAI." : {
+      "comment" : "Friends profile photo: the moderation notice under the photo controls",
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chỉ bạn bè thấy ảnh của bạn, sau khi OpenAI kiểm tra an toàn tự động."
+          }
+        }
+      }
+    },
     "OPEN" : {
       "localizations" : {
         "vi" : {
@@ -24356,6 +24488,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Không bắt buộc. Nếu không có số này, chúng tôi sẽ ước tính từ BMI — chỉ tương đối (±4–5%), và có xu hướng cao hơn thực tế nếu bạn nhiều cơ bắp."
+          }
+        }
+      }
+    },
+    "Optional. Your emoji shows until you add a photo." : {
+      "comment" : "Friends profile: under Add photo",
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Không bắt buộc. Emoji của bạn sẽ hiện cho đến khi bạn thêm ảnh."
           }
         }
       }
@@ -24907,6 +25050,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Chụp toàn bộ đĩa ăn từ trên xuống, ở nơi đủ sáng. Mọi thứ trên đĩa đều được tính, kể cả nước sốt."
+          }
+        }
+      }
+    },
+    "Photos can't be checked right now. Try again later." : {
+      "comment" : "Friends profile photo error: the automatic safety check is unavailable",
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hiện chưa kiểm tra được ảnh. Hãy thử lại sau."
           }
         }
       }
@@ -26177,6 +26331,17 @@
         }
       }
     },
+    "Profile photo" : {
+      "comment" : "Friends profile: the section to add, change or remove the member's photo\nVoiceOver, the avatar at the top of the Friends profile",
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ảnh đại diện"
+          }
+        }
+      }
+    },
     "Progress" : {
       "comment" : "Goal page section\nTab 3's large title (was Muscle Progress)",
       "localizations" : {
@@ -27406,6 +27571,17 @@
         }
       }
     },
+    "Remove your profile photo?" : {
+      "comment" : "Friends profile: confirmation before taking the photo down",
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Xoá ảnh đại diện?"
+          }
+        }
+      }
+    },
     "Removed %@" : {
       "localizations" : {
         "vi" : {
@@ -28318,6 +28494,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Đã lưu vào Ảnh"
+          }
+        }
+      }
+    },
+    "Saving photo…" : {
+      "comment" : "Friends profile photo: sending or removing it",
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đang lưu ảnh…"
           }
         }
       }
@@ -29427,12 +29614,13 @@
         }
       }
     },
-    "Share my invite" : {
+    "Share link" : {
+      "comment" : "Friends: button that shares the member's invite link (a musq.app page with their code)",
       "localizations" : {
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Chia sẻ lời mời"
+            "value" : "Chia sẻ liên kết"
           }
         }
       }
@@ -29885,6 +30073,17 @@
         }
       }
     },
+    "Shown while your photo loads, and to people who aren't your friends yet." : {
+      "comment" : "Friends profile: under Pick an emoji when the member has a profile photo",
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hiện khi ảnh của bạn đang tải, và với những người chưa là bạn bè."
+          }
+        }
+      }
+    },
     "Shows Apple Health's permission sheet" : {
       "comment" : "VoiceOver hint on the steps invite's Connect button",
       "localizations" : {
@@ -30066,11 +30265,22 @@
       }
     },
     "Sign in for testing (emulator)" : {
+      "extractionState" : "stale",
       "localizations" : {
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Đăng nhập để thử nghiệm (trình giả lập)"
+          }
+        }
+      }
+    },
+    "Sign in to add this friend." : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đăng nhập để thêm người bạn này."
           }
         }
       }
@@ -32303,7 +32513,7 @@
       }
     },
     "Take photo" : {
-      "comment" : "Button that opens the camera; half the screen's width, beside Choose photo\nMy meals editor: opens the camera for a photo of the meal",
+      "comment" : "Button that opens the camera; half the screen's width, beside Choose photo\nFriends profile photo: opens the camera\nMy meals editor: opens the camera for a photo of the meal",
       "isCommentAutoGenerated" : true,
       "localizations" : {
         "vi" : {
@@ -32839,6 +33049,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cần giảm %@."
+          }
+        }
+      }
+    },
+    "That's %lld photo changes today. Try again tomorrow." : {
+      "comment" : "Friends profile photo error: the daily cap on changing the photo (10)",
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hôm nay bạn đã đổi ảnh %lld lần. Hãy thử lại vào ngày mai."
           }
         }
       }
@@ -33898,6 +34119,17 @@
         }
       }
     },
+    "This photo can't be used. Pick another one." : {
+      "comment" : "Friends profile photo error: OpenAI moderation refused the photo",
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Không thể dùng ảnh này. Hãy chọn ảnh khác."
+          }
+        }
+      }
+    },
     "This photo is gone" : {
       "localizations" : {
         "vi" : {
@@ -33915,6 +34147,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ảnh này quá lớn."
+          }
+        }
+      }
+    },
+    "This photo is too small." : {
+      "comment" : "Friends profile photo error: under 64 pixels",
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ảnh này quá nhỏ."
           }
         }
       }
@@ -39835,6 +40078,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Hồ sơ bạn bè của bạn"
+          }
+        }
+      }
+    },
+    "Your friends will see your emoji instead." : {
+      "comment" : "Friends profile: under Remove your profile photo?",
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bạn bè sẽ thấy emoji của bạn thay cho ảnh."
           }
         }
       }

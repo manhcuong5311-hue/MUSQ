@@ -8,8 +8,9 @@
 //  through the stores' existing APIs — the same calls the Train list and
 //  Today make — then pushes the result to the activity at once.
 //
-//  `DeepLinkRouter` carries musq:// links (widget taps, "Log meal") to the
-//  root view, like NudgeRouter does for notifications.
+//  `DeepLinkRouter` carries musq:// links (widget taps, "Log meal", a
+//  friend's invite) to the root view, like NudgeRouter does for
+//  notifications.
 //
 
 import Foundation
@@ -24,6 +25,14 @@ final class DeepLinkRouter {
 
     var pending: URL?
 
+    /// A friend's code from an invite link (musq://friends/add?code=ABC234,
+    /// the "Open in MUSQ" button on musq.app/f/), set when RootView follows
+    /// the link to Friends (2026-12-05). It waits there until the tab can
+    /// offer it: FriendsView opens Add a friend once the member is signed in
+    /// with a friend profile and nothing covers the tab, and the sheet takes
+    /// the code into its field. In memory only.
+    var friendCode: String?
+
     func open(_ url: URL) {
         guard url.scheme == MUSQLink.scheme else { return }
         pending = url
@@ -37,6 +46,9 @@ final class DeepLinkRouter {
     /// Where a link goes.
     enum Destination: Equatable {
         case today, train, quickLogFood, quickLogWater
+        /// musq://friends/add?code=ABC234: Friends, with the code when the
+        /// link carries a valid one (musq://friends alone opens the tab).
+        case friends(code: String?)
     }
 
     static func destination(of url: URL) -> Destination? {
@@ -46,8 +58,16 @@ final class DeepLinkRouter {
         case "train", "workout": return .train
         case "quicklog":
             return url.pathComponents.contains("water") ? .quickLogWater : .quickLogFood
+        case "friends": return .friends(code: FriendsService.inviteCode(in: url))
         default: return nil
         }
+    }
+
+    /// The waiting link is a friend's invite: RootView follows one opened
+    /// during onboarding as soon as onboarding ends.
+    var pendingIsFriendInvite: Bool {
+        guard let pending, case .friends? = Self.destination(of: pending) else { return false }
+        return true
     }
 }
 

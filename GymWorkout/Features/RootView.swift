@@ -124,7 +124,8 @@ struct RootView: View {
         }
     }
 
-    /// Follows a musq:// link (a widget or Live Activity tap, "Log meal").
+    /// Follows a musq:// link (a widget or Live Activity tap, "Log meal", a
+    /// friend's invite).
     private func followLink() {
         guard store.profile != nil, let url = DeepLinkRouter.shared.consume(),
               let destination = DeepLinkRouter.destination(of: url) else { return }
@@ -137,6 +138,13 @@ struct RootView: View {
             // The tab bar's typed or spoken food log, over whatever is open,
             // unless another sheet of the root's is up.
             if primaryAction.request == nil && paywall.reason == nil { primaryAction.request = .log }
+        case .friends(let code):
+            // A friend's invite (musq://friends/add?code=…, from musq.app/f/):
+            // Friends, where Add a friend opens with the code once the member
+            // is signed in with a profile and nothing covers the tab (a sheet
+            // of the root's included), FriendsView.offerLinkedCode.
+            if let code { DeepLinkRouter.shared.friendCode = code }
+            tab = .friends
         }
     }
 
@@ -363,9 +371,9 @@ struct RootView: View {
         .onChange(of: NudgeRouter.shared.pending) { _, _ in followNudge() }
         .task { followNudge() }
         // A musq:// link, likewise; one that launched the app waits for the
-        // first appearance.
-        .onChange(of: DeepLinkRouter.shared.pending) { _, _ in followLink() }
-        .task { followLink() }
+        // first appearance, and a friend's invite opened during onboarding
+        // for its end (`DeepLinkTriggers`).
+        .modifier(DeepLinkTriggers(onboarding: store.profile == nil, follow: followLink))
         // The goal's estimate and its Sunday check-in follow a session logged
         // on any tab, a new weight, a body-fat % entered, a schedule change, or
         // the goal made or deleted (reviews: check-in not re-laid, GOAL-9).
@@ -505,6 +513,26 @@ private struct GoalInputs: Equatable {
     var weekdays: [Int]?
     var daysPerWeek: Int?
     var hasGoal: Bool
+}
+
+/// When RootView follows a musq:// link (`followLink`): a new one, the first
+/// appearance (a link that launched the app), and the end of onboarding for
+/// a friend's invite opened during it (MUSQ just installed from the invite
+/// page, then its "Open in MUSQ"), which waited for the tabs. Any other link
+/// opened during onboarding keeps waiting, as before. A modifier of its own,
+/// like `MealScheduleTriggers`, so the root's long chain still type-checks.
+private struct DeepLinkTriggers: ViewModifier {
+    let onboarding: Bool
+    let follow: () -> Void
+
+    func body(content: Content) -> some View {
+        content
+            .onChange(of: DeepLinkRouter.shared.pending) { _, _ in follow() }
+            .task { follow() }
+            .onChange(of: onboarding) { _, stillOnboarding in
+                if !stillOnboarding && DeepLinkRouter.shared.pendingIsFriendInvite { follow() }
+            }
+    }
 }
 
 /// What RootView re-learns the meal times on (`MealSchedule`, 2026-11-29):

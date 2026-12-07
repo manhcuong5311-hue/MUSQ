@@ -19,6 +19,11 @@
 //  and the whole folder on sign-out or account deletion. Downloads use a
 //  session with no URL cache, so no second copy sits in Cache.db.
 //
+//  Profile photos (2026-12-05, FriendsAvatars.swift) go the same way:
+//  `prepareAvatar` crops the picked photo's centred square and draws it
+//  again (≤ 512 px, JPEG ≤ 300 KB, no metadata); they're read with the same
+//  `storageURL` + `download` and cached apart, in Caches/friend-avatars.
+//
 
 import Foundation
 import SwiftUI
@@ -59,6 +64,55 @@ nonisolated enum FriendsPhotoImage {
             }
         }
         throw FriendsPhotoError.tooLarge
+    }
+
+    /// A profile photo ready to send.
+    struct PreparedAvatar: Sendable {
+        /// The JPEG: square, `side` × `side` px.
+        var data: Data
+        var side: Int
+    }
+
+    /// A profile photo as it goes to the server (friendsAvatarSet): the
+    /// centred square of the upright picture, 512 px or the picture's
+    /// shorter side when that's less (never upscaled; under 64 px it's
+    /// refused), drawn again from its pixels at scale 1 in sRGB, so the
+    /// orientation is applied and nothing of the original file goes along
+    /// (no EXIF, GPS, camera or date). JPEG 0.8, then 0.7 … 0.5 until it
+    /// fits in 300 KB. Errors are `FriendAvatarError`. Call it off the main
+    /// thread; `image` is what PickedPhoto or MUSQ's camera hands back
+    /// (≤ 2,048 px), so a 48 MP original is never drawn whole here.
+    static func prepareAvatar(_ image: UIImage) throws -> PreparedAvatar {
+        let pixelWidth = image.size.width * image.scale
+        let pixelHeight = image.size.height * image.scale
+        guard pixelWidth >= 1, pixelHeight >= 1 else { throw FriendAvatarError.unreadableImage }
+        let shorter = min(pixelWidth, pixelHeight)
+        guard shorter >= FriendAvatarLimits.minSide else { throw FriendAvatarError.tooSmall }
+        // Whole pixels, so the JPEG is exactly square.
+        let side = min(FriendAvatarLimits.side, shorter.rounded(.down))
+        let factor = side / shorter
+        let drawn = CGSize(width: pixelWidth * factor, height: pixelHeight * factor)
+        let canvas = CGSize(width: side, height: side)
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = 1
+        format.opaque = true
+        format.preferredRange = .standard
+        let rendered = UIGraphicsImageRenderer(size: canvas, format: format).image { context in
+            UIColor.black.setFill()
+            context.fill(CGRect(origin: .zero, size: canvas))
+            // The long side overflows the canvas evenly on both ends.
+            image.draw(in: CGRect(x: (side - drawn.width) / 2, y: (side - drawn.height) / 2,
+                                  width: drawn.width, height: drawn.height))
+        }
+        for quality in FriendAvatarLimits.jpegQualities {
+            guard let data = rendered.jpegData(compressionQuality: quality) else {
+                throw FriendAvatarError.unreadableImage
+            }
+            if data.count <= FriendAvatarLimits.maxBytes {
+                return PreparedAvatar(data: data, side: Int(side))
+            }
+        }
+        throw FriendAvatarError.tooLarge
     }
 
     /// A photo for the composer's preview and for `prepare`: at most
