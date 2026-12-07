@@ -1,0 +1,286 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>MUSQ Mascot</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@600;700&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* Layout: one dark gym stage (the mascot is rendered for a dark ground), app events as buttons under it. Single dark look by choice. */
+:root {
+  --bg: #121316;
+  --stage: #1b1c20;
+  --stage-hi: #2a2b31;
+  --line: #2f3037;
+  --fg: #eceef2;
+  --muted: #9a9ca6;
+  --accent: #ff5b2e;
+  --display: "Barlow Semi Condensed", "Arial Narrow", system-ui, sans-serif;
+  --body: "Inter", system-ui, -apple-system, sans-serif;
+  color-scheme: dark;
+}
+html, body { background: var(--bg); color: var(--fg); }
+body { font-family: var(--body); }
+.wrap {
+  max-width: 460px; margin: 0 auto;
+  padding-block: 20px 28px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: grid; gap: 14px;
+}
+header { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px 12px; }
+h1 { font-family: var(--display); font-weight: 700; font-size: 1.5rem; letter-spacing: .04em; margin: 0; text-wrap: balance; }
+.state {
+  font-family: var(--display); font-weight: 600; font-size: .78rem; letter-spacing: .1em; text-transform: uppercase;
+  color: var(--muted); border: 1px solid var(--line); border-radius: 999px; padding: 4px 10px; white-space: nowrap;
+}
+.state b { color: var(--accent); font-weight: 700; }
+
+.stage {
+  position: relative; border-radius: 22px; overflow: hidden;
+  background: radial-gradient(120% 70% at 50% 22%, var(--stage-hi), var(--stage) 55%, var(--bg));
+  aspect-ratio: 4 / 5; max-width: 100%;
+  touch-action: none; user-select: none; -webkit-user-select: none; cursor: pointer;
+}
+.stage::after { /* sleep dimmer */
+  content: ""; position: absolute; inset: 0; background: #05060a; opacity: var(--dim, 0); transition: opacity .9s; pointer-events: none;
+}
+.floor { position: absolute; left: 0; right: 0; bottom: 0; height: 18%; background: linear-gradient(transparent, rgba(0,0,0,.35)); }
+.shadow {
+  position: absolute; left: 50%; bottom: 7.5%; width: 46%; height: 5%;
+  background: radial-gradient(closest-side, rgba(0,0,0,.65), transparent); transform: translateX(-50%);
+}
+.figure {
+  position: absolute; left: 50%; bottom: 5%; width: 55%; aspect-ratio: 590 / 950;
+  transform-origin: 50% 99.4%; translate: -50% 0;
+}
+.figure img { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; -webkit-user-drag: none; }
+.body-l { transform-origin: 50% 99.4%; }
+.head-l { transform-origin: 50.5% 33.3%; }
+
+.bubble {
+  position: absolute; left: 50%; top: 3.5%; translate: -50% 0; max-width: 78%;
+  background: var(--fg); color: var(--bg); font-weight: 600; font-size: .92rem; line-height: 1.3;
+  padding: 9px 14px; border-radius: 16px; text-align: center;
+  opacity: 0; transform: translateY(6px) scale(.96); transition: opacity .25s, transform .25s; pointer-events: none;
+}
+.bubble.on { opacity: 1; transform: none; }
+.fx { position: absolute; pointer-events: none; will-change: transform, opacity; }
+
+.events { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.events h2 {
+  grid-column: 1 / -1; margin: 4px 0 0; font-family: var(--display); font-weight: 600; font-size: .8rem;
+  letter-spacing: .12em; text-transform: uppercase; color: var(--muted);
+}
+.events button {
+  font: inherit; color: var(--fg); background: var(--stage); border: 1px solid var(--line); border-radius: 14px;
+  padding: 11px 12px; text-align: left; cursor: pointer; display: grid; gap: 2px; min-width: 0;
+  transition: border-color .15s, background .15s, transform .1s;
+}
+.events button:hover { border-color: #4a4b55; background: var(--stage-hi); }
+.events button:active { transform: scale(.98); }
+.events button:focus-visible, .stage:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.events .ev { font-weight: 600; font-size: .95rem; }
+.events .re { font-size: .78rem; color: var(--muted); }
+.events .re::before { content: "→ "; color: var(--accent); }
+.note { color: var(--muted); font-size: .84rem; line-height: 1.55; margin: 2px 0 0; }
+.note strong { color: var(--fg); font-weight: 600; }
+</style>
+
+<div class="wrap">
+  <header>
+    <h1>MUSQ MASCOT</h1>
+    <span class="state" id="state">Trạng thái: <b id="stateName">Đứng thở</b></span>
+  </header>
+
+  <div class="stage" id="stage" tabindex="0" aria-label="Nhân vật MUSQ. Chạm để tương tác.">
+    <div class="floor"></div>
+    <div class="shadow" id="shadow"></div>
+    <div class="figure" id="figure">
+      <img class="body-l" id="bodyL" src="body.webp" alt="">
+      <img class="head-l" id="headL" src="head.webp" alt="">
+    </div>
+    <div class="bubble" id="bubble"></div>
+  </div>
+
+  <section class="events" aria-label="Sự kiện trong app">
+    <h2>Sự kiện trong app</h2>
+    <button id="e-water" type="button"><span class="ev">Uống 250 ml nước</span><span class="re">Khen</span></button>
+    <button id="e-meal" type="button"><span class="ev">Ghi bữa trưa</span><span class="re">Thả tim</span></button>
+    <button id="e-done" type="button"><span class="ev">Xong buổi tập</span><span class="re">Ăn mừng</span></button>
+    <button id="e-night" type="button"><span class="ev">23:00, chưa đi ngủ</span><span class="re">Buồn ngủ</span></button>
+  </section>
+
+  <p class="note">
+    <strong>Thử:</strong> di chuột hoặc kéo ngón tay để đầu nhìn theo, chạm vào người hoặc đầu để nhân vật phản ứng.
+    Để yên 30 giây thì nhân vật tự ngủ gật, chạm để đánh thức.
+    Bản này chỉ có hai lớp (đầu và thân) cắt từ hình của anh, nên tay và chân chưa cử động riêng.
+  </p>
+</div>
+
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const stage = $("stage"), fig = $("figure"), bodyL = $("bodyL"), headL = $("headL"), shadow = $("shadow"), bubble = $("bubble");
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const NAMES = { idle: "Đứng thở", cheer: "Khen", love: "Thả tim", party: "Ăn mừng", sleep: "Ngủ gật", poke: "Bị chạm" };
+
+  // springs: x follows target t with stiffness k and damping c
+  const spring = (k, c) => ({ x: 0, v: 0, t: 0, k, c });
+  const step = (s, dt) => { s.v += (s.k * (s.t - s.x) - s.c * s.v) * dt; s.x += s.v * dt; };
+  const squash = spring(320, 14), rot = spring(90, 11), hx = spring(120, 16), hy = spring(120, 16);
+  let jumpY = 0, jumpV = 0, jumpsLeft = 0;
+  let mood = "idle", moodUntil = 0, lastTouch = performance.now(), breath = 0, pointerIn = false;
+
+  const setMood = (m, ms) => { mood = m; moodUntil = ms ? performance.now() + ms : 0; $("stateName").textContent = NAMES[m]; };
+  const touch = () => { lastTouch = performance.now(); };
+
+  let bubbleTimer;
+  const say = (text, ms = 2400) => {
+    bubble.textContent = text; bubble.classList.add("on");
+    clearTimeout(bubbleTimer); bubbleTimer = setTimeout(() => bubble.classList.remove("on"), ms);
+  };
+
+  // geometry helpers (stage px)
+  const headPoint = (fx, fy) => {      // fx, fy as fractions of the figure box
+    const r = fig.getBoundingClientRect(), s = stage.getBoundingClientRect();
+    return [r.left - s.left + fx * r.width, r.top - s.top + fy * r.height + jumpY];
+  };
+  const spawn = (html, x, y, anim, ms) => {
+    const el = document.createElement("div"); el.className = "fx"; el.innerHTML = html;
+    el.style.left = x + "px"; el.style.top = y + "px"; stage.appendChild(el);
+    const a = el.animate(anim, { duration: reduce ? 1 : ms, easing: "cubic-bezier(.2,.7,.3,1)", fill: "forwards" });
+    a.onfinish = () => el.remove();
+  };
+  const ACC = getComputedStyle(document.documentElement).getPropertyValue("--accent").trim();
+  const burst = () => {   // the three "!" strokes from the character sheet
+    const [x, y] = headPoint(.12, .02);
+    spawn(`<svg width="46" height="46" viewBox="0 0 46 46" fill="none" stroke="#f3f4f7" stroke-width="5" stroke-linecap="round">
+      <path d="M12 30 L4 26"/><path d="M18 20 L13 8"/><path d="M28 18 L32 6"/></svg>`, x - 23, y - 23,
+      [{ transform: "scale(.4)", opacity: 0 }, { transform: "scale(1.1)", opacity: 1, offset: .3 }, { transform: "scale(1)", opacity: 0 }], 700);
+  };
+  const star = (x, y, size, color) => spawn(
+    `<svg width="${size}" height="${size}" viewBox="0 0 20 20"><path fill="${color}" d="M10 0 C11 7 13 9 20 10 C13 11 11 13 10 20 C9 13 7 11 0 10 C7 9 9 7 10 0Z"/></svg>`,
+    x - size / 2, y - size / 2,
+    [{ transform: "scale(0) rotate(0deg)", opacity: 0 }, { transform: "scale(1.2) rotate(40deg)", opacity: 1, offset: .35 }, { transform: "scale(.6) rotate(90deg)", opacity: 0 }], 900);
+  const heart = (x, y, size, delay) => setTimeout(() => {
+    const dx = (Math.random() - .5) * 60;
+    spawn(`<svg width="${size}" height="${size}" viewBox="0 0 24 24"><path fill="${ACC}" d="M12 21s-7.5-4.6-9.6-9.2C.7 8 3 4 6.8 4c2.2 0 3.7 1.3 5.2 3 1.5-1.7 3-3 5.2-3C21 4 23.3 8 21.6 11.8 19.5 16.4 12 21 12 21z"/></svg>`,
+      x - size / 2, y - size / 2,
+      [{ transform: "translate(0,0) scale(.3)", opacity: 0 }, { transform: `translate(${dx * .3}px,-30px) scale(1)`, opacity: 1, offset: .25 }, { transform: `translate(${dx}px,-130px) scale(.8)`, opacity: 0 }], 1600);
+  }, delay);
+  const confetti = () => {
+    if (reduce) return;
+    const s = stage.getBoundingClientRect(), cols = [ACC, "#f3f4f7", "#8d8f99", "#ffb199"];
+    for (let i = 0; i < 46; i++) {
+      const x = s.width * (.15 + Math.random() * .7), w = 5 + Math.random() * 5, h = w * (1.4 + Math.random());
+      const dx = (Math.random() - .5) * 140, dy = s.height * (.55 + Math.random() * .4), r = (Math.random() - .5) * 900;
+      setTimeout(() => spawn(`<div style="width:${w}px;height:${h}px;border-radius:2px;background:${cols[i % 4]}"></div>`, x, -12,
+        [{ transform: "translate(0,0) rotate(0deg)", opacity: 1 }, { transform: `translate(${dx}px,${dy}px) rotate(${r}deg)`, opacity: 0 }], 1500 + Math.random() * 700), Math.random() * 250);
+    }
+  };
+  let zzzTimer;
+  const zzz = () => {
+    const [x, y] = headPoint(.78, .05);
+    ["z", "Z"].forEach((c, i) => setTimeout(() => spawn(
+      `<span style="font:700 ${16 + i * 8}px var(--display);color:#cfd1d8">${c}</span>`, x + i * 12, y - i * 10,
+      [{ transform: "translate(0,0)", opacity: 0 }, { transform: "translate(6px,-14px)", opacity: .95, offset: .3 }, { transform: "translate(18px,-54px)", opacity: 0 }], 2000), i * 380));
+  };
+
+  const jump = (n, power = 1) => { jumpsLeft = n - 1; jumpV = -(reduce ? 0 : 1) * 620 * power * scale(); squash.v += 5; };
+  const scale = () => fig.getBoundingClientRect().height / 600;
+
+  // reactions
+  const wake = () => { clearInterval(zzzTimer); stage.style.setProperty("--dim", 0); };
+  const react = {
+    poke(onHead) {
+      if (mood === "sleep") { wake(); setMood("poke", 900); burst(); jump(1, .8); say("Hả! Tôi dậy rồi!"); return; }
+      setMood("poke", 700);
+      squash.v += 7; rot.v += (Math.random() < .5 ? -1 : 1) * (onHead ? 160 : 70);
+      if (onHead) burst();
+      say(["Ê, nhột!", "Tập tiếp chứ?", "Sẵn sàng!", "Thêm một set nữa?"][Math.floor(Math.random() * 4)], 1600);
+    },
+    cheer() {
+      wake(); setMood("cheer", 1600); jump(1, .7); rot.v -= 60;
+      const [x, y] = headPoint(.5, .12);
+      [[-.4, -.2, 26], [.45, -.3, 20], [.5, .25, 16], [-.5, .3, 14]].forEach(([a, b, sz], i) =>
+        setTimeout(() => star(x + a * 200 * scale(), y + b * 200 * scale(), sz, i % 2 ? "#f3f4f7" : "#ffd36b"), i * 110));
+      say("Thêm 250 ml. Tốt lắm!");
+    },
+    love() {
+      wake(); setMood("love", 1800); squash.v += 4; rot.v += 40;
+      const [x, y] = headPoint(.5, .02);
+      for (let i = 0; i < 6; i++) heart(x + (Math.random() - .5) * 120 * scale(), y, 18 + Math.random() * 14, i * 140);
+      say("Bữa trưa đã ghi. Ngon đấy!");
+    },
+    party() { wake(); setMood("party", 2200); jump(2, 1.05); confetti(); say("Xong buổi tập!", 2600); },
+    sleep() {
+      setMood("sleep"); stage.style.setProperty("--dim", .28); say("Khuya rồi. Đi ngủ để cơ bắp hồi phục nhé…", 2800);
+      clearInterval(zzzTimer); zzz(); zzzTimer = setInterval(zzz, 2200);
+    },
+  };
+
+  $("e-water").onclick = () => { touch(); react.cheer(); };
+  $("e-meal").onclick = () => { touch(); react.love(); };
+  $("e-done").onclick = () => { touch(); react.party(); };
+  $("e-night").onclick = () => { touch(); react.sleep(); };
+
+  // pointer: head looks toward it; a tap pokes
+  const look = e => {
+    const r = stage.getBoundingClientRect();
+    const nx = Math.max(-1, Math.min(1, (e.clientX - r.left) / r.width * 2 - 1));
+    const ny = Math.max(-1, Math.min(1, (e.clientY - r.top) / r.height * 2 - 1));
+    pointerIn = true; hx.t = nx * 7 * scale(); hy.t = ny * 4 * scale(); rot.t = nx * 8;
+  };
+  stage.addEventListener("pointermove", e => { look(e); if (e.pointerType !== "mouse") touch(); });
+  stage.addEventListener("pointerleave", () => { pointerIn = false; });
+  stage.addEventListener("pointerup", e => { if (e.pointerType !== "mouse") pointerIn = false; });
+  stage.addEventListener("pointerdown", e => {
+    touch(); look(e);
+    const f = fig.getBoundingClientRect();
+    const onHead = e.clientY < f.top + f.height * .36;
+    react.poke(onHead);
+  });
+  stage.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); touch(); react.poke(true); } });
+
+  // main loop
+  let last = performance.now();
+  const frame = now => {
+    const dt = Math.min(.033, (now - last) / 1000); last = now;
+    if (moodUntil && now > moodUntil) setMood("idle");
+    if (mood !== "sleep" && now - lastTouch > 30000) react.sleep();
+
+    const sleeping = mood === "sleep";
+    breath += dt * (sleeping ? 1.25 : 1.95);
+    const b = (Math.sin(breath) + 1) / 2, amp = reduce ? .3 : 1;
+
+    if (!pointerIn || sleeping) {           // idle look-around, or the sleepy droop
+      rot.t = sleeping ? 13 + Math.sin(breath) * 1.5 : Math.sin(now / 2300) * 2.2 * amp;
+      hx.t = sleeping ? 6 * scale() : Math.sin(now / 3100) * 2 * scale() * amp;
+      hy.t = sleeping ? 14 * scale() : 0;
+    }
+    [squash, rot, hx, hy].forEach(s => step(s, dt));
+
+    // jumps: simple ballistics with a squash on landing
+    if (jumpV !== 0 || jumpY < 0) {
+      jumpV += 2600 * scale() * dt; jumpY += jumpV * dt;
+      if (jumpY >= 0) {
+        jumpY = 0; jumpV = 0; squash.v += 6;
+        if (jumpsLeft > 0) { jumpsLeft--; setTimeout(() => { jumpV = -640 * scale(); squash.v += 4; }, 120); }
+      }
+    }
+
+    const sq = Math.max(-.12, Math.min(.18, squash.x * .06)) + (jumpY < 0 ? -.04 : 0);
+    fig.style.transform = `translateY(${jumpY}px) scale(${1 + sq * .6}, ${1 - sq})`;
+    const by = (sleeping ? .02 : .012) * b * amp, bx = (sleeping ? .006 : .004) * b * amp;
+    bodyL.style.transform = `scale(${1 - bx}, ${1 + by})`;
+    const shoulderLift = -(944 - 316) / 950 * by * fig.offsetHeight;   // head rides on the breathing chest
+    headL.style.transform = `translate(${hx.x}px, ${hy.x + shoulderLift}px) rotate(${rot.x}deg)`;
+    const air = Math.min(1, -jumpY / (140 * scale()));
+    shadow.style.transform = `translateX(-50%) scale(${1 - air * .45}, ${1 - air * .3})`;
+    shadow.style.opacity = 1 - air * .5;
+    requestAnimationFrame(frame);
+  };
+  requestAnimationFrame(frame);
+  setTimeout(() => say("Chào! Chạm vào tôi thử xem."), 600);
+})();
+</script>

@@ -140,6 +140,8 @@ final class DailyStore {
         water.append(WaterEntry(date: date, ml: ml))
         save()
         refreshRemindersSoon()
+        // Today's mascot drinks with them (2026-12-01).
+        if calendar.isDateInToday(date) { MascotDirector.shared.post(.water) }
     }
 
     func deleteWater(id: UUID) {
@@ -330,21 +332,26 @@ final class DailyStore {
 
         if waterReminder.isOn {
             let target = waterTarget
-            let content = UNMutableNotificationContent()
-            content.title = String(localized: "Time for water")
-            content.body = String(localized: "A glass now keeps you on track for \(Self.litres(target)) today.",
-                                  comment: "Water reminder; the day's target, e.g. 2.5 L")
-            content.sound = .default
             let today = calendar.startOfDay(for: now)
             for offset in 0...1 {
                 guard let day = calendar.date(byAdding: .day, value: offset, to: today) else { continue }
                 if offset == 0 && waterDrunk(on: now) >= target { continue }
-                for hour in waterReminder.hours {
+                let hours = waterReminder.hours
+                for hour in hours {
                     guard let fire = calendar.date(bySettingHour: hour, minute: 0, second: 0, of: day), fire > now else {
                         continue
                     }
                     let parts = calendar.dateComponents([.year, .month, .day, .hour, .minute], from: fire)
                     let id = "\(Self.waterPrefix)\(parts.year ?? 0)-\(parts.month ?? 0)-\(parts.day ?? 0)-\(hour)"
+                    // Each reminder its own words (2026-12-05): a nudge, a tip or
+                    // what water does, fitted to the hour and fixed by the day
+                    // and hour, so a re-lay never changes them.
+                    let message = WaterReminderCopy.message(hour: hour, among: hours, on: day, target: target,
+                                                            calendar: calendar)
+                    let content = UNMutableNotificationContent()
+                    content.title = message.title
+                    content.body = message.body
+                    content.sound = .default
                     let trigger = UNCalendarNotificationTrigger(dateMatching: parts, repeats: false)
                     try? await center.add(UNNotificationRequest(identifier: id, content: content, trigger: trigger))
                 }
@@ -432,6 +439,8 @@ final class DailyStore {
         save()
         // A meal logged today stands in for the evening check-in reminder.
         if checkInReminder.isOn { refreshRemindersSoon() }
+        // Today's mascot eats with them (2026-12-01).
+        if calendar.isDateInToday(meal.date) { MascotDirector.shared.post(.meal) }
     }
 
     func deleteMeal(id: UUID) {
@@ -588,6 +597,8 @@ final class DailyStore {
         sleepEstimates.append(SleepEstimate(day: key, band: SleepEstimate.Band(minutes: minutes)))
         sleepEstimates.sort { $0.day < $1.day }
         save()
+        // Last night logged: today's mascot yawns and stretches (2026-12-01).
+        if calendar.isDateInToday(day) { MascotDirector.shared.post(.sleepLogged) }
     }
 
     /// Removes the night's log, and Balance's estimate with it only when it

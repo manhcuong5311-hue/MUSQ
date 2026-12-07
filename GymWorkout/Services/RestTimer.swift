@@ -22,6 +22,9 @@ final class RestTimer {
     private(set) var duration: TimeInterval = 0
     /// Set for a few seconds after a rest runs out, so the bar can say so.
     private(set) var finishedAt: Date?
+    /// What the mascot on the rest bar does (2026-12-01): the move of the
+    /// group just trained, or a jump after a new record.
+    var mascotMove: MascotMove = .flex
 
     @ObservationIgnored private var waiter: Task<Void, Never>?
     @ObservationIgnored private var askedForNotifications = false
@@ -65,7 +68,18 @@ final class RestTimer {
               let exercise = store.exercise(id: exerciseID),
               exercise.sets.first(where: { $0.id == setID })?.isCompleted == true,
               let seconds = store.restSeconds(after: exercise) else { return }
+        mascotMove = Self.mascotMove(for: exercise.group)
         start(seconds: seconds)
+    }
+
+    /// Arms curl, legs squat, chest and shoulders push up, the rest flex.
+    static func mascotMove(for group: MuscleGroup) -> MascotMove {
+        switch group {
+        case .biceps, .triceps, .forearms: return .curl
+        case .quads, .glutes, .hamstrings, .calves, .adductors: return .squat
+        case .chest, .shoulders: return .pushUp
+        case .back, .abs: return .flex
+        }
     }
 
     // MARK: - Ending

@@ -1,0 +1,309 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>MUSQ Mascot Moves</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@600;700&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* Layout: the app's dark Today card with the Ask MUSQ bar on top (the mascot lives there), then every move as a looping card with an approve tick, grouped by when the app would play it. Single dark look by choice, like the app. */
+:root {
+  --bg: #111215;
+  --card: #1b1c20;
+  --card-hi: #24252b;
+  --line: #2e2f36;
+  --fg: #eceef2;
+  --muted: #9a9ca6;
+  --accent: #ff5b2e;
+  --ok: #5fcf7d;
+  --ok-line: #2f6b40;
+  --warn: #e8b04b;
+  --display: "Barlow Semi Condensed", "Arial Narrow", system-ui, sans-serif;
+  --body: "Inter", system-ui, -apple-system, sans-serif;
+  color-scheme: dark;
+}
+html, body { background: var(--bg); color: var(--fg); }
+body { font-family: var(--body); }
+.wrap {
+  max-width: 1080px; margin: 0 auto; padding-block: 20px 40px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: grid; grid-template-columns: minmax(0, 1fr); gap: 22px;
+}
+header { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 10px 16px; }
+h1 { font-family: var(--display); font-weight: 700; font-size: 1.7rem; letter-spacing: .04em; margin: 0; }
+.sub { color: var(--muted); font-size: .9rem; margin: 4px 0 0; }
+.controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 999px; padding: 3px; gap: 2px; }
+.seg button, .toggle {
+  font: 600 .8rem var(--body); color: var(--muted); background: none; border: 0; border-radius: 999px; padding: 6px 11px; cursor: pointer;
+}
+.seg button[aria-pressed="true"] { background: var(--card-hi); color: var(--fg); }
+.toggle { border: 1px solid var(--line); }
+.toggle[aria-pressed="true"] { color: var(--fg); border-color: var(--accent); }
+button:focus-visible, input:focus-visible + .box { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* approval summary */
+.summary {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px;
+  background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 12px 16px;
+}
+.count { font-family: var(--display); font-weight: 700; font-size: 1.35rem; letter-spacing: .02em; font-variant-numeric: tabular-nums; }
+.count b { color: var(--ok); font-weight: 700; }
+.bar { flex: 1; min-width: 120px; height: 6px; border-radius: 999px; background: var(--line); overflow: hidden; }
+.bar i { display: block; height: 100%; width: 0; background: var(--ok); transition: width .3s; }
+.status { color: var(--muted); font-size: .82rem; min-height: 1.2em; }
+.status.err { color: var(--warn); }
+
+/* the Today mock */
+.today { background: var(--card); border: 1px solid var(--line); border-radius: 22px; padding: 18px 18px 20px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
+.eyebrow { font-family: var(--display); font-weight: 600; font-size: .78rem; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+.askrow { min-width: 0; display: flex; align-items: flex-end; gap: 10px; padding-top: 60px; }
+.mascot-slot { position: relative; width: 62px; height: 48px; flex: none; cursor: pointer; }
+.mascot-slot .sprite { position: absolute; bottom: -2px; left: 50%; translate: -50% 0; transform-origin: 50% 100%; }
+.mascot-slot.idle .sprite { animation: breathe 2.6s ease-in-out infinite; }
+@keyframes breathe { 50% { transform: scale(1.012, 1.03); } }
+.askbar {
+  flex: 1; min-width: 0; height: 48px; border-radius: 999px; background: #15161a; border: 1px solid #2a2b31;
+  display: flex; align-items: center; gap: 10px; padding: 0 16px; color: rgba(214,218,226,.62); font-size: .95rem;
+}
+.askbar span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; }
+.askbar svg { flex: none; }
+.now { color: var(--muted); font-size: .85rem; min-height: 1.3em; }
+.now b { color: var(--fg); font-weight: 600; }
+
+/* gallery */
+section { display: grid; gap: 10px; }
+h2 { font-family: var(--display); font-weight: 600; font-size: .85rem; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); margin: 0; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(156px, 1fr)); gap: 10px; }
+.move {
+  background: var(--card); border: 1px solid var(--line); border-radius: 16px; min-width: 0;
+  display: grid; transition: border-color .15s, background .15s;
+}
+.move.approved { border-color: var(--ok-line); }
+.move.playing { border-color: var(--accent); }
+.play {
+  font: inherit; color: inherit; text-align: left; cursor: pointer; background: none; border: 0; border-radius: 16px 16px 0 0;
+  padding: 10px 10px 4px; display: grid; gap: 6px; min-width: 0;
+}
+.play:hover { background: var(--card-hi); }
+.stage { height: 184px; display: flex; align-items: flex-end; justify-content: center; overflow: hidden; }
+.name { font-weight: 600; font-size: .92rem; }
+.meta { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: .74rem; color: var(--muted); }
+.tag { border-radius: 999px; padding: 2px 8px; border: 1px solid; font-weight: 600; }
+.tag.ok { color: #9fd4a8; border-color: #355b3d; }
+.tag.tall { color: var(--warn); border-color: #6b5328; }
+.approve {
+  display: flex; align-items: center; gap: 8px; padding: 8px 10px 10px; cursor: pointer; font-size: .85rem; font-weight: 600; color: var(--muted);
+  border-top: 1px solid var(--line); user-select: none; -webkit-user-select: none;
+}
+.approve input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.box {
+  width: 20px; height: 20px; border-radius: 6px; border: 1.5px solid #555761; display: grid; place-items: center; flex: none;
+  transition: background .15s, border-color .15s;
+}
+.box svg { opacity: 0; transition: opacity .15s; }
+.approve input:checked + .box { background: var(--ok); border-color: var(--ok); }
+.approve input:checked + .box svg { opacity: 1; }
+.approve input:checked ~ .lbl { color: var(--ok); }
+.approve input:disabled ~ .lbl, .approve input:disabled + .box { opacity: .5; }
+.approve.locked { cursor: default; }
+.sprite { background-repeat: no-repeat; }
+.note { color: var(--muted); font-size: .86rem; line-height: 1.55; max-width: 70ch; margin: 0; }
+.note b { color: var(--fg); font-weight: 600; }
+.hidden-tall .move[data-tall="1"], .show-approved .move:not(.approved), .show-open .move.approved { display: none; }
+section:has(.grid:empty) { display: none; }
+</style>
+
+<div class="wrap">
+  <header>
+    <div>
+      <h1>MUSQ MASCOT MOVES</h1>
+      <p class="sub" id="sub"></p>
+    </div>
+    <div class="controls">
+      <div class="seg" role="group" aria-label="Tốc độ">
+        <button type="button" data-fps="8" aria-pressed="false">8 hình/giây</button>
+        <button type="button" data-fps="10" aria-pressed="true">10</button>
+        <button type="button" data-fps="12" aria-pressed="false">12</button>
+      </div>
+      <button type="button" class="toggle" id="onlyOk" aria-pressed="false">Chỉ dáng giống hình gốc</button>
+    </div>
+  </header>
+
+  <div class="summary" aria-label="Duyệt">
+    <div class="count" id="count">Đã duyệt <b>0</b> / 0</div>
+    <div class="bar" aria-hidden="true"><i id="barFill"></i></div>
+    <div class="seg" role="group" aria-label="Lọc theo duyệt">
+      <button type="button" data-show="all" aria-pressed="true">Tất cả</button>
+      <button type="button" data-show="approved" aria-pressed="false">Đã duyệt</button>
+      <button type="button" data-show="open" aria-pressed="false">Chưa duyệt</button>
+    </div>
+    <div class="status" id="status" role="status">Đang tải các mục đã duyệt…</div>
+  </div>
+
+  <div class="today" aria-label="Thử trên Today">
+    <div class="eyebrow">Today · thử mascot cạnh Ask MUSQ</div>
+    <div class="askrow">
+      <div class="mascot-slot idle" id="slot" title="Chạm vào mascot"><div class="sprite" id="barSprite"></div></div>
+      <div class="askbar">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l1.8 4.6L18 9.5l-4.2 1.9L12 16l-1.8-4.6L6 9.5l4.2-1.9z"/><path d="M19 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/></svg>
+        <span>Ask MUSQ about your training</span>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="9"/><path d="M12 16V8M8.5 11.5L12 8l3.5 3.5"/></svg>
+      </div>
+    </div>
+    <div class="now" id="now">Bấm vào hình một động tác để mascot diễn ở đây.</div>
+  </div>
+
+  <div id="groups"></div>
+
+  <p class="note">
+    Tick <b>Duyệt</b> ở những động tác anh muốn đưa vào app; dấu tick được lưu lại và Claude đọc được danh sách này.
+    <b>Dáng cao hơn</b>: ảnh đó vẽ đầu nhỏ, người cao hơn hình gốc (tỉ lệ đầu/chiều cao dưới 0,30; hình gốc là 0,34).
+  </p>
+</div>
+
+<script>
+const DATA = {"groups": [{"title": "Ăn, uống, ngủ", "items": [{"id": "eat_a", "name": "Ăn cơm A", "frames": 12, "w": 150, "h": 318, "ratio": 0.307}, {"id": "eat_b", "name": "Ăn cơm B", "frames": 12, "w": 158, "h": 332, "ratio": 0.29}, {"id": "drink", "name": "Uống nước", "frames": 12, "w": 157, "h": 323, "ratio": 0.335}, {"id": "sleepy", "name": "Buồn ngủ, dụi mắt", "frames": 12, "w": 161, "h": 389, "ratio": 0.25}, {"id": "sleep_cycle", "name": "Ngáp rồi ngủ gật", "frames": 12, "w": 191, "h": 275, "ratio": 0.351}, {"id": "sleepy_stretch_a", "name": "Ngáp, vươn vai A", "frames": 12, "w": 218, "h": 349, "ratio": 0.308}, {"id": "sleepy_stretch_b", "name": "Ngáp, vươn vai B", "frames": 12, "w": 230, "h": 352, "ratio": 0.289}, {"id": "sleepy_stretch_c", "name": "Ngáp, vươn vai C", "frames": 12, "w": 214, "h": 319, "ratio": 0.371}]}, {"title": "Tập luyện", "items": [{"id": "curl", "name": "Curl tạ", "frames": 12, "w": 194, "h": 346, "ratio": 0.279}, {"id": "squat", "name": "Squat", "frames": 12, "w": 158, "h": 344, "ratio": 0.279}, {"id": "pushup", "name": "Chống đẩy", "frames": 12, "w": 204, "h": 135, "ratio": null}, {"id": "run_a", "name": "Chạy A", "frames": 12, "w": 267, "h": 384, "ratio": 0.265}, {"id": "run_b", "name": "Chạy B", "frames": 12, "w": 211, "h": 287, "ratio": 0.336}, {"id": "run_c", "name": "Chạy C", "frames": 12, "w": 207, "h": 344, "ratio": 0.291}, {"id": "jump_a", "name": "Bật nhảy A", "frames": 12, "w": 181, "h": 351, "ratio": 0.334}, {"id": "jump_b", "name": "Bật nhảy B", "frames": 12, "w": 178, "h": 447, "ratio": 0.343}, {"id": "flex", "name": "Gồng tay", "frames": 12, "w": 214, "h": 387, "ratio": 0.24}, {"id": "stretch_overhead", "name": "Vươn người", "frames": 12, "w": 232, "h": 422, "ratio": 0.278}]}, {"title": "Chào, khen, ăn mừng", "items": [{"id": "wave", "name": "Vẫy tay chào", "frames": 12, "w": 178, "h": 279, "ratio": 0.361}, {"id": "thumbs_up", "name": "Giơ ngón cái", "frames": 12, "w": 156, "h": 298, "ratio": 0.325}, {"id": "clap", "name": "Vỗ tay", "frames": 12, "w": 150, "h": 317, "ratio": 0.302}, {"id": "celebrate_jump", "name": "Ăn mừng, nhảy cẫng", "frames": 12, "w": 196, "h": 365, "ratio": 0.376}, {"id": "think_cheer", "name": "Gãi đầu rồi ăn mừng", "frames": 12, "w": 225, "h": 368, "ratio": 0.301}, {"id": "head_pat_love", "name": "Được khen, thả tim", "frames": 12, "w": 153, "h": 279, "ratio": 0.351}, {"id": "bow", "name": "Cúi chào", "frames": 12, "w": 141, "h": 298, "ratio": 0.312}]}, {"title": "Suy nghĩ, chỉ dẫn", "items": [{"id": "think_a", "name": "Suy nghĩ A", "frames": 12, "w": 163, "h": 332, "ratio": 0.291}, {"id": "think_b", "name": "Suy nghĩ B", "frames": 12, "w": 160, "h": 332, "ratio": 0.296}, {"id": "point_side", "name": "Chỉ sang bên", "frames": 12, "w": 196, "h": 285, "ratio": 0.339}, {"id": "point_up", "name": "Chỉ lên trên", "frames": 12, "w": 159, "h": 330, "ratio": 0.369}]}, {"title": "Khi bị chạm", "items": [{"id": "tickled", "name": "Bị nhột", "frames": 12, "w": 191, "h": 291, "ratio": 0.33}, {"id": "startled", "name": "Giật mình", "frames": 12, "w": 213, "h": 321, "ratio": 0.333}, {"id": "shy", "name": "Ngại ngùng", "frames": 12, "w": 143, "h": 291, "ratio": 0.321}, {"id": "push_away", "name": "Xua tay, đẩy ra", "frames": 12, "w": 197, "h": 295, "ratio": 0.331}, {"id": "stomp_angry", "name": "Dậm chân giận dỗi", "frames": 12, "w": 142, "h": 279, "ratio": 0.349}, {"id": "fall_getup", "name": "Ngã rồi đứng dậy", "frames": 12, "w": 200, "h": 277, "ratio": 0.334}]}]};
+(() => {
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const CARD_SCALE = 0.42, BAR_SCALE = 0.3;   // one scale for every move: the frames are already the same size
+  let fps = 10, tick = 0;
+  const cards = [], byId = {};
+  const all = DATA.groups.flatMap(g => g.items);
+  const $ = id => document.getElementById(id);
+  $("sub").textContent = `${all.length} động tác · mỗi động tác ${all[0].frames} khung · tách từ ảnh của anh, cùng cỡ đầu, cùng màu`;
+
+  const sizeSprite = (el, m, h) => {
+    const s = h / m.h, w = Math.round(m.w * s);
+    el.style.width = w + "px"; el.style.height = h + "px";
+    el.style.backgroundImage = `url(strips/${m.id}.webp)`;
+    el.style.backgroundSize = `${w * m.frames}px ${h}px`;
+    return w;
+  };
+  const show = (el, w, k) => { el.style.backgroundPosition = `${-k * w}px 0`; };
+  const check = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#0d1a10" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+
+  const root = $("groups");
+  DATA.groups.forEach(g => {
+    const sec = document.createElement("section");
+    const h2 = document.createElement("h2"); h2.textContent = g.title;
+    const grid = document.createElement("div"); grid.className = "grid";
+    sec.append(h2, grid);
+    g.items.forEach(m => {
+      const tall = m.ratio !== null && m.ratio < 0.30;
+      const el = document.createElement("article");
+      el.className = "move"; el.dataset.tall = tall ? "1" : "0"; el.dataset.id = m.id;
+      el.innerHTML = `<button type="button" class="play" aria-label="Phát ${m.name}"><div class="stage"><div class="sprite"></div></div>
+          <div class="name"></div>
+          <div class="meta">${m.ratio === null ? "" : `<span class="tag ${tall ? "tall" : "ok"}">${tall ? "Dáng cao hơn" : "Giống hình gốc"}</span>`}<span class="mid"></span></div></button>
+        <label class="approve"><input type="checkbox" id="ok-${m.id}" disabled><span class="box">${check}</span><span class="lbl">Duyệt</span></label>`;
+      el.querySelector(".name").textContent = m.name;
+      el.querySelector(".mid").textContent = m.id;
+      const sp = el.querySelector(".sprite");
+      const w = sizeSprite(sp, m, Math.round(m.h * CARD_SCALE));
+      const box = el.querySelector("input");
+      const card = { m, sp, w, el, box };
+      cards.push(card); byId[m.id] = card;
+      el.querySelector(".play").addEventListener("click", () => play(m, el));
+      box.addEventListener("change", () => save(card));
+      grid.appendChild(el);
+    });
+    root.appendChild(sec);
+  });
+
+  // ---- approvals: one document per move in "approvals", written by the owner only
+  let db = null, canWrite = false;
+  const approved = {};
+  const pending = {};
+  const setStatus = (t, err) => { const s = $("status"); s.textContent = t; s.classList.toggle("err", !!err); };
+  const renderCounts = () => {
+    let n = 0;
+    cards.forEach(c => {
+      const on = !!approved[c.m.id];
+      if (on) n++;
+      c.el.classList.toggle("approved", on);
+      if (!pending[c.m.id]) c.box.checked = on;
+      c.box.disabled = !db || !canWrite || !!pending[c.m.id];
+      c.el.querySelector(".approve").classList.toggle("locked", c.box.disabled);
+    });
+    $("count").innerHTML = `Đã duyệt <b>${n}</b> / ${cards.length}`;
+    $("barFill").style.width = (100 * n / cards.length) + "%";
+  };
+  async function save(card) {
+    const id = card.m.id, on = card.box.checked;
+    pending[id] = true; approved[id] = on; renderCounts();
+    try {
+      await db.doc("approvals/" + id).set({ approved: on, name: card.m.name, at: new Date().toISOString() });
+      setStatus(on ? `Đã lưu: duyệt “${card.m.name}”.` : `Đã lưu: bỏ duyệt “${card.m.name}”.`);
+    } catch (e) {
+      approved[id] = !on;
+      setStatus(e && e.code === "invalid_argument" ? "Chỉ chủ trang mới duyệt được." : "Chưa lưu được, thử tick lại sau ít giây.", true);
+    } finally {
+      delete pending[id]; renderCounts();
+    }
+  }
+  renderCounts();
+  (async () => {
+    db = window.claude ? await window.claude.use("db") : null;
+    const user = window.claude ? await window.claude.use("user") : null;
+    if (!db) { setStatus("Mở trang trên claude.ai để tick duyệt và lưu lại.", true); renderCounts(); return; }
+    canWrite = user ? ((await user.isOwner()) || (await user.can("data.write")) === true) : true;
+    if (!canWrite) setStatus("Anh đang xem ở chế độ chỉ đọc: chỉ chủ trang tick duyệt được.");
+    const timer = setTimeout(() => setStatus("Chưa tải được danh sách duyệt, có thể đang cũ.", true), 10000);
+    db.collection("approvals").onSnapshot(snap => {
+      snap.docs.forEach(d => { if (!pending[d.id]) approved[d.id] = !!(d.data() || {}).approved; });
+      if (!snap.metadata.fromCache) {
+        clearTimeout(timer);
+        if (canWrite && $("status").textContent.startsWith("Đang tải")) setStatus("Tick “Duyệt” ở động tác anh muốn đưa vào app.");
+      }
+      renderCounts();
+    }, () => { clearTimeout(timer); setStatus("Không đọc được danh sách duyệt lúc này.", true); });
+  })();
+
+  // ---- the mascot by the Ask bar: idles on a standing frame, plays a move twice when asked
+  const slot = $("slot"), bar = $("barSprite"), now = $("now");
+  const IDLE = all.find(m => m.id === "bow");
+  let barMove = IDLE, barW = sizeSprite(bar, IDLE, Math.round(IDLE.h * BAR_SCALE)), barK = 0, barLeft = 0, playingCard = null;
+  show(bar, barW, 0);
+  function play(m, card) {
+    barMove = m; barW = sizeSprite(bar, m, Math.round(m.h * BAR_SCALE)); barK = 0; barLeft = m.frames * 2;
+    slot.classList.remove("idle");
+    if (playingCard) playingCard.classList.remove("playing");
+    playingCard = card; if (card) card.classList.add("playing");
+    now.innerHTML = "Đang diễn: <b></b>"; now.querySelector("b").textContent = m.name;
+  }
+  slot.addEventListener("click", () => play(all.find(m => m.id === "wave") || all[0], null));
+
+  let timerId;
+  const start = () => {
+    clearInterval(timerId);
+    timerId = setInterval(() => {
+      tick++;
+      if (!reduce) cards.forEach(c => { if (c.el.offsetParent) show(c.sp, c.w, tick % c.m.frames); });
+      if (barLeft > 0) {
+        show(bar, barW, barK % barMove.frames); barK++; barLeft--;
+        if (barLeft === 0) {
+          barMove = IDLE; barW = sizeSprite(bar, IDLE, Math.round(IDLE.h * BAR_SCALE)); show(bar, barW, 0); slot.classList.add("idle");
+          if (playingCard) playingCard.classList.remove("playing");
+          now.textContent = "Bấm vào hình một động tác để mascot diễn ở đây.";
+        }
+      }
+    }, 1000 / fps);
+  };
+  document.querySelectorAll(".controls .seg button").forEach(b => b.addEventListener("click", () => {
+    document.querySelectorAll(".controls .seg button").forEach(x => x.setAttribute("aria-pressed", x === b));
+    fps = +b.dataset.fps; start();
+  }));
+  const onlyOk = $("onlyOk");
+  onlyOk.addEventListener("click", () => {
+    const on = onlyOk.getAttribute("aria-pressed") !== "true";
+    onlyOk.setAttribute("aria-pressed", on); document.body.classList.toggle("hidden-tall", on);
+  });
+  document.querySelectorAll(".summary .seg button").forEach(b => b.addEventListener("click", () => {
+    document.querySelectorAll(".summary .seg button").forEach(x => x.setAttribute("aria-pressed", x === b));
+    document.body.classList.toggle("show-approved", b.dataset.show === "approved");
+    document.body.classList.toggle("show-open", b.dataset.show === "open");
+  }));
+  start();
+})();
+</script>

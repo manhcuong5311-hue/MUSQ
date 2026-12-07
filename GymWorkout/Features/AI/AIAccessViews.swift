@@ -194,13 +194,16 @@ struct AIConsentSheet: View {
 
 // MARK: - Account
 
-/// The account row in Profile: sign in, or who's signed in with sign out
-/// and delete. Shown only in builds with the AI features.
+/// The account row in Profile: sign in, or who's signed in with sign out.
+/// Deleting the account is a quiet last row of the card that opens
+/// `DeleteAccountView` (2026-12-05, owner: the DELETE pill right under SIGN
+/// OUT was too easy to tap); the page says what goes and takes a held press
+/// before the final confirmation. Shown only in builds with the AI features.
 struct AccountSection: View {
     @State private var showsSignIn = false
-    @State private var confirmsDelete = false
-    @State private var isDeleting = false
-    @State private var error: String?
+    /// Set by `DeleteAccountView` once the account is gone, for the line
+    /// under the card; the next sign-in clears it.
+    @State private var wasDeleted = false
     @Environment(\.dsLayout) private var layout
     @AppStorage(AIService.Consent.chat.rawValue) private var chatConsent = false
     @AppStorage(AIService.Consent.meal.rawValue) private var mealConsent = false
@@ -233,18 +236,7 @@ struct AccountSection: View {
                         }
                     }
                     Hairline(opacity: 0.06)
-                    row(title: String(localized: "Delete account"),
-                        // What deleteAccount keeps (functions/src/account.ts): the
-                        // purchase's usage counters and the free goal photo's counter,
-                        // keyed by a salted hash of the Apple user ID (access.ts).
-                        detail: String(localized: "Removes your MUSQ account and your plan's record from the server; its service logs are deleted within 30 days. Workouts on this \(DS.deviceNoun) and your purchase stay, and so do your purchase's usage counts and the free goal photo's count, kept under a scrambled form of your Apple Account so a new account can't get another free one. Neither names you.",
-                                       comment: "Profile › Account › Delete account. The scrambled form is a one-way code made from the Apple Account, not the Apple Account itself")) {
-                        if isDeleting {
-                            ProgressView()
-                        } else {
-                            pill(String(localized: "DELETE", comment: "Profile › Account: small pill button that deletes the MUSQ account (a confirmation follows); upper case, keep short")) { confirmsDelete = true }
-                        }
-                    }
+                    deleteLink
                 } else {
                     row(title: String(localized: "Sign in with Apple"),
                         detail: String(localized: "Needed only for the AI features: Ask MUSQ, meal scans and your goal photo.")) {
@@ -252,10 +244,11 @@ struct AccountSection: View {
                     }
                 }
             }
-            .padding(.horizontal, layout.value(14, 18))
+            .padding(.horizontal, cardPadding)
             .background(RoundedRectangle(cornerRadius: layout.cardRadius, style: .continuous).fill(DS.surfaceAlt))
-            if let error {
-                Text(error)
+            if wasDeleted && !account.isSignedIn {
+                Text("Your MUSQ account was deleted.",
+                     comment: "Profile › Account: under the card, after the account was deleted on the Delete account page")
                     .font(.ui(12.5))
                     .foregroundStyle(DS.silver.opacity(0.7))
                     .padding(.horizontal, 4)
@@ -270,28 +263,43 @@ struct AccountSection: View {
             #endif
         }
         .sheet(isPresented: $showsSignIn) { AISignInPrompt() }
-        .confirmationDialog(String(localized: "Delete your MUSQ account?"), isPresented: $confirmsDelete, titleVisibility: .visible) {
-            Button(String(localized: "Delete account"), role: .destructive) { delete() }
-            Button(String(localized: "Cancel"), role: .cancel) {}
-        } message: {
-            Text("Apple asks you to confirm once more. Your workouts on this \(DS.deviceNoun) and your purchase stay, and so do the usage counts that belong to the purchase. A subscription keeps renewing until you cancel it in Settings › Apple Account › Subscriptions.")
+        .onChange(of: account.isSignedIn) { _, signedIn in
+            if signedIn { wasDeleted = false }
         }
     }
 
-    private func delete() {
-        isDeleting = true
-        error = nil
-        Task {
-            defer { isDeleting = false }
-            do {
-                try await account.deleteAccount()
-            } catch let failure as ASAuthorizationError where failure.code == .canceled {
-                // Cancelled at Apple's sheet: nothing happened.
-            } catch {
-                self.error = String(localized: "The account couldn't be deleted. Check your connection and try again.")
+    /// The way to delete the account: quieter than the rows above it (no
+    /// pill, secondary text) and one level down, on a page that says what
+    /// goes and asks for a held press before the final confirmation. Spans
+    /// the card, so the whole row hovers and takes the tap.
+    private var deleteLink: some View {
+        NavigationLink {
+            DeleteAccountView(onDeleted: { wasDeleted = true })
+        } label: {
+            HStack(spacing: 8) {
+                Text("Delete account…", comment: "Profile › Account: the quiet last row of the account card; it opens the Delete account page")
+                    .font(.ui(layout.value(12.5, 13.5), .medium))
+                    .foregroundStyle(DS.silver.opacity(0.5))
+                Spacer(minLength: 8)
+                Image(systemName: "chevron.right")
+                    .font(.system(size: layout.value(10, 11), weight: .semibold))
+                    .foregroundStyle(DS.silver.opacity(0.22))
+                    .accessibilityHidden(true)
             }
+            .padding(.horizontal, cardPadding)
+            .padding(.vertical, layout.value(12, 14))
+            // Quiet, but still a full-size target.
+            .frame(minHeight: 44)
+            .contentShape(Rectangle())
         }
+        .buttonStyle(.plain)
+        .dsHover(.highlight, radius: 12)
+        .padding(.horizontal, -cardPadding)
+        .accessibilityHint(String(localized: "Shows what's deleted and what stays",
+                                  comment: "VoiceOver hint on Profile › Account › Delete account…"))
     }
+
+    private var cardPadding: CGFloat { layout.value(14, 18) }
 
     private func row<Control: View>(title: String, detail: String, @ViewBuilder control: () -> Control) -> some View {
         HStack(alignment: .center, spacing: 12) {

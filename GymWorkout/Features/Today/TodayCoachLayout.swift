@@ -44,6 +44,12 @@ struct TodayCoachLayout: View {
     /// has the reminders).
     @AppStorage("today.reminderOffer.dismissed") private var reminderOfferDismissed = false
 
+    /// Train, Eat and Sleep all green (65+): the mascot blushes, once a day.
+    private var ringsGreen: Bool {
+        guard let balance else { return false }
+        return [balance.train, balance.eat, balance.sleep].allSatisfy { ($0.score ?? 0) >= 65 }
+    }
+
     var body: some View {
         let hasNotices = metrics.needsPlan || !metrics.clearanceReasons.isEmpty || metrics.targetReached
             || TodayNotices.showsGoalInvite(metrics, dismissed: goalInviteDismissed)
@@ -52,8 +58,12 @@ struct TodayCoachLayout: View {
             JourneyLine(journey: journey, metrics: metrics, actions: actions)
                 .padding(.top, 14)
             if CoachChat.isAvailable {
-                AskCoachBar(action: actions.askCoach)
-                    .padding(.top, 12)
+                // The mascot stands beside the bar (2026-12-01, `TodayMascot`).
+                HStack(alignment: .bottom, spacing: 8) {
+                    TodayMascot(metrics: metrics, ringsGreen: ringsGreen)
+                    AskCoachBar(action: actions.askCoach)
+                }
+                .padding(.top, 12)
             }
             if hasNotices {
                 VStack(spacing: 12) {

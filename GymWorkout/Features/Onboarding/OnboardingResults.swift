@@ -43,7 +43,9 @@ struct OnboardingResult: View {
     private var bodyPage: some View {
         OnboardingResultPage(
             eyebrow: String(localized: "YOUR PLAN · BODY"),
-            title: bodyTitle ?? (isEditing ? String(localized: "Your updated plan") : String(localized: "Here's where you start"))
+            title: bodyTitle ?? (isEditing ? String(localized: "Your updated plan") : String(localized: "Here's where you start")),
+            // The plan is ready: he scratches his head, then cheers (first run only).
+            mascot: isEditing || bodyTitle != nil ? nil : .thinkCheer
         ) {
             let reasons = plan.health.clearanceReasons
             if !reasons.isEmpty {

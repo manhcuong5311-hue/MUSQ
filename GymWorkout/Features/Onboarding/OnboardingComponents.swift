@@ -113,6 +113,8 @@ struct OnboardingResultPage<Content: View>: View {
     var eyebrow: String
     var title: String
     var caption: String? = nil
+    /// Played once beside the heading (2026-12-01: the plan's first page).
+    var mascot: MascotMove? = nil
     @ViewBuilder var content: () -> Content
 
     @Environment(\.dsLayout) private var layout
@@ -120,7 +122,14 @@ struct OnboardingResultPage<Content: View>: View {
     var body: some View {
         ScrollView(showsIndicators: false) {
             VStack(alignment: .leading, spacing: 0) {
-                OnboardingHeading(eyebrow: eyebrow, title: title, caption: caption)
+                HStack(alignment: .bottom, spacing: 8) {
+                    OnboardingHeading(eyebrow: eyebrow, title: title, caption: caption)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                    if let mascot {
+                        MascotOnce(move: mascot, standHeight: layout.value(70, 84), delay: 0.5)
+                            .frame(width: layout.value(64, 76), alignment: .bottom)
+                    }
+                }
                 VStack(alignment: .leading, spacing: layout.value(10, 12)) {
                     content()
                 }

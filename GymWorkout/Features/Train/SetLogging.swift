@@ -59,7 +59,10 @@ enum SetLogging {
     @discardableResult
     static func afterToggle(exerciseID: UUID, setID: UUID, store: WorkoutStore, restTimer: RestTimer) -> Bool {
         restTimer.startIfDone(exerciseID: exerciseID, setID: setID, store: store)
-        celebrateRecord(exerciseID: exerciseID, setID: setID, store: store)
+        if celebrateRecord(exerciseID: exerciseID, setID: setID, store: store) {
+            // The rest bar's mascot jumps for it (2026-12-01).
+            restTimer.mascotMove = Bool.random() ? .jumpA : .jumpB
+        }
         guard let exercise = store.exercise(id: exerciseID), !exercise.isCompleted,
               !exercise.sets.isEmpty, exercise.sets.allSatisfy(\.isCompleted) else { return false }
         store.completeExercise(id: exerciseID)
@@ -81,13 +84,15 @@ enum SetLogging {
     /// Called inside the tick's own handler, before SwiftUI looks at the
     /// Done set bar's haptic, which then gives way to the burst's
     /// (`ConfettiCenter.isFresh`): one success haptic for a record.
-    private static func celebrateRecord(exerciseID: UUID, setID: UUID, store: WorkoutStore) {
+    @discardableResult
+    private static func celebrateRecord(exerciseID: UUID, setID: UUID, store: WorkoutStore) -> Bool {
         guard let exercise = store.exercise(id: exerciseID),
               exercise.sets.contains(where: { $0.id == setID && $0.isCompleted }),
               PerformanceHistory.recordSetIDs(for: exercise.exerciseName, in: store.sessions).contains(setID),
               PerformanceHistory.beatsOtherDays(setID, of: exercise.exerciseName, in: store.sessions),
-              SuccessMoments.claim(.record, id: exerciseID) else { return }
+              SuccessMoments.claim(.record, id: exerciseID) else { return false }
         ConfettiCenter.shared.fire()
+        return true
     }
 
     /// After a set was deleted: the exercise is complete once what's left

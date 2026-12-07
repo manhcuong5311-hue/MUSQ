@@ -35,6 +35,12 @@ struct RestTimerBar: View {
             let seconds = Int(remaining.rounded(.up))
             card {
                 HStack(spacing: 12) {
+                    // The mascot keeps training through the rest (2026-12-01):
+                    // the move of the group just trained, a jump after a record.
+                    // A jump rises out of the card; nothing clips it.
+                    MascotPlayer(performance: MascotPerformance(move: timer.mascotMove, repeats: 0, fps: 10),
+                                 standHeight: layout.isRegular ? 42 : 38)
+                        .frame(width: 40, height: 44, alignment: .bottom)
                     VStack(alignment: .leading, spacing: 2) {
                         SectionEyebrow(text: String(localized: "REST", comment: "Over the rest timer's countdown"),
                                        size: 9.5)

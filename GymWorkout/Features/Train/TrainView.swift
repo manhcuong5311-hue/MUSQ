@@ -1104,6 +1104,8 @@ private struct FinishMark: ViewModifier {
                 guard let completedAt, Date().timeIntervalSince(completedAt) < 20,
                       SuccessMoments.claim(.workout, id: sessionID) else { return }
                 pops += 1
+                // Today's mascot celebrates it when Today is opened next (2026-12-01).
+                MascotDirector.shared.post(.workoutDone)
             }
             #if DEBUG
             // `-motion.demo workout` (2026-11-29): the mark pops once after

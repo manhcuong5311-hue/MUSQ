@@ -163,23 +163,22 @@ struct OnboardingView: View {
                 .accessibilityElement()
                 .accessibilityLabel(resultNumber.map { "Your plan, page \($0) of \(Step.results.count)" } ?? "Your plan")
             } else {
-                GeometryReader { geo in
-                    ZStack(alignment: .leading) {
-                        Capsule().fill(DS.silver.opacity(0.12))
-                        Capsule().fill(DS.silver.opacity(0.85))
-                            .frame(width: geo.size.width * progress)
-                    }
-                }
-                .frame(height: layout.value(4, 5))
-                .accessibilityElement()
-                .accessibilityLabel(questionNumber.map { "Question \($0.0) of \($0.1)" } ?? "")
+                // The mascot runs along it (2026-12-01).
+                OnboardingProgressRunner(progress: progress, barHeight: layout.value(4, 5),
+                                         mascotHeight: Self.mascotHeight(layout))
+                    .accessibilityElement()
+                    .accessibilityLabel(questionNumber.map { "Question \($0.0) of \($0.1)" } ?? "")
             }
         }
         .modifier(OnboardingColumn(compactPadding: 16))
-        .padding(.top, layout.value(11, 14))
+        // The mascot stands taller than the back button: room above for him.
+        .padding(.top, layout.value(11, 14) + (step.isResult ? 0 : Self.mascotHeight(layout) - layout.value(17, 20) + 2))
         .padding(.bottom, layout.value(6, 10))
         .animation(.easeOut(duration: 0.25), value: step)
     }
+
+    /// The standing mascot on the progress bar.
+    private static func mascotHeight(_ layout: DSLayout) -> CGFloat { layout.value(40, 48) }
 
     /// (number, of how many) among the questions the answers call for.
     private var questionNumber: (Int, Int)? {
@@ -387,6 +386,9 @@ private struct OnboardingWelcome: View {
             // The stage already shows the body; the pane is all words,
             // centred in the height above the button.
             VStack(alignment: .leading, spacing: 0) {
+                // The mascot greets them (2026-12-01).
+                MascotOnce(move: .stand, standHeight: 120, delay: 0.6, fps: 9)
+                    .padding(.bottom, 18)
                 SectionEyebrow(text: "MUSQ")
                 Text("Training that fits you")
                     .font(.ui(40, .semibold))
@@ -416,6 +418,12 @@ private struct OnboardingWelcome: View {
                             .clipShape(RoundedRectangle(cornerRadius: 26, style: .continuous))
                     )
                     .accessibilityHidden(true)
+                    // The mascot greets them from the card's corner (2026-12-01).
+                    .overlay(alignment: .bottomTrailing) {
+                        MascotOnce(move: .stand, standHeight: layout.value(96, 120), delay: 0.6, fps: 9)
+                            .padding(.trailing, layout.value(18, 24))
+                            .padding(.bottom, layout.value(14, 18))
+                    }
 
                 SectionEyebrow(text: "MUSQ")
                     .padding(.top, layout.value(28, 32))
@@ -480,10 +488,9 @@ private struct OnboardingCalculating: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            ProgressView()
-                .controlSize(.large)
-                .tint(DS.silver)
-                .padding(.bottom, 24)
+            // The mascot thinks it through in place of a spinner (2026-12-01).
+            MascotPlayer(performance: MascotPerformance(move: .think, repeats: 0, fps: 9), standHeight: 84)
+                .padding(.bottom, 20)
             SectionEyebrow(text: String(localized: "YOUR PLAN"))
             Text("Building your plan")
                 .font(.ui(layout.pt(26, 32, wide: 34), .semibold))

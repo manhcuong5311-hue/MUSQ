@@ -100,6 +100,8 @@ struct CoachChatView: View {
     /// Answers that have written out (or were tapped whole), so a bubble
     /// the lazy stack builds again doesn't write a second time.
     @State private var writtenOut: Set<UUID> = []
+    /// Set for a moment after an answer lands: the mascot's thumbs-up.
+    @State private var answerCheer: UUID?
 
     init(initialQuestion: String? = nil) {
         self.initialQuestion = initialQuestion
@@ -120,6 +122,11 @@ struct CoachChatView: View {
                         if chat.sending {
                             thinking
                                 .id("thinking")
+                        } else if answerCheer != nil {
+                            // The answer landed: a thumbs-up for a moment (2026-12-01).
+                            MascotPlayer(performance: MascotPerformance(move: .thumbsUp, fps: 10), standHeight: 44)
+                                .frame(height: 46, alignment: .bottom)
+                                .transition(.opacity)
                         } else if let notice {
                             // One row for every notice: two rows sharing the "problem" id
                             // left the lazy stack showing the old one ("No answer to this
@@ -143,7 +150,17 @@ struct CoachChatView: View {
                         AccessibilityNotification.Announcement(String(localized: "MUSQ answered")).post()
                     }
                 }
-                .onChange(of: chat.sending) { scrollToEnd(proxy) }
+                .onChange(of: chat.sending) { wasSending, sending in
+                    scrollToEnd(proxy)
+                    // An answer came (no problem): the thumbs-up plays, then goes.
+                    guard wasSending, !sending, chat.problem == nil else { return }
+                    let cheer = UUID()
+                    answerCheer = cheer
+                    Task {
+                        try? await Task.sleep(for: .seconds(1.6))
+                        if answerCheer == cheer { withAnimation(.easeOut(duration: 0.25)) { answerCheer = nil } }
+                    }
+                }
                 .onChange(of: chat.problem) { _, problem in
                     scrollToEnd(proxy)
                     guard let problem else { return }
@@ -369,9 +386,10 @@ struct CoachChatView: View {
     }
 
     private var thinking: some View {
-        HStack(spacing: 8) {
-            ProgressView()
-                .controlSize(.small)
+        HStack(alignment: .bottom, spacing: 8) {
+            // The mascot thinks while the answer is written (2026-12-01).
+            MascotPlayer(performance: MascotPerformance(move: .thinkAlt, repeats: 0, fps: 8), standHeight: 44)
+                .frame(height: 46, alignment: .bottom)
             Text("Thinking…", comment: "The coach is writing an answer")
                 .font(.ui(14))
                 .foregroundStyle(DS.silver.opacity(0.6))
