@@ -99,6 +99,7 @@ enum ChestPaint {
         "NeutralGripDumbbellPress": .init(upper: .secondary, middle: .primary, lower: .secondary),
         "PauseBenchPress": .init(upper: .secondary, middle: .primary, lower: .secondary),
         "PecDeckFly": .init(upper: .primary, middle: .primary, lower: .secondary),
+        "PecDeckFlyLow": .init(upper: .secondary, middle: .primary, lower: .secondary),
         "PlateLoadedChestPress": .init(upper: .secondary, middle: .primary, lower: .primary),
         "PlateLoadedChestPressHighHandles": .init(upper: .secondary, middle: .primary, lower: .primary),
         "PlyometricPushUp": .init(upper: .secondary, middle: .primary, lower: .secondary),

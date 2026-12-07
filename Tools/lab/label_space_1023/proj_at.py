@@ -42,6 +42,18 @@ if os.path.exists(os.path.join(LAB, "anns.json")):
     JOINTS += sorted({a["joint"] for e in json.load(open(os.path.join(LAB, "anns.json"))).values() for a in e["anns"]} - set(JOINTS))
 # EXTRA_JOINTS="a,b": more joints to project, for re-targeting a dot (2026-10-27)
 JOINTS += [j for j in os.environ.get("EXTRA_JOINTS", "").split(",") if j and j not in JOINTS]
+# A `.mid` dot (2026-12-06, the app's CueAnnotation.boneEnds) is the middle of
+# a bone, `shin_L.mid` halfway from the knee to the ankle: its two joints are
+# projected and the dot is their midpoint on screen, as the app draws it.
+NEXT = {"thigh": "shin", "shin": "foot", "upper_arm": "forearm", "forearm": "hand", "foot": "toe"}
+
+
+def bone_ends(j):
+    stem, side = j[:-4].rsplit("_", 1)
+    return j[:-4], NEXT[stem] + "_" + side
+
+
+JOINTS += sorted({e for j in JOINTS if j.endswith(".mid") for e in bone_ends(j)} - set(JOINTS))
 B = json.load(open("/Users/sammanhcuong/Developer/GymWorkout/Tools/fault-review/bottoms.json"))
 
 
@@ -72,6 +84,10 @@ for name, (res, yaw, zoom, off) in JOBS.items():
             p = w[idx[j]].ExtractTranslation()
             u, v = proj((p[0], p[1], p[2]), yaw, zoom, off)
             e['joints'][j].append((round(u, 4), round(v, 4)))
+    for j in JOINTS:
+        if j.endswith(".mid") and all(b in e['joints'] for b in bone_ends(j)):
+            a, b = (e['joints'][k] for k in bone_ends(j))
+            e['joints'][j] = [(round((p[0] + q[0]) / 2, 4), round((p[1] + q[1]) / 2, 4)) for p, q in zip(a, b)]
     out[name] = e
     print('%-36s %.2f s, %d samples' % (name, dur, len(times)))
 json.dump(out, open(os.path.join(LAB, 'proj_at.json'), 'w'))

@@ -6562,6 +6562,28 @@ enum FaultPoses {
                                                points: ["spine", "chest", "neck", "head", "upper_arm_L", "upper_arm_R"],
                                                axis: .forward, degrees: 12)])
         ],
+        // Its Below Shoulder stance (`ExerciseStance.coaching`): the same
+        // faults, from arms that already sit a little below the shoulders.
+        // A copy of the table above: change the two together.
+        "Pec Deck Fly (Below Shoulder)": [
+            // Pulling with the hands: the elbows bend and drop.
+            "wrist": FaultPose(chains: [arms],
+                               moves: [.shift(["forearm_*"], forward: -0.06, up: -0.12)]),
+            // Elbows sunk further, toward the ribs.
+            "elbow": FaultPose(chains: [armsToGrip],
+                               moves: [.shift(["forearm_*", "hand_*", "hand_*.tip"], up: -0.15)]),
+            // Swung and released: the arms fly open behind the body.
+            "barpath": flyTooDeep,
+            // Feet tucked up under the seat, off the floor.
+            "feet": FaultPose(chains: [legs],
+                              moves: [.shift(["foot_*", "foot_*.tip"], forward: -0.12, up: 0.1),
+                                      .shift(["shin_*"], forward: -0.03)]),
+            // Twisting off the backrest: the upper body leans away from it.
+            "scapula": FaultPose(chains: [spine, shoulders],
+                                 moves: [.turn(pivot: "pelvis",
+                                               points: ["spine", "chest", "neck", "head", "upper_arm_L", "upper_arm_R"],
+                                               axis: .forward, degrees: 12)])
+        ],
         "Cable Fly": [
             // Hands meeting too high.
             "wrist": FaultPose(chains: [armsToGrip],
@@ -6787,6 +6809,21 @@ enum FaultPoses {
             // at the stretch.
             "wrist": FaultPose(chains: [armsToGrip],
                                moves: [.shift(["hand_*", "hand_*.tip"], up: -0.4), .shift(["forearm_*"], up: -0.16)],
+                               strength: .between("hand_L", "hand_R", from: 1.5, to: 0.5)),
+            "elbow": flyFolded,
+            "barpath": flyPressed,
+            "feet": squareLockedStance,
+            "scapula": shouldersRolledIn
+        ],
+        // Its To Thighs stance (`ExerciseStance.coaching`, 2026-12-07): the
+        // hands finish at the hips, so its hand-path fault is the opposite of
+        // the table above: stopping high, the hands ~22 cm higher and ~7 cm
+        // further apart each, growing in as they come together. The rest is a
+        // copy of the table above: change the two together.
+        "High-to-Low Cable Fly (To Thighs)": [
+            "wrist": FaultPose(chains: [armsToGrip],
+                               moves: [.shift(["hand_*", "hand_*.tip"], up: 0.4, outward: 0.12),
+                                       .shift(["forearm_*"], up: 0.16, outward: 0.05)],
                                strength: .between("hand_L", "hand_R", from: 1.5, to: 0.5)),
             "elbow": flyFolded,
             "barpath": flyPressed,
@@ -7640,6 +7677,14 @@ enum FaultPoses {
             "rear": shallow(0.12, ahead: 0.12),
             "foot": heelsUp("L")
         ],
+        "Lunge (Lean)": [
+            "lean": headDropped(),
+            // The lower back rounding.
+            "core": FaultPose(chains: [spine], moves: [.shift(["spine"], forward: -0.14), .shift(["chest"], forward: -0.05)]),
+            "front": kneesIn("L").seen(faceOn),
+            "rear": rearLegPushing("R"),
+            "foot": heelsUp("L")
+        ],
         "Bulgarian Split Squat": [
             "torso": leanedForward(24).seen(sideOn),
             // The dumbbells drifting forward and pulling the chest down.
@@ -7651,6 +7696,17 @@ enum FaultPoses {
             // Drifting forward instead of down.
             "depth": shallow(0.1, ahead: 0.12, withArms: false).seen(sideOn),
             "front": heelsUp("L").seen(sideOn)
+        ],
+        "Bulgarian Split Squat (Lean)": [
+            "lean": backRounded().seen(sideOn),
+            // Dropping straight down, the lean only in the shoulders.
+            "hips": FaultPose(chains: [spine],
+                              moves: [.turn(pivot: "pelvis", points: torso, axis: .lateral, degrees: 20),
+                                      .turn(pivot: "chest", points: ["neck", "head"], axis: .lateral, degrees: -40)],
+                              view: sideOn),
+            "knee": kneesIn("R"),
+            "rear": rearLegPushing("L").seen(-0.6),
+            "front": heelsUp("R").seen(sideOn)
         ],
         "Back Squat": [
             // The bar slid down onto the rear delts, the lean deepening.
@@ -7723,6 +7779,24 @@ enum FaultPoses {
                                  moves: [.shift(carried, rise: -0.12), .resolve(["shin_front", "shin_back"])],
                                  strength: .withBend("shin_front"), view: sideOn)
         ],
+        "Walking Lunge (Lean)": [
+            // A short, narrow step: the front foot lands ~26 cm short and ~3 cm
+            // in, and the knee, re-seated under the same hips, shoots ~5 cm
+            // past the toes (at -0.25 it stopped ~5 cm behind them).
+            "step": FaultPose(chains: [leg("front"), hips],
+                              moves: [.shift(["foot_front", "foot_front.tip"], outward: -0.05, ahead: -0.45), .resolve(["shin_front"])],
+                              strength: .withBend("shin_front"), view: sideOn),
+            "knee": kneesIn("front"),
+            "torso": backRounded(.withBend("shin_front")).seen(sideOn),
+            // Launching off the back toes.
+            "drive": FaultPose(chains: [spine, leg("front"), leg("back"), hips],
+                               moves: [.shift(carried, ahead: 0.08), .straighten(["shin_back"]), .resolve(["shin_front"])],
+                               strength: .withBend("shin_front"), view: sideOn),
+            // The back knee dropped to bounce off the floor.
+            "balance": FaultPose(chains: [spine, leg("front"), leg("back"), hips],
+                                 moves: [.shift(carried, rise: -0.12), .resolve(["shin_front", "shin_back"])],
+                                 strength: .withBend("shin_front"), view: sideOn)
+        ],
         "Reverse Lunge": [
             "torso": leanedForward(22).seen(sideOn),
             // Sitting back onto the rear leg.
@@ -7744,6 +7818,30 @@ enum FaultPoses {
             "step": FaultPose(chains: [leg("R"), hips],
                               moves: [.shift(["foot_R", "foot_R.tip"], ahead: 0.25), .resolve(["shin_R"])],
                               strength: .withBend("shin_L"), view: sideOn)
+        ],
+        // The Lean stance is framed at -0.8, so a side view (-1.1) is a turn of
+        // -0.3; its mistake is rounding instead of hinging.
+        "Reverse Lunge (Lean)": [
+            "torso": backRounded(.withBend("shin_L")).seen(-0.3),
+            // Sitting back onto the rear leg.
+            "load": FaultPose(chains: [spine, legs, hips],
+                              moves: [.shift(carried, ahead: -0.12), .resolve(["shin_*"])],
+                              strength: .withBend("shin_L"), view: -0.3),
+            // The hips drifting ~17 cm forward: the front knee ~3 cm past the
+            // toes, the back knee opening off the floor (at 0.14 the knee
+            // stopped ~3 cm behind the toes).
+            "knee": FaultPose(chains: [spine, legs, hips],
+                              moves: [.shift(carried, ahead: 0.28), .resolve(["shin_*"])],
+                              strength: .withBend("shin_L"), view: -0.3),
+            // Standing up off the rear toes.
+            "drive": FaultPose(chains: [leg("R"), hips],
+                               moves: [.turn(pivot: "foot_R.tip", points: ["foot_R"], axis: .lateral, degrees: -20),
+                                       .straighten(["shin_R"])],
+                               strength: .withBend("shin_L"), view: -0.3),
+            // Too short a step back.
+            "step": FaultPose(chains: [leg("R"), hips],
+                              moves: [.shift(["foot_R", "foot_R.tip"], ahead: 0.25), .resolve(["shin_R"])],
+                              strength: .withBend("shin_L"), view: -0.3)
         ],
         "Leg Extension": [
             // Already dropping at the top: no pause.
@@ -7934,6 +8032,14 @@ enum FaultPoses {
                                       .shift(["spine"], forward: -0.07)],
                               view: -1.2),
             // Hips lifting off the seat.
+            "hips": FaultPose(chains: [spine, legs, hips], moves: [.shift(["pelvis", "thigh_*"] + torso, rise: 0.1)], view: -1.2),
+            "feet": seatedFeetPushing.seen(-1.2),
+            "grip": seatedRocked(-14).seen(-1.2)
+        ],
+        // The Lean stance (2026-12-06): rounding the back to lean, then the
+        // table above. A copy of it: change the two together.
+        "Hip Abduction Machine (Lean)": [
+            "lean": backRounded().seen(-1.2),
             "hips": FaultPose(chains: [spine, legs, hips], moves: [.shift(["pelvis", "thigh_*"] + torso, rise: 0.1)], view: -1.2),
             "feet": seatedFeetPushing.seen(-1.2),
             "grip": seatedRocked(-14).seen(-1.2)
@@ -9200,6 +9306,26 @@ enum FaultPoses {
             // Stopping halfway, the hips drifting forward instead of down.
             "depth": shallow(0.18, ahead: 0.1, withBar: true),
             "heel": heelsUp("L")
+        ],
+        "Dumbbell Split Squat": [
+            // The dumbbells swinging forward off the sides at the bottom.
+            "grip": armsSwungForward(28, strength: .withBend("shin_L")),
+            "torso": leanedForward(20),
+            "knee": kneesIn("L").seen(faceOn),
+            "depth": shallow(0.18, ahead: 0.1),
+            "heel": heelsUp("L")
+        ],
+        "Smith Machine Split Squat": [
+            // The bar low on the back, held on its track: the chest tips, the
+            // hips slide back (~8 cm, ~13 pt as framed).
+            "bar": barLowOnTrack,
+            // Hips back behind the fixed bar, the chest folding under it.
+            "torso": hipsBehindFixedBar(14),
+            "knee": kneesIn("L").seen(0.8),
+            // Stopping high on the track: straight up, the bar on its rails.
+            "depth": shallow(0.18, withBar: true),
+            // Front foot too close to the bar: the heel peels up.
+            "stance": frontFootTooClose
         ],
         "Front-Foot-Elevated Split Squat": [
             "grip": armsSwungForward(28, strength: .withBend("shin_L")),
@@ -11468,6 +11594,36 @@ enum FaultPoses {
             // knees ~12 cm (~24 pt) and the feet ~18 cm (~38 pt) forward.
             "legs": chest500KneesKicked(15)
         ],
+        // Its Straight Legs stance (`ExerciseStance.coaching`, 2026-12-07):
+        // the same faults; the kicked legs swing forward straight. A copy of
+        // the table above: change the two together.
+        "Chest Dip (Straight Legs)": [
+            // Staying upright: the trunk tipped 40° back about the pelvis at
+            // the bottom (53° -> ~13° forward on the 2026-10-11 model; 20°
+            // left it at 33°, the old model's own lean), the head ~35 cm back
+            // and ~27 cm up, the shoulders ~24 cm back over the hands, the
+            // elbows re-seated (78° -> ~100°).
+            "lean": chest500DipUpright(40),
+            // Half reps: the body 0.32 torso lengths (~18 cm) higher at the
+            // bottom, the elbows 78° -> ~124°.
+            "depth": chest500DipHeldHigh(0.32),
+            // Elbows splaying out past the bars: ~9 cm out and re-seated.
+            // Turned head-on (view +1.0, a total of 0), where both elbows
+            // move ~20 pt across the screen; from the framing the near one
+            // moved ~2 pt.
+            "elbow": chest500DipElbowsOut(0.2).seen(1.0),
+            // Shrugging: both shoulder joints ~13 cm (0.24 torso lengths)
+            // straight up at the bottom, the hands on the bars, the elbows
+            // re-seated (78° -> ~109°). Turned head-on (view +1.0, a total of
+            // 0), where they rise ~4 cm past the base of the neck into a V,
+            // as the first ghost did on the old model. On the 2026-10-11
+            // model (lean 53°, upper back rounded, shoulders ~11 cm below the
+            // neck) `chest500DipShrugged(0.18)` stayed ~4 cm below the neck.
+            "shoulders": r1011DipShruggedRise(0.24).seen(1.0),
+            // Kicking out of the bottom: the legs swung 15° forward, the
+            // knees ~12 cm (~24 pt) and the feet ~18 cm (~38 pt) forward.
+            "legs": chest500KneesKicked(15)
+        ],
         "Weighted Chest Dip": [
             // "belt" has no ghost: where the plate hangs.
             // Staying upright under the plate: as the Chest Dip (53° -> ~13°
@@ -11959,23 +12115,21 @@ enum FaultPoses {
             "hang": legRaise500HangingLoose(0.18),
             // Knees up the middle on the first (left) rep: the hips and legs
             // turned 20° back square, the knees ~16 cm (~31 pt) toward the
-            // midline; none on the right-side rep. Seen from the front
-            // (+0.5 onto the framing's -0.5): at the framing the left-side
-            // knees point almost at the camera and look centred, so the
-            // squared ghost knees read as going to the other side; from the
-            // front the real knees sit ~28 pt to the lifter's left of the
-            // pelvis and the ghost's ~3 pt from it, straight under the body.
-            "side": legRaise500KneesMiddle(20, strength: legRaise500LeftRep).seen(0.5),
+            // midline; none on the right-side rep. Seen from the front (the
+            // framing is head-on since 2026-12-06): the real knees sit ~28 pt
+            // to the lifter's left of the pelvis and the ghost's ~3 pt from
+            // it, straight under the body.
+            "side": legRaise500KneesMiddle(20, strength: legRaise500LeftRep),
             // Thighs below level: the legs 30° lower at the top, 0.86 of it
             // at the still (the hip reads ~103° against the spine joint), so
             // the thighs go from 18° above level to ~8° below and the knees
-            // ~20 cm down. Turned toward side-on (-0.8 onto the framing's
-            // -0.5) so the drop is not along the line of sight (~40 -> ~45 pt).
-            "height": legRaise500LegsShort(30, strength: .withBend("thigh_L")).seen(-0.8),
+            // ~20 cm down. Turned side-on (-1.3 onto the head-on framing) so
+            // the drop is not along the line of sight (~40 -> ~45 pt).
+            "height": legRaise500LegsShort(30, strength: .withBend("thigh_L")).seen(-1.3),
             // The legs swung 40° back at the bottom, the feet ~34 cm back;
-            // seen side-on, where the swing reads (~34 pt at the framing,
-            // ~61 pt turned -0.8).
-            "swing": legRaise500SwungBack(40).seen(-0.8)
+            // seen side-on (-1.3 onto the head-on framing), where the swing
+            // reads (~61 pt).
+            "swing": legRaise500SwungBack(40).seen(-1.3)
             // "switch" has no ghost: which side comes next.
         ],
         "Lying Leg Raise": [

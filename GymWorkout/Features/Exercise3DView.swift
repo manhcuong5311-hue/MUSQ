@@ -3,8 +3,8 @@
 //  GymWorkout
 //
 //  Screen 1c — the primary Exercise 3D View, plus the two states the design
-//  models on top of it: the muscle activation panel (1d) and the technique-cue
-//  sheet with its "common mistake" overlay (1e). Beyond the design: a toggle
+//  models on top of it: the muscle activation panel (1d) and a tapped cue's
+//  common mistake (1e). Beyond the design: a toggle
 //  that hides the key tips to watch the bare movement, and the swipe-up
 //  setup drawer under the viewport.
 //
@@ -16,8 +16,9 @@
 //  An exercise without one is gated (see `TrainerUnavailableView`) rather than
 //  borrowing another lift's cues and activation.
 //
-//  A free account gets the model, the setup and every key tip; the common
-//  mistakes are Premium's, shown behind a lock that opens the paywall.
+//  A free account gets the model, the setup, every key tip and each tip's
+//  common mistake in words; the mistake on the model (the yellow ghost) is
+//  Premium's, behind a lock that opens the paywall.
 //
 //  On iPad (regular width) nothing is laid over the model: the viewport keeps
 //  the phone's stage and sits beside an inspector (wide) or above it
@@ -91,18 +92,27 @@ struct Exercise3DView: View {
         // The cue dots, plus whatever the exercise's fault ghosts pose. A dot
         // on the leading or trailing (or bent or straight) leg needs both
         // legs, and the joints that decide which one it is.
-        let cueJoints = (content?.annotations.compactMap(\.joint) ?? []).flatMap { joint -> [String] in
+        // Stances with coaching of their own bring their own dots and ghosts.
+        let coached = SampleData.stances(for: exercise).filter { $0.coaching != nil }
+        let annotations = (content?.annotations ?? [])
+            + coached.flatMap { SampleData.content(for: exercise, stance: $0)?.annotations ?? [] }
+        // A dot halfway down a bone (`shin_L.mid`) needs the joints at both ends.
+        func tracked(_ joint: String) -> [String] {
+            if let (from, to) = CueAnnotation.boneEnds(joint) { return tracked(from) + tracked(to) }
             guard let suffix = FaultPose.roleSuffixes.first(where: joint.hasSuffix) else { return [joint] }
             let stem = joint.dropLast(suffix.count)
             return ["\(stem)_L", "\(stem)_R", "thigh_L", "thigh_R", "shin_L", "shin_R", "foot_L", "foot_R"] + BodyFrameJoints.all
         }
+        let cueJoints = annotations.compactMap(\.joint).flatMap(tracked)
         let joints = cueJoints + FaultPoses.joints(for: exercise.name)
+            + coached.compactMap(\.coaching).flatMap { FaultPoses.joints(for: $0) }
         _tracker = State(initialValue: JointTracker(joints: Array(Set(joints)).sorted()))
     }
 
     private var content: ExerciseContent? {
-        guard var content = SampleData.content(for: exercise) else { return nil }
+        guard var content = SampleData.content(for: exercise, stance: currentStance) else { return nil }
         if let shown = currentStance?.activation { content.activation = shown }
+        if let steps = currentStance?.setup { content.setup = steps }
         return content
     }
     private var stances: [SampleData.ExerciseStance] { SampleData.stances(for: exercise) }
@@ -121,11 +131,11 @@ struct Exercise3DView: View {
     private var showingMistake: Bool { sheet == .cue && cueMode == .mistake && purchases.isPremium }
 
     /// The selected cue's mistake as limbs to draw, when one is authored.
-    private var fault: FaultPose? { FaultPoses.fault(exercise: exercise.name, cue: cueID) }
+    private var fault: FaultPose? { FaultPoses.fault(exercise: currentStance?.coaching ?? exercise.name, cue: cueID) }
 
     /// Opens the selected cue's x-ray demo, when it has one.
     private var showXRay: (() -> Void)? {
-        guard let demo = XRayDemos.demo(for: exercise, cue: cueID) else { return nil }
+        guard let demo = XRayDemos.demo(for: exercise, stance: currentStance, cue: cueID) else { return nil }
         return { xray = demo }
     }
 
@@ -151,6 +161,12 @@ struct Exercise3DView: View {
             applyFreeLimits()
         }
         .onChange(of: purchases.isPremium) { applyFreeLimits() }
+        // A stance with its own cues may not have the one picked: the dumbbell
+        // split squat has no bar.
+        .onChange(of: stance) {
+            guard let content, !content.cues.contains(where: { $0.id == cueID }) else { return }
+            cueID = content.cues.first?.id ?? ""
+        }
         .onChange(of: isPresented) { _, presented in popped = !presented }
         .onDisappear(perform: gestureClose)
     }
@@ -477,7 +493,9 @@ struct Exercise3DView: View {
             ) {
                 withAnimation(.easeOut(duration: 0.2)) {
                     cueID = annotation.cueID
-                    cueMode = .correct
+                    // The mistake at once: on the model with Premium, in
+                    // words for a free account.
+                    cueMode = purchases.isPremium ? .mistake : .correct
                     sheet = .cue
                 }
                 // On iPad the cue opens as its card in the inspector.
@@ -502,11 +520,17 @@ struct Exercise3DView: View {
         return CGPoint(x: label.x + out, y: label.y)
     }
 
-    /// A joint's point on the live model. `_front` and `_back` name the
+    /// A joint's point on the live model, or the middle of a bone for a `.mid`
+    /// name. `_front` and `_back` name the
     /// leading and trailing leg of a lift that alternates legs, `_bent` and
     /// `_straight` the working and straight leg of one that shifts from side
     /// to side, decided afresh every frame like the fault ghosts do.
     private func trackedPoint(_ joint: String) -> CGPoint? {
+        // Halfway down a bone (`shin_L.mid`): midway between its two joints.
+        if let (from, to) = CueAnnotation.boneEnds(joint) {
+            guard let a = trackedPoint(from), let b = trackedPoint(to) else { return nil }
+            return CGPoint(x: (a.x + b.x) / 2, y: (a.y + b.y) / 2)
+        }
         // (suffix, names the side itself, decided by the leading foot rather
         // than the bent knee)
         let roles = [
@@ -607,24 +631,14 @@ struct Exercise3DView: View {
                     onDone: closeSheet
                 )
                 .transition(.move(edge: .bottom))
-            case .cue where showingMistake:
+            case .cue:
                 MistakeBar(
                     cue: content.cue(cueID),
+                    onModel: showingMistake,
                     drawsGhost: fault != nil,
-                    onShowCorrect: {
-                        withAnimation(.easeOut(duration: 0.2)) { cueMode = .correct }
-                    },
-                    onDone: closeSheet
-                )
-                .transition(.move(edge: .bottom))
-            case .cue:
-                CueSheet(
-                    cue: content.cue(cueID),
-                    number: content.cueNumber(cueID),
-                    mode: cueMode,
-                    mistakeLocked: !purchases.isPremium,
+                    modelLocked: !purchases.isPremium,
+                    onShowOnModel: { selectMode(.mistake) },
                     onShowXRay: showXRay,
-                    onSelectMode: selectMode,
                     onDone: closeSheet
                 )
                 .transition(.move(edge: .bottom))
@@ -988,7 +1002,8 @@ struct Exercise3DView: View {
 
             VStack(spacing: 10) {
                 ForEach(Array(content.cues.enumerated()), id: \.element.id) { index, cue in
-                    cueCard(cue, number: index + 1)
+                    cueCard(cue, number: index + 1,
+                            tip: content.annotations.first { $0.cueID == cue.id }?.label)
                         .id(InspectorID.cue(cue.id))
                 }
             }
@@ -996,10 +1011,9 @@ struct Exercise3DView: View {
         }
     }
 
-    /// A cue folded to its title and intro, or — selected — opened in place
-    /// to the whole cue: the inline form of the cue sheet. A tap on a callout
-    /// selects it here too.
-    private func cueCard(_ cue: TechniqueCue, number: Int) -> some View {
+    /// A cue folded to its title and key tip, or — selected — opened in
+    /// place to its common mistake. A tap on a callout selects it here too.
+    private func cueCard(_ cue: TechniqueCue, number: Int, tip: String?) -> some View {
         let isOpen = isSelected(cue.id)
         let card = RoundedRectangle(cornerRadius: 16, style: .continuous)
         return Group {
@@ -1032,12 +1046,14 @@ struct Exercise3DView: View {
                                 .tracking(-0.15)
                                 .foregroundStyle(DS.silver)
                                 .multilineTextAlignment(.leading)
-                            Text(cue.intro.localizedContent)
-                                .font(.ui(13.5))
-                                .cssLineHeight(13.5, 1.4)
-                                .foregroundStyle(DS.silver.opacity(0.6))
-                                .multilineTextAlignment(.leading)
-                                .lineLimit(2)
+                            if let tip {
+                                Text(tip.localizedContent)
+                                    .font(.ui(13.5))
+                                    .cssLineHeight(13.5, 1.4)
+                                    .foregroundStyle(DS.silver.opacity(0.6))
+                                    .multilineTextAlignment(.leading)
+                                    .lineLimit(2)
+                            }
                         }
                         Spacer(minLength: 0)
                         Image(systemName: "chevron.down")
@@ -1051,7 +1067,7 @@ struct Exercise3DView: View {
                 .buttonStyle(.plain)
                 .dsHover(.highlight, radius: 16)
                 .accessibilityLabel("Technique cue \(number): \(cue.title.localizedContent)")
-                .accessibilityHint(cue.intro.localizedContent)
+                .accessibilityHint(tip?.localizedContent ?? "")
             }
         }
         .background(card.fill(DS.surfaceDim).overlay(card.fill(Self.cardWash)))
@@ -1076,7 +1092,7 @@ struct Exercise3DView: View {
     private func selectCue(_ id: String) {
         withAnimation(.easeOut(duration: 0.2)) {
             cueID = id
-            cueMode = .correct
+            cueMode = purchases.isPremium ? .mistake : .correct
             sheet = .cue
         }
         revealCue(id)

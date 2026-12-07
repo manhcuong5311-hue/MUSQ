@@ -137,10 +137,15 @@ enum ExerciseCatalog {
         SampleData.content(for: exercise)?.setup.map { L10n.content($0) } ?? []
     }
 
-    /// The form cues from the trainer content, as (title, what to do), in the
-    /// current language (for display only).
-    static func formCues(for exercise: Exercise) -> [(title: String, text: String)] {
-        SampleData.content(for: exercise)?.cues.map { (L10n.content($0.title), L10n.content($0.correct)) } ?? []
+    /// The form cues from the trainer content, as (title, what to do: the
+    /// cue's key tip on the model), in the current language (for display
+    /// only). A cue without a tip has no text.
+    static func formCues(for exercise: Exercise) -> [(title: String, text: String?)] {
+        guard let content = SampleData.content(for: exercise) else { return [] }
+        return content.cues.map { cue in
+            (L10n.content(cue.title),
+             content.annotations.first { $0.cueID == cue.id }.map { L10n.content($0.label) })
+        }
     }
 
     // MARK: - Storage

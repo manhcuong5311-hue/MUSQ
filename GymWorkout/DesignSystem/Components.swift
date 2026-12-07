@@ -14,7 +14,7 @@ import SwiftUI
 /// Literal text is localized (`SectionEyebrow(text: "HISTORY")`); a String
 /// is shown as given, so data and already-localized text pass straight
 /// through. The same holds for MetaLine, WideButton, FilterChip,
-/// MonoSegmentedControl, CueSection's label and MistakeBanner below; the
+/// MonoSegmentedControl and MistakeBanner below; the
 /// callouts always show their text as given.
 ///
 /// The as-given init is generic over `StringProtocol`, the shape SwiftUI's
@@ -665,41 +665,6 @@ struct SheetScaffold<Content: View>: View {
         content()
             .padding(.horizontal, DS.Metric.gutter)
             .padding(.bottom, bottomPadding)
-    }
-}
-
-/// A labelled block inside the cue sheet (`WHY IT MATTERS`, …).
-struct CueSection: View {
-    var label: String
-    var text: String
-    var labelColor: Color
-
-    @_disfavoredOverload
-    init<S: StringProtocol>(label: S, text: String, labelColor: Color = DS.silver.opacity(0.4)) {
-        self.label = String(label)
-        self.text = text
-        self.labelColor = labelColor
-    }
-
-    /// A literal label is localized; `text` (cue copy) is shown as given.
-    init(label: String.LocalizationValue, text: String, labelColor: Color = DS.silver.opacity(0.4)) {
-        self.init(label: String(localized: label), text: text, labelColor: labelColor)
-    }
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            Text(label)
-                .font(.mono(9.5, .semibold))
-                .trackingEm(0.11, size: 9.5)
-                .foregroundStyle(labelColor)
-            Text(text)
-                .font(.ui(13.5))
-                .cssLineHeight(13.5, 1.5)
-                .foregroundStyle(DS.silver)
-                .fixedSize(horizontal: false, vertical: true)
-                .padding(.top, 7)
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
     }
 }
 

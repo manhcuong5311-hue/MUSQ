@@ -54,7 +54,7 @@ for n in names:
         # plain fractions, or the bench presses' "218.0 / 382.0" points
         pt = re.search(r'labelPoint: CGPoint\(x: ([\d.]+)(?: / ([\d.]+))?, y: ([\d.]+)(?: / ([\d.]+))?\)', s)
         x, y = float(pt[1]) / float(pt[2] or 1), float(pt[3]) / float(pt[4] or 1)
-        rows.append(dict(cue=g(r'cueID: "(\w+)"'), label=g(r'label: "([^"]*)"'), x=x, y=y, side=g(r'labelSide: \.(\w+)') or 'leading', joint=g(r'joint: "(\w+)"')))
+        rows.append(dict(cue=g(r'cueID: "(\w+)"'), label=g(r'label: "([^"]*)"'), x=x, y=y, side=g(r'labelSide: \.(\w+)') or 'leading', joint=g(r'joint: "([\w.]+)"')))
     out[n] = dict(var=var, anns=rows)
 json.dump(out, open(sys.argv[2], 'w'), indent=1)
 print(len(out), 'lifts;', sum(len(e['anns']) for e in out.values()), 'callouts')

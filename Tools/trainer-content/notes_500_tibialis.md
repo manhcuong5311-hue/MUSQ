@@ -270,6 +270,14 @@ anything.
   0.76 and bottom (Let toes point away) 0.84 left, below the mat, up to the far and near ankles
   without crossing.
 
+2026-12-06: the owner read the head dots of the three tempo labels as cues on the neck (the head
+joint sits at the base of the skull). They now track `shin_L.mid`, the middle of the near shin
+between knee and ankle, on the red tibialis anterior that lets the foot down. That dot is new in the
+app (`CueAnnotation.boneEnds`). Tibialis Raise sits at 0.694 right of the calf, Wall at 0.76 over
+the wall right of the shins, and Machine at 0.689 behind the shin under the thigh. They were checked
+clean in English and Vietnamese on real shots at eight moments; see
+`Tools/lab/label_space_1023/README.md`.
+
 ## Ghosts
 
 Measured with the port at the fault's moment (top = toes highest, bottom = toes lowest, as

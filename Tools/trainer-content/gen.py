@@ -65,14 +65,13 @@ def emit(e):
     out.append("        cues: [")
     cues = []
     for cue, _, _ in e["annotations"]:
-        t, intro, why, mistake, correct = e["cues"][cue]
+        # Specs still carry (title, intro, why, mistake, correct); since
+        # 2026-12-06 the app shows only the title and the mistake.
+        t, _intro, _why, mistake, _correct = e["cues"][cue]
         cues.append("            TechniqueCue(\n"
                     f"                id: {s(cue)},\n"
                     f"                title: {s(t)},\n"
-                    f"                intro: {s(intro)},\n"
-                    f"                why: {s(why)},\n"
-                    f"                mistake: {s(mistake)},\n"
-                    f"                correct: {s(correct)}\n"
+                    f"                mistake: {s(mistake)}\n"
                     "            )")
     out.append(",\n".join(cues))
     out.append("        ],")

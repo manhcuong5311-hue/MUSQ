@@ -260,3 +260,39 @@ Vertical Hack Squat's feet label first translated as "Chân phía trước,
 phẳng" (~165 pt) would have been clamped ~34 pt right onto the shoe; it is
 "Chân ra trước, phẳng" (~150 pt) now, clear of it. The five moved pills read
 cleanly in Vietnamese too.
+
+Tibialis raises' tempo pill off the neck (2026-12-06): the owner reported
+that the tibialis lifts' cue pointed at the neck. On Tibialis Raise, Wall
+Tibialis Raise and Machine Tibialis Raise the "Lower slowly" pill tracked
+`head`, which sits at the base of the skull, so its dot read as on the neck.
+Single-Leg Tibialis Raise and Banded Dorsiflexion had no such dot. The cue is
+about the muscle at the front of the shin letting the foot down, and the rig
+has no joint there, so the app gained a mid-bone dot: `joint: "shin_L.mid"`
+follows the middle of the bone from `shin_L` (the knee) to `foot_L` (the
+ankle), the screen midpoint of the two (`CueAnnotation.boneEnds`, also
+`thigh`, `upper_arm`, `forearm` and `foot`). On the near shin it lands on the
+red tibialis anterior at every moment of the rep. `proj_at.py` projects
+`.mid` names the same way; `parse_anns.py` and `apply_moves.py` accept them.
+The three pills were placed with `search.py` (the tempo pills taken out of
+`anns.json`) and checked clean in English and Vietnamese
+(`moves_tibialis_1206.json`): Tibialis Raise right of the calf (0.649,
+0.694), Wall Tibialis Raise over the wall right of the shins (0.560, 0.760,
+93% on the wall like "Back on the wall"), Machine Tibialis Raise behind the
+shin under the thigh (0.366, 0.689). Real shots at eight moments in both
+languages put every dot within 1.5 pt of `proj_at` (`dots_check.py`).
+Banded Dorsiflexion's projection is ~153 pt off its real dots (the band's
+kettlebell anchor widens the box the app frames), so its offline "crossing
+leaders" were not real; on the shots its leaders do not cross.
+Six reviewers checked the real shots, one MEANING and one LAYOUT reviewer per lift, and a skeptic
+re-checked each problem they reported. All six passed. Minor points:
+- New with this change: in Machine Tibialis Raise's own mistake view the model is lifted about
+  70 pt and scaled about 9 % down, while the pill keeps its card position. The leader therefore
+  runs about 100 pt down from the ringed shin, across the roller lever and pivot, to the pill on
+  the upright post. The trainer view's leader is about 36 pt. There is no spot that is short in
+  both views without sitting on the thigh, so this was left as it is.
+- Already there before:
+  - Tibialis Raise's hips dot sits on the hanging wrist (noted in notes_500_tibialis).
+  - Wall Tibialis Raise's Vietnamese "Mũi chân lên" is clamped to the left margin, and its right
+    end lies over the far shoe's raised toe tip during the hold.
+  - In every mistake view, the "COMMON MISTAKE" banner covers the crown of the head.
+  - Wall Tibialis Raise's English legend ends in "FIBUL…".

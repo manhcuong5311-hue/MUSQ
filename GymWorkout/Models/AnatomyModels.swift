@@ -95,13 +95,13 @@ struct Exercise: Identifiable, Hashable {
 
 // MARK: - Technique cues
 
+/// One technique cue. Its pill on the model (`CueAnnotation`) says what to
+/// do; tapping the pill shows the common mistake: in words for everyone, and
+/// as a ghost on the model with Premium.
 struct TechniqueCue: Identifiable, Hashable {
     let id: String
     let title: String
-    let intro: String
-    let why: String
     let mistake: String
-    let correct: String
 }
 
 // MARK: - Muscle activation
@@ -186,7 +186,21 @@ struct CueAnnotation: Identifiable, Hashable {
     /// `_front` / `_back` in place of `_L` / `_R` follow the leading or
     /// trailing leg, e.g. `patella_front`; for lifts that shift from side to
     /// side, `_bent` / `_straight` follow the working or straight leg.
+    /// `.mid` after a limb joint follows the middle of that bone, where the rig
+    /// has no joint, e.g. `shin_L.mid` halfway from the knee to the ankle, on
+    /// the muscle at the front of the shin (2026-12-06).
     var joint: String? = nil
+
+    /// The joints at the two ends of a `.mid` dot's bone (`shin_L.mid`:
+    /// `shin_L` and `foot_L`), or nil for a joint of the rig itself.
+    static func boneEnds(_ joint: String) -> (String, String)? {
+        guard joint.hasSuffix(".mid") else { return nil }
+        let bone = String(joint.dropLast(4))
+        guard let cut = bone.lastIndex(of: "_") else { return nil }
+        let next = ["thigh": "shin", "shin": "foot", "upper_arm": "forearm", "forearm": "hand", "foot": "toe"]
+        guard let child = next[String(bone[..<cut])] else { return nil }
+        return (bone, child + bone[cut...])
+    }
 }
 
 /// Correct-vs-mistake copy for each exercise. Nothing shows it since the Form
@@ -218,13 +232,44 @@ struct ExerciseContent {
     /// How to get into position, as short imperative steps written for this
     /// exercise's own model (bench angle, stance, grip, attachment). Shown in
     /// the trainer's swipe-up setup drawer.
-    let setup: [String]
+    /// A `var` so a stance can show its own steps (2026-12-03).
+    var setup: [String]
     let comparison: FormComparisonCopy
     /// Activation signature painted over the render.
     let glows: [ActivationGlowLayer.Glow]
 
     func cue(_ id: String) -> TechniqueCue {
         cues.first { $0.id == id } ?? cues[0]
+    }
+
+    /// This coaching with one cue and its callout rewritten, for a stance that
+    /// differs in that alone (2026-12-03). The callout keeps its place and
+    /// side unless given new ones.
+    func replacing(_ cue: TechniqueCue, label: String, at point: CGPoint? = nil,
+                   side: HorizontalEdge? = nil) -> ExerciseContent {
+        ExerciseContent(
+            annotations: annotations.map {
+                guard $0.cueID == cue.id else { return $0 }
+                return CueAnnotation(cueID: cue.id, label: label, labelPoint: point ?? $0.labelPoint,
+                                     labelSide: side ?? $0.labelSide, leaderLength: $0.leaderLength, joint: $0.joint)
+            },
+            cues: cues.map { $0.id == cue.id ? cue : $0 },
+            activation: activation, stabilisers: stabilisers, setup: setup, comparison: comparison, glows: glows
+        )
+    }
+
+    /// This coaching with one callout moved, for a stance whose model needs
+    /// the label somewhere else (2026-12-05). Its text and cue are unchanged.
+    func moving(_ cueID: String, to point: CGPoint, side: HorizontalEdge? = nil) -> ExerciseContent {
+        ExerciseContent(
+            annotations: annotations.map {
+                guard $0.cueID == cueID else { return $0 }
+                return CueAnnotation(cueID: cueID, label: $0.label, labelPoint: point,
+                                     labelSide: side ?? $0.labelSide, leaderLength: $0.leaderLength, joint: $0.joint)
+            },
+            cues: cues,
+            activation: activation, stabilisers: stabilisers, setup: setup, comparison: comparison, glows: glows
+        )
     }
 
     /// 1-based index for the `TECHNIQUE CUE 02` eyebrow.

@@ -4,17 +4,17 @@
 //
 //  The two bottom panels the 3D view raises:
 //   • `MusclePanelSheet` — screen 1d, Muscle Activation.
-//   • `CueSheet`         — screen 1e, a tapped technique cue.
+//   • `MistakeBar`       — screen 1e, a tapped technique cue: its common
+//                          mistake, shown on the model with Premium.
 //
 //  Both are drawn in-canvas rather than as system sheets: the design specifies
 //  its own 26pt shoulder, hairline and grabber, and a system sheet would bring
 //  chrome that fights it.
 //
 //  Their content lives apart from the panels (`MuscleActivationContent`,
-//  `CueDetailContent`, `MistakeContent`): on iPad the trainer has room to show
-//  it beside the model, in its inspector, instead of over it. The panels only
-//  wrap that content in a `SheetScaffold`, so the phone draws exactly what it
-//  always has.
+//  `MistakeContent`): on iPad the trainer has room to show it beside the
+//  model, in its inspector (`CueDetailContent`), instead of over it. The
+//  panels only wrap that content in a `SheetScaffold`.
 //
 
 import SwiftUI
@@ -233,149 +233,25 @@ struct MuscleActivationContent: View {
 
 // MARK: - Technique cue (1e)
 
-struct CueSheet: View {
-    var cue: TechniqueCue
-    var number: Int
-    var mode: FormMode
-    /// The mistake view is Premium's: the button wears a lock, and selecting
-    /// it is the caller's cue to open the paywall.
-    var mistakeLocked: Bool = false
-    /// Opens the cue's x-ray demo; nil when the cue has none.
-    var onShowXRay: (() -> Void)? = nil
-    var onSelectMode: (FormMode) -> Void
-    var onDone: () -> Void
-
-    var body: some View {
-        SheetScaffold {
-            CueDetailContent(cue: cue, number: number, mode: mode,
-                             mistakeLocked: mistakeLocked,
-                             onShowXRay: onShowXRay,
-                             onSelectMode: onSelectMode, onClose: onDone)
-        }
-    }
-}
-
-/// One cue in full: what to do, why, the mistake it prevents, and the
-/// correct-form / common-mistake switch for the model.
-///
-/// Compact is the cue sheet's body. Regular is the expanded card in the iPad
-/// trainer's inspector: larger type for the longer reading distance, and the
-/// two buttons folded into one segmented switch that stays put while the
-/// mistake plays, so the way back is always where it was.
+/// One cue opened in place on the iPad trainer's inspector: its common
+/// mistake in words, and the correct-form / common-mistake switch for the
+/// model. On iPhone a tapped cue is the `MistakeBar`.
 struct CueDetailContent: View {
     var cue: TechniqueCue
     var number: Int
     var mode: FormMode
     var mistakeLocked: Bool = false
-    /// Regular only: the mistake is playing on the model, so the card reads
-    /// the mistake's own copy (`MistakeContent`) instead of the three
-    /// sections.
+    /// The mistake is playing on the model.
     var showsMistake: Bool = false
     /// Whether that mistake has a yellow ghost over the model to key.
     var drawsGhost: Bool = false
     /// Opens the cue's x-ray demo (`XRayDemos`); nil draws no button.
     var onShowXRay: (() -> Void)? = nil
     var onSelectMode: (FormMode) -> Void
-    /// The sheet's Done, or the card's collapse; nil draws neither.
+    /// The card's collapse; nil draws none.
     var onClose: (() -> Void)? = nil
 
-    @Environment(\.dsLayout) private var layout
-
     var body: some View {
-        if layout.isRegular {
-            regularBody
-        } else {
-            compactBody
-        }
-    }
-
-    // MARK: Compact
-
-    private var compactBody: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            HStack(alignment: .firstTextBaseline) {
-                VStack(alignment: .leading, spacing: 0) {
-                    MetaLine(text: "TECHNIQUE CUE \(String(format: "%02d", number))", em: 0.10)
-                    Text(cue.title.localizedContent)
-                        .font(.ui(22, .semibold))
-                        .tracking(-0.45)
-                        .foregroundStyle(DS.silver)
-                        .padding(.top, 5)
-                }
-                Spacer(minLength: 8)
-                if let onClose {
-                    Button("Done", action: onClose)
-                        .font(.ui(13, .semibold))
-                        .foregroundStyle(DS.silver)
-                        .buttonStyle(.plain)
-                        .padCancelShortcut()
-                }
-            }
-
-            Text(cue.intro.localizedContent)
-                .font(.ui(14))
-                .cssLineHeight(14, 1.55)
-                .foregroundStyle(DS.silver.opacity(0.68))
-                .fixedSize(horizontal: false, vertical: true)
-                .padding(.top, 12)
-
-            VStack(alignment: .leading, spacing: 15) {
-                CueSection(label: "WHY IT MATTERS", text: cue.why.localizedContent)
-                Hairline()
-                CueSection(label: "COMMON MISTAKE", text: cue.mistake.localizedContent,
-                           labelColor: DS.activationText)
-                Hairline()
-                CueSection(label: "CORRECT FORM", text: cue.correct.localizedContent)
-            }
-            .padding(.top, 20)
-
-            HStack(spacing: 9) {
-                WideButton(title: "Show Correct Form",
-                           prominent: mode == .correct) { onSelectMode(.correct) }
-                if mistakeLocked {
-                    lockedMistakeButton
-                } else {
-                    WideButton(title: "Show Common Mistake",
-                               prominent: mode == .mistake) { onSelectMode(.mistake) }
-                }
-            }
-            .padding(.top, 22)
-
-            if let onShowXRay {
-                XRayButton(action: onShowXRay)
-                    .padding(.top, 9)
-            }
-        }
-    }
-
-    /// The glass `WideButton`, with a lock ahead of its title.
-    private var lockedMistakeButton: some View {
-        Button { onSelectMode(.mistake) } label: {
-            HStack(spacing: 5) {
-                Image(systemName: "lock.fill")
-                    .font(.system(size: 10, weight: .semibold))
-                Text("Show Common Mistake")
-                    .font(.ui(13.5, .semibold))
-            }
-            .foregroundStyle(DS.silver)
-            .frame(maxWidth: .infinity)
-            .padding(.vertical, 13)
-            .background(
-                RoundedRectangle(cornerRadius: 13, style: .continuous)
-                    .fill(DS.silver.opacity(0.07))
-            )
-            .overlay(
-                RoundedRectangle(cornerRadius: 13, style: .continuous)
-                    .strokeBorder(DS.silver.opacity(0.10), lineWidth: 1)
-            )
-        }
-        .buttonStyle(.plain)
-        .accessibilityHint("Comes with Premium")
-    }
-
-    // MARK: Regular
-
-    private var regularBody: some View {
         VStack(alignment: .leading, spacing: 0) {
             HStack(alignment: .top, spacing: 12) {
                 VStack(alignment: .leading, spacing: 0) {
@@ -402,58 +278,17 @@ struct CueDetailContent: View {
                 }
             }
 
-            if showsMistake {
-                MistakeContent(cue: cue, drawsGhost: drawsGhost)
-                    .padding(.top, 16)
-                    .transition(.opacity)
-            } else {
-                VStack(alignment: .leading, spacing: 0) {
-                    Text(cue.intro.localizedContent)
-                        .font(.ui(14.5))
-                        .cssLineHeight(14.5, 1.55)
-                        .foregroundStyle(DS.silver.opacity(0.68))
-                        .fixedSize(horizontal: false, vertical: true)
-
-                    VStack(alignment: .leading, spacing: 16) {
-                        regularSection(String(localized: "WHY IT MATTERS"), cue.why.localizedContent)
-                        Hairline()
-                        regularSection(String(localized: "COMMON MISTAKE"), cue.mistake.localizedContent,
-                                       labelColor: DS.activationText)
-                        Hairline()
-                        regularSection(String(localized: "CORRECT FORM"), cue.correct.localizedContent)
-                    }
-                    .padding(.top, 18)
-                }
-                .padding(.top, 12)
-                .transition(.opacity)
-            }
+            MistakeContent(cue: cue, drawsGhost: showsMistake && drawsGhost)
+                .padding(.top, 16)
 
             FormModeToggle(mode: mode, mistakeLocked: mistakeLocked, onSelect: onSelectMode)
                 .padding(.top, 20)
 
-            if let onShowXRay, !showsMistake {
+            if let onShowXRay {
                 XRayButton(action: onShowXRay)
                     .padding(.top, 10)
             }
         }
-    }
-
-    /// `CueSection` a size up: mono 10 label, 14pt body.
-    private func regularSection(_ label: String, _ text: String,
-                                labelColor: Color = DS.silver.opacity(0.4)) -> some View {
-        VStack(alignment: .leading, spacing: 0) {
-            Text(label)
-                .font(.mono(10, .semibold))
-                .trackingEm(0.11, size: 10)
-                .foregroundStyle(labelColor)
-            Text(text)
-                .font(.ui(14))
-                .cssLineHeight(14, 1.5)
-                .foregroundStyle(DS.silver)
-                .fixedSize(horizontal: false, vertical: true)
-                .padding(.top, 7)
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
     }
 }
 
@@ -549,20 +384,66 @@ private struct FormModeToggle: View {
 
 // MARK: - Common mistake (compact)
 
-/// The cue sheet folded down while its mistake plays, so the whole lifter —
-/// and the yellow ghost of the mistake — stays in view.
+/// A tapped cue on iPhone: its common mistake in words, under the model.
+/// With Premium the mistake also plays on the model as a yellow ghost; a free
+/// account reads it, and the button that shows it on the model wears a lock.
 struct MistakeBar: View {
     var cue: TechniqueCue
+    /// The mistake is playing on the model.
+    var onModel: Bool
     /// A yellow ghost is drawn over the model; the key says what it is.
     var drawsGhost: Bool
-    var onShowCorrect: () -> Void
+    /// Showing the mistake on the model is Premium's: the button wears a
+    /// lock, and tapping it is the caller's cue to open the paywall.
+    var modelLocked: Bool
+    var onShowOnModel: () -> Void
+    /// Opens the cue's x-ray demo; nil when the cue has none.
+    var onShowXRay: (() -> Void)? = nil
     var onDone: () -> Void
 
     var body: some View {
         SheetScaffold(bottomPadding: 26, grabberBottomSpacing: 12) {
-            MistakeContent(cue: cue, drawsGhost: drawsGhost,
-                           onShowCorrect: onShowCorrect, onDone: onDone)
+            VStack(alignment: .leading, spacing: 0) {
+                MistakeContent(cue: cue, drawsGhost: onModel && drawsGhost, onDone: onDone)
+
+                if !onModel {
+                    showOnModelButton
+                        .padding(.top, 14)
+                }
+
+                if let onShowXRay {
+                    XRayButton(action: onShowXRay)
+                        .padding(.top, 9)
+                }
+            }
         }
+    }
+
+    /// The glass `WideButton`, with a lock ahead of its title when locked.
+    private var showOnModelButton: some View {
+        Button(action: onShowOnModel) {
+            HStack(spacing: 5) {
+                if modelLocked {
+                    Image(systemName: "lock.fill")
+                        .font(.system(size: 10, weight: .semibold))
+                }
+                Text("See It on the Model")
+                    .font(.ui(13.5, .semibold))
+            }
+            .foregroundStyle(DS.silver)
+            .frame(maxWidth: .infinity)
+            .padding(.vertical, 13)
+            .background(
+                RoundedRectangle(cornerRadius: 13, style: .continuous)
+                    .fill(DS.silver.opacity(0.07))
+            )
+            .overlay(
+                RoundedRectangle(cornerRadius: 13, style: .continuous)
+                    .strokeBorder(DS.silver.opacity(0.10), lineWidth: 1)
+            )
+        }
+        .buttonStyle(.plain)
+        .accessibilityHint(modelLocked ? "Comes with Premium" : "")
     }
 }
 
@@ -571,9 +452,6 @@ struct MistakeContent: View {
     var cue: TechniqueCue
     /// A yellow ghost is drawn over the model; the key says what it is.
     var drawsGhost: Bool
-    /// The way back to the correct form; nil where a switch beside it
-    /// already offers one (the iPad cue card).
-    var onShowCorrect: (() -> Void)? = nil
     /// The bar's Done; nil draws none.
     var onDone: (() -> Void)? = nil
 
@@ -621,11 +499,6 @@ struct MistakeContent: View {
                 .padding(.top, 10)
                 .accessibilityElement(children: .combine)
             }
-
-            if let onShowCorrect {
-                WideButton(title: "Show Correct Form", prominent: true, action: onShowCorrect)
-                    .padding(.top, 14)
-            }
         }
     }
 
@@ -657,11 +530,6 @@ struct MistakeContent: View {
                 }
                 .padding(.top, 12)
                 .accessibilityElement(children: .combine)
-            }
-
-            if let onShowCorrect {
-                WideButton(title: "Show Correct Form", prominent: true, action: onShowCorrect)
-                    .padding(.top, 16)
             }
         }
     }

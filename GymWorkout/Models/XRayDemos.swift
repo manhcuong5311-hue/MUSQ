@@ -345,8 +345,8 @@ enum XRayDemos {
     /// or `back` on the Romanian deadlifts) of the deadlifts and barbell
     /// Romanian deadlifts; the bench grip for the wrist cue of the barbell
     /// and Smith bench presses (`benchGripLifts`).
-    static func demo(for exercise: Exercise, cue: String) -> XRayDemo? {
-        guard let content = SampleData.content(for: exercise) else { return nil }
+    static func demo(for exercise: Exercise, stance: SampleData.ExerciseStance? = nil, cue: String) -> XRayDemo? {
+        guard let content = SampleData.content(for: exercise, stance: stance) else { return nil }
         if deadliftLifts.contains(exercise.name), ["lats", "spine", "back"].contains(cue) {
             return deadliftSetup
         }

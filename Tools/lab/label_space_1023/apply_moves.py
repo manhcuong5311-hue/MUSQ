@@ -77,7 +77,7 @@ for name, moves in table.items():
             new = new.replace('leaderLength:', 'labelSide: .trailing, leaderLength:', 1)
             assert 'labelSide: .trailing' in new, (name, label, 'side')
         if m.get('joint'):
-            new, n = re.subn(r'joint: "\w+"', 'joint: "%s"' % m['joint'], new)
+            new, n = re.subn(r'joint: "[\w.]+"', 'joint: "%s"' % m['joint'], new)
             assert n == 1, (name, label, 'joint')
         block = block[:s0] + new + block[e0:]
         print('%-34s %-34s (%.3f, %.3f) %s' % (name, label, m['x'], m['y'], m['side']))
