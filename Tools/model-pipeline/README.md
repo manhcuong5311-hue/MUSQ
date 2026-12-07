@@ -1766,6 +1766,113 @@ Against the model it replaces (every frame, all 223 joints):
   library tile (pose time 1.5 s) shot pixel-equal to the old one (mean
   difference 0.02), so it was kept. No copy changed.
 
+Desktop "New" folder, 2026-12-01 (JOBS "calf-1201"): the owner re-exported
+084 Seated Calf Raise (16:53, blend saved 16:51 and 16:53) because the app's
+calves did not read as highlighted. Cloned to `SourceExports/calf-1201/`;
+the replaced model is in `SourceExports/_app_before_calf1201/`. The usual
+steps (convert, `one_side_tiers.py`, `rebase_shorts.py`, pad, slim against
+`AnatomyBodyV2.usdc`) gave a model attribute-for-attribute equal to the one in
+the app, and the raw export equals 1-100-1108b's except the switched-off
+`env_light` texture path: Blender still writes `FF_Highlight_Calves_L/R`'s
+diffuse capped at 0.15, with the level only in the emissive (0.153), so the
+calves drew a dark red. The new `lift_capped_diffuse.py` raises each
+`FF_Highlight_*` diffuse to its emissive / 0.153 where it is lower (the same
+level `tiers.py` and `ShortsGluteZone.swift` read), here 0.15 -> (1.0, 0.065,
+0.01) as on 083's calves; `equiv.py` against the old model shows exactly those
+two attributes changed. Harness stills (old vs new, Charcoal, Light and High
+contrast) are in `_app_before_calf1201/`. Tile, framing, rows and copy kept.
+A library scan found one more capped group: Decline Barbell Bench Press's
+lower chest (0.18, emissive bright) with its upper and mid chest at 0.046
+(emissive dim); not changed. The female stretches' 0.355 vs 0.371 is noise.
+
+Desktop "New" folder, 2026-12-02 (JOBS "bulgarian-1202"), models only: the
+owner's re-exports of both Bulgarian Split Squats (the owner saw a front ankle
+bent wrong in the app). Cloned to `SourceExports/bulgarian-1202/`; the
+replaced models are in `SourceExports/_app_before_bulgarian1202/`. Converted,
+`one_side_tiers.py` (Upright: right glutes, hamstrings and quads unlit; Lean:
+left hamstrings unlit), `shorts/rebase_shorts.py`, padded, slimmed against
+`AnatomyBodyV2.usdc`. The Lean (601 frames at 60 fps) again fails `equiv.py`
+only on rescaled sample times (1,133 attributes, every one equal at every
+sampled time), so its slim was taken by hand (3.2 MB).
+- Upright: no joint moves (0.00 cm); only the bench seat pad and pan sit
+  3.8 cm further along the hinge.
+- Lean: the 🔴 rebuilt blend after the 11-07 front-toe fix and the 12-02
+  10° turn-out (HIKSEMI `Fix_BulgarianLeanToe_20261202`). The front (right)
+  toe now points 2° out instead of 8° in, the right shin and knee move up to
+  5.2 cm and the ankle up to 2.8 cm against the 10-31 model, and the right
+  hamstrings are lit dim (the 11-07 paint), so the Lean stance's muscle
+  list gained Hamstrings, secondary at 0.55 (an estimate above the upright's
+  0.48: the forward lean raises biceps femoris activity).
+- No capped highlight diffuse. Tiles, framings, rows and copy unchanged.
+
+The same day, 10:48 (JOBS "bulgarian-1202b"): the owner's re-export of the
+Lean (blend saved 10:45, folder now 🟢) after setting its paint with the
+repaired Fitness add-on. Cloned to `SourceExports/bulgarian-1202b/`; the
+morning's Lean is in `SourceExports/_app_before_bulgarian1202b/`. Same steps
+(`one_side_tiers.py` left the left glutes, hamstrings and quads unlit; slim by
+hand again: 1,129 retimed attributes, none differing at any sampled time;
+3.2 MB).
+- No joint moves against the morning's model (0.00 cm); the bench seat sits
+  about 4.6 cm further along.
+- Paint: only the front (right) leg is lit, the glutes bright (1.0 diffuse /
+  0.153 emissive), the quads now dim (0.308 / 0.046, were bright) and the
+  hamstrings dim; the left glutes and quads, lit before, are unlit.
+- The stance's muscle list follows the paint (owner: "Đổi đi"): Gluteus
+  Maximus the one primary row, Quadriceps secondary beside Hamstrings, the
+  fractions unchanged (0.74 / 0.80 / 0.55). In the app the bright glutes sit under the
+  navy shorts, which `USDZViewport.isNearBlack` misses (open since 11-09), so
+  the fabric over them is not painted and the Lean shows only its dim quads
+  and hamstrings.
+
+Desktop "New" folder, 2026-12-02 12:17/12:19 (JOBS "squattop-1202"), models
+only: the owner's exports of the bodyweight Squat (arms forward) and 059 Back
+Squat after the top-of-rep fix (HIKSEMI `Fix_SquatTop_20261202`; owner: the
+lifter tipped forward at the top, where the knees stayed ~15° bent, the shins
+15.5° forward and the hips 12 cm ahead of the ankles). Cloned to
+`SourceExports/squattop-1202/`; the replaced models are in
+`SourceExports/_app_before_squattop1202/`. Converted, `one_side_tiers.py`
+(nothing unlit), `shorts/rebase_shorts.py`, padded, slimmed against
+`AnatomyBodyV2.usdc` (attribute for attribute; 0.70 and 0.88 MB).
+- Only the rise changes: the bottom of each rep (frames 25-57 and 121-153)
+  moves 0.3 cm at most, the feet not at all; paint and bindings identical.
+- Squat (fix A): at the top the knees are bent 3° instead of 15°, the shins
+  vertical, the pelvis 0.4 cm ahead of the ankles instead of 12 cm and 1.4 cm
+  higher; the upper body and arms move back with it (up to 11.7 cm).
+- Back Squat (fix B): the legs as the Squat's; the bar keeps its old vertical
+  line (the same place front to back at every frame, up to 2.3 cm higher at
+  the top), so the trunk leans at the top (10.4° on Blender's hip-to-neck
+  line) and the head stays ~13 cm ahead of the ankles.
+- Framings, cue points, tiles (both show the bottom), rows and copy
+  unchanged. On the simulator both sit in frame at the top with no pill on
+  the face or a fist. The web guide's Back Squat page still has the old model.
+
+Desktop "New" folder, 2026-12-02 16:18/16:20 (JOBS "squattop-1202b"), models
+only: the owner's re-exports of the same two lifts after two more rounds in
+`Fix_SquatTop_20261202` (the blends were re-saved at 16:17/16:19 and their
+motion equals the fixed files frame for frame). Round 2 (owner: the legs
+snapped straight at the top "like a locked joint") eases the knee into the 3°
+top (−3.5 → −0.6°/frame) instead of extending ~3.5°/frame right up to it and
+flexing at once. Round 3 (owner: the knees must open out the way the toes
+point) bends each knee toward its toes and turns thigh and shin so the
+kneecap faces the toes (Squat toes 24.6° out, Back Squat 10.9°; the legs
+faced straight ahead / 14° inward, and near the top the knees bowed out
+sideways). Cloned to `SourceExports/squattop-1202b/`; the replaced models
+(squattop-1202's) are in `SourceExports/_app_before_squattop1202b/`. Same
+steps as squattop-1202 (nothing unlit; padded; slimmed against
+`AnatomyBodyV2.usdc`, attribute for attribute; 0.70 and 0.88 MB).
+- The feet do not move. The upper body moves 0.55 cm at most (round 2's
+  vertical shift). The knees move up to 3.3 cm near the top (Squat) and
+  1.3 cm at the bottom (Back Squat, knees wider). Paint, props (the Back
+  Squat's 13) and bindings are identical.
+- Measured on the app models: the knee bends along the toes at every frame
+  (the replaced models were off by up to 93° on the Squat and 107° on the
+  Back Squat near the top). While the knee is bent under 30°, thigh and
+  shin face within 2° of the toes (previously ~25° inside them). At the top
+  the shins now lean 1.7-2.2° forward instead of standing vertical, because
+  the 3° knee bend now points along the toes instead of sideways.
+- Framings, cue points, tiles, rows and copy are unchanged. On the simulator
+  both lifts sit in frame at the top and the bottom.
+
 Stretch prototype, 2026-11-28 (JOBS "Stretch/"): one of the 30 female
 stretch exports on `~/Desktop/Gian co` (the owner keeps the female model for
 stretches only), `26_standing_quad_stretch_right`, cloned with its `textures/`
@@ -1813,3 +1920,214 @@ yaw is the view itself (0 front, +pi/2 her right side). Per stretch a yaw was pi
 and where its prop stands (walls and racks kept beside or behind her), then the largest zoom that fits the body's
 joints across the clip in the player (aspect 0.78); lying and seated poses are lowered so their lowest point
 sits where standing feet go. Checked on player stills (the harness sim, `-stretch.demo -stretch.id <id>`).
+
+Desktop "New" folder, 2026-12-05 (JOBS "fixlist-1205"): the owner's exports
+of the 12-05 fix list (HIKSEMI `BLENDER/Fix_List_20261205`, README_VI.md),
+swapped in on the owner's word ("Ok thay các bài đó vào app", "ở desktop
+NEW"); seven replaced models and one new stance model. Each file was
+exported within a minute of its blend's last save (`_names.tsv`):
+`24_heel_elevated_squat` 14:47:05 (saved 14:46:12), `471/472/473_*_thruster`
+14:50:41 / 14:52:40 / 14:53:45 (14:49:54 / 14:51:55 / 14:52:59),
+`081_hip_abduction_machine` 14:55:13 (14:54:24), `081 🟢_hip_abduction_machine`
+15:04:02 (15:03:16), `09B_pec_deck_fly_low` 15:07:40, `13_belt_squat` 18:08:46
+(the second knee round, saved 18:08:01).
+- The two 081 names carry no stance. Read from the rig, the 14:55 file leans
+  the trunk 12.0° (the app's Upright; trunk and legs 0.00 cm from it) and the
+  15:04 file 25.4° (the Lean, 0.00 cm), so 14:55 -> `Legs/HipAbductionMachine`
+  and 15:04 -> `Legs/HipAbductionMachineLean` (cloned as
+  `081_hip_abduction_machine_lean.usdc`).
+- The 09B blend was saved again at 15:13:23 and 15:13:27, after its export.
+  Two headless re-exports of the saved blend (`blr.sh`, nothing saved) equal
+  the owner's file on all 10,494 attributes except the env_light texture path
+  and the right drop arm's translate (0.40 mm at frame 26; the two re-exports
+  differ from each other by 0.04 mm at frame 79), so the export is the saved
+  blend.
+
+Cloned with `cp -c` to `SourceExports/fixlist-1205/` (`_names.tsv`,
+`textures/`; md5s equal `~/Desktop/New`); the seven replaced models are in
+`SourceExports/_app_before_fixlist1205/Legs/`. Eight JOBS lines after
+"squattop-1202b/059_back_squat", converted for this job only (the other 542
+models byte-identical), `one_side_tiers.py` (nothing unlit),
+`shorts/rebase_shorts.py`, padded, slimmed against `AnatomyBodyV2.usdc`
+(attribute for attribute; 0.85-1.58 MB), `lift_capped_diffuse.py` (nothing
+lifted, see the leftovers). Bind transforms and loop seams as before (the
+thrusters' 2.41 cm seam was already there). Against the replaced models,
+every frame:
+- Belt Squat (the Standard stance only): the legs alone move (shins up to
+  7.22 cm, f38). Seen from above both knees sit within 1 mm of the shoe's
+  heel-to-toe line (13.7° out) on f14-79 and f110-175; before, no frame, the
+  knees 5.7-7.0 cm inside it. Knees apart at most 57.5 cm (44.4); from the
+  front the knee is 2.0 cm past the shoe tip at the bottom (4.6 cm behind).
+  Pelvis bottom 74.0 cm and knee bend 126° unchanged.
+- Heel-Elevated Squat (option B, upright at the top): the bottom (f30-48,
+  f126-144) is identical; at the top the knees are 2.5/3.5° from straight
+  (6.0/7.0), the trunk leans 3.0° (7.6), shoulder and head top +2.6 / +3.1 cm
+  ahead of mid-foot (+8.0 / +11.3). The bar now travels 6.2 cm fore-aft (2.8
+  cm behind mid-foot at the top, 3.4 cm ahead at the bottom; it stayed at
+  +3.4) and sits 0.5-0.6 cm higher in the hands than in the blend (a static
+  offset, 108.7 -> 109.3 cm at the bottom).
+- Barbell, Dumbbell and Kettlebell Thruster: lifter and load 0.97 cm higher
+  on every frame, the soles flat (pitch +4.11/+3.96° toes-up -> -0.04°; heel
+  -12.2 -> +1.1 mm, toe tip +20 -> +12 mm; shoe vertices under the floor
+  600/610 -> 0).
+- Hip Abduction Upright: the arms alone. Elbow bend 54.7 -> 26.9°, wrists
+  16.3 -> 12.5 cm above the seat, handles +5.5/5.9 -> +2.5 cm and symmetric
+  (x ±33.1 cm), handle posts 80.5/79.4 -> 77.5/75.9 cm.
+- Hip Abduction Lean: shoulders 3.0 cm lower and level (clavicle slope +6.6
+  -> -2.5°), hands 6.9 cm along to the handle ends, handles +6.7/6.0 -> +4.8
+  cm above the seat; the 25.4° lean unchanged. The old Lean's "Hold the
+  handles" pill on a fist at 0-1 s is gone.
+- Paint identical on all seven; framings, cue points, rows and copy kept.
+
+Pec Deck Fly "Below Shoulder", new (`Chest/PecDeckFlyLow.usdc`, 1,575,470 B,
+md5 9be0330e; untracked, add it with the commit): the 09 blend with the
+machine's Arm_Height 1.05 -> 0.955 m. Against `Chest/PecDeckFly` (unchanged,
+1d72a8f5): the same timing, hand spread (15.2-134.5 cm) and shoulder height
+(108.3 cm); drop arms, handles and elbow pads 9.5 cm lower; at the squeeze
+the upper arms slope 11.5° below level (0.7), elbows 5.7 cm and wrists 9.9 cm
+below the shoulder (0.4 / 0.4), hands meeting at 98.4 cm; open 14.7° (2.4).
+Also, not in the blend's notes: trunk, shoulder girdle and back pad up to
+1.0 cm off and the seat group 1.0-1.1 cm further forward (patella_R 1.44 cm),
+a small jump when switching stances. Paint: the clavicular head dim (diffuse
+0.2556, emissive 0.0382) where PecDeckFly's is bright.
+- `stancesByExercise["Pec Deck Fly"]`: Shoulder Height (PecDeckFly, the
+  default, note "Upper arms level with the shoulders through the squeeze")
+  and Below Shoulder (PecDeckFlyLow), both `.pecDeck` (the framing extents
+  are equal). Below Shoulder has its own note, rows (Middle Pectoralis
+  primary 0.90; Upper and Lower Pectoralis secondary 0.50, the upper head
+  following the dim paint; Anterior Deltoid 0.35, Biceps Brachii 0.28), setup
+  ("Raise the seat until your elbows sit a little below your shoulders as you
+  hold the handles."; on a real machine the seat goes up, the model lowers
+  the handles) and coaching "Pec Deck Fly (Below Shoulder)":
+  `pecDeckFlyContent.replacing(...)` with the elbow cue and callout ("Elbows
+  just below shoulders") rewritten, then `.moving("wrist", ...)`
+  (`replacing` gained `side:`, `ExerciseContent.moving` is new).
+- The copy review cut the first draft's "ease the front of the shoulder at
+  the stretch" (an uncited press cue; both models open to the same stretch):
+  the why now says the squeeze centres on the mid chest. Shoulder Height's
+  shared elbow cue called any drop below shoulder height the mistake and
+  claimed the mid pec too, so it now reads "keep the middle and upper chest
+  working together" with drifting down mid-set as the mistake, and its setup
+  step 1 is "Set the seat so your upper arms are level with your shoulders as
+  you hold the handles." (was "handles at chest height").
+- FaultPoses: "Pec Deck Fly (Below Shoulder)" copies Pec Deck Fly's five
+  ghosts (change the two together). The elbow ghost's -0.15 is in torso
+  lengths (8.9 cm on this rig): its elbows end 14.6-16.2 cm below the
+  shoulder (9.3-10.1 on Shoulder Height).
+- `ChestPaint.swift`: one hand-added row, `"PecDeckFlyLow": (upper
+  .secondary, middle .primary, lower .secondary)`. A full `chest_paint.py`
+  run would also add five female stretch rows the 11-28 round never added
+  (ArmCircles, BenchLatStretch, ClaspedHandsChestOpener, RackBicepsStretch,
+  RackChestStretch); left out here.
+- Vietnamese (`content.py merge`, then `--drop-stale`): "Ngang vai" / "Thấp
+  hơn vai", the notes, setup steps, both elbow cues, callout "Khuỷu tay hơi
+  thấp hơn vai"; 13,360 entries, 0 missing, 0 stale.
+- Callouts: on the shared layout this stance failed `check_layout.py` (581
+  pt card, K 1.20) with 11 problems in English and 6 in Vietnamese: the
+  27-character elbow pill met the squeeze pill, and with the hands ~10 cm
+  lower the grip leader ran through the scapula dot and crossed the elbow
+  leader (the label "Elbows below shoulders" alone still left 5). For this
+  stance only the two right-hand pills trade places, elbow (0.97, 0.25)
+  leading, grip (0.97, 0.64) leading: clean in both languages, in the middle
+  of a clean block (grip 0.58-0.70, elbow 0.20-0.28). The grip pill sits over
+  the left knee. Shoulder Height keeps its layout, clean on its 595 pt card.
+
+Tiles: Belt Squat and Hip Abduction Machine re-shot at their stored framings
+and 1.33 s pose times (see `Tools/thumbnails/README.md`); Heel-Elevated (its
+tile shows the unchanged bottom) and the thrusters (1 cm, tiles have no
+floor) kept theirs. Checked on the harness simulator (a lab build, all 550
+models byte-equal to the repo): old|new stills of every lift, both Pec Deck
+stances in English and Vietnamese (picker, notes, pills at the open and
+squeeze positions, cue sheets, setup drawers, muscle maps, every ghost).
+
+Known leftovers, not changed:
+- 09B at the squeeze (1.0-2.1 s, 5.0-6.1 s): the top of the clavicular pec
+  folds up over the lowered upper arm and shows as small red points either
+  side of the neck (0.3 cm above the deltoid, which covers it on Shoulder
+  Height). Needs a blend fix (its upper rows off `upper_arm`, or the support
+  bones keyed down and forward) and a re-export; the folder stays 🔴 till then.
+- Hip Abduction Lean: FF_Highlight_Glutes_L/R diffuse capped at 0.15 with
+  the emissive in the body layer (as before this round). `lift_capped_diffuse.py`
+  ran after the slim, when that emissive had moved to `AnatomyBodyV2.usdc`,
+  so it lifted nothing: run it before the slim (its header says either).
+- Heel-Elevated Squat's 0.5-0.6 cm static bar offset (and the 6.2 cm bar
+  drift above).
+- Belt Squat High, Low, Wide and Narrow (their own models) keep the old knee
+  tracking.
+- `Tools/trainer-content/probe.py`, `setup.py` and
+  `Tools/fault-review/bottoms.py/json` do not list "Pec Deck Fly (Below
+  Shoulder)" (nor the lunges' Lean stances). The Pec Deck feet pill sits
+  under the mistake sheet on the shorter picker card; the shared barpath and
+  scapula ghosts read weakly (both stances).
+
+Desktop "Thay" folder, 2026-12-07 (JOBS "thay-1207"): the owner's exports of
+two Blender rounds, swapped in on the owner's word ("thay model vào app từ
+folder Thay ngoài desktop, và cái nào ko phải thay model sửa cue đi là
+được"); 27 replaced models, none new.
+- 17 chest lifts from HIKSEMI `BLENDER/Fix_Chest_20261207` (the model
+  points of the 12-06 chest cue review, README_VI.md there), exported 12-07
+  10:40-11:08: 01-05 and 08 pressed further out at the top (168-170° at the
+  elbow), Weighted Chest Dip and its Straight Legs stance locked out by a
+  body lift, the Smith presses' bar down to the chest (gap <= 1.7 cm) with
+  the forearms stacked, Pause and Larsen forearms stacked, Reverse-Grip,
+  Decline Cable Press Straight Up and Landmine Chest Press wrists re-gripped
+  (to ~16°), Single-Arm Landmine Press quaternion sign flips removed (four
+  one-frame snaps) and a shallower bottom by re-timing (`tools/bottom_cut.py`
+  there).
+- 10 legs/back lifts from `BLENDER/Fix_Leg80_159_20261206` (the 12-06 legs
+  cue review), exported 12-06 16:54-17:16: Deadlift, Snatch-Grip and
+  Deficit with the bar over mid-shoe and on the shins, Sumo, Trap Bar,
+  Stiff-Leg, both Nordics re-timed to the copy (the owner's option B), both
+  sliding curls. 070 Sissy Squat was published with them but not exported,
+  so it is not in.
+
+Cloned with `cp -c` to `SourceExports/thay-1207/` (`_names.tsv` with times
+and md5s, `textures/`); the replaced models are in
+`SourceExports/_app_before_thay1207/{Chest,Back,Legs}/`. 27 JOBS lines after
+"fixlist-1205/09B_pec_deck_fly_low", converted for this job only,
+`one_side_tiers.py`, `lift_capped_diffuse.py` (before the slim),
+`shorts/rebase_shorts.py`, padded (1-19 ends), slimmed against
+`AnatomyBodyV2.usdc` (attribute for attribute; 0.88-3.13 MB). All 1-192 as
+before. Against the replaced models (`drive_diff.py`), every frame:
+- Biggest moves: the Nordics 66 cm (head; re-timed), Deadlift, Snatch-Grip
+  and Deficit 25-27 cm (pelvis, head), Reverse-Grip 37 cm and Single-Arm
+  Landmine 21 cm (forearm), Smith presses 10-13 cm, sliding curls 10-11 cm,
+  the other presses and the dips 2-7.5 cm.
+- Reverse-Grip Bench Press: the replaced model's second rep never came down
+  (hands held at 111.4 cm from f139 to the end, then a jump at the loop);
+  the export has two full reps.
+- Paint: Landmine Chest Press and Single-Arm Landmine Press light the front
+  delt bright (was dim), so their Anterior Deltoid rows rank primary (the
+  0.76 fraction kept, Swift comment on both). Single-Arm Landmine stays
+  left-side only after `one_side_tiers.py`. Assisted Nordic Curl's calves go
+  faint -> dim (the row already says secondary). Decline Barbell Bench
+  Press: `lift_capped_diffuse.py` lifted the capped chest (lower 0.18 ->
+  1.0, upper and middle 0.046 -> 0.25), the 12-01 "Decline Bench lower
+  chest" leftover.
+- Smith Decline and Decline Cable Press Straight Up: `drive_diff` reports
+  the bench and machine ~107 cm off; a comparison artifact, the final models
+  put both exactly where the replaced ones did.
+
+App changes with the swap (uncommitted):
+- The fly elbows, the one model point not changed (the owner: fix the cue
+  instead): Dumbbell Fly and Incline Dumbbell Fly bend the elbows as the
+  arms open and straighten them at the squeeze (the owner's own 07 note), so
+  their setup step 3 now reads "Let the elbows bend as the arms open, then
+  straighten them gradually as you squeeze up." (vi "Để khuỷu tay cong khi
+  mở tay ra, rồi duỗi dần khi ép lên."). The pills ("Soft elbow bend",
+  "Soft elbows, never locked") and mistake lines already fit; Cable Fly
+  unchanged. Vietnamese 0 missing, 0 stale.
+- Pose times and tiles: see `Tools/thumbnails/README.md` (15 tiles, shot in
+  Charcoal, the library's look).
+
+Checked on the harness simulator (a lab build with the 27 models): every
+lift in Vietnamese at the bottom and the top (67 stills; the Decline Cable
+Press and Weighted Chest Dip stance pickers): framing, pills and dots in
+place, rows as above. The mistake ghosts of Single-Arm Landmine Press (new
+bottom 3.62 s, barpath at the top) and Nordic Hamstring Curl (lowered, 2.54
+s) still read right. `Tools/fault-review/bottoms.json` keeps the old review
+times for the re-timed lifts (review stills only; the app draws a ghost on
+the playing pose).
+
+Still open: the chest review's camera picks (Archer Push-Up, Incline Cable
+Press, Decline Cable Press).

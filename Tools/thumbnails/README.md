@@ -312,3 +312,34 @@ stretch's own yaw from `StretchCatalog.swift` (framer_still.py with the female r
 `stretch_tiles.json` and prints a shoot script for the harness's `HARNESS_STRETCH_PHOTO` (380 pt white box, 12 s
 for the female body to load), cropped and downsized to `lib-stretch-<id>.png` like the exercise tiles. The tile
 time also goes into the catalog's `tileStill`.
+
+Fix list, 2026-12-05 (JOBS "fixlist-1205", see `Tools/model-pipeline/README.md`): the Belt Squat (knees now
+along the shoe line) and Hip Abduction Machine (Upright: hands lower on the handle ends) tiles were re-shot at
+their stored framings and 1.33 s pose times, which still land on the bottom hold (pelvis 74.04 cm, the minimum
+74.00) and the legs-open hold (knees 69.01 cm apart, the maximum 69.04). `Tools/lab/shots.sh photo` shoots in
+the model look the harness simulator has saved (Black then; since 12-07 it passes Charcoal, see below), so match the look of the tile being replaced: the
+Belt Squat's 10-21 tile was black, kept Black (`lib-belt-squat` ba493f17 -> 9f2581c0, 91,410 B; re-shot in Charcoal on 12-07, see below; the knee change
+does not show from its side view, the shorts are navy now); Hip Abduction's 11-02 tile was Charcoal, and in
+Black the lifter vanished into the black machine, so it was shot with `-trainer.modelLook charcoal` (a launch
+argument, nothing saved; `lib-hip-abduction-machine` f623a3c8 -> f3fbeefa, 109,870 B, torso grey 77/80/86
+against the old 76/79/85). Heel-Elevated Squat (its tile shows the unchanged bottom) and the three thrusters
+(1 cm higher with flat soles; tiles have no floor) kept their tiles.
+
+Thay folder, 2026-12-07 (JOBS "thay-1207", see `Tools/model-pipeline/README.md`): 15 tiles re-shot at their
+stored framings, the ones whose pose at the tile time moved 4 cm or more: Barbell, Incline Barbell, Decline
+Barbell and Dumbbell Bench Press, Incline Dumbbell Press, Chest Press Machine, Deadlift, Sumo, Snatch-Grip,
+Deficit and Stiff-Leg Deadlift, Nordic Hamstring Curl, Assisted Nordic Curl, Sliding Leg Curl and Single-Leg
+Sliding Curl. `posetime.py` (run on a copy) moved three pose times, applied by hand: Deadlift 1.33 -> 1.5 s,
+Nordic Hamstring Curl and Assisted Nordic Curl 2.0 -> 2.5 s. The Smith presses, landmines, dips, Pause, Larsen
+and Reverse-Grip kept their tiles (0-0.4 cm at the tile time), Trap Bar Deadlift too (its new shot equals the
+11-08 tile byte for byte), and Decline Cable Press's tile is its unchanged Standard stance. The old tiles are
+in `SourceExports/_app_before_thay1207/tiles/`.
+
+The model look: the first shots, in the Black look the harness simulator has saved, came out far darker than
+the tiles they replace. Where the legs do not move between old and new (the four benches, Chest Press
+Machine, Nordic), the leg pixels of the 10-21 tiles average 55-69 grey; Charcoal gives the same brightness
+with a little blue (50-67 red, 62-76 blue) and Black 35-44. So the 10-21 tiles match Charcoal, as the 11-02
+and 11-08 tiles do (Charcoal shots). All 15 were shot in Charcoal, and `shots.sh photo` now passes
+`-trainer.modelLook charcoal` itself (`LOOK=black` etc. for another look, nothing saved; the edited script
+reproduces the Sliding Leg Curl tile byte for byte). The 12-05 Belt Squat tile, shot in Black, was re-shot in
+Charcoal (`lib-belt-squat` 9f2581c0 -> 52b52a4b, 94,891 B).

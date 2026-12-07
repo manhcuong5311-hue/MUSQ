@@ -125,8 +125,8 @@
   "length": 7.96
  },
  "Deadlift": {
-  "time": 1.33,
-  "disp": 3.96,
+  "time": 1.5,
+  "disp": 3.83,
   "length": 7.96
  },
  "Barbell Bent-Over Row": {
@@ -1495,12 +1495,12 @@
   "length": 7.96
  },
  "Nordic Hamstring Curl": {
-  "time": 2.0,
+  "time": 2.5,
   "disp": 5.55,
   "length": 7.96
  },
  "Assisted Nordic Curl": {
-  "time": 2.0,
+  "time": 2.5,
   "disp": 5.67,
   "length": 7.96
  },

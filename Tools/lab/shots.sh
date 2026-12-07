@@ -4,7 +4,8 @@
 #     (HARNESS_RESOURCE=<model> for one stance, HARNESS_HEIGHT=<pt> for a shorter viewport)
 #   shots.sh stills <out dir> "<Exercise>" ...                           crops at 0/1/2/3/5 s as <slug>_t<T>.png
 #   shots.sh photo <out dir> "<Exercise>" ...                            400px thumbnails as lib-<slug>.png
-#     (framing and pose time from Tools/thumbnails/thumbs.json and posetimes.json)
+#     (framing and pose time from Tools/thumbnails/thumbs.json and posetimes.json; shot in the
+#     Charcoal model look the library tiles have, LOOK=black etc. for another, nothing saved)
 source ${0:A:h}/env.sh
 source ${0:A:h}/lock.sh
 mode=$1; out=$2; shift 2; mkdir -p $out
@@ -17,8 +18,9 @@ vw, vh = 382 * s, 655 * s
 im.crop((int((w - vw) / 2), int((h - vh) / 2), int((w + vw) / 2), int((h + vh) / 2))).resize((382, 655)).save(p)
 PY
 }
+largs=()  # launch arguments (photo mode sets the model look)
 shoot() {  # env assignments..., file
-  local f=${@[-1]}; env "${@[1,-2]}" xcrun simctl launch --terminate-running-process $SIM com.SamCorp.GymWorkout >/dev/null
+  local f=${@[-1]}; env "${@[1,-2]}" xcrun simctl launch --terminate-running-process $SIM com.SamCorp.GymWorkout $largs >/dev/null
   sleep ${WAIT:-4}; xcrun simctl io $SIM screenshot --type=png "$f" >/dev/null 2>&1
 }
 case $mode in
@@ -38,6 +40,7 @@ stills)
     f="$out/$(slug "$n")_t$t.png"; shoot SIMCTL_CHILD_HARNESS_VIEW="$n" SIMCTL_CHILD_HARNESS_STILL="$t.02" "$f"; crop "$f"
   done; done;;
 photo)
+  largs=(-trainer.modelLook ${LOOK:-charcoal})
   for n in "$@"; do
     # The name goes in through the environment: "Farmer's Carry" broke the quoting.
     read fr t <<<$(N="$n" python3 -c "

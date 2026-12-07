@@ -1870,6 +1870,82 @@ JOBS = {
     # degrees back and out instead of 82, and the upper arm turns about 16 degrees on the way down instead
     # of 70). Exported 16:29:22, a minute after the blend's last save (16:28:30).
     "dlr-1123/dumbbell_lateral_raise":                                "Shoulder/DumbbellLateralRaise",
+    # Desktop "New" folder, 2026-12-01: the owner's re-export of 084 Seated Calf Raise (16:53, flagged 🟢),
+    # model only. Cloned to SourceExports/calf-1201/ (`_names.tsv`, textures/). The export equals 1-100-1108b's
+    # (Blender still writes the calves' diffuse capped at 0.15), so after the usual steps lift_capped_diffuse.py
+    # brings the calves' diffuse to the bright level their emissive carries.
+    "calf-1201/084_seated_calf_raise":                                "Legs/SeatedCalfRaise",
+    # Desktop "New" folder, 2026-12-02: the owner's re-exports of both Bulgarian Split Squats, models only
+    # (owner: the front ankle is bent wrong in one of the app's). The Lean is the 🔴 rebuilt blend after its
+    # front foot was turned 10° outward (HIKSEMI Fix_BulgarianLeanToe_20261202), 601 frames at 60 fps.
+    "bulgarian-1202/062_bulgarian_split_squat":                       "Legs/BulgarianSplitSquatUpright",
+    "bulgarian-1202/bulgarian_split_squat_lean":                      "Legs/BulgarianSplitSquatLean",
+    # The same day, 10:48: the owner's re-export of the Lean (blend saved 10:45, folder now 🟢) after setting
+    # its paint with the repaired Fitness add-on: only the front (right) leg lit, quads dim; bench seat moved.
+    "bulgarian-1202b/bulgarian_split_squat_lean":                     "Legs/BulgarianSplitSquatLean",
+    # Desktop "New" folder, 2026-12-02 12:17/12:19: the owner's re-exports of the bodyweight Squat (arms forward)
+    # and 059 Back Squat after the top-of-rep fix (HIKSEMI Fix_SquatTop_20261202; owner: the lifter tipped forward
+    # at the top). The legs now straighten at the top (knees 3° instead of ~14°, shins vertical, hips over the
+    # ankles); the bottom half is unchanged. Squat: fix A (hips back 11.6 cm, trunk upright). Back Squat: fix B
+    # (the bar keeps its vertical path, so the trunk leans 10.4° at the top). Models only.
+    "squattop-1202/Squat":                                            "Legs/Squat",
+    "squattop-1202/059_back_squat":                                   "Legs/BackSquat",
+    # Desktop "New" folder, 2026-12-02 16:18/16:20: the owner's re-exports of both after two more blend rounds in
+    # Fix_SquatTop_20261202. Round 2 (owner: the legs snapped straight at the top "like a locked joint") eases the
+    # knee angle into the 3° top instead of extending ~3.5°/frame right up to it. Round 3 (owner: the knees must
+    # open out the way the toes point) bends each knee toward its toes and turns thigh and shin so the kneecap faces
+    # the toes (24.6° out on the Squat, 10.9° on the Back Squat; they faced straight ahead / 14° inward). Models only.
+    "squattop-1202b/Squat":                                           "Legs/Squat",
+    "squattop-1202b/059_back_squat":                                  "Legs/BackSquat",
+    # Desktop "New" folder, 2026-12-05: the owner's exports of the 12-05 fix list (HIKSEMI BLENDER/Fix_List_20261205,
+    # README_VI.md; exported 14:47-15:07, the Belt Squat's second knee round 18:08), models only. Cloned to
+    # SourceExports/fixlist-1205/ (`_names.tsv`, textures/). Belt Squat (Standard stance; High/Low/Wide/Narrow not in
+    # this round): knees open along the shoe line (only REVIEW_thigh/shin keys). Heel-Elevated Squat: option B, upright
+    # at the top (bottom frames unchanged). Thrusters: soles flat on the floor (lifter and load raised 9.7 mm). Hip
+    # Abduction Machine: grips lower and symmetric, new arm pose (Upright) / shoulders lowered through the rig's FF_Scap
+    # props (Lean). 09B is new: the 09 Pec Deck Fly blend with the machine's Arm_Height 1.05 -> 0.955 (upper arms 11.5°
+    # below level at the squeeze), the "Below Shoulder" stance of Pec Deck Fly; Chest/PecDeckFly stays as it is.
+    "fixlist-1205/13_belt_squat":                                     "Legs/BeltSquat",
+    "fixlist-1205/24_heel_elevated_squat":                            "Legs/HeelElevatedSquat",
+    "fixlist-1205/471_barbell_thruster":                              "Legs/BarbellThruster",
+    "fixlist-1205/472_dumbbell_thruster":                             "Legs/DumbbellThruster",
+    "fixlist-1205/473_kettlebell_thruster":                           "Legs/KettlebellThruster",
+    "fixlist-1205/081_hip_abduction_machine":                         "Legs/HipAbductionMachine",
+    "fixlist-1205/081_hip_abduction_machine_lean":                    "Legs/HipAbductionMachineLean",
+    "fixlist-1205/09B_pec_deck_fly_low":                              "Chest/PecDeckFlyLow",
+    # Desktop "Thay" folder, 2026-12-07 (owner: "thay model vào app từ folder Thay ngoài desktop"), models only.
+    # Cloned to SourceExports/thay-1207/ (`_names.tsv`, textures/). Chest: the HIKSEMI BLENDER/Fix_Chest_20261207
+    # round (exported 12-07 10:40-11:08): lockouts (01-05, 08, both 130 dips), Smith bars to the chest (103-105),
+    # forearms stacked (138/139), wrists regripped (140, 116 Straight Up, 127), 128 hand snap + shallower bottom.
+    # Back/Legs: the BLENDER/Fix_Leg80_159_20261206 round (exported 12-06 16:54-17:16): bar paths (13/145/146),
+    # sumo, trap bar, stiff-leg, Nordics re-timed, sliding curls. 070 Sissy Squat was not exported.
+    "thay-1207/01_barbell_bench_press":                               "Chest/BarbellBenchPress",
+    "thay-1207/02_incline_barbell_bench_press":                       "Chest/InclineBarbellBenchPress",
+    "thay-1207/03_decline_barbell_bench_press":                       "Chest/DeclineBarbellBenchPress",
+    "thay-1207/04_dumbbell_bench_press":                              "Chest/DumbbellBenchPress",
+    "thay-1207/05_incline_dumbbell_press":                            "Chest/InclineDumbbellPress",
+    "thay-1207/08_chest_press_machine":                               "Chest/ChestPressMachine",
+    "thay-1207/103_smith_machine_bench_press":                        "Chest/SmithMachineBenchPress",
+    "thay-1207/104_smith_machine_incline_press":                      "Chest/SmithMachineInclinePress",
+    "thay-1207/105_smith_machine_decline_press":                      "Chest/SmithMachineDeclinePress",
+    "thay-1207/116_decline_cable_press_bien_the_day_thang_len":       "Chest/DeclineCablePressStraightUp",
+    "thay-1207/127_landmine_chest_press":                             "Chest/LandmineChestPress",
+    "thay-1207/128_single_arm_landmine_press":                        "Chest/SingleArmLandminePress",
+    "thay-1207/130_weighted_chest_dip":                               "Chest/WeightedChestDip",
+    "thay-1207/130_weighted_chest_dip_bien_the_chan_xuoi_rack":       "Chest/WeightedChestDipStraightLegs",
+    "thay-1207/138_pause_bench_press":                                "Chest/PauseBenchPress",
+    "thay-1207/139_larsen_press":                                     "Chest/LarsenPress",
+    "thay-1207/140_reverse_grip_bench_press":                         "Chest/ReverseGripBenchPress",
+    "thay-1207/13_conventional_deadlift":                             "Back/ConventionalDeadlift",
+    "thay-1207/143_sumo_deadlift":                                    "Back/SumoDeadlift",
+    "thay-1207/144_trap_bar_deadlift":                                "Back/TrapBarDeadlift",
+    "thay-1207/145_snatch_grip_deadlift":                             "Back/SnatchGripDeadlift",
+    "thay-1207/146_deficit_deadlift":                                 "Back/DeficitDeadlift",
+    "thay-1207/073_stiff_leg_deadlift":                               "Legs/StiffLegDeadlift",
+    "thay-1207/366_nordic_hamstring_curl":                            "Legs/NordicHamstringCurl",
+    "thay-1207/367_assisted_nordic_curl":                             "Legs/AssistedNordicCurl",
+    "thay-1207/374_sliding_leg_curl":                                 "Legs/SlidingLegCurl",
+    "thay-1207/375_single_leg_sliding_curl":                          "Legs/SingleLegSlidingCurl",
     # Stretch prototype, 2026-11-28: one of the 30 female stretch exports on ~/Desktop/Gian co (the owner's
     # decision of 2026-11-14: the female model is kept for stretches). Cloned to SourceExports/Stretch/
     # with its textures/. Holds the rack (HG_Rack_Root); CAM_Ngang's name plates are parked off-stage.
