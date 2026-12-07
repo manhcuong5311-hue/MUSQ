@@ -6,6 +6,9 @@
 //  safety actions (remove, block, report), each behind a confirmation.
 //  2026-12-05: their profile photo, and "Inappropriate photo" among the
 //  report reasons while they have one.
+//  2026-12-07: a Threads profile in black and white (the owner's pick "A ·
+//  Threads đơn sắc"): name and avatar side by side, plain stats, outlined
+//  nudges, flat rows with hairlines; the confirmations stay the system's.
 //
 
 import SwiftUI
@@ -63,28 +66,33 @@ struct FriendDetailSheet: View {
 
     private func content(_ f: Friend) -> some View {
         ScrollView {
-            VStack(spacing: 18) {
-                VStack(spacing: 8) {
-                    FriendAvatar(emoji: f.emoji, photoPath: photoPath(f), size: 76)
-                    Text(f.displayName)
-                        .font(.ui(24, .bold))
-                        .foregroundStyle(DS.silver)
-                    Group {
-                        if let last = f.lastActiveDate {
-                            Text("Active \(last.formatted(.relative(presentation: .named)))",
-                                 comment: "Friend detail: Active 2 hours ago")
-                        } else if let since = f.sinceDate {
-                            Text("Friends since \(since.formatted(date: .abbreviated, time: .omitted))")
+            VStack(alignment: .leading, spacing: 24) {
+                HStack(alignment: .center, spacing: 16) {
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text(f.displayName)
+                            .font(.ui(24, .bold))
+                            .tracking(-0.4)
+                            .foregroundStyle(FriendsInk.fg)
+                            .lineLimit(2)
+                        Group {
+                            if let last = f.lastActiveDate {
+                                Text("Active \(last.formatted(.relative(presentation: .named)))",
+                                     comment: "Friend detail: Active 2 hours ago")
+                            } else if let since = f.sinceDate {
+                                Text("Friends since \(since.formatted(date: .abbreviated, time: .omitted))")
+                            }
                         }
+                        .font(.ui(15))
+                        .foregroundStyle(FriendsInk.fg2)
                     }
-                    .font(.ui(13.5))
-                    .foregroundStyle(DS.silver.opacity(0.5))
+                    Spacer(minLength: 0)
+                    FriendAvatar(emoji: f.emoji, photoPath: photoPath(f), size: 64)
                 }
-                .padding(.top, 24)
+                .padding(.top, 28)
 
-                HStack(spacing: 10) {
+                HStack(alignment: .top, spacing: 16) {
                     stat("\(f.week.workouts)", String(localized: "workouts this week"))
-                    stat("🔥 \(f.week.streak)", String(localized: "day streak"))
+                    stat("\(f.week.streak)", String(localized: "day streak"))
                     if let pct = f.week.goalPct {
                         stat("\(pct)%", String(localized: "to goal"))
                     }
@@ -93,53 +101,60 @@ struct FriendDetailSheet: View {
                 VStack(alignment: .leading, spacing: 10) {
                     Text(nudged.contains(f.id) ? LocalizedStringKey("Nudged today") : LocalizedStringKey("Nudge"))
                         .font(.ui(15, .semibold))
-                        .foregroundStyle(DS.silver.opacity(0.6))
-                    LazyVGrid(columns: [GridItem(.flexible(), spacing: 10), GridItem(.flexible(), spacing: 10)], spacing: 10) {
+                        .foregroundStyle(FriendsInk.fg)
+                    LazyVGrid(columns: [GridItem(.flexible(), spacing: 8), GridItem(.flexible(), spacing: 8)], spacing: 8) {
                         ForEach(FriendRow.kinds, id: \.self) { kind in
                             Button {
                                 onNudge(f, kind) { toast = $0 }
                             } label: {
                                 Text(kind.message)
-                                    .font(.ui(14.5, .semibold))
-                                    .foregroundStyle(DS.silver)
+                                    .font(.ui(14, .semibold))
+                                    .foregroundStyle(FriendsInk.fg)
                                     .multilineTextAlignment(.center)
+                                    .lineLimit(2)
+                                    .minimumScaleFactor(0.85)
+                                    .padding(.horizontal, 8)
                                     .frame(maxWidth: .infinity)
-                                    .frame(height: 56)
-                                    .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(DS.surface))
+                                    .frame(height: 48)
+                                    .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous)
+                                        .strokeBorder(FriendsInk.line, lineWidth: 1))
+                                    .contentShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
                             }
                             .buttonStyle(.plain)
                             .disabled(nudged.contains(f.id))
-                            .opacity(nudged.contains(f.id) ? 0.4 : 1)
+                            .opacity(nudged.contains(f.id) ? 0.35 : 1)
                         }
                     }
                 }
 
-                Toggle(isOn: Binding(
-                    get: { f.muted },
-                    set: { new in Task { await run { try await service.setMuted(f, new) } } })) {
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text("Mute nudges").font(.ui(16, .semibold)).foregroundStyle(DS.silver)
-                        Text("You won't see nudges from \(f.displayName).")
-                            .font(.ui(13)).foregroundStyle(DS.silver.opacity(0.55))
+                VStack(spacing: 0) {
+                    FriendsHairline()
+                    Toggle(isOn: Binding(
+                        get: { f.muted },
+                        set: { new in Task { await run { try await service.setMuted(f, new) } } })) {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text("Mute nudges").font(.ui(15, .semibold)).foregroundStyle(FriendsInk.fg)
+                            Text("You won't see nudges from \(f.displayName).")
+                                .font(.ui(13)).foregroundStyle(FriendsInk.fg2)
+                        }
                     }
+                    .tint(FriendsInk.toggle)
+                    .padding(.vertical, 12)
+                    FriendsHairline()
+                    safetyRow(String(localized: "Remove friend"), "person.badge.minus") { confirmRemove = true }
+                    FriendsHairline(inset: 36)
+                    safetyRow(String(localized: "Block"), "hand.raised") { confirmBlock = true }
+                    FriendsHairline(inset: 36)
+                    safetyRow(String(localized: "Report"), "exclamationmark.bubble") { confirmReport = true }
+                        .disabled(isReporting)
+                    FriendsHairline()
                 }
-                .tint(DS.activation)
-                .padding(14)
-                .background(RoundedRectangle(cornerRadius: 18, style: .continuous).fill(DS.surface))
 
                 if let error {
-                    Text(error).font(.ui(14, .medium)).foregroundStyle(DS.rhythmWaiting)
+                    Label(error, systemImage: "exclamationmark.circle")
+                        .font(.ui(14, .medium))
+                        .foregroundStyle(FriendsInk.fg)
                 }
-
-                VStack(spacing: 0) {
-                    safetyRow(String(localized: "Remove friend"), "person.fill.xmark") { confirmRemove = true }
-                    Rectangle().fill(DS.silver.opacity(0.06)).frame(height: 1)
-                    safetyRow(String(localized: "Block"), "hand.raised.fill") { confirmBlock = true }
-                    Rectangle().fill(DS.silver.opacity(0.06)).frame(height: 1)
-                    safetyRow(String(localized: "Report"), "exclamationmark.bubble.fill") { confirmReport = true }
-                        .disabled(isReporting)
-                }
-                .background(RoundedRectangle(cornerRadius: 18, style: .continuous).fill(DS.surface))
             }
             .padding(.horizontal, DS.Metric.gutter)
             .padding(.bottom, 24)
@@ -187,33 +202,31 @@ struct FriendDetailSheet: View {
     }
 
     private func stat(_ value: String, _ label: String) -> some View {
-        VStack(spacing: 4) {
+        VStack(alignment: .leading, spacing: 2) {
             Text(value)
-                .font(.ui(22, .bold))
-                .foregroundStyle(DS.silver)
+                .font(.ui(20, .semibold))
+                .foregroundStyle(FriendsInk.fg)
                 .monospacedDigit()
             Text(label)
-                .font(.ui(12))
-                .foregroundStyle(DS.silver.opacity(0.5))
-                .multilineTextAlignment(.center)
+                .font(.ui(13))
+                .foregroundStyle(FriendsInk.fg2)
+                .fixedSize(horizontal: false, vertical: true)
         }
-        .frame(maxWidth: .infinity)
-        .padding(.vertical, 14)
-        .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(DS.surface))
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .accessibilityElement(children: .combine)
     }
 
     private func safetyRow(_ title: String, _ symbol: String, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             HStack(spacing: 12) {
                 Image(systemName: symbol)
-                    .font(.system(size: 15, weight: .semibold))
+                    .font(.system(size: 16))
                     .frame(width: 24)
-                Text(title).font(.ui(16, .medium))
+                Text(title).font(.ui(15))
                 Spacer()
             }
-            .foregroundStyle(DS.rhythmWaiting)
-            .padding(.horizontal, 16)
-            .frame(height: 52)
+            .foregroundStyle(FriendsInk.fg)
+            .frame(height: 50)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)

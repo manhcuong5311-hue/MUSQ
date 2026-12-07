@@ -18,6 +18,11 @@
 //  member's (and one on its way, with a spinner); a photo sent from the
 //  first setup reports a failure here, as a toast. Requests stay emoji.
 //
+//  2026-12-07: black and white, the Threads way (the owner's pick "A ·
+//  Threads đơn sắc"): a big "Friends" title with the code, add and my
+//  avatar beside it; requests, the feed and the board as flat rows with
+//  hairlines; Feed / This week as underlined tabs.
+//
 
 import AuthenticationServices
 import SwiftUI
@@ -35,6 +40,7 @@ struct FriendsView: View {
     private enum Segment: Hashable { case feed, week }
 
     @State private var segment: Segment = .feed
+    @Namespace private var tabLine
     @State private var showAdd = false
     @State private var showEdit = false
     @State private var detail: FriendRef?
@@ -178,8 +184,8 @@ struct FriendsView: View {
                     Task { await finishSignIn(result) }
                 }
                 .signInWithAppleButtonStyle(scheme == .dark ? .white : .black)
-                .frame(height: 54)
-                .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+                .frame(height: 50)
+                .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
                 .disabled(isSigningIn)
                 #if DEBUG
                 if AIService.usesEmulator {
@@ -194,7 +200,7 @@ struct FriendsView: View {
                 #endif
                 Text(signInError ?? String(localized: "Only Friends needs an account. The rest of MUSQ works without one."))
                     .font(.ui(12.5))
-                    .foregroundStyle(DS.silver.opacity(0.5))
+                    .foregroundStyle(FriendsInk.fg2)
                     .multilineTextAlignment(.center)
             }
             .bottomBarPadding()
@@ -214,39 +220,41 @@ struct FriendsView: View {
     private var signedOut: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 22) {
-                Text("Friends")
-                    .font(.ui(34, .bold))
-                    .foregroundStyle(DS.silver)
-                    .padding(.top, 12)
+                title
+                    .padding(.top, 8)
 
                 if let code = DeepLinkRouter.shared.friendCode {
                     linkedCodeNote(code, "Sign in to add this friend.")
                 }
 
-                VStack(spacing: 14) {
-                    StyledSymbol(name: "person.2.fill", size: 34)
-                        .foregroundStyle(.white)
-                        .frame(width: 84, height: 84)
-                        .background(Circle().fill(LinearGradient(
-                            colors: [DS.activationSoft, DS.activation],
-                            startPoint: .top, endPoint: .bottom)))
+                VStack(spacing: 12) {
+                    Image(systemName: "person.2")
+                        .font(.system(size: 30))
+                        .foregroundStyle(FriendsInk.fg)
+                        .frame(width: 76, height: 76)
+                        .overlay(Circle().strokeBorder(FriendsInk.line, lineWidth: 1))
+                        .accessibilityHidden(true)
                     Text("Train together")
                         .font(.ui(22, .bold))
-                        .foregroundStyle(DS.silver)
+                        .foregroundStyle(FriendsInk.fg)
                     Text("See when friends train, cheer them on and keep a streak together.")
                         .font(.ui(15))
-                        .foregroundStyle(DS.silver.opacity(0.6))
+                        .foregroundStyle(FriendsInk.fg2)
                         .multilineTextAlignment(.center)
                 }
                 .frame(maxWidth: .infinity)
-                .padding(.vertical, 24)
+                .padding(.vertical, 20)
 
-                VStack(spacing: 10) {
-                    heroRow("dumbbell.fill", .orange, "Friends' workouts, water and PRs")
-                    heroRow("camera.fill", .purple, "Gym photos only your friends see")
-                    heroRow("hand.wave.fill", .pink, "One-tap nudges: \"Time to train!\"")
-                    heroRow("chart.bar.fill", .blue, "A weekly board: who trained most")
-                    heroRow("flame.fill", .red, "Streaks you keep alive together")
+                VStack(spacing: 0) {
+                    heroRow("dumbbell", "Friends' workouts, water and PRs")
+                    FriendsHairline(inset: 52)
+                    heroRow("camera", "Gym photos only your friends see")
+                    FriendsHairline(inset: 52)
+                    heroRow("hand.wave", "One-tap nudges: \"Time to train!\"")
+                    FriendsHairline(inset: 52)
+                    heroRow("chart.bar", "A weekly board: who trained most")
+                    FriendsHairline(inset: 52)
+                    heroRow("flame", "Streaks you keep alive together")
                 }
             }
             .padding(.horizontal, DS.Metric.gutter)
@@ -255,19 +263,30 @@ struct FriendsView: View {
         }
     }
 
-    private func heroRow(_ symbol: String, _ tint: Color, _ text: LocalizedStringKey) -> some View {
-        HStack(spacing: 14) {
-            StyledSymbol(name: symbol, size: 17)
-                .foregroundStyle(tint)
-                .frame(width: 40, height: 40)
-                .background(Circle().fill(tint.opacity(0.14)))
+    /// The screen's big title, as Threads sets it.
+    private var title: some View {
+        Text("Friends")
+            .font(.ui(30, .bold))
+            .tracking(-0.6)
+            .foregroundStyle(FriendsInk.fg)
+            .lineLimit(1)
+            .minimumScaleFactor(0.7)
+            .accessibilityAddTraits(.isHeader)
+    }
+
+    private func heroRow(_ symbol: String, _ text: LocalizedStringKey) -> some View {
+        HStack(spacing: 16) {
+            Image(systemName: symbol)
+                .font(.system(size: 19))
+                .foregroundStyle(FriendsInk.fg)
+                .frame(width: 36)
+                .accessibilityHidden(true)
             Text(text)
-                .font(.ui(15, .medium))
-                .foregroundStyle(DS.silver)
+                .font(.ui(15))
+                .foregroundStyle(FriendsInk.fg)
             Spacer(minLength: 0)
         }
-        .padding(14)
-        .background(RoundedRectangle(cornerRadius: 18, style: .continuous).fill(DS.surface))
+        .padding(.vertical, 14)
     }
 
     private func finishSignIn(_ result: Result<ASAuthorization, Error>) async {
@@ -287,14 +306,12 @@ struct FriendsView: View {
 
     private var loading: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 16) {
-                Text("Friends")
-                    .font(.ui(34, .bold))
-                    .foregroundStyle(DS.silver)
-                    .padding(.top, 12)
+            VStack(alignment: .leading, spacing: 14) {
+                title
+                    .padding(.top, 8)
+                    .padding(.horizontal, DS.Metric.gutter)
                 FriendsLoadingPlaceholder()
             }
-            .padding(.horizontal, DS.Metric.gutter)
             .friendsColumn()
         }
         .scrollDisabled(true)
@@ -303,13 +320,16 @@ struct FriendsView: View {
     private func failed(_ message: String) -> some View {
         VStack(spacing: 14) {
             Spacer()
-            Text("😕").font(.system(size: 44))
+            Image(systemName: "exclamationmark.circle")
+                .font(.system(size: 34, weight: .light))
+                .foregroundStyle(FriendsInk.fg2)
+                .accessibilityHidden(true)
             Text("Couldn't load Friends")
                 .font(.ui(20, .bold))
-                .foregroundStyle(DS.silver)
+                .foregroundStyle(FriendsInk.fg)
             Text(message)
-                .font(.ui(14))
-                .foregroundStyle(DS.silver.opacity(0.55))
+                .font(.ui(15))
+                .foregroundStyle(FriendsInk.fg2)
                 .multilineTextAlignment(.center)
             Button(String(localized: "Retry")) {
                 Task { await service.refresh() }
@@ -327,8 +347,11 @@ struct FriendsView: View {
 
     private var ready: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 16) {
+            VStack(alignment: .leading, spacing: 0) {
                 header
+                    .padding(.horizontal, DS.Metric.gutter)
+                    .padding(.top, 8)
+                    .padding(.bottom, 14)
                 if let nudge = service.currentNudge {
                     let sender = service.friends.first { $0.id == nudge.fromId }
                     NudgeBanner(
@@ -338,16 +361,18 @@ struct FriendsView: View {
                         } },
                         nudgedBack: service.nudgedBack.contains(nudge.id) || (sender.map { nudged.contains($0.id) } ?? false),
                         onDismiss: { withAnimation { service.dismissNudge(nudge.id) } })
+                        .padding(.horizontal, DS.Metric.gutter)
+                        .padding(.bottom, 16)
                 }
                 if !service.incoming.isEmpty { incomingStrip }
-                if service.friends.isEmpty { inviteCard }
-
-                Picker(String(localized: "View"), selection: $segment) {
-                    Text("Feed").tag(Segment.feed)
-                    Text("This week").tag(Segment.week)
+                if service.friends.isEmpty {
+                    inviteCard
+                        .padding(.horizontal, DS.Metric.gutter)
+                        .padding(.top, 4)
+                        .padding(.bottom, 16)
                 }
-                .pickerStyle(.segmented)
-                .padding(.top, 4)
+
+                tabs
 
                 switch segment {
                 case .feed:
@@ -362,9 +387,7 @@ struct FriendsView: View {
                                  onOpen: { f in detail = FriendRef(id: f.id) },
                                  onStory: { openStory($0) })
                 }
-
             }
-            .padding(.horizontal, DS.Metric.gutter)
             .padding(.bottom, 24)
             .friendsColumn()
             .animation(.spring(duration: 0.35), value: service.currentNudge?.id)
@@ -372,112 +395,167 @@ struct FriendsView: View {
         .refreshable { await service.refresh() }
     }
 
+    /// "Friends" with my code, add a friend and my avatar (edits the
+    /// profile) beside it.
     private var header: some View {
         HStack(spacing: 12) {
-            Button { showEdit = true } label: {
-                HStack(spacing: 10) {
-                    FriendMyAvatar(emoji: service.me?.emoji ?? "🙂", size: 48)
-                    VStack(alignment: .leading, spacing: 1) {
-                        Text("Friends")
-                            .font(.ui(13, .semibold))
-                            .foregroundStyle(DS.silver.opacity(0.5))
-                        Text(service.me?.displayName ?? " ")
-                            .font(.ui(22, .bold))
-                            .foregroundStyle(DS.silver)
-                            .lineLimit(1)
-                    }
-                }
-            }
-            .buttonStyle(.plain)
-            .accessibilityHint(String(localized: "Edits your friend profile"))
-            Spacer(minLength: 6)
+            title
+            Spacer(minLength: 0)
             if let code = service.me?.code {
                 FriendCodeChip(code: code, url: service.inviteURL, message: service.inviteMessage)
             }
             Button { showAdd = true } label: {
-                StyledSymbol(name: "person.badge.plus", size: 17)
-                    .foregroundStyle(DS.silver)
-                    .frame(width: 46, height: 46)
-                    .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(DS.surface))
+                Image(systemName: "person.badge.plus")
+                    .font(.system(size: 21))
+                    .foregroundStyle(FriendsInk.fg)
+                    .frame(width: 34, height: 44)
+                    .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
             .accessibilityLabel(String(localized: "Add friend"))
+            Button { showEdit = true } label: {
+                FriendMyAvatar(emoji: service.me?.emoji ?? "🙂", size: 34)
+                    .frame(height: 44)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(String(localized: "Edit profile"))
+            .accessibilityHint(String(localized: "Edits your friend profile"))
         }
-        .padding(.top, 12)
+        .frame(height: 48)
+    }
+
+    /// Feed and This week, underlined like Threads' tabs, edge to edge.
+    private var tabs: some View {
+        HStack(spacing: 0) {
+            tab(.feed, "Feed")
+            tab(.week, "This week")
+        }
+        .background(alignment: .bottom) { FriendsHairline() }
+        .sensoryFeedback(.selection, trigger: segment)
+    }
+
+    private func tab(_ value: Segment, _ title: LocalizedStringKey) -> some View {
+        let on = segment == value
+        return Button {
+            withAnimation(.snappy(duration: 0.25)) { segment = value }
+        } label: {
+            Text(title)
+                .font(.ui(15, .semibold))
+                .foregroundStyle(on ? FriendsInk.fg : FriendsInk.fg2)
+                .lineLimit(1)
+                .frame(maxWidth: .infinity)
+                .frame(height: 46)
+                .overlay(alignment: .bottom) {
+                    if on {
+                        Rectangle()
+                            .fill(FriendsInk.fg)
+                            .frame(height: 1)
+                            .matchedGeometryEffect(id: "underline", in: tabLine)
+                    }
+                }
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(on ? .isSelected : [])
     }
 
     private var incomingStrip: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Text("Friend requests")
-                .font(.ui(15, .semibold))
-                .foregroundStyle(DS.silver.opacity(0.6))
-            ForEach(service.incoming, id: \.id) { r in
-                VStack(spacing: 12) {
-                    HStack(spacing: 12) {
-                        FriendAvatar(emoji: r.emoji, size: 44)
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(r.displayName)
-                                .font(.ui(16, .semibold))
-                                .foregroundStyle(DS.silver)
-                            Text("wants to be friends · \((r.createdDate ?? .now).formatted(.relative(presentation: .named)))",
-                                 comment: "Friend request subtitle: wants to be friends · 2 hours ago")
-                                .font(.ui(13))
-                                .foregroundStyle(DS.silver.opacity(0.55))
-                        }
-                        Spacer(minLength: 0)
-                    }
-                    HStack(spacing: 10) {
-                        Button(String(localized: "Decline")) { respond(r, accept: false) }
-                            .buttonStyle(FriendsPrimaryButtonStyle(filled: false))
-                        Button(String(localized: "Accept")) { respond(r, accept: true) }
-                            .buttonStyle(FriendsPrimaryButtonStyle())
-                    }
-                    .disabled(respondingTo == r.id)
-                    // Report and block a stranger without accepting first.
-                    HStack(spacing: 18) {
-                        Button {
-                            reportingRequest = r
-                        } label: {
-                            Label(String(localized: "Report"), systemImage: "exclamationmark.bubble.fill")
-                        }
-                        Button {
-                            blockRequest(r)
-                        } label: {
-                            Label(String(localized: "Block"), systemImage: "hand.raised.fill")
-                        }
-                        Spacer(minLength: 0)
-                    }
-                    .font(.ui(13.5, .semibold))
-                    .foregroundStyle(DS.rhythmWaiting)
-                    .buttonStyle(.plain)
-                    .disabled(respondingTo == r.id)
-                }
-                .padding(14)
-                .background(RoundedRectangle(cornerRadius: 18, style: .continuous).fill(DS.surface))
+        VStack(alignment: .leading, spacing: 0) {
+            HStack(spacing: 6) {
+                Text("Friend requests")
+                    .font(.ui(15, .semibold))
+                    .foregroundStyle(FriendsInk.fg)
+                Text("\(service.incoming.count)")
+                    .font(.ui(15))
+                    .foregroundStyle(FriendsInk.fg2)
+                    .monospacedDigit()
+            }
+            .padding(.horizontal, DS.Metric.gutter)
+            .padding(.bottom, 2)
+            .accessibilityElement(children: .combine)
+            .accessibilityAddTraits(.isHeader)
+            ForEach(Array(service.incoming.enumerated()), id: \.element.id) { index, r in
+                if index > 0 { FriendsHairline(inset: 72) }
+                requestRow(r)
             }
         }
+        .padding(.bottom, 6)
+    }
+
+    /// A request: Accept or Decline; ⋯ reports or blocks a stranger
+    /// without accepting first.
+    private func requestRow(_ r: FriendRequest) -> some View {
+        HStack(alignment: .top, spacing: 12) {
+            FriendAvatar(emoji: r.emoji, size: 40)
+            VStack(alignment: .leading, spacing: 10) {
+                HStack(alignment: .top, spacing: 8) {
+                    VStack(alignment: .leading, spacing: 1) {
+                        Text(r.displayName)
+                            .font(.ui(15, .semibold))
+                            .foregroundStyle(FriendsInk.fg)
+                            .lineLimit(1)
+                        Text("wants to be friends · \(FriendsTime.short(r.createdDate ?? .now))",
+                             comment: "Friend request subtitle: wants to be friends · 2h")
+                            .font(.ui(15))
+                            .foregroundStyle(FriendsInk.fg2)
+                    }
+                    .accessibilityElement(children: .combine)
+                    Spacer(minLength: 0)
+                    Menu {
+                        Button { reportingRequest = r } label: {
+                            Label(String(localized: "Report"), systemImage: "exclamationmark.bubble")
+                        }
+                        Button(role: .destructive) { blockRequest(r) } label: {
+                            Label(String(localized: "Block"), systemImage: "hand.raised")
+                        }
+                    } label: {
+                        Image(systemName: "ellipsis")
+                            .font(.system(size: 15, weight: .medium))
+                            .foregroundStyle(FriendsInk.fg2)
+                            .frame(width: 34, height: 28)
+                            .contentShape(Rectangle())
+                    }
+                    .accessibilityLabel(String(localized: "More"))
+                }
+                HStack(spacing: 8) {
+                    Button(String(localized: "Accept")) { respond(r, accept: true) }
+                        .buttonStyle(FriendsButtonStyle())
+                    Button(String(localized: "Decline")) { respond(r, accept: false) }
+                        .buttonStyle(FriendsButtonStyle(filled: false))
+                }
+            }
+        }
+        .disabled(respondingTo == r.id)
+        .padding(.horizontal, DS.Metric.gutter)
+        .padding(.vertical, 12)
     }
 
     private var inviteCard: some View {
-        VStack(spacing: 10) {
-            Text("👋").font(.system(size: 40))
+        VStack(spacing: 8) {
+            Image(systemName: "hand.wave")
+                .font(.system(size: 22))
+                .foregroundStyle(FriendsInk.fg)
+                .frame(width: 52, height: 52)
+                .overlay(Circle().strokeBorder(FriendsInk.line, lineWidth: 1))
+                .padding(.bottom, 4)
+                .accessibilityHidden(true)
             Text("Training's better together")
-                .font(.ui(18, .bold))
-                .foregroundStyle(DS.silver)
+                .font(.ui(17, .semibold))
+                .foregroundStyle(FriendsInk.fg)
             Text("Send your code to a friend. Once they add you, you'll see each other's week.")
-                .font(.ui(14))
-                .foregroundStyle(DS.silver.opacity(0.55))
+                .font(.ui(15))
+                .foregroundStyle(FriendsInk.fg2)
                 .multilineTextAlignment(.center)
             if let me = service.me, let url = service.inviteURL, let invite = service.inviteMessage {
                 FriendCodeActions(code: me.code, url: url, message: invite, sharesFirst: true)
-                    .padding(.top, 4)
+                    .padding(.top, 8)
             }
         }
         .padding(18)
         .frame(maxWidth: .infinity)
-        .background(RoundedRectangle(cornerRadius: 20, style: .continuous)
-            .fill(LinearGradient(colors: [DS.activation.opacity(0.16), DS.surface],
-                                 startPoint: .top, endPoint: .bottom)))
+        .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous)
+            .strokeBorder(FriendsInk.hair, lineWidth: 1))
     }
 
     // MARK: - Actions
@@ -629,32 +707,34 @@ struct FriendsView: View {
     /// comes first: it's kept, and Add a friend opens with it after.
     private func linkedCodeNote(_ code: String, _ hint: LocalizedStringKey) -> some View {
         HStack(spacing: 12) {
-            StyledSymbol(name: "person.badge.plus", size: 16)
-                .foregroundStyle(DS.activation)
+            Image(systemName: "person.badge.plus")
+                .font(.system(size: 16))
+                .foregroundStyle(FriendsInk.fg)
                 .frame(width: 38, height: 38)
-                .background(Circle().fill(DS.activation.opacity(0.14)))
+                .overlay(Circle().strokeBorder(FriendsInk.line, lineWidth: 1))
             VStack(alignment: .leading, spacing: 2) {
                 Text("Friend code \(code)", comment: "Friends: a code from an invite link, kept until sign-in and the profile are done")
                     .font(.ui(15, .semibold))
-                    .foregroundStyle(DS.silver)
+                    .foregroundStyle(FriendsInk.fg)
                 Text(hint)
                     .font(.ui(13))
-                    .foregroundStyle(DS.silver.opacity(0.55))
+                    .foregroundStyle(FriendsInk.fg2)
                     .fixedSize(horizontal: false, vertical: true)
             }
             Spacer(minLength: 0)
         }
         .padding(12)
-        .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(DS.surface))
+        .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous)
+            .strokeBorder(FriendsInk.hair, lineWidth: 1))
         .accessibilityElement(children: .combine)
     }
 }
 
-/// The header's code chip (2026-12-05): a tap copies just the code, and
-/// "MY CODE" (with a copy icon that says it can) turns into "COPIED" with a
-/// tick for 1.5 s, with a success tap; the arrow shares the invite link.
-/// The caption sits over the code's own width and shrinks to fit there, so
-/// the chip keeps its size in every language and state.
+/// The header's code chip (2026-12-05): a tap copies just the code, which
+/// turns into "Copied" with a tick for 1.5 s, with a success tap; the arrow
+/// shares the invite link. 2026-12-07: outlined, Threads style, with a
+/// small copy icon before the code saying a tap copies it ("Copied" sits
+/// over the code's own width, so the chip keeps its size in every language).
 private struct FriendCodeChip: View {
     let code: String
     let url: URL?
@@ -666,60 +746,58 @@ private struct FriendCodeChip: View {
     var body: some View {
         HStack(spacing: 0) {
             Button(action: copy) {
-                Text(code)
-                    .font(.system(size: 17, weight: .bold, design: .monospaced))
-                    .tracking(2)
-                    .foregroundStyle(DS.silver)
-                    .padding(.top, 12)
-                    .overlay(alignment: .topLeading) {
-                        ZStack(alignment: .leading) {
-                            caption("doc.on.doc", Text("MY CODE"), DS.silver.opacity(0.45))
-                                .opacity(copied ? 0 : 1)
-                            caption("checkmark", Text("COPIED", comment: "Friends header chip: the code was just copied (shown in capitals)"),
-                                    DS.rhythmDue)
+                HStack(spacing: 5) {
+                    Image(systemName: copied ? "checkmark" : "doc.on.doc")
+                        .font(.system(size: 10, weight: .semibold))
+                        .foregroundStyle(copied ? FriendsInk.fg : FriendsInk.fg2)
+                        .frame(width: 12)
+                    Text(code)
+                        .font(.system(size: 14, weight: .semibold, design: .monospaced))
+                        .tracking(1.4)
+                        .lineLimit(1)
+                        .opacity(copied ? 0 : 1)
+                        .overlay {
+                            Text(FriendCodeText.copied)
+                                .font(.ui(13, .semibold))
+                                .lineLimit(1)
+                                .minimumScaleFactor(0.5)
                                 .opacity(copied ? 1 : 0)
                         }
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.6)
-                    }
-                    .padding(.leading, 12)
-                    .padding(.trailing, 8)
-                    .frame(height: 46)
-                    .contentShape(Rectangle())
+                }
+                .foregroundStyle(FriendsInk.fg)
+                .padding(.leading, 10)
+                .padding(.trailing, 10)
+                .frame(height: 34)
+                .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
             .accessibilityLabel(copied ? FriendCodeText.copied
                                 : String(localized: "My code \(code). Copy", comment: "VoiceOver, the friend code chip"))
             if let url, let message {
+                Rectangle()
+                    .fill(FriendsInk.hair)
+                    .frame(width: 0.5, height: 18)
                 FriendInviteShareLink(url: url, message: message) {
                     Image(systemName: "square.and.arrow.up")
-                        .font(.system(size: 15, weight: .semibold))
-                        .foregroundStyle(DS.silver)
-                        .frame(width: 40, height: 46)
+                        .font(.system(size: 14))
+                        .foregroundStyle(FriendsInk.fg)
+                        .frame(width: 36, height: 34)
+                        .contentShape(Rectangle())
                 }
                 .accessibilityLabel(FriendCodeText.shareLink)
             }
         }
-        .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(DS.surface))
+        .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous)
+            .strokeBorder(FriendsInk.line, lineWidth: 1))
+        .fixedSize()
         .sensoryFeedback(.success, trigger: copyTick)
-        // "COPIED" for 1.5 s after the last tap (a new tap starts it again).
+        // "Copied" for 1.5 s after the last tap (a new tap starts it again).
         .task(id: copyTick) {
             guard copyTick > 0 else { return }
             try? await Task.sleep(for: .seconds(1.5))
             guard !Task.isCancelled else { return }
             withAnimation(.easeOut(duration: 0.2)) { copied = false }
         }
-    }
-
-    private func caption(_ symbol: String, _ text: Text, _ color: Color) -> some View {
-        HStack(spacing: 3) {
-            Image(systemName: symbol)
-                .font(.system(size: 8, weight: .bold))
-            text
-                .font(.mono(9.5))
-                .tracking(1.2)
-        }
-        .foregroundStyle(color)
     }
 
     private func copy() {

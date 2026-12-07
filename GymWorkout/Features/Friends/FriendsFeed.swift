@@ -5,6 +5,10 @@
 //  The Friends feed (2026-11-28): one card per summarised event, newest
 //  first, with the fixed reaction bar. Pages of 30 from the server.
 //
+//  2026-12-07: FeedCard as a Threads post (the owner's pick "A · Threads
+//  đơn sắc"): name and time on top, what happened under it, a small ink
+//  badge on the avatar, the reactions as black-and-white icons.
+//
 
 import SwiftUI
 
@@ -51,98 +55,84 @@ struct FeedCard: View {
     var item: FriendFeedItem
 
     private var service: FriendsService { .shared }
-    @Environment(\.colorScheme) private var scheme
-    static let reactions = FriendsCatalog.reactions
 
     private var isMe: Bool { item.friendId == "me" }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            HStack(alignment: .top, spacing: 12) {
-                FriendAvatar(emoji: item.emoji,
-                             photoPath: FriendsAvatarService.shared.path(for: item.friendId, fallback: item.avatarPath),
-                             size: 42, highlighted: isMe)
-                VStack(alignment: .leading, spacing: 4) {
+        HStack(alignment: .top, spacing: 12) {
+            FriendAvatar(emoji: item.emoji,
+                         photoPath: FriendsAvatarService.shared.path(for: item.friendId, fallback: item.avatarPath),
+                         size: 36)
+                .overlay(alignment: .bottomTrailing) {
+                    Image(systemName: badge)
+                        .font(.system(size: 8, weight: .bold))
+                        .foregroundStyle(FriendsInk.onFg)
+                        .frame(width: 17, height: 17)
+                        .background(Circle().fill(FriendsInk.fg))
+                        .overlay(Circle().strokeBorder(DS.ink, lineWidth: 1.5))
+                        .offset(x: 3, y: 3)
+                        .accessibilityHidden(true)
+                }
+            VStack(alignment: .leading, spacing: 2) {
+                VStack(alignment: .leading, spacing: 2) {
+                    HStack(spacing: 6) {
+                        Text(name)
+                            .font(.ui(15, .semibold))
+                            .foregroundStyle(FriendsInk.fg)
+                            .lineLimit(1)
+                        Spacer(minLength: 0)
+                        Text(FriendsTime.short(item.createdDate))
+                            .font(.ui(15))
+                            .foregroundStyle(FriendsInk.fg2)
+                    }
                     Text(headline)
-                        .font(.ui(16, .semibold))
-                        .foregroundStyle(DS.silver)
+                        .font(.ui(15))
+                        .foregroundStyle(FriendsInk.fg)
                         .fixedSize(horizontal: false, vertical: true)
                     if let detail {
                         Text(detail)
-                            .font(.ui(14, .medium))
-                            .foregroundStyle(DS.silver.opacity(0.6))
-                    }
-                    if let date = item.createdDate {
-                        Text(date, format: .relative(presentation: .named))
-                            .font(.ui(12.5))
-                            .foregroundStyle(DS.silver.opacity(0.45))
+                            .font(.ui(15))
+                            .foregroundStyle(FriendsInk.fg2)
                     }
                 }
-                Spacer(minLength: 0)
-                Text(badge).font(.system(size: 22)).accessibilityHidden(true)
-            }
-            HStack(spacing: 8) {
-                ForEach(Self.reactions, id: \.self) { e in
-                    reactionButton(e)
+                .accessibilityElement(children: .combine)
+                FriendsReactionRow(counts: item.reactions, mine: item.myReaction) { e in
+                    let mine = item.myReaction == e
+                    Task { try? await service.react(item, emoji: mine ? nil : e) }
                 }
-                Spacer(minLength: 0)
+                .padding(.top, 4)
             }
         }
-        .padding(14)
-        .background(RoundedRectangle(cornerRadius: 18, style: .continuous).fill(DS.surface)
-            .shadow(color: .black.opacity(scheme == .dark ? 0 : 0.05), radius: 10, y: 3))
-    }
-
-    private func reactionButton(_ e: String) -> some View {
-        let count = item.reactions[e] ?? 0
-        let mine = item.myReaction == e
-        return Button {
-            Task { try? await service.react(item, emoji: mine ? nil : e) }
-        } label: {
-            HStack(spacing: 4) {
-                Text(e).font(.system(size: 16))
-                if count > 0 {
-                    Text("\(count)")
-                        .font(.ui(13, .bold))
-                        .monospacedDigit()
-                        .foregroundStyle(mine ? DS.activationText : DS.silver.opacity(0.7))
-                }
-            }
-            .padding(.horizontal, 10)
-            .frame(height: 34)
-            .background(Capsule().fill(mine ? DS.activation.opacity(0.16) : DS.silver.opacity(0.06)))
-            .overlay(Capsule().strokeBorder(mine ? DS.activation.opacity(0.7) : .clear, lineWidth: 1.5))
-        }
-        .buttonStyle(.plain)
-        .sensoryFeedback(.selection, trigger: mine)
-        .accessibilityLabel(String(localized: "React \(e), \(count)", comment: "VoiceOver, a reaction button and its count"))
-        .accessibilityAddTraits(mine ? .isSelected : [])
+        .padding(.horizontal, DS.Metric.gutter)
+        .padding(.top, 14)
+        .padding(.bottom, 6)
     }
 
     private var name: String { isMe ? String(localized: "You") : item.displayName }
 
+    /// What happened, without the name (it's on the line above).
     private var headline: String {
         let d = item.data
         switch item.eventKind {
         case .workout:
             if let title = workoutTitle {
-                return String(localized: "\(name) finished \(title)", comment: "Feed: Minh finished Push Day")
+                return String(localized: "Finished \(title)", comment: "Feed, under the friend's name: Finished Push Day")
             }
-            return String(localized: "\(name) finished a workout", comment: "Feed, workout with no title")
+            return String(localized: "Finished a workout", comment: "Feed, under the friend's name: a workout with no title")
         case .water:
-            return String(localized: "\(name) hit the water goal", comment: "Feed")
+            return String(localized: "Hit the water goal", comment: "Feed, under the friend's name")
         case .meals:
             let n = d.count ?? 0
-            return n == 1 ? String(localized: "\(name) logged 1 meal", comment: "Feed")
-                : String(localized: "\(name) logged \(n) meals", comment: "Feed")
+            return n == 1 ? String(localized: "Logged 1 meal", comment: "Feed, under the friend's name")
+                : String(localized: "Logged \(n) meals", comment: "Feed, under the friend's name")
         case .streak:
             let n = d.days ?? 0
-            return String(localized: "\(name) is on a \(n)-day streak", comment: "Feed")
+            return String(localized: "On a \(n)-day streak", comment: "Feed, under the friend's name")
         case .pr:
             let ex = d.exercise ?? String(localized: "a lift")
-            return String(localized: "\(name) set a PR on \(ex)", comment: "Feed: Lan set a PR on Bench Press")
+            return String(localized: "Set a PR on \(ex)", comment: "Feed, under the friend's name: Set a PR on Bench Press")
         case nil:
-            return name
+            return ""
         }
     }
 
@@ -171,36 +161,41 @@ struct FeedCard: View {
         }
     }
 
+    /// The ink badge on the avatar: what kind of thing happened.
     private var badge: String {
         switch item.eventKind {
-        case .workout: return "🏋️"
-        case .water: return "💧"
-        case .meals: return "🍽️"
-        case .streak: return "🔥"
-        case .pr: return "🏆"
-        case nil: return "✨"
+        case .workout: return "dumbbell.fill"
+        case .water: return "drop.fill"
+        case .meals: return "fork.knife"
+        case .streak: return "flame.fill"
+        case .pr: return "trophy.fill"
+        case nil: return "sparkles"
         }
     }
 }
 
-/// Grey cards while the first load runs.
+/// Grey rows while the first load runs.
 struct FriendsLoadingPlaceholder: View {
     var body: some View {
-        VStack(spacing: 10) {
-            ForEach(0..<4, id: \.self) { _ in
-                HStack(spacing: 12) {
-                    Circle().fill(DS.silver.opacity(0.1)).frame(width: 42, height: 42)
-                    VStack(alignment: .leading, spacing: 6) {
-                        Text("Someone finished a workout").font(.ui(16, .semibold))
-                        Text("52 min · 18 sets").font(.ui(14))
+        VStack(spacing: 0) {
+            ForEach(0..<4, id: \.self) { i in
+                if i > 0 { FriendsHairline() }
+                HStack(alignment: .top, spacing: 12) {
+                    Circle().fill(FriendsInk.fill).frame(width: 36, height: 36)
+                    VStack(alignment: .leading, spacing: 4) {
+                        // Never read: redacted into grey bars.
+                        Text(verbatim: "Someone").font(.ui(15, .semibold))
+                        Text(verbatim: "Finished a workout").font(.ui(15))
+                        Text(verbatim: "52 min · 18 sets").font(.ui(15))
                     }
                     Spacer()
                 }
-                .padding(14)
-                .background(RoundedRectangle(cornerRadius: 18, style: .continuous).fill(DS.surface))
+                .padding(.horizontal, DS.Metric.gutter)
+                .padding(.vertical, 14)
             }
         }
         .redacted(reason: .placeholder)
+        .accessibilityElement(children: .ignore)
         .accessibilityLabel(String(localized: "Loading"))
     }
 }

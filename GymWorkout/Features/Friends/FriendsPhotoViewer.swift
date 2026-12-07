@@ -7,6 +7,8 @@
 //  story; tap right for the next, left for the one before, swipe down to
 //  close. A photo counts as seen once it's shown. Reactions and the
 //  comments open from the bottom.
+//  2026-12-07: the tag and the reactions in black and white, as in the
+//  feed (white here, on the photo's black).
 //
 
 import SwiftUI
@@ -135,10 +137,10 @@ struct FriendsPhotoViewer: View {
                                  size: 36)
                     VStack(alignment: .leading, spacing: 0) {
                         Text(story.isMine ? String(localized: "You") : story.displayName)
-                            .font(.ui(15, .bold))
-                        Text(post?.createdDate ?? .now, format: .relative(presentation: .named))
-                            .font(.ui(12, .medium))
-                            .opacity(0.75)
+                            .font(.ui(15, .semibold))
+                        Text(FriendsTime.short(post?.createdDate))
+                            .font(.ui(13))
+                            .opacity(0.7)
                     }
                     .foregroundStyle(.white)
                 }
@@ -168,19 +170,16 @@ struct FriendsPhotoViewer: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
             if let tag = post.tag, !tag.isEmpty {
-                Text("🏋️ \(tag)")
-                    .font(.ui(13, .semibold))
-                    .foregroundStyle(.white.opacity(0.85))
+                Label(tag, systemImage: "dumbbell")
+                    .font(.ui(14))
+                    .foregroundStyle(.white.opacity(0.8))
+                    .lineLimit(1)
             }
-            HStack(spacing: 8) {
-                FriendsPhotoReactionBar(post: post, compact: true, onError: { toast = $0 })
-                    .environment(\.colorScheme, .dark)
-                Spacer(minLength: 0)
-                FriendsPhotoCommentButton(count: post.commentCount) {
-                    detail = FriendsPhotoDetailRequest(post: post)
-                }
+            // White icons on the photo's black.
+            FriendsPhotoReactionBar(post: post,
+                                    onComments: { detail = FriendsPhotoDetailRequest(post: post) },
+                                    onError: { toast = $0 })
                 .environment(\.colorScheme, .dark)
-            }
         }
         .padding(.horizontal, 16)
         .padding(.top, 40)

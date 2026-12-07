@@ -7,6 +7,10 @@
 //  Photos arrive live from FriendsPhotoService's listener; activity
 //  events still page in 30 at a time from FriendsService.
 //
+//  2026-12-07: the Threads look (the owner's pick "A · Threads đơn sắc"):
+//  edge-to-edge rows with hairlines between them, the photo under the
+//  name and caption, reactions as black-and-white icons.
+//
 
 import SwiftUI
 
@@ -55,9 +59,10 @@ struct FriendsPhotoFeed: View {
 
     var body: some View {
         let entries = entries
-        LazyVStack(spacing: 12) {
+        LazyVStack(alignment: .leading, spacing: 0) {
             FriendsPhotoStories(myEmoji: myEmoji, onPost: onPost, onOpen: onOpenStory)
-                .padding(.bottom, 2)
+                .padding(.vertical, 14)
+            FriendsHairline()
 
             if entries.isEmpty && !service.feedLoaded {
                 ProgressView()
@@ -66,7 +71,8 @@ struct FriendsPhotoFeed: View {
             } else if entries.isEmpty {
                 emptyState
             }
-            ForEach(entries) { entry in
+            ForEach(Array(entries.enumerated()), id: \.element.id) { index, entry in
+                if index > 0 { FriendsHairline() }
                 switch entry {
                 case .photo(let post):
                     FriendsPhotoCard(post: post,
@@ -81,102 +87,101 @@ struct FriendsPhotoFeed: View {
                         }
                 }
             }
+            if !entries.isEmpty { FriendsHairline() }
             if service.feedHasMore && !service.feed.isEmpty {
-                ProgressView().padding(.vertical, 14)
+                ProgressView()
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 14)
             }
         }
     }
 
     private var emptyState: some View {
         VStack(spacing: 8) {
-            Text("📸").font(.system(size: 40))
+            Image(systemName: "camera")
+                .font(.system(size: 26))
+                .foregroundStyle(FriendsInk.fg)
+                .frame(width: 60, height: 60)
+                .overlay(Circle().strokeBorder(FriendsInk.line, lineWidth: 1))
+                .padding(.bottom, 4)
+                .accessibilityHidden(true)
             Text("Nothing here yet")
                 .font(.ui(17, .semibold))
-                .foregroundStyle(DS.silver)
+                .foregroundStyle(FriendsInk.fg)
             Text("Share a gym photo. Your friends' photos and workouts show up here.")
-                .font(.ui(14))
-                .foregroundStyle(DS.silver.opacity(0.55))
+                .font(.ui(15))
+                .foregroundStyle(FriendsInk.fg2)
                 .multilineTextAlignment(.center)
         }
         .frame(maxWidth: .infinity)
+        .padding(.horizontal, DS.Metric.gutter)
         .padding(.vertical, 36)
     }
 }
 
-/// A photo check-in in the feed: big photo with the name over it, the
-/// caption and tag under it, reactions and the comment count.
+/// A photo check-in in the feed, as a Threads post: avatar, name and time
+/// (⋯ reports or deletes it), the caption and workout tag, the photo, then
+/// the reactions and the comment count.
 struct FriendsPhotoCard: View {
     var post: FriendPhotoPost
     var onOpen: () -> Void
     var onToast: (String) -> Void
 
-    @Environment(\.colorScheme) private var scheme
-
     var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            Button(action: onOpen) {
-                Color.clear
-                    .aspectRatio(4 / 5, contentMode: .fit)
-                    .overlay { FriendPhotoAsyncImage(post: post) }
-                    .clipped()
-                    .overlay(alignment: .top) { header }
-                    .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
-                    .contentShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
-            }
-            .buttonStyle(.plain)
-            .accessibilityHint(String(localized: "Opens the photo and its comments"))
-
-            if post.caption?.isEmpty == false || post.tag?.isEmpty == false {
-                VStack(alignment: .leading, spacing: 8) {
-                    if let caption = post.caption, !caption.isEmpty {
-                        Text(caption)
-                            .font(.ui(15.5, .medium))
-                            .foregroundStyle(DS.silver)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
-                    if let tag = post.tag, !tag.isEmpty {
-                        FriendsPhotoTagChip(text: tag)
-                    }
-                }
-                .padding(.horizontal, 4)
-            }
-
-            if post.hidden {
-                Label(String(localized: "Hidden after reports. Only you can see it."), systemImage: "eye.slash.fill")
-                    .font(.ui(13, .semibold))
-                    .foregroundStyle(DS.rhythmWaiting)
-                    .padding(.horizontal, 4)
-            } else {
-                HStack(spacing: 8) {
-                    FriendsPhotoReactionBar(post: post, compact: true, onError: onToast)
-                    Spacer(minLength: 0)
-                    FriendsPhotoCommentButton(count: post.commentCount, action: onOpen)
-                }
-            }
-        }
-        .padding(10)
-        .background(RoundedRectangle(cornerRadius: 22, style: .continuous).fill(DS.surface)
-            .shadow(color: .black.opacity(scheme == .dark ? 0 : 0.05), radius: 10, y: 3))
-    }
-
-    private var header: some View {
-        HStack(spacing: 10) {
+        HStack(alignment: .top, spacing: 12) {
             FriendAvatar(emoji: post.emoji,
                          photoPath: FriendsAvatarService.shared.path(for: post.isMine ? "me" : post.authorId),
-                         size: 34, highlighted: post.isMine)
-            VStack(alignment: .leading, spacing: 0) {
-                Text(post.isMine ? String(localized: "You") : post.displayName)
-                    .font(.ui(15, .bold))
-                    .lineLimit(1)
-                Text(post.createdDate ?? .now, format: .relative(presentation: .named))
-                    .font(.ui(12, .medium))
-                    .opacity(0.8)
+                         size: 36)
+            VStack(alignment: .leading, spacing: 2) {
+                HStack(spacing: 6) {
+                    Text(post.isMine ? String(localized: "You") : post.displayName)
+                        .font(.ui(15, .semibold))
+                        .foregroundStyle(FriendsInk.fg)
+                        .lineLimit(1)
+                    Spacer(minLength: 0)
+                    Text(FriendsTime.short(post.createdDate))
+                        .font(.ui(15))
+                        .foregroundStyle(FriendsInk.fg2)
+                    FriendsPhotoPostMenu(post: post, onToast: onToast)
+                        .padding(.trailing, -8)
+                }
+                .frame(height: 22)
+                if let caption = post.caption, !caption.isEmpty {
+                    Text(caption)
+                        .font(.ui(15))
+                        .foregroundStyle(FriendsInk.fg)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                if let tag = post.tag, !tag.isEmpty {
+                    FriendsPhotoTagChip(text: tag)
+                        .padding(.top, 2)
+                }
+                Button(action: onOpen) {
+                    Color.clear
+                        .aspectRatio(4 / 5, contentMode: .fit)
+                        .overlay { FriendPhotoAsyncImage(post: post) }
+                        .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+                        .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous)
+                            .strokeBorder(FriendsInk.hair, lineWidth: 0.5))
+                        .contentShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+                }
+                .buttonStyle(.plain)
+                .accessibilityHint(String(localized: "Opens the photo and its comments"))
+                .padding(.top, 10)
+
+                if post.hidden {
+                    Label(String(localized: "Hidden after reports. Only you can see it."), systemImage: "eye.slash")
+                        .font(.ui(14))
+                        .foregroundStyle(FriendsInk.fg2)
+                        .padding(.top, 12)
+                } else {
+                    FriendsPhotoReactionBar(post: post, onComments: onOpen, onError: onToast)
+                        .padding(.top, 8)
+                }
             }
-            .foregroundStyle(.white)
-            .shadow(color: .black.opacity(0.35), radius: 4)
-            Spacer(minLength: 0)
         }
-        .padding(12)
-        .background(LinearGradient(colors: [.black.opacity(0.45), .clear], startPoint: .top, endPoint: .bottom))
+        .padding(.horizontal, DS.Metric.gutter)
+        .padding(.top, 14)
+        .padding(.bottom, post.hidden ? 14 : 6)
     }
 }

@@ -11,6 +11,11 @@
 //  member's own post hidden after reports shows marked, can't take new
 //  reactions or comments, and can still be deleted.
 //
+//  2026-12-07: as a Threads post in black and white (the owner's pick "A ·
+//  Threads đơn sắc"): who and when, the caption, the photo, the reaction
+//  icons, then the comments as replies; the ⋯ menu is the feed's
+//  (`FriendsPhotoPostMenu`).
+//
 
 import SwiftUI
 
@@ -26,8 +31,6 @@ struct FriendsPhotoDetail: View {
     @State private var text = ""
     @State private var sending = false
     @State private var toast: String?
-    @State private var confirmDelete = false
-    @State private var reportingPost = false
     @State private var reportingComment: FriendPhotoComment?
     @State private var blockingComment: FriendPhotoComment?
     @FocusState private var inputFocused: Bool
@@ -44,18 +47,23 @@ struct FriendsPhotoDetail: View {
         NavigationStack {
             ScrollViewReader { proxy in
                 ScrollView {
-                    VStack(alignment: .leading, spacing: 14) {
+                    VStack(alignment: .leading, spacing: 0) {
                         if isGone {
                             gone
+                                .padding(.horizontal, DS.Metric.gutter)
                         } else {
-                            if post.hidden { hiddenNotice }
-                            photo
+                            if post.hidden {
+                                hiddenNotice
+                                    .padding(.horizontal, DS.Metric.gutter)
+                                    .padding(.bottom, 14)
+                            }
                             meta
-                            Divider().overlay(DS.silver.opacity(0.08))
+                                .padding(.horizontal, DS.Metric.gutter)
+                            FriendsHairline()
+                                .padding(.top, 6)
                             commentList
                         }
                     }
-                    .padding(.horizontal, DS.Metric.gutter)
                     .padding(.top, 4)
                     .padding(.bottom, 16)
                     .friendsColumn()
@@ -86,7 +94,11 @@ struct FriendsPhotoDetail: View {
                     }
                     .accessibilityLabel(String(localized: "Close"))
                 }
-                ToolbarItem(placement: .primaryAction) { postMenu }
+                if !isGone {
+                    ToolbarItem(placement: .primaryAction) {
+                        FriendsPhotoPostMenu(post: post, onToast: { toast = $0 }, onDeleted: { dismiss() })
+                    }
+                }
             }
         }
         .presentationBackground(DS.ink)
@@ -100,20 +112,6 @@ struct FriendsPhotoDetail: View {
         }
         .onChange(of: text) { _, new in
             if new.count > Self.commentLimit { text = String(new.prefix(Self.commentLimit)) }
-        }
-        .confirmationDialog(String(localized: "Delete this photo?"), isPresented: $confirmDelete,
-                            titleVisibility: .visible) {
-            Button(String(localized: "Delete"), role: .destructive) { deletePost() }
-        } message: {
-            Text("It's removed for your friends too, with its comments.")
-        }
-        .confirmationDialog(String(localized: "Report this photo?"), isPresented: $reportingPost,
-                            titleVisibility: .visible) {
-            ForEach(FriendPhotoReportReason.allCases) { reason in
-                Button(reason.title) { reportPost(reason) }
-            }
-        } message: {
-            Text("MUSQ reviews every report within 24 hours.")
         }
         .confirmationDialog(String(localized: "Report this comment?"),
                             isPresented: Binding(get: { reportingComment != nil },
@@ -139,59 +137,66 @@ struct FriendsPhotoDetail: View {
 
     private var photo: some View {
         // Capped at about 45% of the screen so the comments start on the
-        // first screen (owner check 2026-11-28); tap opens it full size.
+        // first screen (owner check 2026-11-28).
         Color.clear
             .aspectRatio(4 / 5, contentMode: .fit)
             .frame(maxHeight: 360)
-            .frame(maxWidth: .infinity)
             .overlay { FriendPhotoAsyncImage(post: post) }
-            .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
+            .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous)
+                .strokeBorder(FriendsInk.hair, lineWidth: 0.5))
     }
 
     private var meta: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            HStack(spacing: 10) {
-                FriendAvatar(emoji: post.emoji,
-                             photoPath: FriendsAvatarService.shared.path(for: post.isMine ? "me" : post.authorId),
-                             size: 40, highlighted: post.isMine)
-                VStack(alignment: .leading, spacing: 1) {
+        HStack(alignment: .top, spacing: 12) {
+            FriendAvatar(emoji: post.emoji,
+                         photoPath: FriendsAvatarService.shared.path(for: post.isMine ? "me" : post.authorId),
+                         size: 36)
+            VStack(alignment: .leading, spacing: 2) {
+                HStack(spacing: 6) {
                     Text(post.isMine ? String(localized: "You") : post.displayName)
-                        .font(.ui(16, .bold))
-                        .foregroundStyle(DS.silver)
-                    Text(post.createdDate ?? .now, format: .relative(presentation: .named))
-                        .font(.ui(12.5))
-                        .foregroundStyle(DS.silver.opacity(0.5))
+                        .font(.ui(15, .semibold))
+                        .foregroundStyle(FriendsInk.fg)
+                        .lineLimit(1)
+                    Text(FriendsTime.short(post.createdDate))
+                        .font(.ui(15))
+                        .foregroundStyle(FriendsInk.fg2)
+                    Spacer(minLength: 0)
                 }
-                Spacer(minLength: 0)
-            }
-            if let caption = post.caption, !caption.isEmpty {
-                Text(caption)
-                    .font(.ui(16, .medium))
-                    .foregroundStyle(DS.silver)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-            if let tag = post.tag, !tag.isEmpty {
-                FriendsPhotoTagChip(text: tag)
-            }
-            if !post.hidden {
-                FriendsPhotoReactionBar(post: post, onError: { toast = $0 })
+                if let caption = post.caption, !caption.isEmpty {
+                    Text(caption)
+                        .font(.ui(15))
+                        .foregroundStyle(FriendsInk.fg)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                if let tag = post.tag, !tag.isEmpty {
+                    FriendsPhotoTagChip(text: tag)
+                        .padding(.top, 2)
+                }
+                photo
+                    .padding(.top, 10)
+                if !post.hidden {
+                    FriendsPhotoReactionBar(post: post, onError: { toast = $0 })
+                        .padding(.top, 8)
+                }
             }
         }
     }
 
     private var hiddenNotice: some View {
         HStack(alignment: .top, spacing: 10) {
-            Image(systemName: "eye.slash.fill")
-                .font(.system(size: 14, weight: .semibold))
-                .foregroundStyle(DS.rhythmWaiting)
+            Image(systemName: "eye.slash")
+                .font(.system(size: 14))
+                .foregroundStyle(FriendsInk.fg)
             Text("Hidden after reports. Your friends can't see it while MUSQ reviews it. You can still delete it.")
-                .font(.ui(13.5, .medium))
-                .foregroundStyle(DS.silver.opacity(0.8))
+                .font(.ui(14))
+                .foregroundStyle(FriendsInk.fg2)
                 .fixedSize(horizontal: false, vertical: true)
         }
         .padding(12)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(DS.surface))
+        .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous)
+            .strokeBorder(FriendsInk.hair, lineWidth: 1))
     }
 
     @ViewBuilder private var commentList: some View {
@@ -199,13 +204,14 @@ struct FriendsPhotoDetail: View {
         if comments.isEmpty {
             Text(post.isMine ? String(localized: "No comments yet.")
                  : String(localized: "Be the first to comment.", comment: "Empty comments on a friend's photo"))
-                .font(.ui(14))
-                .foregroundStyle(DS.silver.opacity(0.45))
+                .font(.ui(15))
+                .foregroundStyle(FriendsInk.fg2)
                 .frame(maxWidth: .infinity)
-                .padding(.vertical, 18)
+                .padding(.vertical, 22)
         } else {
-            LazyVStack(alignment: .leading, spacing: 14) {
-                ForEach(comments, id: \.id) { c in
+            LazyVStack(alignment: .leading, spacing: 0) {
+                ForEach(Array(comments.enumerated()), id: \.element.id) { index, c in
+                    if index > 0 { FriendsHairline(inset: DS.Metric.gutter + 44) }
                     commentRow(c).id(c.id)
                 }
             }
@@ -213,29 +219,32 @@ struct FriendsPhotoDetail: View {
     }
 
     private func commentRow(_ c: FriendPhotoComment) -> some View {
-        HStack(alignment: .top, spacing: 10) {
+        HStack(alignment: .top, spacing: 12) {
             // A commenter who isn't the member's friend has no photo here
             // (their id matches no copy): the emoji.
             FriendAvatar(emoji: c.emoji,
                          photoPath: FriendsAvatarService.shared.path(for: c.isMine ? "me" : c.authorId),
-                         size: 32, highlighted: c.isMine)
-            VStack(alignment: .leading, spacing: 3) {
+                         size: 32)
+            VStack(alignment: .leading, spacing: 2) {
                 HStack(spacing: 6) {
                     Text(c.isMine ? String(localized: "You") : c.displayName)
-                        .font(.ui(13.5, .bold))
-                        .foregroundStyle(DS.silver)
-                    Text(c.createdDate ?? .now, format: .relative(presentation: .named))
-                        .font(.ui(12))
-                        .foregroundStyle(DS.silver.opacity(0.4))
+                        .font(.ui(15, .semibold))
+                        .foregroundStyle(FriendsInk.fg)
+                        .lineLimit(1)
+                    Text(FriendsTime.short(c.createdDate))
+                        .font(.ui(15))
+                        .foregroundStyle(FriendsInk.fg2)
                 }
                 Text(c.text)
                     .font(.ui(15))
-                    .foregroundStyle(DS.silver.opacity(0.9))
+                    .foregroundStyle(FriendsInk.fg)
                     .fixedSize(horizontal: false, vertical: true)
                     .textSelection(.enabled)
             }
             Spacer(minLength: 0)
         }
+        .padding(.horizontal, DS.Metric.gutter)
+        .padding(.vertical, 12)
         .contentShape(Rectangle())
         .contextMenu {
             if photos.canDelete(c, on: post) {
@@ -257,40 +266,25 @@ struct FriendsPhotoDetail: View {
     @ViewBuilder private var gone: some View {
         let reported = photos.wasReported(initial.id)
         VStack(spacing: 10) {
-            Text(reported ? "🚩" : "🫥").font(.system(size: 40))
+            Image(systemName: reported ? "flag" : "photo")
+                .font(.system(size: 24))
+                .foregroundStyle(FriendsInk.fg)
+                .frame(width: 60, height: 60)
+                .overlay(Circle().strokeBorder(FriendsInk.line, lineWidth: 1))
+                .padding(.bottom, 4)
+                .accessibilityHidden(true)
             Text(reported ? String(localized: "Thanks for reporting") : String(localized: "This photo is gone"))
                 .font(.ui(17, .semibold))
-                .foregroundStyle(DS.silver)
+                .foregroundStyle(FriendsInk.fg)
             Text(reported
                  ? String(localized: "You won't see this photo any more. MUSQ reviews every report within 24 hours.")
                  : String(localized: "It was deleted, it expired, or it's no longer shared with you."))
-                .font(.ui(14))
-                .foregroundStyle(DS.silver.opacity(0.55))
+                .font(.ui(15))
+                .foregroundStyle(FriendsInk.fg2)
                 .multilineTextAlignment(.center)
         }
         .frame(maxWidth: .infinity)
         .padding(.vertical, 60)
-    }
-
-    private var postMenu: some View {
-        Menu {
-            if isGone {
-                EmptyView()
-            } else if post.isMine {
-                Button(role: .destructive) { confirmDelete = true } label: {
-                    Label(String(localized: "Delete photo"), systemImage: "trash")
-                }
-            } else {
-                Button { reportingPost = true } label: {
-                    Label(String(localized: "Report photo"), systemImage: "exclamationmark.bubble")
-                }
-            }
-        } label: {
-            Image(systemName: "ellipsis")
-                .font(.system(size: 15, weight: .bold))
-                .frame(width: 34, height: 34)
-        }
-        .accessibilityLabel(String(localized: "More"))
     }
 
     private var inputBar: some View {
@@ -298,23 +292,26 @@ struct FriendsPhotoDetail: View {
         return VStack(alignment: .trailing, spacing: 4) {
             HStack(alignment: .bottom, spacing: 10) {
                 TextField(String(localized: "Add a comment"), text: $text, axis: .vertical)
-                    .font(.ui(15.5))
+                    .font(.ui(15))
                     .lineLimit(1...4)
                     .focused($inputFocused)
-                    .padding(.horizontal, 14)
+                    .tint(FriendsInk.fg)
+                    .padding(.horizontal, 16)
                     .padding(.vertical, 11)
-                    .background(RoundedRectangle(cornerRadius: 20, style: .continuous).fill(DS.surface))
+                    .overlay(RoundedRectangle(cornerRadius: 21, style: .continuous)
+                        .strokeBorder(FriendsInk.line, lineWidth: 1))
                 Button(action: send) {
                     Group {
                         if sending {
-                            ProgressView().tint(.white)
+                            ProgressView().tint(FriendsInk.onFg)
                         } else {
-                            StyledSymbol(name: "arrow.up", size: 16, weight: .bold)
+                            Image(systemName: "arrow.up")
+                                .font(.system(size: 16, weight: .semibold))
                         }
                     }
-                    .foregroundStyle(.white)
+                    .foregroundStyle(trimmed.isEmpty ? FriendsInk.fg2 : FriendsInk.onFg)
                     .frame(width: 42, height: 42)
-                    .background(Circle().fill(trimmed.isEmpty ? DS.silver.opacity(0.18) : DS.activation))
+                    .background(Circle().fill(trimmed.isEmpty ? FriendsInk.fill : FriendsInk.fg))
                 }
                 .buttonStyle(.plain)
                 .disabled(trimmed.isEmpty || sending)
@@ -324,7 +321,7 @@ struct FriendsPhotoDetail: View {
                 Text("\(text.count)/\(Self.commentLimit)")
                     .font(.ui(11.5, .medium))
                     .monospacedDigit()
-                    .foregroundStyle(text.count >= Self.commentLimit ? DS.rhythmWaiting : DS.silver.opacity(0.4))
+                    .foregroundStyle(text.count >= Self.commentLimit ? FriendsInk.fg : FriendsInk.fg2)
                     .padding(.trailing, 52)
             }
         }
@@ -359,28 +356,6 @@ struct FriendsPhotoDetail: View {
         Task {
             do { try await photos.deleteComment(post, c) }
             catch { toast = friendsPhotoMessage(error) }
-        }
-    }
-
-    private func deletePost() {
-        Task {
-            do {
-                try await photos.delete(post)
-                dismiss()
-            } catch {
-                toast = friendsPhotoMessage(error)
-            }
-        }
-    }
-
-    private func reportPost(_ reason: FriendPhotoReportReason) {
-        Task {
-            do {
-                try await photos.report(post, reason: reason)
-                toast = String(localized: "Thanks — we'll take a look.")
-            } catch {
-                toast = friendsPhotoMessage(error)
-            }
         }
     }
 

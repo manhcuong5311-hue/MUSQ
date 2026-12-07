@@ -5,6 +5,10 @@
 //  This week's board (2026-11-28): me and my friends ranked by workouts
 //  this week, then streak. Each friend row carries the one-tap nudge.
 //
+//  2026-12-07: the Threads look (the owner's pick "A · Threads đơn sắc"):
+//  flat rows with hairlines, plain rank numbers, an ink goal ring and an
+//  outlined Nudge button.
+//
 
 import SwiftUI
 
@@ -18,9 +22,13 @@ struct FriendsBoard: View {
     private var service: FriendsService { .shared }
     private var avatars: FriendsAvatarService { .shared }
 
+    /// Where the hairline between rows starts: past the rank and avatar.
+    private static let lineInset: CGFloat = DS.Metric.gutter + 18 + 12 + 44 + 12
+
     var body: some View {
-        VStack(spacing: 8) {
+        VStack(spacing: 0) {
             ForEach(Array(service.board.enumerated()), id: \.element.id) { index, row in
+                if index > 0 { FriendsHairline(inset: Self.lineInset) }
                 if row.isMe {
                     FriendRow(rank: index + 1, emoji: row.emoji, photoPath: avatars.myPath, name: String(localized: "You"),
                               week: row.week, isMe: true,
@@ -36,11 +44,13 @@ struct FriendsBoard: View {
                               onStory: onStory)
                 }
             }
+            FriendsHairline()
             Text("Week runs Monday to Sunday.")
-                .font(.ui(12.5))
-                .foregroundStyle(DS.silver.opacity(0.4))
-                .padding(.top, 6)
+                .font(.ui(13))
+                .foregroundStyle(FriendsInk.fg2)
+                .padding(.top, 14)
         }
+        .padding(.top, 4)
     }
 }
 
@@ -63,31 +73,39 @@ struct FriendRow: View {
 
     var body: some View {
         HStack(spacing: 12) {
-            Text(rank <= 3 ? ["🥇", "🥈", "🥉"][rank - 1] : "\(rank)")
-                .font(rank <= 3 ? .system(size: 20) : .ui(15, .bold))
-                .foregroundStyle(DS.silver.opacity(0.5))
-                .frame(width: 28)
+            Text(rank, format: .number)
+                .font(.ui(15, .semibold))
+                .foregroundStyle(isMe ? FriendsInk.fg : FriendsInk.fg2)
+                .monospacedDigit()
+                .frame(width: 18)
             avatar
             Button {
                 onOpen?()
             } label: {
                 HStack(spacing: 12) {
-                    VStack(alignment: .leading, spacing: 3) {
+                    VStack(alignment: .leading, spacing: 2) {
                         Text(name)
-                            .font(.ui(16, .semibold))
-                            .foregroundStyle(DS.silver)
+                            .font(.ui(15, .semibold))
+                            .foregroundStyle(FriendsInk.fg)
                             .lineLimit(1)
-                        HStack(spacing: 10) {
+                        HStack(spacing: 4) {
                             Text(week.workouts == 1 ? String(localized: "1 workout")
                                  : String(localized: "\(week.workouts) workouts", comment: "Weekly board, workouts this week"))
                             if week.streak > 0 {
-                                Text("🔥 \(week.streak)")
-                                    .accessibilityLabel(String(localized: "\(week.streak)-day streak"))
+                                HStack(spacing: 4) {
+                                    Text(verbatim: "·")
+                                    Image(systemName: "flame")
+                                        .font(.system(size: 11, weight: .medium))
+                                    Text(week.streak, format: .number)
+                                }
+                                .accessibilityElement(children: .ignore)
+                                .accessibilityLabel(String(localized: "\(week.streak)-day streak"))
                             }
                         }
-                        .font(.ui(13.5, .medium))
-                        .foregroundStyle(DS.silver.opacity(0.6))
+                        .font(.ui(14))
+                        .foregroundStyle(FriendsInk.fg2)
                         .monospacedDigit()
+                        .lineLimit(1)
                     }
                     Spacer(minLength: 4)
                     if let pct = week.goalPct {
@@ -103,25 +121,21 @@ struct FriendRow: View {
                 nudgeButton(onNudge)
             }
         }
-        .padding(.horizontal, 12)
+        .padding(.horizontal, DS.Metric.gutter)
         .padding(.vertical, 10)
-        .background(RoundedRectangle(cornerRadius: 18, style: .continuous)
-            .fill(isMe ? DS.activation.opacity(0.08) : DS.surface))
-        .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous)
-            .strokeBorder(isMe ? DS.activation.opacity(0.35) : .clear, lineWidth: 1.5))
     }
 
     /// The avatar, ringed and tappable while there's a fresh photo.
     @ViewBuilder private var avatar: some View {
         if let story, let onStory {
             Button { onStory(story) } label: {
-                FriendPhotoStoryAvatar(emoji: emoji, photoPath: photoPath, size: 44, story: story, highlighted: isMe)
+                FriendPhotoStoryAvatar(emoji: emoji, photoPath: photoPath, size: 44, story: story)
             }
             .buttonStyle(.plain)
             .accessibilityLabel(isMe ? String(localized: "Your photo", comment: "VoiceOver, my story in the stories row")
                                 : String(localized: "Photo from \(name)", comment: "VoiceOver, a friend's photo"))
         } else {
-            FriendAvatar(emoji: emoji, photoPath: photoPath, size: 44, highlighted: isMe)
+            FriendAvatar(emoji: emoji, photoPath: photoPath, size: 44)
         }
     }
 
@@ -132,22 +146,21 @@ struct FriendRow: View {
                 Button(kind.message) { send(kind) }
             }
         } label: {
-            VStack(spacing: 2) {
-                Text(nudgedToday ? "✅" : "👋").font(.system(size: 22))
-                if nudgedToday {
-                    Text("Nudged today")
-                        .font(.ui(10, .semibold))
-                        .foregroundStyle(DS.silver.opacity(0.5))
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.8)
-                }
-            }
-            .frame(width: 64, height: 52)
-            .background(RoundedRectangle(cornerRadius: 14, style: .continuous)
-                .fill(nudgedToday ? DS.silver.opacity(0.05) : DS.activation.opacity(0.14)))
+            Text(nudgedToday ? String(localized: "Nudged", comment: "Weekly board: the nudge button once this friend was nudged today (short)")
+                 : String(localized: "Nudge"))
+                .font(.ui(14, .semibold))
+                .foregroundStyle(nudgedToday ? FriendsInk.fg2 : FriendsInk.fg)
+                .lineLimit(1)
+                .padding(.horizontal, 14)
+                .frame(height: 32)
+                .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous)
+                    .strokeBorder(FriendsInk.line, lineWidth: 1))
+                .contentShape(Rectangle())
         } primaryAction: {
             send(.train)
         }
+        .tint(FriendsInk.fg)
+        .fixedSize()
         .disabled(nudgedToday)
         .accessibilityLabel(nudgedToday ? String(localized: "Nudged today")
                             : String(localized: "Nudge \(name)", comment: "VoiceOver, the nudge button on a friend's row"))

@@ -755,28 +755,6 @@
         }
       }
     },
-    "%@ finished %@" : {
-      "comment" : "Feed: Minh finished Push Day",
-      "localizations" : {
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ đã tập xong %@"
-          }
-        }
-      }
-    },
-    "%@ finished a workout" : {
-      "comment" : "Feed, workout with no title",
-      "localizations" : {
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ đã tập xong một buổi"
-          }
-        }
-      }
-    },
     "%@ fits %@." : {
       "comment" : "A split's day, then a day: “Push day fits Wednesday.”",
       "localizations" : {
@@ -1007,17 +985,6 @@
         }
       }
     },
-    "%@ hit the water goal" : {
-      "comment" : "Feed",
-      "localizations" : {
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ đã uống đủ nước"
-          }
-        }
-      }
-    },
     "%@ in %lld min — %lld kcal above rest, from Apple Health." : {
       "comment" : "Coach after a workout with a workout in Apple Health (its length and energy); the first value is a count of sets: 18 sets in 48 min — 210 kcal above rest, from Apple Health.",
       "localizations" : {
@@ -1087,17 +1054,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ giờ là bình mặc định"
-          }
-        }
-      }
-    },
-    "%@ is on a %lld-day streak" : {
-      "comment" : "Feed",
-      "localizations" : {
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ đang giữ chuỗi %lld ngày"
           }
         }
       }
@@ -1280,28 +1236,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ lb"
-          }
-        }
-      }
-    },
-    "%@ logged %lld meals" : {
-      "comment" : "Feed",
-      "localizations" : {
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ đã ghi %lld bữa ăn"
-          }
-        }
-      }
-    },
-    "%@ logged 1 meal" : {
-      "comment" : "Feed",
-      "localizations" : {
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ đã ghi 1 bữa ăn"
           }
         }
       }
@@ -1591,17 +1525,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ phần"
-          }
-        }
-      }
-    },
-    "%@ set a PR on %@" : {
-      "comment" : "Feed: Lan set a PR on Bench Press",
-      "localizations" : {
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ lập kỷ lục mới với %@"
           }
         }
       }
@@ -4098,6 +4021,39 @@
         }
       }
     },
+    "%lldd" : {
+      "comment" : "Friends: days since a post, short (2d)",
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld ngày"
+          }
+        }
+      }
+    },
+    "%lldh" : {
+      "comment" : "Friends: hours since a post, short (3h)",
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld giờ"
+          }
+        }
+      }
+    },
+    "%lldm" : {
+      "comment" : "Friends: minutes since a post, short (5m)",
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld phút"
+          }
+        }
+      }
+    },
     "%llds" : {
       "comment" : "Seconds, abbreviated: 45s",
       "localizations" : {
@@ -4297,132 +4253,12 @@
         }
       }
     },
-    "✅" : {
-      "localizations" : {
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "✅"
-          }
-        }
-      }
-    },
-    "🏋️" : {
-      "localizations" : {
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "🏋️"
-          }
-        }
-      }
-    },
-    "🏋️ %@" : {
-      "localizations" : {
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "🏋️ %@"
-          }
-        }
-      }
-    },
-    "👋" : {
-      "localizations" : {
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "👋"
-          }
-        }
-      }
-    },
     "📭" : {
       "localizations" : {
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "📭"
-          }
-        }
-      }
-    },
-    "📸" : {
-      "localizations" : {
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "📸"
-          }
-        }
-      }
-    },
-    "🔥 %lld" : {
-      "localizations" : {
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "🔥 %lld"
-          }
-        }
-      }
-    },
-    "🥇" : {
-      "localizations" : {
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "🥇"
-          }
-        }
-      }
-    },
-    "🥈" : {
-      "localizations" : {
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "🥈"
-          }
-        }
-      }
-    },
-    "🥉" : {
-      "localizations" : {
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "🥉"
-          }
-        }
-      }
-    },
-    "🫥" : {
-      "localizations" : {
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "🫥"
-          }
-        }
-      }
-    },
-    "😕" : {
-      "localizations" : {
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "😕"
-          }
-        }
-      }
-    },
-    "🚩" : {
-      "localizations" : {
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "🚩"
           }
         }
       }
@@ -5187,16 +5023,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "45–64%"
-          }
-        }
-      }
-    },
-    "52 min · 18 sets" : {
-      "localizations" : {
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "52 phút · 18 hiệp"
           }
         }
       }
@@ -10992,17 +10818,6 @@
         }
       }
     },
-    "COPIED" : {
-      "comment" : "Friends header chip: the code was just copied (shown in capitals)",
-      "localizations" : {
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ĐÃ SAO CHÉP"
-          }
-        }
-      }
-    },
     "Copy" : {
       "comment" : "Menu on a coach answer: copies its text",
       "localizations" : {
@@ -13534,6 +13349,28 @@
         }
       }
     },
+    "Finished %@" : {
+      "comment" : "Feed, under the friend's name: Finished Push Day",
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đã tập xong %@"
+          }
+        }
+      }
+    },
+    "Finished a workout" : {
+      "comment" : "Feed, under the friend's name: a workout with no title",
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đã tập xong một buổi"
+          }
+        }
+      }
+    },
     "First trimester" : {
       "comment" : "First trimester of pregnancy.",
       "isCommentAutoGenerated" : true,
@@ -14091,6 +13928,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bạn bè từ %@"
+          }
+        }
+      }
+    },
+    "friends.time.now" : {
+      "comment" : "Friends: a post or request less than a minute old (short, beside a name)",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "now"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "vừa xong"
           }
         }
       }
@@ -16034,6 +15889,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Đạt"
+          }
+        }
+      }
+    },
+    "Hit the water goal" : {
+      "comment" : "Feed, under the friend's name",
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đã uống đủ nước"
           }
         }
       }
@@ -19092,6 +18958,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Đã ghi %@ giấc ngủ"
+          }
+        }
+      }
+    },
+    "Logged %lld meals" : {
+      "comment" : "Feed, under the friend's name",
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đã ghi %lld bữa ăn"
+          }
+        }
+      }
+    },
+    "Logged 1 meal" : {
+      "comment" : "Feed, under the friend's name",
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đã ghi 1 bữa ăn"
           }
         }
       }
@@ -23338,6 +23226,17 @@
         }
       }
     },
+    "Nudged" : {
+      "comment" : "Weekly board: the nudge button once this friend was nudged today (short)",
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đã nhắc"
+          }
+        }
+      }
+    },
     "Nudged %@" : {
       "comment" : "Toast after a nudge: Nudged Minh",
       "localizations" : {
@@ -23593,6 +23492,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "vào %@"
+          }
+        }
+      }
+    },
+    "On a %lld-day streak" : {
+      "comment" : "Feed, under the friend's name",
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đang giữ chuỗi %lld ngày"
           }
         }
       }
@@ -29289,6 +29199,17 @@
         }
       }
     },
+    "Set a PR on %@" : {
+      "comment" : "Feed, under the friend's name: Set a PR on Bench Press",
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lập kỷ lục mới với %@"
+          }
+        }
+      }
+    },
     "Set before the split's days changed" : {
       "comment" : "VoiceOver hint on a stale date chip",
       "localizations" : {
@@ -30841,16 +30762,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ảnh này còn có người khác. Hãy dùng ảnh chỉ có bạn."
-          }
-        }
-      }
-    },
-    "Someone finished a workout" : {
-      "localizations" : {
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ai đó đã tập xong một buổi"
           }
         }
       }
@@ -36549,16 +36460,6 @@
         }
       }
     },
-    "View" : {
-      "localizations" : {
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Chế độ xem"
-          }
-        }
-      }
-    },
     "View Exercises" : {
       "localizations" : {
         "vi" : {
@@ -36794,7 +36695,7 @@
       }
     },
     "wants to be friends · %@" : {
-      "comment" : "Friend request subtitle: wants to be friends · 2 hours ago",
+      "comment" : "Friend request subtitle: wants to be friends · 2h",
       "localizations" : {
         "vi" : {
           "stringUnit" : {

@@ -13,6 +13,10 @@
 //  sent as soon as it's picked, and removed after a confirmation. Every
 //  photo is checked by OpenAI moderation before friends see it.
 //
+//  2026-12-07: black and white (the owner's pick "A · Threads đơn sắc"):
+//  an outlined name field, flat rows with hairlines and outlined icons,
+//  the picked emoji in an ink outline, ink switches.
+//
 
 import SwiftUI
 import UIKit
@@ -63,9 +67,10 @@ struct FriendsSetupView: View {
             VStack(alignment: .leading, spacing: 22) {
                 if !editing {
                     Text("Your friend profile")
-                        .font(.ui(28, .bold))
-                        .foregroundStyle(DS.silver)
-                        .padding(.top, 12)
+                        .font(.ui(30, .bold))
+                        .tracking(-0.6)
+                        .foregroundStyle(FriendsInk.fg)
+                        .padding(.top, 8)
                 }
 
                 HStack(spacing: 14) {
@@ -75,15 +80,17 @@ struct FriendsSetupView: View {
                         .accessibilityHint(String(localized: "Adds or changes your profile photo",
                                                   comment: "VoiceOver hint, the avatar at the top of the Friends profile"))
                     TextField(String(localized: "Your name"), text: $name)
-                        .font(.ui(20, .semibold))
-                        .foregroundStyle(DS.silver)
+                        .font(.ui(18, .semibold))
+                        .foregroundStyle(FriendsInk.fg)
                         .textInputAutocapitalization(.words)
                         .autocorrectionDisabled()
                         .submitLabel(.done)
                         .focused($nameFocused)
+                        .tint(FriendsInk.fg)
                         .padding(.horizontal, 14)
-                        .frame(height: 54)
-                        .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(DS.surface))
+                        .frame(height: 52)
+                        .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous)
+                            .strokeBorder(nameFocused ? FriendsInk.fg : FriendsInk.line, lineWidth: 1))
                         .onChange(of: name) { _, new in
                             if new.count > 24 { name = String(new.prefix(24)) }
                         }
@@ -96,7 +103,7 @@ struct FriendsSetupView: View {
                         Text("Shown while your photo loads, and to people who aren't your friends yet.",
                              comment: "Friends profile: under Pick an emoji when the member has a profile photo")
                             .font(.ui(13))
-                            .foregroundStyle(DS.silver.opacity(0.55))
+                            .foregroundStyle(FriendsInk.fg2)
                             .fixedSize(horizontal: false, vertical: true)
                     }
                     LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: 6), spacing: 8) {
@@ -109,9 +116,10 @@ struct FriendsSetupView: View {
                                     .frame(maxWidth: .infinity)
                                     .frame(height: 48)
                                     .background(RoundedRectangle(cornerRadius: 12, style: .continuous)
-                                        .fill(emoji == e ? DS.activation.opacity(0.18) : DS.surface))
+                                        .fill(emoji == e ? FriendsInk.fill : .clear))
                                     .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous)
-                                        .strokeBorder(emoji == e ? DS.activation : .clear, lineWidth: 2))
+                                        .strokeBorder(emoji == e ? FriendsInk.fg : FriendsInk.hair,
+                                                      lineWidth: emoji == e ? 1.5 : 1))
                             }
                             .buttonStyle(.plain)
                             .accessibilityAddTraits(emoji == e ? .isSelected : [])
@@ -122,49 +130,53 @@ struct FriendsSetupView: View {
 
                 section(String(localized: "What friends see")) {
                     VStack(spacing: 0) {
-                        toggle($share.workouts, "dumbbell.fill", .orange,
+                        FriendsHairline()
+                        toggle($share.workouts, "dumbbell",
                                String(localized: "Workouts"),
                                String(localized: "Workout name, minutes, sets and PRs"))
                         divider
-                        toggle($share.water, "drop.fill", .blue,
+                        toggle($share.water, "drop",
                                String(localized: "Water"),
                                String(localized: "When you hit your water goal"))
                         divider
-                        toggle($share.meals, "fork.knife", .green,
+                        toggle($share.meals, "fork.knife",
                                String(localized: "Meals"),
                                String(localized: "How many meals you logged — never calories or photos"))
                         divider
-                        toggle($share.goal, "flag.checkered", .pink,
+                        toggle($share.goal, "flag.checkered",
                                String(localized: "Goal"),
                                String(localized: "Your goal progress in % — never your weight"))
+                        FriendsHairline()
                     }
-                    .background(RoundedRectangle(cornerRadius: 18, style: .continuous).fill(DS.surface))
-                    Label(String(localized: "Apple Health data is never shared."), systemImage: "lock.fill")
-                        .font(.ui(13, .medium))
-                        .foregroundStyle(DS.silver.opacity(0.55))
+                    Label(String(localized: "Apple Health data is never shared."), systemImage: "lock")
+                        .font(.ui(13))
+                        .foregroundStyle(FriendsInk.fg2)
                         .padding(.top, 4)
                 }
 
                 if editing {
-                    Toggle(isOn: $regenerate) {
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text("New friend code")
-                                .font(.ui(16, .semibold))
-                                .foregroundStyle(DS.silver)
-                            Text("Your old code and invite link stop working.")
-                                .font(.ui(13))
-                                .foregroundStyle(DS.silver.opacity(0.55))
+                    VStack(spacing: 0) {
+                        FriendsHairline()
+                        Toggle(isOn: $regenerate) {
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text("New friend code")
+                                    .font(.ui(15, .semibold))
+                                    .foregroundStyle(FriendsInk.fg)
+                                Text("Your old code and invite link stop working.")
+                                    .font(.ui(13))
+                                    .foregroundStyle(FriendsInk.fg2)
+                            }
                         }
+                        .tint(FriendsInk.toggle)
+                        .padding(.vertical, 12)
+                        FriendsHairline()
                     }
-                    .tint(DS.activation)
-                    .padding(14)
-                    .background(RoundedRectangle(cornerRadius: 18, style: .continuous).fill(DS.surface))
                 }
 
                 if let error {
-                    Text(error)
+                    Label(error, systemImage: "exclamationmark.circle")
                         .font(.ui(14, .medium))
-                        .foregroundStyle(DS.rhythmWaiting)
+                        .foregroundStyle(FriendsInk.fg)
                 }
             }
             .padding(.horizontal, DS.Metric.gutter)
@@ -179,22 +191,22 @@ struct FriendsSetupView: View {
                     // not only in the terms page (2026-11-28).
                     Text("By continuing you agree to the [community rules](https://musq.app/terms.html#friends): no abuse, spam or offensive names. Photos, captions and comments you post are checked by OpenAI's moderation tool before your friends see them.")
                         .font(.ui(12.5))
-                        .foregroundStyle(DS.silver.opacity(0.55))
-                        .tint(DS.silver)
+                        .foregroundStyle(FriendsInk.fg2)
+                        .tint(FriendsInk.fg)
                         .multilineTextAlignment(.center)
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 Button {
                     Task { await save() }
                 } label: {
-                    if isSaving { ProgressView().tint(DS.ink) } else { Text(editing ? LocalizedStringKey("Save") : LocalizedStringKey("Continue")) }
+                    if isSaving { ProgressView().tint(FriendsInk.onFg) } else { Text(editing ? LocalizedStringKey("Save") : LocalizedStringKey("Continue")) }
                 }
                 .buttonStyle(FriendsPrimaryButtonStyle())
                 .disabled(!canSave)
                 if editing {
                     Button(String(localized: "Cancel")) { dismiss() }
                         .font(.ui(15, .semibold))
-                        .foregroundStyle(DS.silver.opacity(0.7))
+                        .foregroundStyle(FriendsInk.fg2)
                         .frame(height: 36)
                         .disabled(photoBusy)
                 }
@@ -228,11 +240,11 @@ struct FriendsSetupView: View {
         let shownEmoji = emoji.isEmpty ? "🙂" : emoji
         Group {
             if let draft {
-                FriendAvatar(emoji: shownEmoji, photo: draft.thumbnail, size: 60, highlighted: true)
+                FriendAvatar(emoji: shownEmoji, photo: draft.thumbnail, size: 60)
             } else if editing {
                 FriendMyAvatar(emoji: shownEmoji, size: 60)
             } else {
-                FriendAvatar(emoji: shownEmoji, size: 60, highlighted: true)
+                FriendAvatar(emoji: shownEmoji, size: 60)
             }
         }
         .overlay {
@@ -275,40 +287,41 @@ struct FriendsSetupView: View {
         section(String(localized: "Profile photo",
                        comment: "Friends profile: the section to add, change or remove the member's photo")) {
             VStack(spacing: 0) {
+                FriendsHairline()
                 photoMenu { photoRow }
                 if hasPhoto {
                     divider
                     Button { removeTapped() } label: {
                         HStack(spacing: 12) {
-                            StyledSymbol(name: "trash", size: 15)
+                            Image(systemName: "trash")
+                                .font(.system(size: 15))
                                 .frame(width: 38, height: 38)
                             Text("Remove photo")
-                                .font(.ui(16, .medium))
+                                .font(.ui(15))
                             Spacer(minLength: 0)
                         }
-                        .foregroundStyle(DS.rhythmWaiting)
-                        .padding(.horizontal, 14)
-                        .frame(height: 52)
+                        .foregroundStyle(FriendsInk.fg)
+                        .frame(height: 50)
                         .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
                     .disabled(photoBusy || isSaving)
                 }
+                FriendsHairline()
             }
-            .background(RoundedRectangle(cornerRadius: 18, style: .continuous).fill(DS.surface))
             if let photoError {
-                Text(photoError)
+                Label(photoError, systemImage: "exclamationmark.circle")
                     .font(.ui(14, .medium))
-                    .foregroundStyle(DS.rhythmWaiting)
+                    .foregroundStyle(FriendsInk.fg)
                     .fixedSize(horizontal: false, vertical: true)
             }
             // Said before any photo leaves the phone (App Review 1.2, as the
             // photo composer's line).
             Label(String(localized: "Only your friends see your photo, after an automatic safety check by OpenAI.",
                          comment: "Friends profile photo: the moderation notice under the photo controls"),
-                  systemImage: "lock.fill")
-                .font(.ui(13, .medium))
-                .foregroundStyle(DS.silver.opacity(0.55))
+                  systemImage: "lock")
+                .font(.ui(13))
+                .foregroundStyle(FriendsInk.fg2)
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.top, 4)
         }
@@ -316,28 +329,26 @@ struct FriendsSetupView: View {
 
     private var photoRow: some View {
         HStack(spacing: 12) {
-            StyledSymbol(name: "camera.fill", size: 16)
-                .foregroundStyle(Color.purple)
-                .frame(width: 38, height: 38)
-                .background(Circle().fill(Color.purple.opacity(0.14)))
+            icon("camera")
             VStack(alignment: .leading, spacing: 2) {
                 Text(photoTitle)
-                    .font(.ui(16, .semibold))
-                    .foregroundStyle(DS.silver)
+                    .font(.ui(15, .semibold))
+                    .foregroundStyle(FriendsInk.fg)
                 if !hasPhoto {
                     Text("Optional. Your emoji shows until you add a photo.",
                          comment: "Friends profile: under Add photo")
                         .font(.ui(13))
-                        .foregroundStyle(DS.silver.opacity(0.55))
+                        .foregroundStyle(FriendsInk.fg2)
+                        .multilineTextAlignment(.leading)
                         .fixedSize(horizontal: false, vertical: true)
                 }
             }
             Spacer(minLength: 8)
             if photoBusy {
-                ProgressView().tint(DS.silver)
+                ProgressView().tint(FriendsInk.fg)
             }
         }
-        .padding(14)
+        .padding(.vertical, 12)
         .contentShape(Rectangle())
     }
 
@@ -395,40 +406,49 @@ struct FriendsSetupView: View {
         }
     }
 
+    /// Between rows, from the text on (past the icon).
     private var divider: some View {
-        Rectangle().fill(DS.silver.opacity(0.06)).frame(height: 1).padding(.leading, 66)
+        FriendsHairline(inset: 50)
+    }
+
+    /// A row's icon: an ink glyph in a thin circle.
+    private func icon(_ symbol: String) -> some View {
+        Image(systemName: symbol)
+            .font(.system(size: 15))
+            .foregroundStyle(FriendsInk.fg)
+            .frame(width: 38, height: 38)
+            .overlay(Circle().strokeBorder(FriendsInk.line, lineWidth: 1))
+            .accessibilityHidden(true)
     }
 
     private func section<Content: View>(_ title: String, @ViewBuilder content: () -> Content) -> some View {
         VStack(alignment: .leading, spacing: 10) {
             Text(title)
                 .font(.ui(15, .semibold))
-                .foregroundStyle(DS.silver.opacity(0.6))
+                .foregroundStyle(FriendsInk.fg)
+                .accessibilityAddTraits(.isHeader)
             content()
         }
     }
 
-    private func toggle(_ value: Binding<Bool>, _ symbol: String, _ tint: Color,
+    private func toggle(_ value: Binding<Bool>, _ symbol: String,
                         _ title: String, _ detail: String) -> some View {
         Toggle(isOn: value) {
             HStack(spacing: 12) {
-                StyledSymbol(name: symbol, size: 16)
-                    .foregroundStyle(tint)
-                    .frame(width: 38, height: 38)
-                    .background(Circle().fill(tint.opacity(0.14)))
+                icon(symbol)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(title)
-                        .font(.ui(16, .semibold))
-                        .foregroundStyle(DS.silver)
+                        .font(.ui(15, .semibold))
+                        .foregroundStyle(FriendsInk.fg)
                     Text(detail)
                         .font(.ui(13))
-                        .foregroundStyle(DS.silver.opacity(0.55))
+                        .foregroundStyle(FriendsInk.fg2)
                         .fixedSize(horizontal: false, vertical: true)
                 }
             }
         }
-        .tint(DS.activation)
-        .padding(14)
+        .tint(FriendsInk.toggle)
+        .padding(.vertical, 12)
     }
 
     private func load() {

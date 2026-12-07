@@ -12,6 +12,9 @@
 //  (musq://friends/add?code=…) brings the code here, ready to add
 //  (`DeepLinkRouter.friendCode`).
 //
+//  2026-12-07: black and white (the owner's pick "A · Threads đơn sắc"):
+//  an outlined code field, outlined chips, no green or red for the result.
+//
 
 import SwiftUI
 import UIKit
@@ -35,7 +38,7 @@ struct AddFriendSheet: View {
         VStack(spacing: 0) {
             Text("Add a friend")
                 .font(.ui(22, .bold))
-                .foregroundStyle(DS.silver)
+                .foregroundStyle(FriendsInk.fg)
                 .padding(.top, 26)
             Group {
                 if let linkedCode, linkedCode == code {
@@ -44,8 +47,8 @@ struct AddFriendSheet: View {
                     Text("Ask for their code — it's on their Friends tab.")
                 }
             }
-            .font(.ui(14))
-            .foregroundStyle(DS.silver.opacity(0.55))
+            .font(.ui(15))
+            .foregroundStyle(FriendsInk.fg2)
             .multilineTextAlignment(.center)
             .padding(.top, 6)
 
@@ -60,9 +63,12 @@ struct AddFriendSheet: View {
                     .submitLabel(.go)
                     .focused($focused)
                     .onSubmit { Task { await add() } }
+                    .foregroundStyle(FriendsInk.fg)
+                    .tint(FriendsInk.fg)
                     .frame(height: 64)
                     .frame(maxWidth: .infinity)
-                    .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(DS.surfaceDim))
+                    .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous)
+                        .strokeBorder(focused ? FriendsInk.fg : FriendsInk.line, lineWidth: 1))
                     .onChange(of: code) { _, new in
                         // Typed, or pasted from the edit menu: the code out of
                         // an invite link or share text, like the Paste button.
@@ -75,15 +81,16 @@ struct AddFriendSheet: View {
                     Task { @MainActor in code = Self.extractCode(s) }
                 }
                 .labelStyle(.iconOnly)
-                .buttonBorderShape(.roundedRectangle(radius: 16))
+                .buttonBorderShape(.roundedRectangle(radius: 14))
+                .tint(FriendsInk.fg)
                 .frame(height: 64)
             }
             .padding(.top, 20)
 
             if let message {
-                Text(message)
-                    .font(.ui(14.5, .semibold))
-                    .foregroundStyle(success ? DS.rhythmDue : DS.rhythmWaiting)
+                Label(message, systemImage: success ? "checkmark.circle" : "exclamationmark.circle")
+                    .font(.ui(15, .medium))
+                    .foregroundStyle(FriendsInk.fg)
                     .multilineTextAlignment(.center)
                     .padding(.top, 12)
             }
@@ -92,17 +99,18 @@ struct AddFriendSheet: View {
                 VStack(alignment: .leading, spacing: 8) {
                     Text("Waiting for")
                         .font(.ui(13, .semibold))
-                        .foregroundStyle(DS.silver.opacity(0.5))
+                        .foregroundStyle(FriendsInk.fg2)
                     ScrollView(.horizontal, showsIndicators: false) {
                         HStack(spacing: 8) {
                             ForEach(service.outgoing, id: \.id) { r in
                                 HStack(spacing: 6) {
                                     Text(r.emoji)
-                                    Text(r.displayName).font(.ui(14, .medium)).foregroundStyle(DS.silver)
+                                    Text(r.displayName).font(.ui(14, .medium)).foregroundStyle(FriendsInk.fg)
                                 }
                                 .padding(.horizontal, 12)
                                 .frame(height: 34)
-                                .background(Capsule().fill(DS.silver.opacity(0.06)))
+                                .overlay(Capsule().strokeBorder(FriendsInk.line, lineWidth: 1))
+                                .padding(.vertical, 1)
                             }
                         }
                     }
@@ -117,7 +125,7 @@ struct AddFriendSheet: View {
                 Button {
                     Task { await add() }
                 } label: {
-                    if isWorking { ProgressView().tint(DS.ink) } else { Text("Add") }
+                    if isWorking { ProgressView().tint(FriendsInk.onFg) } else { Text("Add") }
                 }
                 .buttonStyle(FriendsPrimaryButtonStyle())
                 .disabled(code.count != 6 || isWorking)
@@ -129,7 +137,7 @@ struct AddFriendSheet: View {
                         Text("MY CODE")
                             .font(.mono(9.5))
                             .tracking(1.2)
-                            .foregroundStyle(DS.silver.opacity(0.45))
+                            .foregroundStyle(FriendsInk.fg2)
                             .padding(.leading, 4)
                             .accessibilityHidden(true)
                         FriendCodeActions(code: me.code, url: url, message: invite)
@@ -143,7 +151,7 @@ struct AddFriendSheet: View {
         .frame(maxWidth: 520)
         .presentationDetents([.medium, .large])
         .presentationDragIndicator(.visible)
-        .presentationBackground(DS.surface)
+        .presentationBackground(DS.ink)
         .sensoryFeedback(.success, trigger: success)
         // An invite link's code fills the field, ready to add, keyboard
         // down; otherwise the field is ready to type in.
@@ -256,11 +264,11 @@ struct FriendCodeActions: View {
                     Label(copied ? FriendCodeText.copied : FriendCodeText.copyCode,
                           systemImage: copied ? "checkmark" : "doc.on.doc")
                         .font(.ui(12.5, .semibold))
-                        .foregroundStyle(copied ? DS.rhythmDue : DS.silver.opacity(0.6))
+                        .foregroundStyle(copied ? FriendsInk.fg : FriendsInk.fg2)
                     Text(code)
-                        .font(.system(size: 17, weight: .bold, design: .monospaced))
+                        .font(.system(size: 16, weight: .semibold, design: .monospaced))
                         .tracking(2)
-                        .foregroundStyle(DS.silver)
+                        .foregroundStyle(FriendsInk.fg)
                 }
                 .lineLimit(1)
                 .minimumScaleFactor(0.8)

@@ -7,6 +7,11 @@
 //  that open the viewer and the post detail, and the error line.
 //  Photos are only ever shown to friends; nothing here reads Apple Health.
 //
+//  2026-12-07: black and white (the owner's pick "A · Threads đơn sắc"):
+//  ink story rings, the reactions as icons (🔥 flame, 💪 dumbbell, 👏 hands,
+//  ❤️ heart; filled when they're mine), a flat camera button, and the ⋯
+//  menu a photo carries in the feed and in its detail.
+//
 
 import SwiftUI
 
@@ -36,168 +41,187 @@ enum FriendsPhotoRing {
         }
         return mine + others
     }
-
-    static let gradient = AngularGradient(
-        colors: [DS.activation, DS.activationSoft, Color(hex: 0xFFC61A), Color(hex: 0xFF3D7F), DS.activation],
-        center: .center)
 }
 
-/// The emoji avatar (or profile photo), with a gradient ring while its
-/// owner has a photo not seen yet and a grey one once seen (24 h after the
-/// photo, no ring).
+/// The emoji avatar (or profile photo), with an ink ring while its owner
+/// has a photo not seen yet (and on mine), a thin grey one once seen; no
+/// ring 24 h after the photo.
 struct FriendPhotoStoryAvatar: View {
     var emoji: String
     /// Their profile photo (FriendAvatar's `photoPath`); nil shows the emoji.
     var photoPath: String? = nil
     var size: CGFloat = 44
     var story: FriendPhotoStory?
-    var highlighted = false
 
-    private var ringWidth: CGFloat { max(2, size * 0.06) }
+    private var ringWidth: CGFloat { size >= 56 ? 2 : 1.75 }
+    /// The space between the ring and the picture.
+    private static let gap: CGFloat = 2.5
 
     var body: some View {
         if let story, FriendsPhotoRing.isFresh(story) {
-            FriendAvatar(emoji: emoji, photoPath: photoPath, size: size - ringWidth * 2 - 4, highlighted: highlighted)
-                .padding(ringWidth + 2)
-                .overlay {
-                    if story.hasUnseen && !story.isMine {
-                        Circle().strokeBorder(FriendsPhotoRing.gradient, lineWidth: ringWidth)
-                    } else if story.isMine {
-                        Circle().strokeBorder(FriendsPhotoRing.gradient.opacity(0.85), lineWidth: ringWidth)
-                    } else {
-                        Circle().strokeBorder(DS.silver.opacity(0.22), lineWidth: ringWidth)
-                    }
-                }
+            let bright = story.isMine || story.hasUnseen
+            FriendAvatar(emoji: emoji, photoPath: photoPath, size: size - (ringWidth + Self.gap) * 2)
                 .frame(width: size, height: size)
+                .overlay {
+                    Circle().strokeBorder(bright ? FriendsInk.fg : FriendsInk.fg2.opacity(0.5),
+                                          lineWidth: bright ? ringWidth : 1)
+                }
         } else {
-            FriendAvatar(emoji: emoji, photoPath: photoPath, size: size, highlighted: highlighted)
+            FriendAvatar(emoji: emoji, photoPath: photoPath, size: size)
         }
     }
 }
 
 // MARK: - Reactions
 
-/// 🔥 💪 👏 ❤️ under a photo, one per person, toggled.
+/// The reactions as black-and-white icons (2026-12-07), filled when they're
+/// the member's. The server keeps the emoji; an emoji with no icon shows as
+/// itself.
+enum FriendsReactionIcon {
+    private static let symbols: [String: String] = [
+        "🔥": "flame", "💪": "dumbbell", "👏": "hands.clap", "❤️": "heart", "❤": "heart",
+    ]
+
+    static func symbol(for emoji: String, filled: Bool) -> String? {
+        symbols[emoji].map { filled ? $0 + ".fill" : $0 }
+    }
+}
+
+/// A post's reactions in a row of icons with their counts, Threads style,
+/// and the comment count after them when there's a way to the comments.
+/// One reaction per person: `onReact` gets the emoji tapped (the caller
+/// toggles).
+struct FriendsReactionRow: View {
+    var counts: [String: Int]
+    var mine: String?
+    var comments: Int? = nil
+    var onReact: (String) -> Void
+    var onComments: (() -> Void)? = nil
+
+    var body: some View {
+        HStack(spacing: 2) {
+            ForEach(FriendsCatalog.reactions, id: \.self) { e in
+                reaction(e)
+            }
+            if let comments, let onComments {
+                Button(action: onComments) {
+                    item(symbol: "bubble.left", emoji: "", count: comments, strong: false)
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(comments == 1 ? String(localized: "1 comment")
+                                    : String(localized: "\(comments) comments", comment: "VoiceOver, comments on a friend's photo"))
+            }
+            Spacer(minLength: 0)
+        }
+        // Each icon's tap area reaches 8 pt past it: the first icon lines
+        // up with the text above.
+        .padding(.leading, -8)
+    }
+
+    private func reaction(_ e: String) -> some View {
+        let count = counts[e] ?? 0
+        let isMine = mine == e
+        return Button {
+            onReact(e)
+        } label: {
+            item(symbol: FriendsReactionIcon.symbol(for: e, filled: isMine), emoji: e, count: count, strong: isMine)
+        }
+        .buttonStyle(.plain)
+        .sensoryFeedback(.selection, trigger: isMine)
+        .accessibilityLabel(String(localized: "React \(e), \(count)", comment: "VoiceOver, a reaction button and its count"))
+        .accessibilityAddTraits(isMine ? .isSelected : [])
+    }
+
+    private func item(symbol: String?, emoji: String, count: Int, strong: Bool) -> some View {
+        HStack(spacing: 5) {
+            if let symbol {
+                Image(systemName: symbol)
+                    .font(.system(size: 18))
+                    .symbolEffect(.bounce, value: strong)
+            } else {
+                Text(emoji).font(.system(size: 16))
+            }
+            if count > 0 {
+                Text("\(count)")
+                    .font(.ui(13, strong ? .semibold : .regular))
+                    .monospacedDigit()
+                    .foregroundStyle(strong ? FriendsInk.fg : FriendsInk.fg2)
+            }
+        }
+        .foregroundStyle(FriendsInk.fg)
+        .padding(.horizontal, 8)
+        .frame(minWidth: 36, minHeight: 36)
+        .contentShape(Rectangle())
+    }
+}
+
+/// A photo's reactions (🔥 💪 👏 ❤️ as icons), one per person, toggled,
+/// and its comment count when `onComments` opens them.
 struct FriendsPhotoReactionBar: View {
     var post: FriendPhotoPost
-    var compact = false
+    var onComments: (() -> Void)? = nil
     var onError: (String) -> Void = { _ in }
 
     var body: some View {
-        HStack(spacing: compact ? 6 : 8) {
-            ForEach(FriendsCatalog.reactions, id: \.self) { e in
-                button(e)
-            }
-        }
+        FriendsReactionRow(counts: post.reactions, mine: post.myReaction,
+                           comments: onComments == nil ? nil : post.commentCount,
+                           onReact: react, onComments: onComments)
     }
 
-    private func button(_ e: String) -> some View {
-        let count = post.reactions[e] ?? 0
+    private func react(_ e: String) {
         let mine = post.myReaction == e
-        return Button {
-            Task {
-                do { try await FriendsPhotoService.shared.react(post, emoji: mine ? nil : e) }
-                catch { onError(friendsPhotoMessage(error)) }
-            }
-        } label: {
-            HStack(spacing: 4) {
-                Text(e).font(.system(size: compact ? 15 : 16))
-                if count > 0 {
-                    Text("\(count)")
-                        .font(.ui(13, .bold))
-                        .monospacedDigit()
-                        .foregroundStyle(mine ? DS.activationText : DS.silver.opacity(0.7))
-                }
-            }
-            .padding(.horizontal, compact ? 8 : 10)
-            .frame(height: compact ? 30 : 34)
-            .background(Capsule().fill(mine ? DS.activation.opacity(0.16) : DS.silver.opacity(0.06)))
-            .overlay(Capsule().strokeBorder(mine ? DS.activation.opacity(0.7) : .clear, lineWidth: 1.5))
+        Task {
+            do { try await FriendsPhotoService.shared.react(post, emoji: mine ? nil : e) }
+            catch { onError(friendsPhotoMessage(error)) }
         }
-        .buttonStyle(.plain)
-        .sensoryFeedback(.selection, trigger: mine)
-        .accessibilityLabel(String(localized: "React \(e), \(count)", comment: "VoiceOver, a reaction button and its count"))
-        .accessibilityAddTraits(mine ? .isSelected : [])
     }
 }
 
-/// "💬 3": opens the post with its comments.
-struct FriendsPhotoCommentButton: View {
-    var count: Int
-    var action: () -> Void
-
-    var body: some View {
-        Button(action: action) {
-            HStack(spacing: 5) {
-                StyledSymbol(name: "bubble.left.fill", size: 14)
-                if count > 0 {
-                    Text("\(count)").font(.ui(13.5, .bold)).monospacedDigit()
-                }
-            }
-            .foregroundStyle(DS.silver.opacity(0.75))
-            .padding(.horizontal, 12)
-            .frame(height: 34)
-            .background(Capsule().fill(DS.silver.opacity(0.06)))
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel(count == 1 ? String(localized: "1 comment")
-                            : String(localized: "\(count) comments", comment: "VoiceOver, comments on a friend's photo"))
-    }
-}
-
-/// The workout tag on a photo: "Chest day · 25 min".
+/// The workout tag on a photo: "Chest day · 25 min" after a dumbbell, in
+/// grey; a chip with a remove button in the composer.
 struct FriendsPhotoTagChip: View {
     var text: String
     var onRemove: (() -> Void)? = nil
 
     var body: some View {
-        HStack(spacing: 6) {
-            Text("🏋️").font(.system(size: 13))
-            Text(text)
-                .font(.ui(13, .semibold))
-                .foregroundStyle(DS.silver.opacity(0.8))
-                .lineLimit(1)
-            if let onRemove {
+        if let onRemove {
+            HStack(spacing: 6) {
+                label
                 Button(action: onRemove) {
                     Image(systemName: "xmark")
                         .font(.system(size: 10, weight: .bold))
-                        .foregroundStyle(DS.silver.opacity(0.6))
-                        .frame(width: 22, height: 22)
-                        .background(Circle().fill(DS.silver.opacity(0.1)))
+                        .foregroundStyle(FriendsInk.fg2)
+                        .frame(width: 24, height: 24)
+                        .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel(String(localized: "Remove workout tag"))
             }
+            .padding(.leading, 12)
+            .padding(.trailing, 4)
+            .frame(height: 32)
+            .overlay(Capsule().strokeBorder(FriendsInk.line, lineWidth: 1))
+        } else {
+            label
         }
-        .padding(.leading, 10)
-        .padding(.trailing, onRemove == nil ? 10 : 4)
-        .frame(height: 30)
-        .background(Capsule().fill(DS.silver.opacity(0.07)))
+    }
+
+    private var label: some View {
+        HStack(spacing: 5) {
+            Image(systemName: "dumbbell")
+                .font(.system(size: 11))
+            Text(text)
+                .font(.ui(14))
+                .lineLimit(1)
+        }
+        .foregroundStyle(FriendsInk.fg2)
     }
 }
 
 // MARK: - Camera button
 
-/// The vivid thumb-height "Share a photo" button.
-struct FriendsCameraButtonStyle: ButtonStyle {
-    @Environment(\.isEnabled) private var isEnabled
-
-    func makeBody(configuration: Configuration) -> some View {
-        configuration.label
-            .font(.ui(17, .bold))
-            .frame(maxWidth: .infinity)
-            .frame(height: 54)
-            .foregroundStyle(.white)
-            .background(RoundedRectangle(cornerRadius: 16, style: .continuous)
-                .fill(LinearGradient(colors: [DS.activationSoft, DS.activation],
-                                     startPoint: .topLeading, endPoint: .bottomTrailing)))
-            .opacity(isEnabled ? (configuration.isPressed ? 0.85 : 1) : 0.4)
-            .scaleEffect(configuration.isPressed ? 0.98 : 1)
-            .animation(.easeOut(duration: 0.12), value: configuration.isPressed)
-    }
-}
-
-/// Camera (big) and library (small square), side by side.
+/// Camera (big, filled like every main action here) and library (small
+/// square), side by side.
 struct FriendsPhotoBottomButtons: View {
     var onCamera: () -> Void
     var onLibrary: () -> Void
@@ -206,19 +230,96 @@ struct FriendsPhotoBottomButtons: View {
         HStack(spacing: 10) {
             Button(action: onCamera) {
                 HStack(spacing: 8) {
-                    StyledSymbol(name: "camera.fill", size: 17)
+                    Image(systemName: "camera")
+                        .font(.system(size: 17, weight: .medium))
                     Text("Share a photo")
                 }
             }
-            .buttonStyle(FriendsCameraButtonStyle())
+            .buttonStyle(FriendsPrimaryButtonStyle())
             Button(action: onLibrary) {
-                StyledSymbol(name: "photo.on.rectangle", size: 18)
-                    .foregroundStyle(DS.silver)
-                    .frame(width: 54, height: 54)
-                    .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(DS.silver.opacity(0.08)))
+                Image(systemName: "photo.on.rectangle")
+                    .font(.system(size: 18))
+                    .foregroundStyle(FriendsInk.fg)
+                    .frame(width: 50, height: 50)
+                    .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous)
+                        .strokeBorder(FriendsInk.line, lineWidth: 1))
+                    .contentShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
             }
             .buttonStyle(.plain)
             .accessibilityLabel(String(localized: "Choose from library"))
+        }
+    }
+}
+
+// MARK: - A photo's ⋯ menu
+
+/// ⋯ on a photo, in the feed and in its detail: Delete (the member's own,
+/// after a confirmation) or Report (with a reason). Results go to
+/// `onToast`; `onDeleted` runs once the photo is gone.
+struct FriendsPhotoPostMenu: View {
+    var post: FriendPhotoPost
+    var onToast: (String) -> Void
+    var onDeleted: () -> Void = {}
+
+    private var photos: FriendsPhotoService { .shared }
+
+    @State private var confirmDelete = false
+    @State private var reporting = false
+
+    var body: some View {
+        Menu {
+            if post.isMine {
+                Button(role: .destructive) { confirmDelete = true } label: {
+                    Label(String(localized: "Delete photo"), systemImage: "trash")
+                }
+            } else {
+                Button { reporting = true } label: {
+                    Label(String(localized: "Report photo"), systemImage: "exclamationmark.bubble")
+                }
+            }
+        } label: {
+            Image(systemName: "ellipsis")
+                .font(.system(size: 15, weight: .medium))
+                .foregroundStyle(FriendsInk.fg2)
+                .frame(width: 34, height: 28)
+                .contentShape(Rectangle())
+        }
+        .accessibilityLabel(String(localized: "More"))
+        .confirmationDialog(String(localized: "Delete this photo?"), isPresented: $confirmDelete,
+                            titleVisibility: .visible) {
+            Button(String(localized: "Delete"), role: .destructive) { delete() }
+        } message: {
+            Text("It's removed for your friends too, with its comments.")
+        }
+        .confirmationDialog(String(localized: "Report this photo?"), isPresented: $reporting,
+                            titleVisibility: .visible) {
+            ForEach(FriendPhotoReportReason.allCases) { reason in
+                Button(reason.title) { report(reason) }
+            }
+        } message: {
+            Text("MUSQ reviews every report within 24 hours.")
+        }
+    }
+
+    private func delete() {
+        Task {
+            do {
+                try await photos.delete(post)
+                onDeleted()
+            } catch {
+                onToast(friendsPhotoMessage(error))
+            }
+        }
+    }
+
+    private func report(_ reason: FriendPhotoReportReason) {
+        Task {
+            do {
+                try await photos.report(post, reason: reason)
+                onToast(String(localized: "Thanks — we'll take a look."))
+            } catch {
+                onToast(friendsPhotoMessage(error))
+            }
         }
     }
 }

@@ -13,6 +13,9 @@
 //  the shutter), where the full-screen iPhone camera used to open; a device
 //  without a camera opens the library instead.
 //
+//  2026-12-07: black and white (the owner's pick "A · Threads đơn sắc"):
+//  an outlined caption field and the filled ink Share button.
+//
 
 import PhotosUI
 import SwiftUI
@@ -112,9 +115,9 @@ struct FriendsPhotoComposer: View {
                         }
                     }
                     if let error {
-                        Text(error)
-                            .font(.ui(13.5, .medium))
-                            .foregroundStyle(DS.rhythmWaiting)
+                        Label(error, systemImage: "exclamationmark.circle")
+                            .font(.ui(14, .medium))
+                            .foregroundStyle(FriendsInk.fg)
                             .fixedSize(horizontal: false, vertical: true)
                     }
                 }
@@ -167,7 +170,9 @@ struct FriendsPhotoComposer: View {
                     .resizable()
                     .scaledToFill()
             }
-            .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
+            .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous)
+                .strokeBorder(FriendsInk.hair, lineWidth: 0.5))
             .overlay(alignment: .bottomTrailing) {
                 HStack(spacing: 8) {
                     if InAppCamera.isAvailable {
@@ -190,26 +195,29 @@ struct FriendsPhotoComposer: View {
     }
 
     private func overlayIcon(_ symbol: String) -> some View {
-        StyledSymbol(name: symbol, size: 16)
+        Image(systemName: symbol)
+            .font(.system(size: 16))
             .foregroundStyle(.white)
             .frame(width: 42, height: 42)
-            .background(Circle().fill(.black.opacity(0.45)))
+            .background(Circle().fill(.black.opacity(0.5)))
     }
 
     private var captionField: some View {
         VStack(alignment: .trailing, spacing: 4) {
             TextField(String(localized: "Say something (optional)"), text: $caption, axis: .vertical)
-                .font(.ui(16))
+                .font(.ui(15))
                 .lineLimit(1...4)
                 .focused($captionFocused)
                 .submitLabel(.done)
+                .tint(FriendsInk.fg)
                 .padding(.horizontal, 14)
                 .padding(.vertical, 12)
-                .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(DS.surface))
+                .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous)
+                    .strokeBorder(captionFocused ? FriendsInk.fg : FriendsInk.line, lineWidth: 1))
             Text("\(caption.count)/\(Self.captionLimit)")
                 .font(.ui(11.5, .medium))
                 .monospacedDigit()
-                .foregroundStyle(caption.count >= Self.captionLimit ? DS.rhythmWaiting : DS.silver.opacity(0.4))
+                .foregroundStyle(caption.count >= Self.captionLimit ? FriendsInk.fg : FriendsInk.fg2)
         }
     }
 
@@ -218,21 +226,22 @@ struct FriendsPhotoComposer: View {
             Button(action: share) {
                 HStack(spacing: 8) {
                     if photos.isPosting {
-                        ProgressView().tint(.white)
+                        ProgressView().tint(FriendsInk.onFg)
                     } else {
-                        StyledSymbol(name: "paperplane.fill", size: 16)
+                        Image(systemName: "paperplane")
+                            .font(.system(size: 16, weight: .medium))
                     }
                     Text(photos.isPosting ? String(localized: "Sharing…") : String(localized: "Share with friends"))
                 }
             }
-            .buttonStyle(FriendsCameraButtonStyle())
+            .buttonStyle(FriendsPrimaryButtonStyle())
             .disabled(photos.isPosting)
             HStack(spacing: 5) {
-                Image(systemName: "lock.fill").font(.system(size: 10, weight: .semibold))
+                Image(systemName: "lock").font(.system(size: 10, weight: .semibold))
                 Text("Only your friends see it, after an automatic safety check by OpenAI. Removed after 30 days.")
             }
             .font(.ui(12))
-            .foregroundStyle(DS.silver.opacity(0.45))
+            .foregroundStyle(FriendsInk.fg2)
         }
         .padding(.horizontal, DS.Metric.gutter)
         .padding(.top, 10)

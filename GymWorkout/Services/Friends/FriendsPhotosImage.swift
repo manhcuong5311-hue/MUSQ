@@ -272,7 +272,8 @@ struct FriendPhotoAsyncImage: View {
 
     var body: some View {
         ZStack {
-            Rectangle().fill(DS.surfaceRaised)
+            // The Friends screens' grey well while the photo loads (2026-12-07).
+            Rectangle().fill(FriendsInk.fill)
             if let image {
                 Image(uiImage: image)
                     .resizable()

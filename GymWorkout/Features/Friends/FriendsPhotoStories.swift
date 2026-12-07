@@ -5,6 +5,8 @@
 //  The stories row at the top of the Friends feed (2026-11-28): me first
 //  with a + to post, then each friend with a photo in the last 24 h,
 //  a gradient ring until seen, grey after. Tap = full-screen viewer.
+//  2026-12-07: black and white: an ink ring until seen, a thin grey one
+//  after, an ink + on mine (the owner's pick "A · Threads đơn sắc").
 //
 
 import SwiftUI
@@ -32,7 +34,6 @@ struct FriendsPhotoStories: View {
             .padding(.vertical, 2)
             .padding(.horizontal, DS.Metric.gutter)
         }
-        .padding(.horizontal, -DS.Metric.gutter)
         .scrollClipDisabled()
     }
 
@@ -45,30 +46,31 @@ struct FriendsPhotoStories: View {
                     onPost()
                 }
             } label: {
-                FriendPhotoStoryAvatar(emoji: myEmoji, photoPath: avatars.myPath, size: 64, story: mine,
-                                       highlighted: mine == nil)
+                FriendPhotoStoryAvatar(emoji: myEmoji, photoPath: avatars.myPath, size: 64, story: mine)
             }
             .buttonStyle(.plain)
             .overlay(alignment: .bottomTrailing) {
                 Button(action: onPost) {
                     Image(systemName: "plus")
-                        .font(.system(size: 12, weight: .heavy))
-                        .foregroundStyle(.white)
-                        .frame(width: 24, height: 24)
-                        .background(Circle().fill(DS.activation))
-                        .overlay(Circle().strokeBorder(DS.ink, lineWidth: 2.5))
+                        .font(.system(size: 10, weight: .bold))
+                        .foregroundStyle(FriendsInk.onFg)
+                        .frame(width: 22, height: 22)
+                        .background(Circle().fill(FriendsInk.fg))
+                        .overlay(Circle().strokeBorder(DS.ink, lineWidth: 2))
+                        .frame(width: 30, height: 30)
+                        .contentShape(Circle())
                 }
                 .buttonStyle(.plain)
-                .offset(x: 2, y: 2)
+                .offset(x: 6, y: 6)
                 .accessibilityLabel(String(localized: "Share a photo"))
             }
             .accessibilityLabel(mine == nil ? String(localized: "Share a photo")
                                 : String(localized: "Your photo", comment: "VoiceOver, my story in the stories row"))
             Text("You")
-                .font(.ui(12, .semibold))
-                .foregroundStyle(DS.silver.opacity(0.7))
+                .font(.ui(12, .medium))
+                .foregroundStyle(FriendsInk.fg)
         }
-        .frame(width: 70)
+        .frame(width: 72)
     }
 
     private func tile(_ story: FriendPhotoStory, open: @escaping () -> Void) -> some View {
@@ -77,11 +79,11 @@ struct FriendsPhotoStories: View {
                 FriendPhotoStoryAvatar(emoji: story.emoji, photoPath: avatars.path(for: story.authorId),
                                        size: 64, story: story)
                 Text(story.displayName)
-                    .font(.ui(12, story.hasUnseen ? .bold : .medium))
-                    .foregroundStyle(DS.silver.opacity(story.hasUnseen ? 0.95 : 0.55))
+                    .font(.ui(12, story.hasUnseen ? .medium : .regular))
+                    .foregroundStyle(story.hasUnseen ? FriendsInk.fg : FriendsInk.fg2)
                     .lineLimit(1)
             }
-            .frame(width: 70)
+            .frame(width: 72)
         }
         .buttonStyle(.plain)
         .accessibilityLabel(story.hasUnseen

@@ -10,9 +10,53 @@
 //  when they have one (FriendsAvatars.swift); the emoji stays underneath,
 //  so it's what shows while the photo loads or when it can't.
 //
+//  2026-12-07: the Threads look in black and white (the owner's pick "A ·
+//  Threads đơn sắc", no colour, the grey light ground): `FriendsInk`, the
+//  flat buttons, the mono reaction icons and the short times ("5m", "3h").
+//
 
 import SwiftUI
 import UIKit
+
+// MARK: - The black-and-white look
+
+/// The Friends screens' palette (2026-12-07): the app's ink ground, silver
+/// type, a grey second line and hairlines. No accent colour here: the
+/// orange stays for muscles, and red or green don't mark anything.
+enum FriendsInk {
+    /// Names, titles, icons and the filled buttons.
+    static let fg = DS.silver
+    /// The second line: times, counts, hints.
+    static let fg2 = Color(light: 0x7E8187, dark: 0x8B8E93)
+    /// Hairlines between rows and round quiet boxes.
+    static let hair = dynamic(light: UIColor(white: 0, alpha: 0.11), dark: UIColor(white: 1, alpha: 0.15))
+    /// The outline of a button or a field that isn't filled.
+    static let line = dynamic(light: UIColor(white: 0, alpha: 0.17), dark: UIColor(white: 1, alpha: 0.25))
+    /// The well under an emoji avatar.
+    static let fill = Color(light: 0xE8E9EB, dark: 0x1B1D20)
+    /// Type on a filled button.
+    static let onFg = DS.ink
+    /// A switch that's on: ink, and a lighter grey in dark mode so the
+    /// white knob still shows.
+    static let toggle = Color(light: 0x08090A, dark: 0x9A9DA3)
+
+    private static func dynamic(light: UIColor, dark: UIColor) -> Color {
+        Color(uiColor: UIColor { $0.userInterfaceStyle == .dark ? dark : light })
+    }
+}
+
+/// A hairline between Friends rows, from `inset` to the edge.
+struct FriendsHairline: View {
+    var inset: CGFloat = 0
+
+    var body: some View {
+        Rectangle()
+            .fill(FriendsInk.hair)
+            .frame(height: 0.5)
+            .padding(.leading, inset)
+            .accessibilityHidden(true)
+    }
+}
 
 /// A friend's emoji on a soft round well, or their profile photo in the
 /// same circle.
@@ -25,13 +69,12 @@ struct FriendAvatar: View {
     /// while it's sent, or the one just picked).
     var photo: UIImage? = nil
     var size: CGFloat = 44
-    var highlighted = false
 
     var body: some View {
         Text(emoji)
-            .font(.system(size: size * 0.52))
+            .font(.system(size: size * 0.5))
             .frame(width: size, height: size)
-            .background(Circle().fill(highlighted ? DS.activation.opacity(0.18) : DS.surfaceRaised))
+            .background(Circle().fill(FriendsInk.fill))
             .overlay {
                 if photo != nil || photoPath != nil {
                     FriendAvatarPhoto(path: photoPath, local: photo)
@@ -39,8 +82,7 @@ struct FriendAvatar: View {
                         .clipShape(Circle())
                 }
             }
-            .overlay(Circle().strokeBorder(highlighted ? DS.activation.opacity(0.6) : DS.silver.opacity(0.08),
-                                           lineWidth: highlighted ? 2 : 1))
+            .overlay(Circle().strokeBorder(FriendsInk.hair, lineWidth: 0.5))
             .accessibilityHidden(true)
     }
 }
@@ -105,14 +147,12 @@ private struct FriendAvatarPhoto: View {
 struct FriendMyAvatar: View {
     var emoji: String
     var size: CGFloat = 44
-    var highlighted = true
 
     private var avatars: FriendsAvatarService { .shared }
 
     var body: some View {
         let pending = avatars.pendingMine
-        FriendAvatar(emoji: emoji, photoPath: pending == nil ? avatars.myPath : nil, photo: pending,
-                     size: size, highlighted: highlighted)
+        FriendAvatar(emoji: emoji, photoPath: pending == nil ? avatars.myPath : nil, photo: pending, size: size)
             .overlay {
                 if avatars.isSaving || pending != nil {
                     ZStack {
@@ -126,22 +166,60 @@ struct FriendMyAvatar: View {
     }
 }
 
+/// A Friends button in the Threads look (2026-12-07): filled ink (white
+/// in dark mode) for the main action, a thin outline for the rest; 10 pt
+/// corners when small, 12 at thumb height.
+struct FriendsButtonStyle: ButtonStyle {
+    var filled = true
+    var height: CGFloat = 34
+    /// Takes the row's width (Accept and Decline); else hugs its label.
+    var wide = true
+
+    func makeBody(configuration: Configuration) -> some View {
+        FriendsButtonBody(label: configuration.label, pressed: configuration.isPressed,
+                          filled: filled, height: height, wide: wide)
+    }
+}
+
 /// The big thumb-height action at the bottom of a Friends screen.
 struct FriendsPrimaryButtonStyle: ButtonStyle {
     var filled = true
-    @Environment(\.isEnabled) private var isEnabled
 
     func makeBody(configuration: Configuration) -> some View {
-        configuration.label
-            .font(.ui(17, .bold))
-            .frame(maxWidth: .infinity)
-            .frame(height: 54)
-            .foregroundStyle(filled ? DS.ink : DS.silver)
-            .background(RoundedRectangle(cornerRadius: 16, style: .continuous)
-                .fill(filled ? DS.silver : DS.silver.opacity(0.08)))
-            .opacity(isEnabled ? (configuration.isPressed ? 0.8 : 1) : 0.4)
-            .scaleEffect(configuration.isPressed ? 0.98 : 1)
-            .animation(.easeOut(duration: 0.12), value: configuration.isPressed)
+        FriendsButtonBody(label: configuration.label, pressed: configuration.isPressed,
+                          filled: filled, height: 50, wide: true)
+    }
+}
+
+/// What both button styles draw (a view, so it can read isEnabled).
+private struct FriendsButtonBody<Label: View>: View {
+    let label: Label
+    let pressed: Bool
+    let filled: Bool
+    let height: CGFloat
+    let wide: Bool
+    @Environment(\.isEnabled) private var isEnabled
+
+    var body: some View {
+        let shape = RoundedRectangle(cornerRadius: height >= 44 ? 12 : 10, style: .continuous)
+        label
+            .font(.ui(height >= 44 ? 16 : 14, .semibold))
+            .lineLimit(1)
+            .minimumScaleFactor(0.8)
+            .padding(.horizontal, wide ? 8 : 14)
+            .frame(maxWidth: wide ? .infinity : nil)
+            .frame(height: height)
+            .foregroundStyle(filled ? FriendsInk.onFg : FriendsInk.fg)
+            .background {
+                if filled {
+                    shape.fill(FriendsInk.fg)
+                } else {
+                    shape.strokeBorder(FriendsInk.line, lineWidth: 1)
+                }
+            }
+            .contentShape(shape)
+            .opacity(isEnabled ? (pressed ? 0.6 : 1) : 0.35)
+            .animation(.easeOut(duration: 0.12), value: pressed)
     }
 }
 
@@ -152,14 +230,14 @@ struct FriendGoalRing: View {
 
     var body: some View {
         ZStack {
-            Circle().stroke(DS.silver.opacity(0.12), lineWidth: 3.5)
+            Circle().stroke(FriendsInk.hair, lineWidth: 2.5)
             Circle()
                 .trim(from: 0, to: CGFloat(min(max(pct, 0), 100)) / 100)
-                .stroke(DS.rhythmDue, style: StrokeStyle(lineWidth: 3.5, lineCap: .round))
+                .stroke(FriendsInk.fg, style: StrokeStyle(lineWidth: 2.5, lineCap: .round))
                 .rotationEffect(.degrees(-90))
             Text("\(pct)")
-                .font(.ui(size * 0.32, .bold))
-                .foregroundStyle(DS.silver)
+                .font(.ui(size * 0.33, .semibold))
+                .foregroundStyle(FriendsInk.fg)
                 .monospacedDigit()
         }
         .frame(width: size, height: size)
@@ -230,4 +308,31 @@ extension View {
 /// The screen's line for a failed Friends call.
 func friendsMessage(_ error: Error) -> String {
     (error as? FriendsError)?.message ?? String(localized: "Friends can't be reached right now.", comment: "Friends error")
+}
+
+// MARK: - Short times
+
+extension FriendsTime {
+    /// A feed time the Threads way (2026-12-07): "now", "5m", "3h", "2d",
+    /// then the date ("Dec 3").
+    static func short(_ date: Date?, now: Date = .now) -> String {
+        guard let date else { return "" }
+        let seconds = max(0, now.timeIntervalSince(date))
+        switch seconds {
+        case ..<60:
+            return String(localized: "friends.time.now", defaultValue: "now",
+                          comment: "Friends: a post or request less than a minute old (short, beside a name)")
+        case ..<3_600:
+            let m = Int(seconds / 60)
+            return String(localized: "\(m)m", comment: "Friends: minutes since a post, short (5m)")
+        case ..<86_400:
+            let h = Int(seconds / 3_600)
+            return String(localized: "\(h)h", comment: "Friends: hours since a post, short (3h)")
+        case ..<(7 * 86_400):
+            let d = Int(seconds / 86_400)
+            return String(localized: "\(d)d", comment: "Friends: days since a post, short (2d)")
+        default:
+            return date.formatted(.dateTime.day().month(.abbreviated))
+        }
+    }
 }
