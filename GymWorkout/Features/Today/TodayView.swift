@@ -120,6 +120,11 @@ struct TodayView: View {
                         .dsGutter()
                         .padding(.top, layout.value(12, 20))
                         .padding(.bottom, 24)
+                        // Never wider than the screen (minWidth 0): any card a
+                        // pixel too wide made the page wider than the scroll
+                        // view, and Today slid sideways under a finger. It
+                        // scrolls up and down only (owner, 2026-12-07).
+                        .frame(minWidth: 0, maxWidth: .infinity, alignment: .leading)
                 }
                 // Water's Undo, for a few seconds after any glass, whichever
                 // layout (or Balance's button) added it; just above the tab

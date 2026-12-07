@@ -463,7 +463,11 @@ struct TodayNote: View {
             }
         }
         .padding(14)
-        .frame(maxWidth: .infinity, alignment: .leading)
+        // Exactly the column's width (minWidth 0): a wrapped line can come
+        // out a pixel wider than offered (the goal invite's Vietnamese one
+        // did), and that pixel widened the whole of Today, which then slid
+        // sideways under a finger (owner, 2026-12-07).
+        .frame(minWidth: 0, maxWidth: .infinity, alignment: .leading)
         .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(DS.surface))
         .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).strokeBorder(DS.silver.opacity(0.08), lineWidth: 1))
     }
