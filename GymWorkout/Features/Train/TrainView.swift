@@ -656,7 +656,7 @@ struct TrainView: View {
     private func planAnyway(_ group: MuscleGroup) {
         let level = store.level(for: group, on: selectedDay) ?? store.defaultLevel(for: group)
         store.ensurePlan(group, on: selectedDay, level: level,
-                         planned: store.preview(group, level: level))
+                         planned: store.preview(group, level: level, on: selectedDay))
     }
 
     // MARK: - Workout in progress

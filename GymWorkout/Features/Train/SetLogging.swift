@@ -127,6 +127,12 @@ enum SetLogging {
 /// One exercise's sets on the list: last time on one line, a big row per
 /// set and "+ Set". Works on a list not yet added to the day: `prepare`
 /// writes it in (keeping its ids) before the first change.
+///
+/// Since 2026-12-07 the sets come filled with last time's weights and reps
+/// (`WorkoutStore.prefilled`), "Try +2.5 kg" says when the weight went up a
+/// step because every set reached the top of the target, and from the
+/// second session on a progress chart sits under "+ Set"
+/// (`ExerciseProgressChart`), live as sets are ticked.
 struct SetLogger: View {
     var item: WorkoutExercise
     var day: Date
@@ -146,23 +152,30 @@ struct SetLogger: View {
             .flatMap { $0.measure == item.setMeasure ? $0 : nil }
         let records = PerformanceHistory.recordSetIDs(for: item.exerciseName, in: store.sessions)
         let bodyweight = ExerciseCatalog.isBodyweight(item.exerciseName)
+        let progress = ExerciseProgress(item: item, day: day, sessions: store.sessions)
         VStack(alignment: .leading, spacing: 8) {
             if let previous {
                 HStack(spacing: 8) {
-                    Text("LAST", comment: "Before last session's sets on the set list")
-                        .font(.mono(9.5, .semibold))
-                        .trackingEm(0.08, size: 9.5)
-                        .foregroundStyle(DS.silver.opacity(0.4))
-                    Text(SetLogging.lastTimeLine(previous, unit: store.unit))
-                        .font(.mono(12, .semibold))
-                        .foregroundStyle(DS.silver.opacity(0.7))
-                        .lineLimit(1)
-                        .truncationMode(.tail)
+                    HStack(spacing: 8) {
+                        Text("LAST", comment: "Before last session's sets on the set list")
+                            .font(.mono(9.5, .semibold))
+                            .trackingEm(0.08, size: 9.5)
+                            .foregroundStyle(DS.silver.opacity(0.4))
+                        Text(SetLogging.lastTimeLine(previous, unit: store.unit))
+                            .font(.mono(12, .semibold))
+                            .foregroundStyle(DS.silver.opacity(0.7))
+                            .lineLimit(1)
+                            .truncationMode(.tail)
+                    }
+                    .accessibilityElement(children: .combine)
+                    .accessibilityLabel(String(localized: "Last time, \(RecoveryText.day(previous.day)): \(SetLogging.lastTimeLine(previous, unit: store.unit))",
+                                               comment: "VoiceOver: a day, then last session's sets"))
+                    if let step = suggestedStep(after: previous) {
+                        Spacer(minLength: 4)
+                        stepChip(step)
+                    }
                 }
                 .padding(.horizontal, metrics.inset)
-                .accessibilityElement(children: .combine)
-                .accessibilityLabel(String(localized: "Last time, \(RecoveryText.day(previous.day)): \(SetLogging.lastTimeLine(previous, unit: store.unit))",
-                                           comment: "VoiceOver: a day, then last session's sets"))
             }
 
             SetColumns(measure: item.setMeasure, unit: store.unit, metrics: metrics)
@@ -230,6 +243,11 @@ struct SetLogger: View {
             .buttonStyle(.borderless)
             .accessibilityLabel("Add Set")
 
+            if let progress {
+                ExerciseProgressChart(progress: progress)
+                    .padding(.top, 4)
+            }
+
             // Moving on with sets left: the exercise ends here, and the
             // sets not done stay undone (they don't count).
             if canLog, !item.isCompleted, !item.completedSets.isEmpty,
@@ -258,6 +276,55 @@ struct SetLogger: View {
                     .foregroundStyle(DS.silver.opacity(0.4))
             }
         }
+        // A plan filled from an older day than the last one done before it
+        // (planned ahead, trained again since) takes the newer numbers.
+        .task(id: previous?.day) {
+            guard let latest = previous?.day, let filledFrom = item.prefilledFrom, filledFrom != latest else { return }
+            store.refreshPrefill(exerciseID: item.id)
+        }
+    }
+
+    /// The weight step to suggest: every set last time reached the top of
+    /// the target (`ProgressionStep`), and no set done today has got there
+    /// yet. Kilograms.
+    private func suggestedStep(after previous: PreviousPerformance) -> Double? {
+        guard !item.isCompleted,
+              let step = ProgressionStep.increment(after: previous, target: item.repRange, unit: store.unit) else { return nil }
+        let goal = (previous.sets.compactMap(\.weight).max() ?? 0) + step
+        return item.completedSets.contains(where: { ($0.weight ?? 0) >= goal - 0.001 }) ? nil : step
+    }
+
+    /// "↑ Try +2.5 kg", in the green of progress. The sets already carry
+    /// it; a tap puts it back on the sets not done, from the bottom of the
+    /// target.
+    private func stepChip(_ step: Double) -> some View {
+        Button {
+            focus.wrappedValue = nil
+            prepare()
+            withAnimation(.easeOut(duration: 0.15)) { store.addProgressionStep(exerciseID: item.id) }
+        } label: {
+            HStack(spacing: 3) {
+                Image(systemName: "arrow.up")
+                    .font(.system(size: 9.5, weight: .heavy))
+                Text("Try +\(store.unit.format(step))",
+                     comment: "Chip on the set list: every set last time reached the top of the target, so add this much weight, e.g. Try +2.5 kg")
+                    .font(.mono(11, .bold))
+                    .lineLimit(1)
+            }
+            .foregroundStyle(DS.rhythmDue)
+            .padding(.horizontal, 8)
+            .padding(.vertical, 4)
+            .overlay(Capsule().strokeBorder(DS.rhythmDue.opacity(0.45), lineWidth: 1))
+            .fixedSize()
+            .padding(.vertical, 6)
+            .contentShape(Rectangle())
+            .dsHover(.highlight)
+        }
+        .buttonStyle(.borderless)
+        // A taller tap target than it takes on the line.
+        .padding(.vertical, -6)
+        .accessibilityHint(String(localized: "Every set last time reached the top of the target. Puts the sets not done on the next weight up.",
+                                  comment: "VoiceOver hint on the Try +2.5 kg chip"))
     }
 
     private func toggle(_ setID: UUID) {

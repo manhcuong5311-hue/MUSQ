@@ -181,7 +181,7 @@ struct MusclePresetView: View {
             // The preset on screen deleted from another screen.
             guard level.isSaved, !saved.contains(level) else { return }
             level = store.suggestedLevel
-            if !isPlanned { preview = store.preview(group, level: level) }
+            if !isPlanned { preview = store.preview(group, level: level, on: day) }
         }
         .onChange(of: rows.map(\.id)) { _, ids in
             // A level switch, swap, removal or undo took the open exercise
@@ -1118,7 +1118,7 @@ struct MusclePresetView: View {
             ? store.level(for: group, on: day) ?? store.suggestedLevel
             : initialLevel ?? store.level(for: group, on: day) ?? store.defaultLevel(for: group)
         if level.isSaved && store.customPreset(for: group, level) == nil { level = store.suggestedLevel }
-        preview = store.preview(group, level: level)
+        preview = store.preview(group, level: level, on: day)
         shown = Set(rows.map(\.exerciseName))
     }
 
@@ -1132,7 +1132,7 @@ struct MusclePresetView: View {
             if isPlanned {
                 store.switchLevel(group, on: day, to: newLevel)
             } else {
-                preview = store.preview(group, level: newLevel)
+                preview = store.preview(group, level: newLevel, on: day)
             }
         }
     }
@@ -1216,7 +1216,7 @@ struct MusclePresetView: View {
                 if isPlanned {
                     store.replaceExercise(id: exercise.id, with: name)
                 } else if let index = preview.firstIndex(where: { $0.id == exercise.id }),
-                          let swapped = store.swapped(exercise, to: name) {
+                          let swapped = store.swapped(exercise, to: name, on: day) {
                     preview[index] = swapped
                 }
             }
@@ -1245,7 +1245,7 @@ struct MusclePresetView: View {
                     } else if restored == preset {
                         // Undoing a delete: the list it showed comes back.
                         // Undoing a save keeps the list on screen.
-                        preview = store.preview(group, level: restored)
+                        preview = store.preview(group, level: restored, on: day)
                     }
                 }
             } else if let before = toast.previewBefore, !isPlanned {
@@ -1292,7 +1292,7 @@ struct MusclePresetView: View {
         guard level == preset else { return }
         withAnimation(.easeOut(duration: 0.18)) {
             level = store.suggestedLevel
-            if !isPlanned { preview = store.preview(group, level: level) }
+            if !isPlanned { preview = store.preview(group, level: level, on: day) }
         }
     }
 

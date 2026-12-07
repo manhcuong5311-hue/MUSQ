@@ -4064,6 +4064,28 @@
         }
       }
     },
+    "+%lld rep" : {
+      "comment" : "Progress chart: one more rep than last time",
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "+%lld lần"
+          }
+        }
+      }
+    },
+    "+%lld reps" : {
+      "comment" : "Progress chart: more reps than last time",
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "+%lld lần"
+          }
+        }
+      }
+    },
     "~%@ kcal" : {
       "comment" : "Food card: the plan's share for a meal, as a guide: ~505 kcal",
       "localizations" : {
@@ -5072,6 +5094,17 @@
         }
       }
     },
+    "A bar per session, weight and reps inside." : {
+      "comment" : "Progress chart look Bars, described",
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mỗi buổi một cột, mức tạ và số lần ghi trong cột."
+          }
+        }
+      }
+    },
     "A bit off" : {
       "comment" : "Eating check-in: eating against the plan",
       "localizations" : {
@@ -5478,6 +5511,17 @@
         }
       }
     },
+    "A line through your sessions, weight × reps on each." : {
+      "comment" : "Progress chart look Line, described",
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đường nối các buổi tập, mức tạ × số lần ghi trên từng điểm."
+          }
+        }
+      }
+    },
     "A little earlier tonight: lights out by %@." : {
       "comment" : "Sleep page coach line: the suggested bedtime",
       "localizations" : {
@@ -5537,6 +5581,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bữa ăn ở tab Đồ ăn chưa được ghi."
+          }
+        }
+      }
+    },
+    "A new look every week: line, bars, then compact." : {
+      "comment" : "Progress chart look Auto, described",
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mỗi tuần một kiểu: đường, cột rồi gọn."
           }
         }
       }
@@ -13053,6 +13108,17 @@
         }
       }
     },
+    "Every set last time reached the top of the target. Puts the sets not done on the next weight up." : {
+      "comment" : "VoiceOver hint on the Try +2.5 kg chip",
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lần trước mọi hiệp đều chạm mức lần cao nhất của mục tiêu. Đặt các hiệp chưa xong lên mức tạ kế tiếp."
+          }
+        }
+      }
+    },
     "Every workout with a set marked done is listed here, newest first." : {
       "localizations" : {
         "vi" : {
@@ -17109,6 +17175,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mới bắt đầu"
+          }
+        }
+      }
+    },
+    "Just the gain, in big type, with a small line." : {
+      "comment" : "Progress chart look Compact, described",
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chỉ hiện phần tăng thật to, kèm một đường nhỏ."
           }
         }
       }
@@ -26515,6 +26592,28 @@
         }
       }
     },
+    "PROGRESS · %lld SESSIONS" : {
+      "comment" : "Progress chart header: the number of sessions drawn",
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "TIẾN ĐỘ · %lld BUỔI"
+          }
+        }
+      }
+    },
+    "PROGRESS CHART" : {
+      "comment" : "Preferences: the chart under each exercise's sets on the Train list",
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BIỂU ĐỒ TIẾN ĐỘ"
+          }
+        }
+      }
+    },
     "progress.groupSets" : {
       "comment" : "VoiceOver: a muscle group and its sets, e.g. Chest 14 sets",
       "localizations" : {
@@ -26528,6 +26627,74 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ %@"
+          }
+        }
+      }
+    },
+    "progressChart.auto" : {
+      "comment" : "Progress chart look: changes every week",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Auto"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tự đổi"
+          }
+        }
+      }
+    },
+    "progressChart.bars" : {
+      "comment" : "Progress chart look: a bar per session",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bars"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cột"
+          }
+        }
+      }
+    },
+    "progressChart.compact" : {
+      "comment" : "Progress chart look: the gain in big type and a small line",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Compact"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gọn"
+          }
+        }
+      }
+    },
+    "progressChart.line" : {
+      "comment" : "Progress chart look: a line through the sessions",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Line"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đường"
           }
         }
       }
@@ -28406,6 +28573,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "KHÔNG ĐỔI"
+          }
+        }
+      }
+    },
+    "same %@ · vs %@" : {
+      "comment" : "Progress chart: more reps at the same weight (42.5 kg) than on a date (12/4)",
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "cùng %@ · so với %@"
           }
         }
       }
@@ -35855,6 +36033,17 @@
         }
       }
     },
+    "Try +%@" : {
+      "comment" : "Chip on the set list: every set last time reached the top of the target, so add this much weight, e.g. Try +2.5 kg",
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thử +%@"
+          }
+        }
+      }
+    },
     "Try a scan anyway" : {
       "comment" : "Meal scan: the limit was shown from earlier today; tries the server again",
       "localizations" : {
@@ -36294,13 +36483,13 @@
         }
       }
     },
-    "Units, training experience, rest timer, language, model color and Train card colors" : {
+    "Units, training experience, rest timer, language, model color, progress chart and Train card colors" : {
       "comment" : "VoiceOver hint on Profile › Preferences",
       "localizations" : {
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Đơn vị, kinh nghiệm tập, hẹn giờ nghỉ, ngôn ngữ, màu mô hình và màu thẻ tab Tập"
+            "value" : "Đơn vị, kinh nghiệm tập, hẹn giờ nghỉ, ngôn ngữ, màu mô hình, biểu đồ tiến độ và màu thẻ tab Tập"
           }
         }
       }
@@ -36815,6 +37004,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Khối lượng"
+          }
+        }
+      }
+    },
+    "vs %@" : {
+      "comment" : "Progress chart: compared with the session on a date, e.g. vs 12/4",
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "so với %@"
           }
         }
       }

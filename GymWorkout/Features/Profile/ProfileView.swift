@@ -28,6 +28,7 @@ struct ProfileView: View {
     @Environment(\.openURL) private var openURL
     @Environment(\.dsLayout) private var layout
     @AppStorage(ModelLook.storageKey) private var modelLook: ModelLook = .charcoal
+    @AppStorage(ProgressChartStyle.storageKey) private var progressChartStyle: ProgressChartStyle = .auto
     /// Today on the Lock Screen and in the Dynamic Island (2026-11-28, off by default).
     @AppStorage(LiveActivitySettings.todayKey) private var todayActivityOn = false
     /// The island, Lock Screen and widget look, kept in the App Group for
@@ -417,7 +418,7 @@ struct ProfileView: View {
         .buttonStyle(.plain)
         .dsHover(.highlight, radius: 12)
         .padding(.horizontal, -cardPadding)
-        .accessibilityHint(String(localized: "Units, training experience, rest timer, language, model color and Train card colors",
+        .accessibilityHint(String(localized: "Units, training experience, rest timer, language, model color, progress chart and Train card colors",
                                   comment: "VoiceOver hint on Profile › Preferences"))
     }
 
@@ -433,6 +434,7 @@ struct ProfileView: View {
                             .padding(.horizontal, cardPadding)
                             .background(card)
                     }
+                    progressChartPreferences
                     cardColorSettings
                 }
                 .padding(.horizontal, DS.Metric.gutter)
@@ -722,6 +724,65 @@ struct ProfileView: View {
 
     /// The Train tab's card edges: which show, when green starts over, and
     /// the colours themselves.
+    // MARK: - Progress chart
+
+    /// The chart under each exercise's sets (2026-12-07): the three looks the
+    /// owner kept, side by side, and Auto, which takes a new one each week.
+    private var progressChartPreferences: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            SectionEyebrow(text: String(localized: "PROGRESS CHART",
+                                        comment: "Preferences: the chart under each exercise's sets on the Train list"))
+            VStack(alignment: .leading, spacing: layout.value(12, 14)) {
+                VStack(alignment: .leading, spacing: 3) {
+                    Text("Style", comment: "Preferences: the look of the progress chart under each exercise's sets")
+                        .font(.ui(layout.value(14.5, 16), .semibold))
+                        .foregroundStyle(DS.silver)
+                    Text(progressChartStyle.detail)
+                        .font(.ui(layout.value(12, 13.5)))
+                        .cssLineHeight(layout.value(12, 13.5), 1.4)
+                        .foregroundStyle(DS.silver.opacity(0.5))
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                HStack(spacing: 8) {
+                    ForEach(ProgressChartStyle.allCases) { chartSwatch($0) }
+                }
+            }
+            .padding(.vertical, layout.value(13, 16))
+            .padding(.horizontal, cardPadding)
+            .background(card)
+        }
+    }
+
+    private func chartSwatch(_ style: ProgressChartStyle) -> some View {
+        let selected = progressChartStyle == style
+        return Button {
+            withAnimation(.easeOut(duration: 0.2)) { progressChartStyle = style }
+        } label: {
+            VStack(spacing: 8) {
+                ProgressChartStylePreview(style: style)
+                    .frame(height: 46)
+                Text(style.title)
+                    .font(.ui(layout.value(11.5, 12.5), .semibold))
+                    .foregroundStyle(DS.silver.opacity(selected ? 1 : 0.55))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
+            }
+            .padding(6)
+            .padding(.bottom, 2)
+            .frame(maxWidth: .infinity)
+            .background(RoundedRectangle(cornerRadius: 14, style: .continuous)
+                .fill(DS.silver.opacity(selected ? 0.07 : 0)))
+            .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous)
+                .strokeBorder(DS.silver.opacity(selected ? 0.9 : 0.1), lineWidth: selected ? 1.5 : 1))
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .dsHover()
+        .accessibilityLabel(style.title)
+        .accessibilityHint(style.detail)
+        .accessibilityAddTraits(selected ? .isSelected : [])
+    }
+
     private var cardColorSettings: some View {
         let reset = cardColors.reset
         return VStack(alignment: .leading, spacing: 10) {

@@ -307,6 +307,10 @@ struct WorkoutExercise: Identifiable, Codable, Hashable {
     /// Reps or time. Nil in history saved before timed sets existed, which
     /// was all reps.
     var measure: SetMeasure? = nil
+    /// The earlier day whose weights and reps fill the sets, while the user
+    /// hasn't changed them (`WorkoutStore.prefilled`, 2026-12-07). Nil once
+    /// they have, and for anything planned before then.
+    var prefilledFrom: Date? = nil
 
     var completedSets: [WorkoutSet] { sets.filter(\.isCompleted) }
     var isTimed: Bool { measure == .time }
@@ -609,6 +613,10 @@ enum WeightUnit: String, Codable, CaseIterable, Identifiable {
     func toKilograms(_ value: Double) -> Double {
         self == .kg ? value : value * Self.kilogramsPerPound
     }
+
+    /// The step a lift goes up by once every set reached the top of its
+    /// target (`ProgressionStep`): 2.5 kg, or 5 lb. In kilograms.
+    var progressionStep: Double { self == .kg ? 2.5 : toKilograms(5) }
 
     /// A set's weight as typed: "62.5", "135". Kilograms keep quarter-plate
     /// precision; pounds round to a tenth so converted values stay clean.

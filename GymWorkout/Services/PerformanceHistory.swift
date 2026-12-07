@@ -59,6 +59,19 @@ struct ExerciseDay: Identifiable, Hashable {
     var id: Date { day }
 }
 
+/// Double progression (2026-12-07): once every set of a lift reached the top
+/// of its target, the next session adds a step of weight and starts the reps
+/// again from the bottom of the range.
+enum ProgressionStep {
+    /// The weight to add next time, in kilograms (`WeightUnit.progressionStep`);
+    /// nil unless every set last time had a load and reached `target.upper`.
+    static func increment(after previous: PreviousPerformance, target: RepRange, unit: WeightUnit) -> Double? {
+        guard previous.measure == .reps, !previous.sets.isEmpty,
+              previous.sets.allSatisfy({ ($0.weight ?? 0) > 0 && $0.reps >= target.upper }) else { return nil }
+        return unit.progressionStep
+    }
+}
+
 enum PerformanceHistory {
 
     static func estimatedMax(weight: Double?, reps: Int) -> Double? {

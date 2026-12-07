@@ -157,15 +157,20 @@ final class WorkoutStore {
     // MARK: - Presets → plan
 
     /// The exercises a preset would add, not yet saved. Pass these back to a
-    /// mutation to save them with the same ids.
-    func preview(_ group: MuscleGroup, level: PresetLevel) -> [WorkoutExercise] {
+    /// mutation to save them with the same ids. With a `day`, each comes
+    /// filled with last time's weights and reps (`prefilled`) — what the
+    /// list logs on; without one, just the names and targets.
+    func preview(_ group: MuscleGroup, level: PresetLevel, on day: Date? = nil) -> [WorkoutExercise] {
         // The user's own lists stay as they saved them; the built-in ones
         // follow the health answers (see `ExerciseSafety`).
         let items = level.isSaved
             ? customPresets[Self.presetKey(group, level)] ?? []
             : adaptedPreset(group, level: level)
         return items.compactMap { item in
-            makeExercise(item.exerciseName, group: group, sets: item.sets, reps: item.reps)
+            guard let exercise = makeExercise(item.exerciseName, group: group, sets: item.sets, reps: item.reps) else {
+                return nil
+            }
+            return day.map { prefilled(exercise, on: $0) } ?? exercise
         }
     }
 
@@ -197,12 +202,15 @@ final class WorkoutStore {
     /// Switches Basic/Advanced. Exercises already started are kept; the rest
     /// are replaced by the other preset.
     func switchLevel(_ group: MuscleGroup, on day: Date, to level: PresetLevel) {
+        // Filled from the history before the session is opened for writing:
+        // reading `sessions` inside the mutation would overlap it.
+        let planned = preview(group, level: level, on: day)
         mutateSession(on: day) { session in
             setLevel(level, for: group, in: &session)
             let started = session.exercises.filter { $0.group == group && !$0.completedSets.isEmpty }
             let names = Set(started.map(\.exerciseName))
             session.exercises.removeAll { $0.group == group && $0.completedSets.isEmpty }
-            let fresh = preview(group, level: level).filter { !names.contains($0.exerciseName) }
+            let fresh = planned.filter { !names.contains($0.exerciseName) }
             session.exercises.append(contentsOf: fresh)
         }
     }
@@ -211,7 +219,7 @@ final class WorkoutStore {
     /// suggested one, unless the group is already planned today.
     func addToToday(_ group: MuscleGroup) {
         let level = self.level(for: group, on: Date()) ?? defaultLevel(for: group)
-        ensurePlan(group, on: Date(), level: level, planned: preview(group, level: level))
+        ensurePlan(group, on: Date(), level: level, planned: preview(group, level: level, on: Date()))
     }
 
     /// Records which list a day's plan follows without touching its exercises
@@ -234,7 +242,8 @@ final class WorkoutStore {
 
     func addExercise(named name: String, to group: MuscleGroup, on day: Date) {
         let target = ExerciseCatalog.measure(forExerciseNamed: name).defaultTarget
-        guard let exercise = makeExercise(name, group: group, sets: 3, reps: target) else { return }
+        guard let made = makeExercise(name, group: group, sets: 3, reps: target) else { return }
+        let exercise = prefilled(made, on: day)
         mutateSession(on: day) { session in
             session.exercises.append(exercise)
             session.completedAt = nil
@@ -248,16 +257,18 @@ final class WorkoutStore {
     /// Swaps in another exercise with the same sets and target. Swapping
     /// between reps and a timed hold takes the new kind's default target.
     func replaceExercise(id: UUID, with name: String) {
-        mutateExercise(id: id) { exercise in
-            if let replacement = swapped(exercise, to: name) { exercise = replacement }
-        }
+        // Built before the write: filling it reads `sessions`.
+        guard let current = exercise(id: id),
+              let replacement = swapped(current, to: name, on: day(ofExercise: id)) else { return }
+        mutateExercise(id: id) { $0 = replacement }
     }
 
     /// `exercise` with `name` in its place: the same id, group and set
     /// count, no sets done. The target stays when the new exercise moves the
     /// same way; otherwise it takes its own (a fly swapped in for a bench
-    /// press doesn't keep 6-10 reps). For lists not saved to a day yet.
-    func swapped(_ exercise: WorkoutExercise, to name: String) -> WorkoutExercise? {
+    /// press doesn't keep 6-10 reps). For lists not saved to a day yet; with
+    /// the list's `day`, filled with last time's numbers (`prefilled`).
+    func swapped(_ exercise: WorkoutExercise, to name: String, on day: Date? = nil) -> WorkoutExercise? {
         let measure = ExerciseCatalog.measure(forExerciseNamed: name)
         let samePattern = MovementPattern(exerciseNamed: name) == MovementPattern(exerciseNamed: exercise.exerciseName)
         let kept = measure == exercise.setMeasure && samePattern ? exercise.repRange : ExerciseRotation.target(for: name)
@@ -265,7 +276,7 @@ final class WorkoutStore {
         guard var replacement = makeExercise(name, group: exercise.group,
                                              sets: exercise.sets.count, reps: target) else { return nil }
         replacement.id = exercise.id
-        return replacement
+        return day.map { prefilled(replacement, on: $0) } ?? replacement
     }
 
     /// Reorders within one group's block, leaving other groups in place.
@@ -282,16 +293,22 @@ final class WorkoutStore {
         }
     }
 
-    /// Changes the set count and rep target. Completed sets are never removed;
-    /// unfinished sets take the new target's lower bound.
+    /// Changes the set count and rep target. Completed sets are never removed.
+    /// A new target sends the unfinished sets to its lower bound; the same one
+    /// keeps their reps. Sets added copy the last one's weight and reps.
     func updateTarget(id: UUID, sets count: Int, reps range: RepRange) {
         mutateExercise(id: id) { exercise in
-            exercise.repRange = range
-            for index in exercise.sets.indices where !exercise.sets[index].isCompleted {
-                exercise.sets[index].reps = range.lower
+            if exercise.repRange != range {
+                for index in exercise.sets.indices where !exercise.sets[index].isCompleted {
+                    exercise.sets[index].reps = range.lower
+                }
+                exercise.prefilledFrom = nil
             }
+            exercise.repRange = range
             while exercise.sets.count < count {
-                exercise.sets.append(WorkoutSet(reps: range.lower))
+                let last = exercise.sets.last
+                exercise.sets.append(WorkoutSet(reps: last?.reps ?? range.lower,
+                                                weight: exercise.isTimed ? nil : last?.weight))
             }
             while exercise.sets.count > max(count, exercise.completedSets.count),
                   let last = exercise.sets.lastIndex(where: { !$0.isCompleted }) {
@@ -325,20 +342,24 @@ final class WorkoutStore {
         mutateExercise(id: exerciseID) { exercise in
             guard let index = exercise.sets.firstIndex(where: { $0.id == setID }) else { return }
             exercise.sets[index].reps = max(1, reps)
+            exercise.prefilledFrom = nil
         }
     }
 
     /// Sets a set's weight, in kilograms (nil clears it). Later sets not yet
-    /// done and still blank take the same weight, so a working weight is
-    /// typed once.
+    /// done follow it when they were blank or had its old weight — last
+    /// time's, say (2026-12-07) — so a working weight is typed once; a later
+    /// set with a weight of its own (a pyramid) keeps it.
     func setWeight(_ kg: Double?, exerciseID: UUID, setID: UUID) {
         mutateExercise(id: exerciseID) { exercise in
             guard let index = exercise.sets.firstIndex(where: { $0.id == setID }),
                   exercise.sets[index].weight != kg else { return }
+            let old = exercise.sets[index].weight
             exercise.sets[index].weight = kg
+            exercise.prefilledFrom = nil
             guard kg != nil else { return }
-            for later in exercise.sets.indices where later > index
-                && !exercise.sets[later].isCompleted && exercise.sets[later].weight == nil {
+            for later in exercise.sets.indices where later > index && !exercise.sets[later].isCompleted
+                && (exercise.sets[later].weight == nil || exercise.sets[later].weight == old) {
                 exercise.sets[later].weight = kg
             }
         }
@@ -352,9 +373,12 @@ final class WorkoutStore {
         }
     }
 
+    /// One more set, a copy of the last one: its weight and reps.
     func addSet(exerciseID: UUID) {
         mutateExercise(id: exerciseID) { exercise in
-            exercise.sets.append(WorkoutSet(reps: exercise.sets.last?.reps ?? exercise.repRange.lower))
+            let last = exercise.sets.last
+            exercise.sets.append(WorkoutSet(reps: last?.reps ?? exercise.repRange.lower,
+                                            weight: exercise.isTimed ? nil : last?.weight))
             exercise.isCompleted = false
         }
     }
@@ -548,6 +572,61 @@ final class WorkoutStore {
     /// Future days can be planned but not logged.
     func canLog(on day: Date) -> Bool {
         calendar.startOfDay(for: day) <= calendar.startOfDay(for: Date())
+    }
+
+    // MARK: - Last time's numbers (2026-12-07)
+
+    /// `exercise` with its sets filled from the last day before `day` it was
+    /// done: each set's weight and reps, so repeating them is a tap per set.
+    /// When every set then reached the top of the target, the weight goes up
+    /// a step and the reps start again from the bottom (`ProgressionStep`).
+    /// A first time, an exercise already started, or one done another way
+    /// then (reps, now a hold) stays as it is.
+    func prefilled(_ exercise: WorkoutExercise, on day: Date) -> WorkoutExercise {
+        guard exercise.completedSets.isEmpty,
+              let previous = PerformanceHistory.previous(of: exercise.exerciseName, before: day, in: sessions),
+              previous.measure == exercise.setMeasure else { return exercise }
+        let step = ProgressionStep.increment(after: previous, target: exercise.repRange, unit: unit)
+        var filled = exercise
+        for index in filled.sets.indices {
+            guard let last = previous.set(at: index) else { continue }
+            if let step, let weight = last.weight {
+                filled.sets[index].weight = weight + step
+                filled.sets[index].reps = exercise.repRange.lower
+            } else {
+                filled.sets[index].weight = exercise.isTimed ? nil : last.weight
+                filled.sets[index].reps = last.reps
+            }
+        }
+        filled.prefilledFrom = previous.day
+        return filled
+    }
+
+    /// A plan filled from an older day than the last one the exercise was
+    /// done before it (planned ahead, then trained again in between): its
+    /// sets, still untouched, take the newer numbers.
+    func refreshPrefill(exerciseID: UUID) {
+        guard let current = exercise(id: exerciseID), let day = day(ofExercise: exerciseID),
+              current.prefilledFrom != nil, current.completedSets.isEmpty else { return }
+        let refreshed = prefilled(current, on: day)
+        guard refreshed.prefilledFrom != current.prefilledFrom else { return }
+        mutateExercise(id: exerciseID) { $0 = refreshed }
+    }
+
+    /// "Try +2.5 kg": the sets not done yet take last time's weight and a
+    /// step, from the bottom of the target.
+    func addProgressionStep(exerciseID: UUID) {
+        guard let current = exercise(id: exerciseID),
+              let previous = previousPerformance(forExercise: exerciseID),
+              let step = ProgressionStep.increment(after: previous, target: current.repRange, unit: unit) else { return }
+        mutateExercise(id: exerciseID) { exercise in
+            for index in exercise.sets.indices where !exercise.sets[index].isCompleted {
+                guard let weight = previous.set(at: index)?.weight else { continue }
+                exercise.sets[index].weight = weight + step
+                exercise.sets[index].reps = exercise.repRange.lower
+            }
+            exercise.prefilledFrom = nil
+        }
     }
 
     // MARK: - Helpers
