@@ -169,7 +169,7 @@
 /* stancesByExercise · label */
 "Upright" = "Thẳng người";
 /* stancesByExercise · note */
-"Torso upright and square, palm turning up as you pull; the model lights the lat" = "Thân thẳng đứng, ngay ngắn, lòng bàn tay xoay ngửa lên khi kéo; mô hình tô sáng cơ lưng rộng";
+"Torso upright and square, palm turning up as you pull" = "Thân thẳng đứng, ngay ngắn, lòng bàn tay xoay ngửa lên khi kéo";
 /* Deadlift · muscle */
 "Latissimus Dorsi" = "Cơ lưng rộng";
 /* Dumbbell Fly · muscle */
@@ -186,7 +186,7 @@
 /* stancesByExercise · label */
 "Side Lean" = "Nghiêng bên";
 /* stancesByExercise · note */
-"Ribs curl toward the pulling arm, palm turning up, so the elbow finishes lower, nearer the hip" = "Sườn co về phía tay đang kéo, lòng bàn tay xoay ngửa lên, để khuỷu tay kết thúc thấp hơn, gần hông hơn";
+"Torso leans slightly toward the pulling arm, so the elbow finishes lower, nearer the hip" = "Thân nghiêng nhẹ về phía tay đang kéo, để khuỷu tay kết thúc thấp hơn, gần hông hơn";
 /* stancesByExercise · note */
 "Stand tall with the arms hanging and shrug straight up" = "Đứng thẳng, hai tay buông xuôi và nhún vai thẳng lên";
 /* stancesByExercise · label */
@@ -553,7 +553,7 @@
 /* Incline Dumbbell Press · mistakeNote */
 "Past roughly 45° the dumbbells travel nearly straight overhead, so the anterior deltoid — not the chest — ends up doing most of the pressing." = "Quá khoảng 45°, tạ đơn đi gần như thẳng qua đầu, nên cơ delta trước, chứ không phải cơ ngực, rốt cuộc gánh phần lớn động tác đẩy.";
 /* Dumbbell Fly · label */
-"Palms facing in" = "Lòng tay hướng vào";
+"Palms facing in" = "Lòng tay vào";
 /* Dumbbell Fly · label */
 "Soft elbow bend" = "Khuỷu tay hơi cong";
 /* Dumbbell Fly · label */
@@ -845,7 +845,7 @@
 /* Barbell Bent-Over Row · setup */
 "Hold the bar with an overhand, shoulder-width grip." = "Cầm sấp thanh tạ, hai tay rộng bằng vai.";
 /* Barbell Bent-Over Row · setup */
-"Soften your knees and hinge forward to about 45°." = "Chùng nhẹ gối và gập người về trước khoảng 45°.";
+"Bend your knees and hinge forward to about 45°." = "Gập gối và gập hông về trước khoảng 45°.";
 /* Barbell Bent-Over Row · setup */
 "Brace with a flat back, the bar hanging below your shoulders." = "Gồng chặt với lưng phẳng, thanh treo ngay dưới vai.";
 /* Barbell Bent-Over Row · mistakeBadge */
@@ -861,7 +861,6 @@
 /* Dumbbell Row · label */
 "Elbows track to hip" = "Khuỷu tay hướng về hông";
 /* Dumbbell Row · label */
-"Row to the hip" = "Kéo về hông";
 /* Dumbbell Row · label */
 "Neutral grip" = "Cầm trung lập";
 /* Dumbbell Row · label */
@@ -882,6 +881,7 @@
 "The back rounding, or the torso swinging upright to help heave the weight up." = "Lưng bị cong, hoặc thân người vung dựng lên để giúp giật tạ lên.";
 /* Dumbbell Row · setup */
 "Hold a dumbbell in each hand, palms facing in." = "Mỗi tay cầm một tạ đơn, lòng bàn tay hướng vào trong.";
+"Hold a dumbbell in each hand, palms facing back." = "Mỗi tay cầm một tạ đơn, lòng bàn tay hướng ra sau.";
 /* Dumbbell Row · setup */
 "Brace with a flat back, the dumbbells hanging below your shoulders." = "Gồng chặt với lưng phẳng, tạ đơn treo ngay dưới vai.";
 /* Dumbbell Row · mistakeBadge */
@@ -900,6 +900,8 @@
 "Row to lower ribs" = "Kéo về sườn dưới";
 /* One-Arm Dumbbell Row · label */
 "Overhand grip" = "Cầm sấp";
+"Let the arms hang long" = "Buông dài hai tay ở điểm thấp";
+"Let the arm hang long" = "Buông dài tay ở điểm thấp";
 /* One-Arm Dumbbell Row · label */
 "Torso stays flat" = "Thân giữ phẳng";
 /* One-Arm Dumbbell Row · label */
@@ -909,7 +911,7 @@
 /* One-Arm Dumbbell Row · mistake */
 "The elbow flaring out wide, away from the body, during the pull." = "Khuỷu tay mở rộng ra xa khỏi thân trong lúc kéo.";
 /* One-Arm Dumbbell Row · mistake */
-"Stopping the dumbbell short of full extension, cutting the stretch off before it starts." = "Dừng tạ đơn trước khi tay duỗi hết, cắt mất độ giãn trước khi nó kịp bắt đầu.";
+"Stopping the dumbbell short of full extension, cutting the stretch off before it starts." = "Dừng tạ đơn trước khi tay duỗi hết, bỏ mất đoạn giãn cơ ở điểm thấp.";
 /* One-Arm Dumbbell Row · mistake */
 "Rowing the dumbbell up toward the armpit or chest." = "Kéo tạ đơn lên về phía nách hoặc ngực.";
 /* One-Arm Dumbbell Row · mistake */
@@ -921,7 +923,7 @@
 /* One-Arm Dumbbell Row · setup */
 "Plant the other foot out to the side on the floor." = "Đặt chắc chân còn lại ra một bên trên sàn.";
 /* One-Arm Dumbbell Row · setup */
-"Hold the dumbbell overhand at arm's length, back flat and level." = "Cầm sấp tạ đơn, tay duỗi thẳng, lưng phẳng và nằm ngang.";
+"Hold the dumbbell overhand at arm's length, back flat." = "Cầm sấp tạ đơn, tay buông thẳng xuống, lưng phẳng.";
 /* One-Arm Dumbbell Row · mistakeBadge */
 "TORSO ROTATES" = "THÂN BỊ XOAY";
 /* One-Arm Dumbbell Row · correctCue */
@@ -940,6 +942,7 @@
 "Shrugging the shoulders up toward the ears instead of pulling the blades back and down." = "Nhún vai lên về phía tai thay vì kéo xương bả vai ra sau và xuống.";
 /* Chest-Supported Dumbbell Row · mistake */
 "Elbows flaring straight out to the sides instead of tracking back." = "Khuỷu tay mở rộng thẳng sang hai bên thay vì đi về phía sau.";
+"Curling the handles in while the elbows stay in front of the body." = "Cuốn tay cầm vào trong khi khuỷu tay vẫn ở phía trước thân.";
 /* Chest-Supported Dumbbell Row · mistake */
 "Cutting the bottom of the rep short instead of letting the arms fully extend." = "Rút ngắn phần dưới của mỗi lần kéo thay vì để hai tay duỗi thẳng hoàn toàn.";
 /* Chest-Supported Dumbbell Row · mistake */
@@ -966,6 +969,7 @@
 "Letting the chest lift off the pad brings the lower back and momentum back into the lift, defeating the whole point of a chest-supported row." = "Để ngực nhấc khỏi đệm khiến lưng dưới và đà quay lại tham gia vào động tác, làm mất hoàn toàn ý nghĩa của một bài kéo có tựa ngực.";
 /* Pull-Up · label */
 "Elbows down and back" = "Khuỷu tay xuống và ra sau";
+"Elbows down to your sides" = "Khuỷu tay kéo xuống hai bên";
 /* Pull-Up · label */
 "Chest to the bar" = "Ngực lên sát xà";
 /* Pull-Up · label */
@@ -1015,7 +1019,6 @@
 /* Chin-Up · mistake */
 "Letting the elbows flare out wide, which fights the underhand grip's natural path." = "Để khuỷu tay mở rộng ra hai bên, đi ngược với đường đi tự nhiên của kiểu cầm ngửa.";
 /* Chin-Up · mistake */
-"A grip too wide for a true underhand position, losing the biceps' mechanical advantage." = "Cầm quá rộng so với tư thế cầm ngửa đúng nghĩa, làm mất lợi thế cơ học của cơ nhị đầu.";
 /* Chin-Up · mistake */
 "Short, bouncy reps that never reach a full hang or a full top position." = "Những lần kéo ngắn, nảy liên tục, không bao giờ về tư thế treo thẳng tay hay lên hết vị trí cao nhất.";
 /* Chin-Up · mistake */
@@ -1043,7 +1046,6 @@
 /* Lat Pulldown · mistake */
 "Elbows flaring out to the sides as the bar comes down." = "Khuỷu tay mở rộng ra hai bên khi kéo thanh xuống.";
 /* Lat Pulldown · mistake */
-"A grip so narrow or so wide it turns the pull into mostly a biceps or a rear-delt exercise." = "Cầm quá hẹp hoặc quá rộng đến mức động tác kéo chủ yếu thành bài tập cơ nhị đầu cánh tay hoặc cơ delta sau.";
 /* Lat Pulldown · mistake */
 "Pulling the bar behind the neck, which forces the shoulder into a vulnerable, over-rotated position." = "Kéo thanh ra sau gáy, buộc vai vào tư thế xoay quá mức, dễ tổn thương.";
 /* Lat Pulldown · mistake */
@@ -1065,23 +1067,22 @@
 /* Close-Grip Lat Pulldown · label */
 "Elbows track close" = "Khuỷu tay đi sát người";
 /* Close-Grip Lat Pulldown · label */
-"Handle to upper chest" = "Tay cầm về ngực trên";
 /* Close-Grip Lat Pulldown · label */
-"Neutral, close grip" = "Cầm trung lập, hẹp";
+"Hands inside shoulders" = "Hai tay hẹp hơn vai";
 /* Close-Grip Lat Pulldown · mistake */
-"Using a big backward lean to muscle the handle down." = "Ngả người ra sau nhiều để cố ghì tay cầm xuống.";
+"Using a big backward lean to muscle the bar down." = "Ngả người ra sau nhiều để cố ghì thanh xuống.";
 /* Close-Grip Lat Pulldown · mistake */
 "Letting the elbows flare out, which shortens the range and shifts load to the arms." = "Để khuỷu tay mở rộng ra, làm rút ngắn biên độ và dồn tải sang tay.";
 /* Close-Grip Lat Pulldown · mistake */
-"A grip wide enough that it behaves like the standard wide-grip pulldown." = "Cầm rộng đến mức hoạt động giống hệt bài kéo xuống cầm rộng thông thường.";
+"Gripping wide, which turns it into a regular wide-grip pulldown." = "Cầm rộng tay, khiến bài thành kéo xuống cầm rộng thông thường.";
 /* Close-Grip Lat Pulldown · title */
 "Handle Path" = "Đường đi tay cầm";
 /* Close-Grip Lat Pulldown · mistake */
 "Pulling too low, past the chest, which adds nothing but strain." = "Kéo quá thấp, xuống quá ngực, chỉ thêm áp lực mà không được lợi gì.";
 /* Close-Grip Lat Pulldown · mistake */
-"Rising off the seat as the handle is pulled down." = "Nhổm người khỏi ghế khi kéo tay cầm xuống.";
+"Rising off the seat as the bar is pulled down." = "Nhổm người khỏi ghế khi kéo thanh xuống.";
 /* Close-Grip Lat Pulldown · setup */
-"Take a close grip, hands about shoulder-width apart." = "Cầm hẹp, hai tay rộng khoảng bằng vai.";
+"Take the bar with a close grip, hands a little narrower than your shoulders." = "Cầm thanh hẹp, hai tay hẹp hơn vai một chút.";
 /* Close-Grip Lat Pulldown · mistakeBadge */
 "ELBOWS FLARE OUT" = "KHUỶU TAY MỞ RỘNG";
 /* Close-Grip Lat Pulldown · mistakeCue */
@@ -1091,15 +1092,12 @@
 /* Close-Grip Lat Pulldown · mistakeNote */
 "Letting the elbows flare out shortens the range and turns the exercise back into a wide-grip pulldown without the wide bar." = "Để khuỷu tay mở rộng ra làm rút ngắn biên độ và biến bài tập trở lại thành bài kéo xuống cầm rộng, chỉ là không có thanh rộng.";
 /* Seated Cable Row · label */
-"Handle to the abdomen" = "Tay cầm về bụng";
 /* Seated Cable Row · label */
 "Knees soft" = "Gối hơi chùng";
 /* Seated Cable Row · mistake */
-"Starting the pull with the arms, then trying to retract the blades afterward." = "Bắt đầu kéo bằng tay rồi mới cố khép xương bả vai sau đó.";
 /* Seated Cable Row · mistake */
 "Curling the handle in with the forearms before the elbows even move." = "Cuốn tay cầm vào bằng cẳng tay trước cả khi khuỷu tay kịp chuyển động.";
 /* Seated Cable Row · mistake */
-"Cutting the stretch short at the front instead of reaching the arms fully forward." = "Cắt ngắn đoạn giãn ở phía trước thay vì vươn hết tay ra trước.";
 /* Seated Cable Row · mistake */
 "Pulling the handle up to the chest, which flares the elbows and shifts the work to the rear delts." = "Kéo tay cầm lên ngực, làm khuỷu tay mở rộng và dồn việc sang cơ delta sau.";
 /* Seated Cable Row · mistake */
@@ -1121,7 +1119,7 @@
 /* Seated Cable Row · mistakeNote */
 "Rocking the torso far back and forward turns the row into a swinging motion that trades back-muscle tension for lower-back strain." = "Đu thân người mạnh ra sau và ra trước biến động tác kéo thành chuyển động đu đưa, đánh đổi lực căng ở cơ lưng lấy áp lực lên lưng dưới.";
 /* Straight-Arm Pulldown · label */
-"Soft elbow lock" = "Khóa khuỷu hơi chùng";
+"Soft elbow lock" = "Giữ khuỷu hơi chùng";
 /* Straight-Arm Pulldown · label */
 "Sweep down to thighs" = "Quét tay xuống đùi";
 /* Straight-Arm Pulldown · label */
@@ -1142,10 +1140,11 @@
 "Standing bolt upright, which shortens the arc and cuts the range short." = "Đứng thẳng đơ người, làm vòng cung ngắn lại và cắt ngắn biên độ.";
 /* Straight-Arm Pulldown · setup */
 "Set both pulleys high and take a handle in each hand." = "Đặt cả hai ròng rọc ở vị trí cao, mỗi tay nắm một tay cầm.";
+"Set a pulley high and clip a straight bar to the cable." = "Đặt ròng rọc ở vị trí cao và móc một thanh thẳng vào dây cáp.";
 /* Straight-Arm Pulldown · setup */
 "Step back and hinge slightly at the hips." = "Lùi lại một bước và hơi gập hông.";
 /* Straight-Arm Pulldown · setup */
-"Start with straight arms at shoulder height, elbows soft." = "Bắt đầu với hai tay thẳng ngang vai, khuỷu tay hơi chùng.";
+"Start with straight arms, the bar at about eye level, elbows soft." = "Bắt đầu với hai tay thẳng, thanh ngang tầm mắt, khuỷu tay hơi chùng.";
 /* Straight-Arm Pulldown · mistakeBadge */
 "ELBOWS BEND ON THE PULL" = "KHUỶU TAY GẬP KHI KÉO";
 /* Straight-Arm Pulldown · correctCue */
@@ -1167,13 +1166,13 @@
 /* T-Bar Row · mistake */
 "Elbows flaring out wide to the sides as the handle comes up." = "Khuỷu tay mở rộng ra hai bên khi kéo tay cầm lên.";
 /* T-Bar Row · mistake */
-"Letting the shoulders round forward to reach the handle at the bottom." = "Để vai cuộn ra trước nhằm với tới tay cầm ở điểm thấp nhất.";
+"Gripping the crossbar wide, so the elbows flare out instead of tracking back." = "Cầm tay cầm ngang quá rộng, khiến khuỷu tay mở rộng thay vì đi về sau.";
 /* T-Bar Row · mistake */
 "Only pulling the bar a few inches, well short of the torso." = "Chỉ kéo thanh lên vài phân, còn cách thân khá xa.";
 /* T-Bar Row · mistake */
-"Rounding the lower back to reach the handles or to heave the weight up." = "Cong lưng dưới để với tay cầm hoặc để giật tạ lên.";
+"Rounding the lower back to reach the handle or to heave the weight up." = "Cong lưng dưới để với tay cầm hoặc để giật tạ lên.";
 /* T-Bar Row · setup */
-"Straddle the bar with feet about shoulder-width apart." = "Đứng dạng chân hai bên thanh, hai bàn chân rộng khoảng bằng vai.";
+"Straddle the bar with feet about hip-width apart." = "Đứng dạng chân hai bên thanh, hai bàn chân rộng khoảng bằng hông.";
 /* T-Bar Row · setup */
 "Hinge to about 45° and take the crossbar overhand, just behind the plates." = "Gập hông khoảng 45° và cầm sấp tay cầm ngang, ngay sau bánh tạ.";
 /* T-Bar Row · setup */
@@ -1185,7 +1184,7 @@
 /* T-Bar Row · mistakeNote */
 "Rounding the lower back to add extra heave to the pull is one of the most common ways this exercise causes lower-back strain." = "Cong lưng dưới để giật thêm lực khi kéo là một trong những nguyên nhân phổ biến nhất khiến bài tập này gây căng cơ lưng dưới.";
 /* Chest-Supported Row Machine · label */
-"Handles to mid-chest" = "Tay cầm về giữa ngực";
+"Handles to upper chest" = "Tay cầm về ngực trên";
 /* Chest-Supported Row Machine · label */
 "No leg drive" = "Không đạp chân";
 /* Chest-Supported Row Machine · mistake */
@@ -1203,7 +1202,7 @@
 /* Chest-Supported Row Machine · setup */
 "Sit with your chest against the pad, feet planted." = "Ngồi áp ngực vào đệm, bàn chân bám sàn.";
 /* Chest-Supported Row Machine · setup */
-"Reach forward and grab the handles with straight arms." = "Vươn tay ra trước và nắm tay cầm, tay duỗi thẳng.";
+"Reach forward and grab the handles." = "Vươn tay ra trước và nắm tay cầm.";
 /* Chest-Supported Row Machine · mistakeBadge */
 "SHRUGGING THE PULL" = "NHÚN VAI KHI KÉO";
 /* Chest-Supported Row Machine · correctCue */
@@ -1225,7 +1224,7 @@
 /* High Row Machine · mistake */
 "Elbows flaring out to the sides as the handles come down." = "Khuỷu tay mở rộng ra hai bên khi kéo tay cầm xuống.";
 /* High Row Machine · mistake */
-"A grip narrow enough to shift the work onto the arms." = "Cầm hẹp đến mức dồn việc sang tay.";
+"Gripping the handles narrow instead of wide." = "Cầm tay cầm hẹp thay vì cầm rộng.";
 /* High Row Machine · mistake */
 "Pulling the handles too high, toward the face or neck." = "Kéo tay cầm quá cao, về phía mặt hoặc cổ.";
 /* High Row Machine · mistake */
@@ -2185,6 +2184,7 @@
 "A grip so narrow or wide that the wrists bend and the forearms fatigue first." = "Cầm quá hẹp hoặc quá rộng đến mức cổ tay bị bẻ cong và cẳng tay mỏi trước.";
 /* Barbell Curl · title */
 "Body Swing" = "Lắc người";
+"Body Lean" = "Ngả thân";
 /* Barbell Curl · mistake */
 "Rocking the hips forward and the torso back to heave the bar up." = "Đẩy hông ra trước và ngả thân ra sau để hất thanh tạ lên.";
 /* Barbell Curl · mistake */
@@ -2877,6 +2877,7 @@
 "Hands under the shoulders" = "Tay đặt dưới vai";
 /* Push-Up · label */
 "Elbows ~45° from the body" = "Khuỷu tay ~45° so với thân";
+"Elbows 30–45° from the body" = "Khuỷu tay 30–45° so với thân";
 /* Push-Up · label */
 "Chest to just above the floor" = "Ngực hạ xuống sát sàn";
 "Chest near the floor" = "Ngực hạ sát sàn";
@@ -4351,7 +4352,8 @@
 /* Rack Pull · label */
 "Bar stays on the thighs" = "Thanh luôn sát đùi";
 /* Rack Pull · label */
-"Stand tall, no lean back" = "Đứng thẳng, không ngả";
+"Stand tall, no lean back" = "Đứng thẳng, không ngả ra sau";
+"Slight hinge, no lean back" = "Hơi gập hông, không ngả ra sau";
 /* Rack Pull · mistake */
 "Yanking the bar off the pins with the upper back rounding." = "Giật thanh tạ khỏi thanh an toàn trong khi lưng trên bị cong.";
 /* Rack Pull · title */
@@ -4523,7 +4525,6 @@
 /* Deficit Deadlift · mistakeNote */
 "Rounding to reach the lower start puts the extra range on the lower back instead of the legs." = "Cong lưng để với tới điểm bắt đầu thấp hơn dồn phần biên độ tăng thêm lên lưng dưới thay vì chân.";
 /* Barbell Yates Row · label */
-"Elbows back ~30–45°" = "Khuỷu tay ra sau ~30–45°";
 /* Barbell Yates Row · label */
 "Row to the belly button" = "Kéo về rốn";
 /* Barbell Yates Row · label */
@@ -4541,13 +4542,13 @@
 /* Barbell Yates Row · mistake */
 "Standing up with each rep to swing the bar." = "Đứng thẳng dậy ở mỗi lần để vung thanh lên.";
 /* Barbell Yates Row · mistake */
-"Shoulders staying rounded forward, so only the arms move the weight." = "Vai vẫn cuộn về trước, khiến chỉ có tay di chuyển mức tạ.";
+"Shoulders staying rounded forward, so only the arms move the weight." = "Vai vẫn cuộn ra trước, nên chỉ có cánh tay kéo tạ.";
 /* Barbell Yates Row · setup */
 "Hold the bar underhand at shoulder-width." = "Cầm ngửa thanh tạ, rộng bằng vai.";
 /* Barbell Yates Row · setup */
-"Soften your knees and lean forward to about 35° from upright." = "Hơi chùng gối và nghiêng người ra trước khoảng 35° so với phương thẳng đứng.";
+"Bend your knees and lean forward to about 35° from upright." = "Gập gối và nghiêng người ra trước khoảng 35° so với phương thẳng đứng.";
 /* Barbell Yates Row · setup */
-"Brace with a flat back, the bar hanging at your knees." = "Gồng chặt với lưng phẳng, thanh tạ buông ở ngang gối.";
+"Brace with a flat back, the bar hanging above your knees." = "Gồng chặt với lưng phẳng, thanh tạ buông phía trên gối.";
 /* Barbell Yates Row · mistakeBadge */
 "TORSO SWINGING UP" = "THÂN LẤY ĐÀ BẬT LÊN";
 /* Barbell Yates Row · correctCue */
@@ -4571,7 +4572,7 @@
 /* Reverse-Grip Barbell Row · mistake */
 "The torso rising toward upright as the bar comes up." = "Thân nâng dần lên thẳng đứng khi thanh đi lên.";
 /* Reverse-Grip Barbell Row · setup */
-"Soften your knees and hinge forward well past 45°." = "Hơi chùng gối và gập hông về trước quá hẳn 45°.";
+"Bend your knees and hinge forward to about 55°." = "Gập gối và gập hông về trước khoảng 55°.";
 /* Reverse-Grip Barbell Row · correctCue */
 "Fixed hinge, row to the ribs" = "Giữ góc gập, kéo về sườn";
 /* Reverse-Grip Barbell Row · correctNote */
@@ -4591,13 +4592,13 @@
 /* Wide-Grip Barbell Row · mistake */
 "Rowing to the belly with the elbows tucked in." = "Kéo về bụng với khuỷu tay khép sát.";
 /* Wide-Grip Barbell Row · mistake */
-"Letting the grip creep in toward shoulder-width, turning it into a normal row." = "Để tay cầm xích dần vào gần bằng vai, biến nó thành động tác kéo thông thường.";
+"Letting the grip creep in toward shoulder-width, turning it into a normal row." = "Để hai tay xích dần vào gần bằng vai, biến bài thành kiểu kéo thông thường.";
 /* Wide-Grip Barbell Row · mistake */
 "The torso rising toward upright to heave the bar." = "Thân nâng dần lên thẳng đứng để giật thanh lên.";
 /* Wide-Grip Barbell Row · setup */
 "Hold the bar overhand, well outside shoulder-width." = "Cầm sấp thanh tạ, rộng hẳn ra ngoài vai.";
 /* Wide-Grip Barbell Row · setup */
-"Soften your knees and hinge until your torso is nearly level." = "Hơi chùng gối và gập hông đến khi thân gần song song với sàn.";
+"Bend your knees and hinge until your torso is nearly level." = "Gập gối và gập hông đến khi thân gần song song với sàn.";
 /* Wide-Grip Barbell Row · setup */
 "Brace with a flat back, the bar hanging under your shoulders." = "Gồng chặt với lưng phẳng, thanh tạ buông ngay dưới vai.";
 /* Wide-Grip Barbell Row · mistakeBadge */
@@ -4613,7 +4614,7 @@
 /* Seal Row · label */
 "Elbows back ~45°" = "Khuỷu tay ra sau ~45°";
 /* Seal Row · label */
-"Full hang, then to the bench" = "Buông thẳng tay, rồi kéo chạm ghế";
+"Full hang, bar to bench" = "Buông thẳng tay, rồi kéo chạm ghế";
 /* Seal Row · label */
 "Overhand, shoulder-width" = "Cầm sấp, rộng bằng vai";
 /* Seal Row · label */
@@ -4705,9 +4706,9 @@
 /* Single-Arm Landmine Row · mistakeNote */
 "Twisting open to heave the bar shortens the row and loads the lower back unevenly." = "Xoay mở thân người để giật thanh lên làm quãng kéo ngắn lại và dồn tải lệch lên thắt lưng.";
 /* Kettlebell Row · label */
-"Neutral grip on the handle" = "Cầm trung lập ở quai tạ";
+"Grip the handle deep" = "Nắm sâu quai tạ";
 /* Kettlebell Row · label */
-"Hold the hinge" = "Giữ góc gập hông";
+"Hold the hinge" = "Giữ gập hông";
 /* Kettlebell Row · mistake */
 "Letting the bell hang from the fingertips, which bends the wrist and tires the grip first." = "Để tạ treo trên đầu ngón tay, khiến cổ tay bị gập và lực nắm mỏi trước tiên.";
 /* Kettlebell Row · mistake */
@@ -4733,13 +4734,14 @@
 /* Landmine Row · mistake */
 "Short reps that stop well below the chest." = "Kéo ngắn, dừng ở vị trí thấp hơn ngực nhiều.";
 /* Landmine Row · mistake */
-"Reaching for the handle with the shoulders rounded." = "Với lấy tay cầm khi vai bị cuộn ra trước.";
+"Curling the handle up with the arms instead of driving the elbows back." = "Cuốn tay cầm lên bằng cánh tay thay vì kéo khuỷu tay về sau.";
 /* Landmine Row · mistake */
 "The torso rising toward upright to heave the weight up." = "Thân người nhổm dần lên tư thế đứng thẳng để giật tạ lên.";
 /* Landmine Row · setup */
 "Straddle the bar facing the plates and set a close-grip handle under it." = "Đứng dạng chân hai bên thanh, mặt hướng về bánh tạ, và đặt một tay cầm hẹp dưới thanh.";
 /* Landmine Row · setup */
 "Hinge forward with a flat back and grip the handle, arms straight." = "Gập hông về trước, lưng thẳng, và nắm tay cầm, tay duỗi thẳng.";
+"Hinge forward with a flat back and grip the handle." = "Gập hông về trước, lưng thẳng, và nắm tay cầm.";
 /* Landmine Row · correctCue */
 "Flat back, fixed hinge" = "Lưng thẳng, giữ gập hông";
 /* Landmine Row · mistakeCue */
@@ -4749,9 +4751,8 @@
 /* Landmine Row · mistakeNote */
 "Rounding over the bar puts the load on the spine instead of the lats and mid-back." = "Cong lưng gù trên thanh dồn tải lên cột sống thay vì lên cơ lưng rộng và lưng giữa.";
 /* Dumbbell Bent-Over Row · label */
-"Dumbbells to the hips" = "Tạ đơn về phía hông";
 /* Dumbbell Bent-Over Row · label */
-"Palms facing each other" = "Lòng bàn tay hướng vào nhau";
+"Palms facing each other" = "Lòng bàn tay đối nhau";
 /* Dumbbell Bent-Over Row · mistake */
 "Winging the elbows straight out to the sides as the dumbbells come up." = "Dang khuỷu tay thẳng ra hai bên khi kéo tạ đơn lên.";
 /* Dumbbell Bent-Over Row · mistake */
@@ -4801,7 +4802,7 @@
 /* Gorilla Row · label */
 "Wide stance, hips low" = "Chân rộng, hông thấp";
 /* Gorilla Row · label */
-"Press the other bell down" = "Ấn tạ còn lại xuống sàn";
+"Row one, press the other" = "Kéo một bên, ấn bên kia";
 /* Gorilla Row · mistake */
 "Standing narrow with straight legs, which forces the back to round to reach the bells." = "Đứng chân hẹp và thẳng chân, buộc lưng phải cong xuống để với tới tạ.";
 /* Gorilla Row · mistake */
@@ -4811,9 +4812,9 @@
 /* Gorilla Row · setup */
 "Stand wide with two kettlebells on the floor between your feet." = "Đứng chân rộng, hai quả tạ ấm đặt trên sàn giữa hai bàn chân.";
 /* Gorilla Row · setup */
-"Bend your knees and push your hips back until your torso is nearly level." = "Gập gối và đẩy hông ra sau đến khi thân người gần như song song với sàn.";
+"Bend your knees and push your hips back until your chest is over the bells." = "Gập gối và đẩy hông ra sau đến khi ngực ở ngay trên hai quả tạ.";
 /* Gorilla Row · setup */
-"Grip both handles, back flat, arms straight." = "Nắm cả hai quai tạ, lưng thẳng, tay duỗi thẳng.";
+"Grip both handles with a flat back." = "Nắm cả hai quai tạ, lưng thẳng.";
 /* Gorilla Row · correctCue */
 "Level torso, planted bell pressed" = "Thân ngang, ấn chặt tạ dưới sàn";
 /* Gorilla Row · mistakeCue */
@@ -4851,9 +4852,8 @@
 /* Inverted Row · mistakeNote */
 "Sagging hips shorten every rep and swap back work for a hip thrust." = "Hông võng làm mọi lần kéo ngắn lại và thay việc của lưng bằng cú đẩy hông kiểu hip thrust.";
 /* Feet-Elevated Inverted Row · label */
-"Overhand, a bit wider than shoulders" = "Cầm sấp, rộng hơn vai một chút";
 /* Feet-Elevated Inverted Row · setup */
-"Set a bar at about hip height and a bench in front of it." = "Đặt thanh ở khoảng ngang hông và một ghế tập phía trước thanh.";
+"Set a Smith bar about 75 cm up and a flat bench in front of it." = "Đặt thanh máy Smith cao khoảng 75 cm và một ghế phẳng phía trước thanh.";
 /* Feet-Elevated Inverted Row · setup */
 "Grip the bar overhand, a little wider than your shoulders." = "Cầm sấp thanh, rộng hơn vai một chút.";
 /* Feet-Elevated Inverted Row · setup */
@@ -4876,20 +4876,23 @@
 "Shoulders down first" = "Hạ vai xuống trước";
 /* Wide-Grip Pull-Up · label */
 "Elbows to the ribs" = "Khuỷu tay về sát sườn";
+"Pulling elbow to ribs" = "Khuỷu tay bên kéo về sườn";
 /* Wide-Grip Pull-Up · label */
 "Wide grip" = "Cầm rộng";
 /* Wide-Grip Pull-Up · label */
-"Chin over the bar" = "Cằm qua khỏi thanh";
+"Chin over the bar" = "Cằm qua khỏi xà";
 /* Wide-Grip Pull-Up · label */
 "Legs still, no swing" = "Chân yên, không đung đưa";
 /* Wide-Grip Pull-Up · mistake */
 "Shrugging the shoulders up toward the ears as the pull starts." = "Nhún vai lên phía tai khi bắt đầu kéo.";
 /* Wide-Grip Pull-Up · mistake */
 "Letting the elbows drift forward in front of the body and curling up." = "Để khuỷu tay trôi ra trước người và cuốn người lên.";
+"Letting the elbows flare out wide instead of driving them down to the ribs." = "Để khuỷu tay mở rộng ra hai bên thay vì kéo xuống sát sườn.";
 /* Wide-Grip Pull-Up · mistake */
 "Gripping so wide the elbows can barely bend, which strains the shoulders." = "Cầm rộng đến mức khuỷu tay gần như không gập được, gây căng vai.";
 /* Wide-Grip Pull-Up · mistake */
 "Short reps, or craning the neck to get the chin over." = "Kéo ngắn, hoặc rướn cổ để đưa cằm qua thanh.";
+"Short reps, or craning the neck to get the chin over the handles." = "Kéo ngắn, hoặc rướn cổ để đưa cằm qua tay cầm.";
 /* Wide-Grip Pull-Up · mistake */
 "Kipping or swinging the legs to get over the bar." = "Lấy đà kiểu kipping hoặc đung đưa chân để vượt qua thanh.";
 /* Wide-Grip Pull-Up · setup */
@@ -4908,10 +4911,11 @@
 "Swinging the legs throws the body up with the hips and skips the part of the rep that builds the back." = "Đung đưa chân hất cơ thể lên bằng hông và bỏ qua phần của mỗi lần kéo giúp phát triển lưng.";
 /* Neutral-Grip Pull-Up · mistake */
 "Hanging from the fingers with the wrists bent back." = "Treo trên các ngón tay, cổ tay bẻ ngửa ra sau.";
+"Holding the rope near the middle instead of at the ends." = "Cầm dây gần đoạn giữa thay vì ở hai đầu.";
 /* Neutral-Grip Pull-Up · setup */
 "Grip the parallel handles, palms facing each other." = "Nắm hai tay cầm song song, lòng bàn tay hướng vào nhau.";
 /* Archer Pull-Up · label */
-"Very wide" = "Rất rộng";
+"Very wide grip" = "Cầm rất rộng";
 /* Archer Pull-Up · mistake */
 "A grip too narrow to shift over, so it becomes a normal pull-up." = "Cầm quá hẹp nên không dịch người sang bên được, khiến bài tập thành một pull-up thông thường.";
 /* Archer Pull-Up · mistake */
@@ -4933,7 +4937,7 @@
 /* Archer Pull-Up · mistakeNote */
 "Swinging across uses momentum to reach the hand, so the working lat lifts less of the body." = "Vung người sang ngang là dùng đà để với tới tay, nên cơ lưng rộng bên làm việc nâng ít trọng lượng cơ thể hơn.";
 /* Weighted Pull-Up · label */
-"Slightly wide" = "Cầm hơi rộng";
+"Slightly wide grip" = "Cầm hơi rộng";
 /* Weighted Pull-Up · label */
 "Plate hangs still" = "Bánh tạ treo yên";
 /* Weighted Pull-Up · mistake */
@@ -5065,7 +5069,6 @@
 /* Neutral-Grip Lat Pulldown · mistakeNote */
 "Rocking back each rep turns the pulldown into a row with momentum." = "Mỗi lần lại ngả ra sau biến động tác kéo xuống thành động tác kéo ngang có lấy đà.";
 /* V-Bar Lat Pulldown · label */
-"V-bar grips" = "Tay nắm chữ V";
 /* V-Bar Lat Pulldown · label */
 "Handle to chest" = "Tay cầm về ngực";
 /* V-Bar Lat Pulldown · mistake */
@@ -5089,7 +5092,7 @@
 /* Kneeling Lat Pulldown · label */
 "Kneel tall, ribs down" = "Quỳ thẳng, sườn hạ xuống";
 /* Kneeling Lat Pulldown · label */
-"Hips forward, glutes tight" = "Hông đẩy tới, siết cơ mông";
+"Hips over knees" = "Hông ngay trên gối";
 /* Kneeling Lat Pulldown · mistake */
 "Arching the lower back and leaning back to pull." = "Ưỡn cong thắt lưng và ngả người ra sau để kéo.";
 /* Kneeling Lat Pulldown · mistake */
@@ -5163,7 +5166,6 @@
 /* Iso-Lateral Lat Pulldown · mistake */
 "Finishing with the elbow still flared out wide instead of at your side." = "Kết thúc khi khuỷu tay vẫn mở rộng ra ngoài thay vì ở cạnh thân.";
 /* Iso-Lateral Lat Pulldown · mistake */
-"Reaching up with the shoulders to take the handles." = "Rướn vai lên để với lấy tay cầm.";
 /* Iso-Lateral Lat Pulldown · mistake */
 "Leaning toward the working side to finish the pull." = "Nghiêng người về phía bên đang kéo để hoàn tất cú kéo.";
 /* Iso-Lateral Lat Pulldown · setup */
@@ -5183,15 +5185,17 @@
 /* Single-Arm Lat Pulldown · label */
 "Elbow to the ribs" = "Khuỷu tay về sườn";
 /* Single-Arm Lat Pulldown · label */
-"D-handle, palm in" = "Tay cầm D, trung lập";
+"Palm in, turning up" = "Lòng tay hướng vào rồi xoay ngửa";
 /* Single-Arm Lat Pulldown · label */
 "Handle to the shoulder" = "Tay cầm về ngang vai";
 /* Single-Arm Lat Pulldown · mistake */
 "Twisting the torso open to heave the handle back." = "Xoay mở thân người để giật tay cầm ra sau.";
+"Twisting the torso open to heave the handle down." = "Xoay mở thân người để giật tay cầm xuống.";
 /* Single-Arm Lat Pulldown · mistake */
 "Letting the elbow flare out and forward." = "Để khuỷu tay mở rộng ra ngoài và ra trước.";
 /* Single-Arm Lat Pulldown · mistake */
 "Hanging from the fingers with the wrist bent." = "Treo trên các ngón tay, cổ tay bị gập.";
+"Taking the handle palm down, which flares the elbow out." = "Cầm sấp tay cầm, khiến khuỷu tay mở rộng ra ngoài.";
 /* Single-Arm Lat Pulldown · mistake */
 "Stopping short with the hand above the head." = "Dừng giữa chừng khi tay vẫn còn ở trên đầu.";
 /* Single-Arm Lat Pulldown · setup */
@@ -5241,7 +5245,6 @@
 /* Close-Grip Seated Cable Row · label */
 "Elbows back past the torso" = "Khuỷu tay ra sau, vượt qua thân";
 /* Close-Grip Seated Cable Row · label */
-"Grips close, palms in" = "Cầm hẹp, lòng tay đối nhau";
 /* Close-Grip Seated Cable Row · label */
 "Handle to the navel" = "Tay cầm về rốn";
 /* Close-Grip Seated Cable Row · mistake */
@@ -5255,7 +5258,7 @@
 /* Close-Grip Seated Cable Row · setup */
 "Clip a double-D handle to the cable of a seated row station." = "Móc tay cầm chữ D đôi vào dây cáp của máy kéo cáp ngồi.";
 /* Close-Grip Seated Cable Row · setup */
-"Hold both grips of the handle, palms facing, and sit tall with your arms straight." = "Nắm cả hai tay nắm của tay cầm, lòng bàn tay hướng vào nhau, và ngồi thẳng lưng với tay duỗi thẳng.";
+"Hold both grips of the handle, palms facing, and sit tall with your arms reaching forward." = "Nắm cả hai tay nắm của tay cầm, lòng bàn tay hướng vào nhau, và ngồi thẳng lưng với tay vươn ra trước.";
 /* Close-Grip Seated Cable Row · correctNote */
 "Keeping the torso still makes the back muscles pull the handle." = "Giữ thân yên khiến các cơ lưng phải kéo tay cầm.";
 /* High Cable Row · label */
@@ -5299,7 +5302,6 @@
 /* Low Cable Row · correctNote */
 "Keeping the torso nearly still makes the back muscles pull the bar." = "Giữ thân gần như bất động buộc cơ lưng phải kéo thanh.";
 /* Standing Cable Row · label */
-"Wrists straight on the handles" = "Cổ tay thẳng trên tay cầm";
 /* Standing Cable Row · label */
 "Handles to the ribs" = "Tay cầm về sát sườn";
 /* Standing Cable Row · mistake */
@@ -5313,7 +5315,7 @@
 /* Standing Cable Row · setup */
 "Step back into a staggered stance until the cables are tight." = "Lùi lại thành thế chân trước chân sau đến khi dây cáp căng.";
 /* Standing Cable Row · setup */
-"Stand tall with soft knees, arms straight in front." = "Đứng thẳng, gối hơi chùng, hai tay duỗi thẳng phía trước.";
+"Stand tall with soft knees, arms reaching forward." = "Đứng thẳng, gối hơi chùng, hai tay vươn ra trước.";
 /* Standing Cable Row · correctCue */
 "Braced stance, arms pull" = "Thế đứng vững, tay kéo";
 /* Standing Cable Row · mistakeCue */
@@ -5323,13 +5325,13 @@
 /* Standing Cable Row · mistakeNote */
 "Leaning back uses the body's weight to move the stack and loads the lower back." = "Ngả người ra sau dùng trọng lượng cơ thể để kéo cột tạ và dồn tải lên thắt lưng.";
 /* Single-Arm Cable Row · label */
-"Handle, palm in" = "Tay cầm, lòng tay vào";
+"Handle, palm in" = "Lòng tay vào";
 /* Single-Arm Cable Row · mistake */
 "The working shoulder staying rounded forward." = "Vai bên tập cứ bị cuộn ra trước.";
 /* Single-Arm Cable Row · setup */
 "Attach a D-handle to the cable of a seated row station." = "Gắn tay cầm chữ D vào cáp của máy kéo cáp ngồi.";
 /* Single-Arm Cable Row · setup */
-"Take the handle in one hand, rest the other on your thigh, and sit tall." = "Cầm tay cầm bằng một tay, đặt tay kia lên đùi, và ngồi thẳng.";
+"Take the handle in one hand, palm facing in, rest the other hand on your hip, and sit tall." = "Cầm tay cầm bằng một tay, lòng bàn tay hướng vào trong, đặt tay kia lên hông, và ngồi thẳng.";
 /* Single-Arm Cable Row · correctNote */
 "With the torso square, one side of the back rows the handle through its full range." = "Khi thân giữ thẳng hướng, một bên lưng kéo tay cầm hết biên độ.";
 /* Single-Arm Cable Row · mistakeNote */
@@ -5341,11 +5343,11 @@
 /* Half-Kneeling Cable Row · mistake */
 "Sitting back onto the back heel or arching the lower back." = "Ngồi lùi xuống gót chân sau hoặc ưỡn thắt lưng.";
 /* Half-Kneeling Cable Row · setup */
-"Set a single handle at about hip height." = "Đặt một tay cầm đơn ở khoảng tầm hông.";
+"Set a single handle at about chest height when kneeling." = "Đặt một tay cầm đơn ở khoảng ngang ngực khi quỳ.";
 /* Half-Kneeling Cable Row · setup */
 "Kneel on one knee, the other foot forward, facing the stack." = "Quỳ một gối, chân kia đặt trước, mặt hướng về cột tạ.";
 /* Half-Kneeling Cable Row · setup */
-"Take the handle in one hand, arm straight, glutes squeezed." = "Cầm tay cầm bằng một tay, tay duỗi thẳng, siết cơ mông.";
+"Take the handle in one hand, palm facing in, arm reaching forward, glutes squeezed." = "Cầm tay cầm bằng một tay, lòng bàn tay hướng vào trong, tay vươn ra trước, siết cơ mông.";
 /* Half-Kneeling Cable Row · correctNote */
 "With the hips and shoulders square, the back rows while the trunk resists the pull." = "Khi hông và vai giữ thẳng hướng, lưng thực hiện động tác kéo trong khi thân chống lại lực kéo.";
 /* Half-Kneeling Cable Row · mistakeNote */
@@ -5357,7 +5359,7 @@
 /* Machine Seated Row · mistake */
 "Lifting the chest off the pad to lean into the pull." = "Nhấc ngực khỏi đệm để dồn người vào cú kéo.";
 /* Machine Seated Row · mistake */
-"Reaching for the handles with the shoulders rounded." = "Vươn tới tay cầm với vai cuộn ra trước.";
+"Taking the handles palms down, which flares the elbows out." = "Cầm sấp tay cầm, khiến khuỷu tay mở rộng ra hai bên.";
 /* Machine Seated Row · mistake */
 "Short reps that stop well in front of the body." = "Kéo ngắn, dừng ở xa phía trước cơ thể.";
 /* Machine Seated Row · mistake */
@@ -5375,7 +5377,7 @@
 /* Machine Seated Row · mistakeNote */
 "Lifting off the pad brings the lower back and momentum into a supported row." = "Rời khỏi đệm khiến thắt lưng và đà xen vào một động tác kéo vốn có điểm tựa.";
 /* Iso-Lateral Row Machine · label */
-"Alternate sides" = "Luân phiên hai bên";
+"Alternate sides" = "Kéo luân phiên";
 /* Iso-Lateral Row Machine · mistake */
 "Twisting toward the working arm to finish the row." = "Xoay người về phía tay đang tập để hoàn tất động tác kéo.";
 /* Iso-Lateral Row Machine · setup */
@@ -5391,7 +5393,7 @@
 /* Single-Arm Machine Row · label */
 "Elbow past the torso" = "Khuỷu tay qua khỏi thân";
 /* Single-Arm Machine Row · label */
-"Free hand on the front bar" = "Tay kia giữ thanh phía trước";
+"Free hand on the bar" = "Tay kia giữ thanh";
 /* Single-Arm Machine Row · mistake */
 "Winging the elbow out to the side, or curling the handle in with the elbow staying forward." = "Mở khuỷu tay sang bên, hoặc cuốn tay cầm vào trong khi khuỷu tay vẫn ở phía trước.";
 /* Single-Arm Machine Row · mistake */
@@ -5427,7 +5429,7 @@
 /* Dumbbell Pullover Row · label */
 "Arms long, elbows soft" = "Tay duỗi, khuỷu hơi cong";
 /* Dumbbell Pullover Row · mistake */
-"Holding the dumbbells loosely with the wrists bent back." = "Cầm tạ đơn lỏng tay với cổ tay bị bẻ ngửa ra sau.";
+"Turning the palms to face your feet, which flares the elbows out." = "Xoay lòng bàn tay hướng về phía chân, khiến khuỷu tay mở rộng ra hai bên.";
 /* Dumbbell Pullover Row · mistake */
 "Bending the elbows as the dumbbells go back, turning it into a triceps extension." = "Gập khuỷu tay khi đưa tạ ra sau, biến bài tập thành duỗi tam đầu.";
 /* Dumbbell Pullover Row · mistake */
@@ -5439,7 +5441,7 @@
 /* Dumbbell Pullover Row · setup */
 "Lie along a flat bench with a dumbbell in each hand." = "Nằm dọc trên ghế phẳng, mỗi tay một tạ đơn.";
 /* Dumbbell Pullover Row · setup */
-"Hold them over your chest, palms facing, arms nearly straight." = "Giữ tạ phía trên ngực, lòng bàn tay hướng vào nhau, tay gần duỗi thẳng.";
+"Hold them over your chest, palms facing each other." = "Giữ tạ phía trên ngực, lòng bàn tay hướng vào nhau.";
 /* Dumbbell Pullover Row · correctNote */
 "With the ribs down and the arc stopped at the ears, the lats do the stretching and pulling." = "Khi sườn hạ xuống và cung chuyển động dừng ở ngang tai, cơ lưng rộng đảm nhận việc giãn và kéo.";
 /* Dumbbell Pullover Row · mistakeNote */
@@ -5455,7 +5457,7 @@
 /* Machine Pullover · title */
 "Elbow Drive" = "Lực từ khuỷu tay";
 /* Machine Pullover · mistake */
-"Pulling the bar down with the hands and bending the arms." = "Kéo thanh xuống bằng tay và gập cánh tay.";
+"Pulling the bar down with the hands instead of driving the elbows into the pads." = "Kéo thanh xuống bằng tay thay vì dùng khuỷu tay ép đệm xuống.";
 /* Machine Pullover · mistake */
 "Squeezing the bar hard and bending the wrists." = "Bóp chặt thanh và gập cổ tay.";
 /* Machine Pullover · mistake */
@@ -6418,6 +6420,7 @@
 "Straight up, no rolling" = "Thẳng lên, không xoay vai";
 /* Dumbbell Shrug · label */
 "Chin level, neck long" = "Cằm ngang, cổ duỗi dài";
+"Neck in line with back" = "Cổ thẳng hàng với lưng";
 /* Dumbbell Shrug · label */
 "Arms straight" = "Tay duỗi thẳng";
 /* Dumbbell Shrug · mistake */
@@ -6478,10 +6481,11 @@
 "Heavy, bouncing half reps barely move the bar and leave most of the traps' range untrained." = "Nhún nửa biên độ, nặng và nảy, gần như không làm thanh di chuyển và bỏ trống phần lớn biên độ của cơ thang.";
 /* Smith Machine Shrug · mistake */
 "Standing too far back, so the body leans forward to the bar." = "Đứng lùi quá xa, khiến người chúi ra trước về phía thanh.";
+"Standing so far from the bar that the arms reach forward to it." = "Đứng quá xa thanh, khiến tay phải với ra trước.";
 /* Smith Machine Shrug · setup */
 "Set the bar on the hooks at about mid-thigh height." = "Đặt thanh lên móc ở khoảng giữa đùi.";
 /* Smith Machine Shrug · setup */
-"Stand close, feet hip-width, the bar against your thighs." = "Đứng sát, hai chân rộng bằng hông, thanh áp vào đùi.";
+"Stand close to the bar, feet hip-width." = "Đứng sát thanh, hai chân rộng bằng hông.";
 /* Smith Machine Shrug · setup */
 "Grip it overhand at about shoulder-width." = "Cầm sấp, rộng khoảng bằng vai.";
 /* Smith Machine Shrug · setup */
@@ -8797,7 +8801,7 @@
 /* Pendlay Row · mistake */
 "The shoulders rounding forward toward the floor, the upper back hunched over the bar." = "Vai cuộn ra trước về phía sàn, lưng trên gù xuống trên thanh.";
 /* Pendlay Row · setup */
-"Stand with your feet about hip-width apart, the bar on the floor in front of your toes." = "Đứng với hai chân rộng khoảng bằng hông, thanh trên sàn trước mũi chân.";
+"Stand with your feet about hip-width apart, the bar on the floor over your mid-foot." = "Đứng với hai chân rộng khoảng bằng hông, thanh trên sàn ngay trên giữa bàn chân.";
 /* Pendlay Row · setup */
 "Bend your knees well and push your hips back until your back is close to level." = "Chùng gối nhiều và đẩy hông ra sau cho tới khi lưng gần nằm ngang.";
 /* Pendlay Row · setup */
@@ -14748,7 +14752,7 @@
 /* Rowing Machine · setup */
 "Sit down, put both feet on the footplate and do the straps up across the balls of your feet so your feet cannot slide." = "Ngồi xuống, đặt cả hai bàn chân lên bàn đạp và cài dây ngang qua phần ức bàn chân để bàn chân không trượt được.";
 /* Rowing Machine · setup */
-"Take the handle overhand, hands a little inside the ends of the bar and about shoulder-width apart." = "Cầm sấp tay cầm, hai tay hơi vào trong so với hai đầu thanh và cách nhau khoảng bằng vai.";
+"Take the handle overhand, hands a little inside its ends." = "Cầm sấp tay cầm, hai tay hơi vào trong so với hai đầu tay cầm.";
 /* Rowing Machine · setup */
 "Slide forward until your knees are bent, your arms are straight and your shoulders are a little in front of your hips." = "Trượt lên trước đến khi gối gập, tay duỗi thẳng và vai hơi nhô ra trước hông.";
 /* Rowing Machine · setup */
@@ -15037,3 +15041,5 @@
 "Hand & arm bones" = "Xương bàn & cánh tay";
 /* benchGrip · muscleLabel */
 "Forearm grip muscles" = "Cơ cầm nắm ở cẳng tay";
+
+"Bending the wrists to pull the handle up instead of keeping them straight." = "Gập cổ tay để kéo tay cầm lên thay vì giữ cổ tay thẳng.";

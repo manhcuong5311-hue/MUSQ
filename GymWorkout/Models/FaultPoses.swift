@@ -9130,6 +9130,63 @@ enum FaultPoses {
                                          .turn(pivot: "pelvis", points: trunk, axis: .lateral, degrees: 12),
                                          .resolve(["shin_*"])]).seen(-0.8)
         ],
+        // The shrugs' Forward Lean stances (`ExerciseStance.coaching`,
+        // 2026-12-07): the same faults played on the hinged models. Copies of
+        // the tables above: change each with its Upright table.
+        "Dumbbell Shrug (Forward Lean)": [
+            // Stopping short: the shoulders still low at the top.
+            "range": shouldersLowered(0.07, strength: shrugTop),
+            // Rolled forward at the top (8 cm, so it reads clear of the
+            // lifter's arms side-on).
+            "path": shrugRolled(0.14).seen(-0.8),
+            "head": chinCraned.seen(-0.8),
+            "arms": shrugCurled(withBar: false).seen(-0.8),
+            // Dumbbells drifting in front of the thighs.
+            "grip": armsSwungForward(14).seen(-0.8)
+        ],
+        "Barbell Shrug (Forward Lean)": [
+            "range": shouldersLowered(0.07, withBar: true, strength: shrugTop),
+            "path": shrugRolled(0.14, withBar: true).seen(-0.6),
+            "head": chinCraned.seen(-0.6),
+            "arms": shrugCurled(withBar: true).seen(-0.6),
+            // The bar hanging away from the thighs.
+            "grip": armsSwungForward(14, withBar: true).seen(-0.6)
+        ],
+        "Smith Machine Shrug (Forward Lean)": [
+            "range": shouldersLowered(0.07, withBar: true, strength: shrugTop),
+            // Rolled forward at the top, the bar held on its track.
+            "path": shrugRolledOnTrack.seen(-0.6),
+            "head": chinCraned.seen(-0.6),
+            // The bar stays on its track: the elbows go back instead (the
+            // grip moves under 1 cm fore-aft and rises 6.6 cm at the top).
+            "arms": shrugRowed(back: 27, bend: 50).seen(-0.6),
+            // Standing back from the rails: the trunk leans in to the bar.
+            "bar": leanedForward(10, withBar: true, strength: .always).seen(-0.6)
+        ],
+        "Cable Shrug (Forward Lean)": [
+            "range": shouldersLowered(0.07, strength: shrugTop),
+            "path": shrugRolled(0.14).seen(-0.6),
+            "head": chinCraned.seen(-0.6),
+            "arms": shrugCurled(withBar: false).seen(-0.6),
+            // Feet together (ankles about 8 cm apart), knees locked: the
+            // straight legs converge from the hips.
+            "stance": FaultPose(chains: [legs, hips],
+                                moves: [.shift(["foot_*", "foot_*.tip"], outward: -0.2), .straighten(["shin_*"])])
+        ],
+        "Trap Bar Shrug (Forward Lean)": [
+            "range": shouldersLowered(0.07, strength: shrugTop),
+            "path": shrugRolled(0.14).seen(-0.8),
+            "head": chinCraned.seen(-0.8),
+            "arms": shrugCurled(withBar: false).seen(-0.8),
+            // Leaning back and rocking the hips forward to heave the bar
+            // (`bodySwung`'s moves, shown throughout: its elbow-bend strength
+            // is zero with this model's straight arms). The legs are drawn so
+            // the thighs slant up to the forward hips: the banana shape.
+            "posture": FaultPose(chains: [spine, armsToGrip, hips, legs],
+                                 moves: [.shift(["pelvis", "thigh_*"], ahead: 0.09),
+                                         .turn(pivot: "pelvis", points: trunk, axis: .lateral, degrees: 12),
+                                         .resolve(["shin_*"])]).seen(-0.8)
+        ],
         // Framed from behind-left (yaw -2.4): +0.9 turns it to a left-side view.
         "Behind-the-Back Barbell Shrug": [
             "range": shouldersLowered(0.07, withBar: true, strength: shrugTop),

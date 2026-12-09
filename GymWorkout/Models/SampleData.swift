@@ -1678,6 +1678,12 @@ enum SampleData {
         "Smith Machine Shrug": smithMachineShrugContent,
         "Cable Shrug": cableShrugContent,
         "Trap Bar Shrug": trapBarShrugContent,
+        // The shrugs' Forward Lean stances (`ExerciseStance.coaching`).
+        "Dumbbell Shrug (Forward Lean)": dumbbellShrugLeanContent,
+        "Barbell Shrug (Forward Lean)": barbellShrugLeanContent,
+        "Smith Machine Shrug (Forward Lean)": smithMachineShrugLeanContent,
+        "Cable Shrug (Forward Lean)": cableShrugLeanContent,
+        "Trap Bar Shrug (Forward Lean)": trapBarShrugLeanContent,
         "Behind-the-Back Barbell Shrug": behindTheBackBarbellShrugContent,
         "Alternating Dumbbell Curl": alternatingDumbbellCurlContent,
         "Spider Curl": spiderCurlContent,
@@ -3298,7 +3304,7 @@ enum SampleData {
         // from facing in at the top to facing up at the bottom.
         "Single-Arm Lat Pulldown": [
             ExerciseStance(label: "Upright", model: ExerciseModel(resource: "SingleArmLatPulldown", framing: ModelFraming(yaw: -2.6, zoom: 0.899, offset: [0.022, 0.056, 0.013])),
-                           note: "Torso upright and square, palm turning up as you pull; the model lights the lat",
+                           note: "Torso upright and square, palm turning up as you pull",
                            activation: [
                 // Follows the SingleArmLatPulldown model's paint, the same as the
                 // exercise's own list: lat bright; trapezius, cuff, rear delt,
@@ -3311,7 +3317,7 @@ enum SampleData {
                 MuscleActivation(name: "Forearms", rank: .secondary, fraction: 0.30)
                            ]),
             ExerciseStance(label: "Side Lean", model: ExerciseModel(resource: "SingleArmLatPulldownSideLean", framing: ModelFraming(yaw: -2.6, zoom: 0.899, offset: [0.022, 0.056, 0.013])),
-                           note: "Ribs curl toward the pulling arm, palm turning up, so the elbow finishes lower, nearer the hip",
+                           note: "Torso leans slightly toward the pulling arm, so the elbow finishes lower, nearer the hip",
                            activation: [
                 // Follows the SingleArmLatPulldownSideLean model's paint, the same
                 // as the upright model's: lat bright; trapezius, cuff, rear delt,
@@ -3337,31 +3343,36 @@ enum SampleData {
             ExerciseStance(label: "Upright", model: ExerciseModel(resource: "DumbbellShrug", framing: ModelFraming(yaw: -0.5, zoom: 0.885, offset: [-0.024, 0.040, 0.013])),
                            note: "Stand tall with the arms hanging and shrug straight up"),
             ExerciseStance(label: "Forward Lean", model: ExerciseModel(resource: "DumbbellShrugLean", framing: ModelFraming(yaw: -0.5, zoom: 0.874, offset: [-0.006, 0.043, 0.003])),
-                           note: "Hinge slightly at the hips, neck forward and head a little down"),
+                           note: "Hinge slightly at the hips, neck forward and head a little down",
+                           coaching: "Dumbbell Shrug (Forward Lean)"),
         ],
         "Barbell Shrug": [
             ExerciseStance(label: "Upright", model: ExerciseModel(resource: "BarbellShrug", framing: ModelFraming(yaw: -0.8, zoom: 0.671, offset: [-0.023, 0.028, 0.024])),
                            note: "Stand tall with the arms hanging and shrug straight up"),
             ExerciseStance(label: "Forward Lean", model: ExerciseModel(resource: "BarbellShrugLean", framing: ModelFraming(yaw: -0.8, zoom: 0.658, offset: [0.000, 0.034, 0.000])),
-                           note: "Hinge slightly at the hips, neck forward and head a little down"),
+                           note: "Hinge slightly at the hips, neck forward and head a little down",
+                           coaching: "Barbell Shrug (Forward Lean)"),
         ],
         "Smith Machine Shrug": [
             ExerciseStance(label: "Upright", model: ExerciseModel(resource: "SmithMachineShrug", framing: ModelFraming(yaw: -0.5, zoom: 0.885, offset: [0.003, 0.040, -0.002])),
                            note: "Stand tall with the arms hanging and shrug straight up"),
             ExerciseStance(label: "Forward Lean", model: ExerciseModel(resource: "SmithMachineShrugLean", framing: ModelFraming(yaw: -0.5, zoom: 0.888, offset: [0.007, 0.044, -0.004])),
-                           note: "Step back a little and hinge at the hips, neck forward and head a little down"),
+                           note: "Step back a little and hinge at the hips, neck forward and head a little down",
+                           coaching: "Smith Machine Shrug (Forward Lean)"),
         ],
         "Cable Shrug": [
             ExerciseStance(label: "Upright", model: ExerciseModel(resource: "CableShrug", framing: ModelFraming(yaw: -0.5, zoom: 0.885, offset: [-0.026, 0.040, 0.014])),
                            note: "Stand tall with the arms hanging and shrug straight up"),
             ExerciseStance(label: "Forward Lean", model: ExerciseModel(resource: "CableShrugLean", framing: ModelFraming(yaw: -0.5, zoom: 0.874, offset: [-0.009, 0.043, 0.005])),
-                           note: "Hinge slightly at the hips, neck forward and head a little down"),
+                           note: "Hinge slightly at the hips, neck forward and head a little down",
+                           coaching: "Cable Shrug (Forward Lean)"),
         ],
         "Trap Bar Shrug": [
             ExerciseStance(label: "Upright", model: ExerciseModel(resource: "TrapBarShrug", framing: ModelFraming(yaw: -0.8, zoom: 0.878, offset: [-0.024, 0.040, 0.024])),
                            note: "Stand tall with the arms hanging and shrug straight up"),
             ExerciseStance(label: "Forward Lean", model: ExerciseModel(resource: "TrapBarShrugLean", framing: ModelFraming(yaw: -0.8, zoom: 0.871, offset: [-0.012, 0.046, 0.012])),
-                           note: "Hinge slightly at the hips, neck forward and head a little down"),
+                           note: "Hinge slightly at the hips, neck forward and head a little down",
+                           coaching: "Trap Bar Shrug (Forward Lean)"),
         ],
         // The Inverted Row on a Smith machine (Desktop "100-200" folder,
         // 2026-10-11), the bar hooked at two heights. The low bar (75 cm)
@@ -5199,8 +5210,8 @@ enum SampleData {
         // under the glutes, so no two leaders cross and none runs the length
         // of the legs.
         annotations: [
-            backAnnotation("elbow", "Elbows drive back", "forearm_L", slot: (x: 240.0 / 382.0, y: 104.0 / 655.0), side: .trailing, leader: 52),
-            backAnnotation("barpath", "Bar to lower ribs", "attachment_LatissimusDorsi_L", slot: (x: 129.9 / 382.0, y: 209.6 / 655.0), leader: 44),
+            backAnnotation("elbow", "Elbows drive back", "forearm_L", slot: (x: 0.4, y: 0.44), leader: 52),
+            backAnnotation("barpath", "Bar to lower ribs", "chest", slot: (x: 129.9 / 382.0, y: 209.6 / 655.0), leader: 44),
             backAnnotation("grip", "Shoulder-width grip", "hand_L", slot: (x: 190.0 / 382.0, y: 430.0 / 655.0), leader: 34),
             backAnnotation("feet", "Hips back", "pelvis", slot: (x: 292.0 / 382.0, y: 386.0 / 655.0), side: .trailing, leader: 40),
             backAnnotation("scapula", "Squeeze the blades", "scapula_L", slot: (x: 214.0 / 382.0, y: 76.0 / 655.0), leader: 46)
@@ -5266,7 +5277,7 @@ enum SampleData {
         stabilisers: ["erector spinae", "hamstrings", "core"],
         setup: [
             "Hold the bar with an overhand, shoulder-width grip.",
-            "Soften your knees and hinge forward to about 45°.",
+            "Bend your knees and hinge forward to about 45°.",
             "Brace with a flat back, the bar hanging below your shoulders."
         ],
         comparison: FormComparisonCopy(
@@ -5285,9 +5296,9 @@ enum SampleData {
 
     static let dumbbellRowContent = ExerciseContent(
         annotations: [
-            backAnnotation("elbow", "Elbows track to hip", "forearm_L", slot: (x: 229.2 / 382.0, y: 112.7 / 655.0), side: .trailing, leader: 52),
-            backAnnotation("barpath", "Row to the hip", "attachment_LatissimusDorsi_L", slot: (x: 118.0 / 382.0, y: 180.1 / 655.0), leader: 44),
-            backAnnotation("grip", "Neutral grip", "hand_L", slot: (x: 102.8 / 382.0, y: 269.9 / 655.0), leader: 34),
+            backAnnotation("elbow", "Elbows track to hip", "forearm_L", slot: (x: 0.6, y: 0.17), side: .trailing, leader: 52),
+            backAnnotation("barpath", "Row to lower ribs", "chest", slot: (x: 0.62, y: 0.47), side: .trailing, leader: 44),
+            backAnnotation("grip", "Overhand grip", "hand_L", slot: (x: 0.269, y: 0.44), leader: 34),
             backAnnotation("feet", "Flat back", "spine", slot: (x: 295.3 / 382.0, y: 153.9 / 655.0), side: .trailing, leader: 40),
             backAnnotation("scapula", "Squeeze the blades", "scapula_L", slot: (x: 158.1 / 382.0, y: 65.5 / 655.0), side: .trailing, leader: 46)
         ],
@@ -5351,8 +5362,8 @@ enum SampleData {
         ],
         stabilisers: ["erector spinae", "hamstrings", "core"],
         setup: [
-            "Hold a dumbbell in each hand, palms facing in.",
-            "Soften your knees and hinge forward to about 45°.",
+            "Hold a dumbbell in each hand, palms facing back.",
+            "Bend your knees and hinge forward to about 45°.",
             "Brace with a flat back, the dumbbells hanging below your shoulders."
         ],
         comparison: FormComparisonCopy(
@@ -5381,7 +5392,7 @@ enum SampleData {
         annotations: [
             backAnnotation("elbow", "Elbow stays close", "forearm_L", slot: (x: 185.0 / 382.0, y: 72.0 / 655.0), side: .trailing, leader: 52),
             backAnnotation("barpath", "Row to lower ribs", "chest", slot: (x: 190.0 / 382.0, y: 106.0 / 655.0), side: .trailing, leader: 44),
-            backAnnotation("grip", "Overhand grip", "hand_L", slot: (x: 118.0 / 382.0, y: 372.0 / 655.0), leader: 34),
+            backAnnotation("grip", "Let the arm hang long", "hand_L", slot: (x: 118.0 / 382.0, y: 372.0 / 655.0), leader: 34),
             backAnnotation("feet", "Torso stays flat", "spine", slot: (x: 258.0 / 382.0, y: 140.0 / 655.0), side: .trailing, leader: 40),
             backAnnotation("scapula", "Blade pulls back", "scapula_L", slot: (x: 130.0 / 382.0, y: 72.0 / 655.0), leader: 46)
         ],
@@ -5443,7 +5454,7 @@ enum SampleData {
         setup: [
             "Put one knee and the same-side hand on a flat bench, that arm straight under your shoulder.",
             "Plant the other foot out to the side on the floor.",
-            "Hold the dumbbell overhand at arm's length, back flat and level."
+            "Hold the dumbbell overhand at arm's length, back flat."
         ],
         comparison: FormComparisonCopy(
             correctBadge: "CORRECT FORM",
@@ -5462,8 +5473,8 @@ enum SampleData {
     static let chestSupportedDumbbellRowContent = ExerciseContent(
         annotations: [
             backAnnotation("elbow", "Elbows drive back", "forearm_L", slot: (x: 205.1 / 382.0, y: 112.0 / 655.0), side: .trailing, leader: 52),
-            backAnnotation("barpath", "Row to lower ribs", "attachment_LatissimusDorsi_L", slot: (x: 160.1 / 382.0, y: 34.1 / 655.0), leader: 44),
-            backAnnotation("grip", "Overhand grip", "hand_L", slot: backSlotGrip, side: .trailing, leader: 34),
+            backAnnotation("barpath", "Row to lower ribs", "hand_R", slot: (x: 0.3, y: 0.774), side: .trailing, leader: 44),
+            backAnnotation("grip", "Let the arms hang long", "hand_L", slot: (x: 0.5, y: 0.259), side: .trailing, leader: 34),
             backAnnotation("feet", "Chest pinned", "chest", slot: backSlotBase, side: .trailing, leader: 40),
             backAnnotation("scapula", "No shrugging", "scapula_L", slot: (x: 176.1 / 382.0, y: 72.0 / 655.0), side: .trailing, leader: 46)
         ],
@@ -5544,7 +5555,7 @@ enum SampleData {
     static let pullUpContent = ExerciseContent(
         annotations: [
             backAnnotation("elbow", "Elbows down and back", "forearm_L", slot: backSlotElbow, leader: 52),
-            backAnnotation("barpath", "Chest to the bar", "chest", slot: (x: 233.0 / 382.0, y: 242.3 / 655.0), side: .trailing, leader: 44),
+            backAnnotation("barpath", "Chin over the bar", "head", slot: (x: 233.0 / 382.0, y: 242.3 / 655.0), side: .trailing, leader: 44),
             backAnnotation("grip", "Slightly wide overhand", "hand_L", slot: (x: 171.9 / 382.0, y: 49.1 / 655.0), leader: 34),
             backAnnotation("feet", "No kipping", "pelvis", slot: backSlotBase, side: .trailing, leader: 40),
             backAnnotation("scapula", "Set blades first", "scapula_L", slot: (x: 122.2 / 382.0, y: 184.1 / 655.0), leader: 46)
@@ -5627,7 +5638,7 @@ enum SampleData {
     static let chinUpContent = ExerciseContent(
         annotations: [
             backAnnotation("elbow", "Elbows stay close", "forearm_L", slot: (x: 139.0 / 382.0, y: 199.8 / 655.0), leader: 52),
-            backAnnotation("barpath", "Chest to the bar", "chest", slot: (x: 230.0 / 382.0, y: 239.7 / 655.0), side: .trailing, leader: 44),
+            backAnnotation("barpath", "Chin over the bar", "head", slot: (x: 230.0 / 382.0, y: 239.7 / 655.0), side: .trailing, leader: 44),
             backAnnotation("grip", "Underhand grip", "hand_L", slot: (x: 150.1 / 382.0, y: 60.3 / 655.0), leader: 34),
             backAnnotation("feet", "No kipping", "pelvis", slot: backSlotBase, side: .trailing, leader: 40),
             backAnnotation("scapula", "Set blades first", "scapula_L", slot: (x: 139.0 / 382.0, y: 255.5 / 655.0), leader: 46)
@@ -5646,7 +5657,7 @@ enum SampleData {
             TechniqueCue(
                 id: "grip",
                 title: "Grip",
-                mistake: "A grip too wide for a true underhand position, losing the biceps' mechanical advantage."
+                mistake: "Gripping wide underhand, which strains the elbows and wrists."
             ),
             TechniqueCue(
                 id: "barpath",
@@ -5712,7 +5723,7 @@ enum SampleData {
     static let latPulldownContent = ExerciseContent(
         annotations: [
             backAnnotation("elbow", "Elbows down and back", "forearm_L", slot: (x: 171.9 / 382.0, y: 368.1 / 655.0), leader: 52),
-            backAnnotation("barpath", "Bar to upper chest", "chest", slot: (x: 239.9 / 382.0, y: 357.6 / 655.0), side: .trailing, leader: 44),
+            backAnnotation("barpath", "Bar to upper chest", "hand_R", slot: (x: 239.9 / 382.0, y: 357.6 / 655.0), side: .trailing, leader: 44),
             backAnnotation("grip", "Wide overhand grip", "hand_L", slot: (x: 71.8 / 382.0, y: 60.3 / 655.0), side: .trailing, leader: 34),
             backAnnotation("feet", "Thighs locked", "thigh_L", slot: backSlotBase, side: .trailing, leader: 40),
             backAnnotation("spine", "Slight lean back", "spine", slot: backSlotScapula, side: .trailing, leader: 46)
@@ -5731,7 +5742,7 @@ enum SampleData {
             TechniqueCue(
                 id: "grip",
                 title: "Grip",
-                mistake: "A grip so narrow or so wide it turns the pull into mostly a biceps or a rear-delt exercise."
+                mistake: "Gripping at the very ends of the bar, which cuts the range short."
             ),
             TechniqueCue(
                 id: "barpath",
@@ -5793,16 +5804,16 @@ enum SampleData {
     static let closeGripLatPulldownContent = ExerciseContent(
         annotations: [
             backAnnotation("elbow", "Elbows track close", "forearm_L", slot: (x: 144.0 / 382.0, y: 300.0 / 655.0), leader: 52),
-            backAnnotation("barpath", "Handle to upper chest", "chest", slot: (x: 200.2 / 382.0, y: 372.0 / 655.0), leader: 44),
-            backAnnotation("grip", "Neutral, close grip", "hand_L", slot: (x: 141.0 / 382.0, y: 64.2 / 655.0), leader: 34),
-            backAnnotation("feet", "Thighs locked", "thigh_L", slot: backSlotBase, side: .trailing, leader: 40),
+            backAnnotation("barpath", "Bar to upper chest", "hand_R", slot: (x: 200.2 / 382.0, y: 372.0 / 655.0), leader: 44),
+            backAnnotation("grip", "Hands inside shoulders", "hand_L", slot: (x: 141.0 / 382.0, y: 64.2 / 655.0), leader: 34),
+            backAnnotation("feet", "Thighs locked", "patella_L", slot: backSlotBase, side: .trailing, leader: 40),
             backAnnotation("spine", "Slight lean back", "spine", slot: backSlotScapula, side: .trailing, leader: 46)
         ],
         cues: [
             TechniqueCue(
                 id: "spine",
                 title: "Torso Position",
-                mistake: "Using a big backward lean to muscle the handle down."
+                mistake: "Using a big backward lean to muscle the bar down."
             ),
             TechniqueCue(
                 id: "elbow",
@@ -5812,17 +5823,17 @@ enum SampleData {
             TechniqueCue(
                 id: "grip",
                 title: "Grip",
-                mistake: "A grip wide enough that it behaves like the standard wide-grip pulldown."
+                mistake: "Gripping wide, which turns it into a regular wide-grip pulldown."
             ),
             TechniqueCue(
                 id: "barpath",
-                title: "Handle Path",
+                title: "Bar Path",
                 mistake: "Pulling too low, past the chest, which adds nothing but strain."
             ),
             TechniqueCue(
                 id: "feet",
                 title: "Base Position",
-                mistake: "Rising off the seat as the handle is pulled down."
+                mistake: "Rising off the seat as the bar is pulled down."
             )
         ],
         activation: [
@@ -5856,7 +5867,7 @@ enum SampleData {
         stabilisers: [],
         setup: [
             "Adjust the thigh pad so your legs are locked in.",
-            "Take a close grip, hands about shoulder-width apart.",
+            "Take the bar with a close grip, hands a little narrower than your shoulders.",
             "Sit down tall with your arms straight overhead."
         ],
         comparison: FormComparisonCopy(
@@ -5875,17 +5886,17 @@ enum SampleData {
 
     static let seatedCableRowContent = ExerciseContent(
         annotations: [
-            backAnnotation("elbow", "Elbows drive back", "forearm_L", slot: (x: 160.1 / 382.0, y: 195.2 / 655.0), leader: 52),
-            backAnnotation("barpath", "Handle to the abdomen", "attachment_LatissimusDorsi_L", slot: (x: 205.9 / 382.0, y: 155.2 / 655.0), leader: 44),
-            backAnnotation("grip", "Overhand grip", "hand_L", slot: (x: 120.3 / 382.0, y: 304.6 / 655.0), side: .trailing, leader: 34),
+            backAnnotation("elbow", "Elbows drive back", "forearm_L", slot: (x: 0.539, y: 0.237), leader: 52),
+            backAnnotation("barpath", "Row to lower ribs", "hand_L", slot: (x: 0.419, y: 0.298), leader: 44),
+            backAnnotation("grip", "Wrists straight", "CTRL_finger_middle_01_L", slot: (x: 0.4, y: 0.36), leader: 34),
             backAnnotation("feet", "Knees soft", "patella_L", slot: backSlotBase, side: .trailing, leader: 40),
-            backAnnotation("scapula", "Set blades first", "scapula_L", slot: (x: 228.1 / 382.0, y: 115.3 / 655.0), leader: 46)
+            backAnnotation("scapula", "Reach, then squeeze", "scapula_L", slot: (x: 228.1 / 382.0, y: 115.3 / 655.0), leader: 46)
         ],
         cues: [
             TechniqueCue(
                 id: "scapula",
                 title: "Scapular Position",
-                mistake: "Starting the pull with the arms, then trying to retract the blades afterward."
+                mistake: "Shoulders staying rounded forward, so only the arms move the handle."
             ),
             TechniqueCue(
                 id: "elbow",
@@ -5895,7 +5906,7 @@ enum SampleData {
             TechniqueCue(
                 id: "grip",
                 title: "Grip",
-                mistake: "Cutting the stretch short at the front instead of reaching the arms fully forward."
+                mistake: "Gripping so the wrists bend under the cable's pull."
             ),
             TechniqueCue(
                 id: "barpath",
@@ -5963,9 +5974,9 @@ enum SampleData {
         // of the arm's sweep and of the feet.
         annotations: [
             backAnnotation("elbow", "Soft elbow lock", "forearm_L", slot: (x: 166.2 / 382.0, y: 363.5 / 655.0), leader: 52),
-            backAnnotation("barpath", "Sweep down to thighs", "thigh_L", slot: (x: 162.0 / 382.0, y: 412.0 / 655.0), leader: 44),
+            backAnnotation("barpath", "Sweep down to thighs", "thigh_L", slot: (x: 0.288, y: 0.792), leader: 44),
             backAnnotation("grip", "Shoulder-width grip", "hand_L", slot: (x: 150.0 / 382.0, y: 61.0 / 655.0), leader: 34),
-            backAnnotation("feet", "Lean forward", "foot_L", slot: (x: 110.0 / 382.0, y: 519.0 / 655.0), leader: 40),
+            backAnnotation("feet", "Lean forward", "spine", slot: (x: 0.424, y: 0.629), leader: 40),
             backAnnotation("scapula", "Blades set back", "scapula_L", slot: (x: 257.0 / 382.0, y: 104.0 / 655.0), side: .trailing, leader: 46)
         ],
         cues: [
@@ -6022,9 +6033,9 @@ enum SampleData {
         ],
         stabilisers: ["lower trapezius", "forearms", "core"],
         setup: [
-            "Set both pulleys high and take a handle in each hand.",
+            "Set a pulley high and clip a straight bar to the cable.",
             "Step back and hinge slightly at the hips.",
-            "Start with straight arms at shoulder height, elbows soft."
+            "Start with straight arms, the bar at about eye level, elbows soft."
         ],
         comparison: FormComparisonCopy(
             correctBadge: "CORRECT FORM",
@@ -6049,8 +6060,8 @@ enum SampleData {
         // the grip label sits below the left foot, its leader running up
         // outside the left leg to the left hand.
         annotations: [
-            backAnnotation("elbow", "Elbows tuck in", "forearm_R", slot: (x: 215.0 / 382.0, y: 210.0 / 655.0), side: .trailing, leader: 52),
-            backAnnotation("barpath", "Bar to lower chest", "chest", slot: (x: 215.0 / 382.0, y: 170.0 / 655.0), side: .trailing, leader: 44),
+            backAnnotation("elbow", "Elbows tuck in", "forearm_L", slot: (x: 215.0 / 382.0, y: 210.0 / 655.0), side: .trailing, leader: 52),
+            backAnnotation("barpath", "Handle to the lower chest", "hand_R", slot: (x: 0.55, y: 0.8), side: .trailing, leader: 44),
             backAnnotation("grip", "Overhand grip", "hand_L", slot: (x: 8.0 / 382.0, y: 480.0 / 655.0), side: .trailing, leader: 34),
             backAnnotation("feet", "Hips hinged", "thigh_R", slot: (x: 215.0 / 382.0, y: 250.0 / 655.0), side: .trailing, leader: 40),
             backAnnotation("scapula", "Squeeze at the top", "scapula_R", slot: (x: 215.0 / 382.0, y: 130.0 / 655.0), side: .trailing, leader: 46)
@@ -6069,7 +6080,7 @@ enum SampleData {
             TechniqueCue(
                 id: "grip",
                 title: "Grip",
-                mistake: "Letting the shoulders round forward to reach the handle at the bottom."
+                mistake: "Gripping the crossbar wide, so the elbows flare out instead of tracking back."
             ),
             TechniqueCue(
                 id: "barpath",
@@ -6079,7 +6090,7 @@ enum SampleData {
             TechniqueCue(
                 id: "feet",
                 title: "Torso Position",
-                mistake: "Rounding the lower back to reach the handles or to heave the weight up."
+                mistake: "Rounding the lower back to reach the handle or to heave the weight up."
             )
         ],
         activation: [
@@ -6111,7 +6122,7 @@ enum SampleData {
         ],
         stabilisers: ["erector spinae", "hamstrings", "core"],
         setup: [
-            "Straddle the bar with feet about shoulder-width apart.",
+            "Straddle the bar with feet about hip-width apart.",
             "Hinge to about 45° and take the crossbar overhand, just behind the plates.",
             "Brace with a flat back and your arms extended."
         ],
@@ -6138,8 +6149,8 @@ enum SampleData {
         // handle and the elbow label the right elbow, so no two dots share a
         // spot.
         annotations: [
-            backAnnotation("elbow", "Elbows drive back", "forearm_R", slot: (x: 334.0 / 382.0, y: 61.0 / 655.0), leader: 52),
-            backAnnotation("barpath", "Handles to mid-chest", "hand_R", slot: (x: 374.0 / 382.0, y: 526.0 / 655.0), leader: 44),
+            backAnnotation("elbow", "Elbows drive back", "upper_arm_R.mid", slot: (x: 0.8, y: 0.093), leader: 52),
+            backAnnotation("barpath", "Handles to upper chest", "hand_R", slot: (x: 374.0 / 382.0, y: 526.0 / 655.0), leader: 44),
             backAnnotation("grip", "Chest pinned", "chest", slot: (x: 109.0 / 382.0, y: 276.0 / 655.0), leader: 34),
             backAnnotation("feet", "No leg drive", "foot_L", slot: (x: 200.0 / 382.0, y: 546.0 / 655.0), leader: 40),
             backAnnotation("scapula", "Squeeze the blades", "scapula_L", slot: (x: 149.0 / 382.0, y: 61.0 / 655.0), leader: 46)
@@ -6153,7 +6164,7 @@ enum SampleData {
             TechniqueCue(
                 id: "elbow",
                 title: "Elbow Path",
-                mistake: "Elbows flaring straight out to the sides instead of tracking back."
+                mistake: "Curling the handles in while the elbows stay in front of the body."
             ),
             TechniqueCue(
                 id: "grip",
@@ -6215,9 +6226,9 @@ enum SampleData {
         ],
         stabilisers: [],
         setup: [
-            "Set the seat so the handles line up with your mid-chest.",
+            "Set the seat so the handles line up with your upper chest.",
             "Sit with your chest against the pad, feet planted.",
-            "Reach forward and grab the handles with straight arms."
+            "Reach forward and grab the handles."
         ],
         comparison: FormComparisonCopy(
             correctBadge: "CORRECT FORM",
@@ -6235,10 +6246,10 @@ enum SampleData {
 
     static let highRowMachineContent = ExerciseContent(
         annotations: [
-            backAnnotation("elbow", "Elbows down and back", "forearm_L", slot: (x: 171.9 / 382.0, y: 327.5 / 655.0), leader: 52),
-            backAnnotation("barpath", "To the upper chest", "chest", slot: (x: 236.5 / 382.0, y: 340.6 / 655.0), side: .trailing, leader: 44),
+            backAnnotation("elbow", "Elbows down to your sides", "forearm_L", slot: (x: 171.9 / 382.0, y: 327.5 / 655.0), leader: 52),
+            backAnnotation("barpath", "To the upper chest", "hand_R", slot: (x: 0.7, y: 0.5), side: .trailing, leader: 44),
             backAnnotation("grip", "Wide overhand grip", "hand_L", slot: (x: 110.8 / 382.0, y: 45.9 / 655.0), side: .trailing, leader: 34),
-            backAnnotation("feet", "Legs locked in", "thigh_L", slot: backSlotBase, side: .trailing, leader: 40),
+            backAnnotation("feet", "Legs locked in", "thigh_L.mid", slot: backSlotBase, side: .trailing, leader: 40),
             backAnnotation("spine", "No leaning back", "spine", slot: backSlotScapula, side: .trailing, leader: 46)
         ],
         cues: [
@@ -6255,7 +6266,7 @@ enum SampleData {
             TechniqueCue(
                 id: "grip",
                 title: "Grip",
-                mistake: "A grip narrow enough to shift the work onto the arms."
+                mistake: "Gripping the handles narrow instead of wide."
             ),
             TechniqueCue(
                 id: "barpath",
@@ -15275,12 +15286,12 @@ enum SampleData {
         // belly-button label all rep, the elbow label lay under the winged-elbows
         // ghost's hand, and the grip dot sat on its own label at the bottom.
         annotations: [
-            CueAnnotation(cueID: "elbow", label: "Elbows back ~30–45°",
+            CueAnnotation(cueID: "elbow", label: "Elbows close to the ribs",
                           labelPoint: CGPoint(x: 0.460, y: 0.24),
                           leaderLength: 40, joint: "forearm_L"),
             CueAnnotation(cueID: "barpath", label: "Row to the belly button",
                           labelPoint: CGPoint(x: 0.500, y: 0.68),
-                          leaderLength: 40, joint: "hand_R"),
+                          leaderLength: 40, joint: "hand_L"),
             CueAnnotation(cueID: "grip", label: "Underhand, shoulder-width",
                           labelPoint: CGPoint(x: 0.460, y: 0.63),
                           leaderLength: 40, joint: "hand_L"),
@@ -15351,8 +15362,8 @@ enum SampleData {
         stabilisers: ["erector spinae", "hamstrings", "core"],
         setup: [
             "Hold the bar underhand at shoulder-width.",
-            "Soften your knees and lean forward to about 35° from upright.",
-            "Brace with a flat back, the bar hanging at your knees."
+            "Bend your knees and lean forward to about 35° from upright.",
+            "Brace with a flat back, the bar hanging above your knees."
         ],
         comparison: FormComparisonCopy(
             correctBadge: "CORRECT FORM",
@@ -15376,12 +15387,12 @@ enum SampleData {
         // shoulder-blade label sat on the eye button. The hand labels step down on
         // the left so their leaders fan out without crossing.
         annotations: [
-            CueAnnotation(cueID: "elbow", label: "Elbows back ~30–45°",
+            CueAnnotation(cueID: "elbow", label: "Elbows close to the ribs",
                           labelPoint: CGPoint(x: 0.420, y: 0.31),
                           leaderLength: 40, joint: "forearm_L"),
             CueAnnotation(cueID: "barpath", label: "Row to the lower ribs",
                           labelPoint: CGPoint(x: 0.580, y: 0.67),
-                          leaderLength: 40, joint: "hand_R"),
+                          leaderLength: 40, joint: "chest"),
             CueAnnotation(cueID: "grip", label: "Underhand, shoulder-width",
                           labelPoint: CGPoint(x: 0.460, y: 0.62),
                           leaderLength: 40, joint: "hand_L"),
@@ -15450,7 +15461,7 @@ enum SampleData {
         stabilisers: ["erector spinae", "hamstrings", "core"],
         setup: [
             "Hold the bar underhand at shoulder-width.",
-            "Soften your knees and hinge forward well past 45°.",
+            "Bend your knees and hinge forward to about 55°.",
             "Brace with a flat back, the bar hanging below your shoulders."
         ],
         comparison: FormComparisonCopy(
@@ -15477,9 +15488,8 @@ enum SampleData {
                           labelPoint: CGPoint(x: 0.318, y: 0.44),
                           leaderLength: 40, joint: "forearm_L"),
             CueAnnotation(cueID: "barpath", label: "Row to the lower chest",
-                          labelPoint: CGPoint(x: 0.580, y: 0.86),
-                          labelSide: .trailing,
-                          leaderLength: 40, joint: "hand_R"),
+                          labelPoint: CGPoint(x: 0.45, y: 0.86),
+                          leaderLength: 40, joint: "chest"),
             CueAnnotation(cueID: "grip", label: "Overhand, wide grip",
                           labelPoint: CGPoint(x: 0.376, y: 0.68),
                           leaderLength: 40, joint: "hand_L"),
@@ -15551,7 +15561,7 @@ enum SampleData {
         stabilisers: ["erector spinae", "hamstrings", "core"],
         setup: [
             "Hold the bar overhand, well outside shoulder-width.",
-            "Soften your knees and hinge until your torso is nearly level.",
+            "Bend your knees and hinge until your torso is nearly level.",
             "Brace with a flat back, the bar hanging under your shoulders."
         ],
         comparison: FormComparisonCopy(
@@ -15580,18 +15590,18 @@ enum SampleData {
                           labelPoint: CGPoint(x: 0.400, y: 0.62),
                           labelSide: .trailing,
                           leaderLength: 40, joint: "forearm_L"),
-            CueAnnotation(cueID: "barpath", label: "Full hang, then to the bench",
+            CueAnnotation(cueID: "barpath", label: "Full hang, bar to bench",
                           labelPoint: CGPoint(x: 0.400, y: 0.72),
                           labelSide: .trailing,
                           leaderLength: 40, joint: "hand_L"),
             CueAnnotation(cueID: "grip", label: "Overhand, shoulder-width",
                           labelPoint: CGPoint(x: 0.400, y: 0.82),
                           labelSide: .trailing,
-                          leaderLength: 40, joint: "hand_R"),
+                          leaderLength: 40, joint: "CTRL_finger_middle_01_R"),
             CueAnnotation(cueID: "pad", label: "Chest stays on the bench",
                           labelPoint: CGPoint(x: 0.460, y: 0.20),
                           labelSide: .trailing,
-                          leaderLength: 40, joint: "spine"),
+                          leaderLength: 40, joint: "chest"),
             CueAnnotation(cueID: "scapula", label: "No shrugging",
                           labelPoint: CGPoint(x: 0.300, y: 0.20),
                           leaderLength: 40, joint: "scapula_L")
@@ -15687,7 +15697,7 @@ enum SampleData {
                           labelPoint: CGPoint(x: 0.347, y: 0.32),
                           leaderLength: 40, joint: "forearm_L"),
             CueAnnotation(cueID: "brace", label: "Forearm braced on knee",
-                          labelPoint: CGPoint(x: 0.46, y: 0.82),
+                          labelPoint: CGPoint(x: 0.4, y: 0.84),
                           leaderLength: 40, joint: "hand_R"),
             CueAnnotation(cueID: "feet", label: "Staggered, hips hinged",
                           labelPoint: CGPoint(x: 0.56, y: 0.78),
@@ -15774,12 +15784,12 @@ enum SampleData {
                           labelPoint: CGPoint(x: 0.406, y: 0.68),
                           leaderLength: 40, joint: "hand_L"),
             CueAnnotation(cueID: "elbow", label: "Elbow to the hip",
-                          labelPoint: CGPoint(x: 0.640, y: 0.205),
+                          labelPoint: CGPoint(x: 0.7, y: 0.205),
                           labelSide: .trailing, leaderLength: 40, joint: "forearm_L"),
             CueAnnotation(cueID: "brace", label: "Free hand on the thigh",
                           labelPoint: CGPoint(x: 0.580, y: 0.86),
                           labelSide: .trailing,
-                          leaderLength: 40, joint: "hand_R"),
+                          leaderLength: 40, joint: "thigh_R.mid"),
             CueAnnotation(cueID: "feet", label: "Hips hinged, back flat",
                           labelPoint: CGPoint(x: 0.589, y: 0.300),
                           labelSide: .trailing, leaderLength: 40, joint: "pelvis"),
@@ -15863,7 +15873,7 @@ enum SampleData {
 
     static let kettlebellRowContent = ExerciseContent(
         annotations: [
-            CueAnnotation(cueID: "grip", label: "Neutral grip on the handle",
+            CueAnnotation(cueID: "grip", label: "Grip the handle deep",
                           labelPoint: CGPoint(x: 0.479, y: 0.68),
                           leaderLength: 40, joint: "hand_L"),
             CueAnnotation(cueID: "elbow", label: "Elbow to the hip",
@@ -15994,7 +16004,7 @@ enum SampleData {
             TechniqueCue(
                 id: "grip",
                 title: "Grip",
-                mistake: "Reaching for the handle with the shoulders rounded."
+                mistake: "Bending the wrists to pull the handle up instead of keeping them straight."
             ),
             TechniqueCue(
                 id: "feet",
@@ -16033,7 +16043,7 @@ enum SampleData {
         setup: [
             "Wedge one end of a bar in a landmine and load the other end.",
             "Straddle the bar facing the plates and set a close-grip handle under it.",
-            "Hinge forward with a flat back and grip the handle, arms straight."
+            "Hinge forward with a flat back and grip the handle."
         ],
         comparison: FormComparisonCopy(
             correctBadge: "CORRECT FORM",
@@ -16052,13 +16062,13 @@ enum SampleData {
 
     static let dumbbellBentOverRowContent = ExerciseContent(
         annotations: [
-            CueAnnotation(cueID: "elbow", label: "Elbows back ~30–45°",
-                          labelPoint: CGPoint(x: 0.572, y: 0.240),
+            CueAnnotation(cueID: "elbow", label: "Elbows close to the ribs",
+                          labelPoint: CGPoint(x: 0.64, y: 0.18),
                           labelSide: .trailing, leaderLength: 40, joint: "forearm_L"),
             // Relaid 2026-09-30 (QA of the redone model): the barpath label
             // sat under the two-line mistake sheet and its leader ran under
             // the hinge label; the scapula label ran under the eye button.
-            CueAnnotation(cueID: "barpath", label: "Dumbbells to the hips",
+            CueAnnotation(cueID: "barpath", label: "Row to lower ribs",
                           labelPoint: CGPoint(x: 0.44, y: 0.80),
                           leaderLength: 40, joint: "hand_R"),
             CueAnnotation(cueID: "grip", label: "Palms facing each other",
@@ -16265,16 +16275,16 @@ enum SampleData {
                           labelSide: .trailing,
                           leaderLength: 40, joint: "foot_R"),
             CueAnnotation(cueID: "spine", label: "Flat back",
-                          labelPoint: CGPoint(x: 0.770, y: 0.32),
+                          labelPoint: CGPoint(x: 0.77, y: 0.32),
                           labelSide: .trailing,
-                          leaderLength: 40, joint: "spine"),
+                          leaderLength: 40, joint: "chest"),
             CueAnnotation(cueID: "elbow", label: "Elbow to the hip",
                           labelPoint: CGPoint(x: 0.52, y: 0.14),
                           labelSide: .trailing,
                           leaderLength: 40, joint: "forearm_L"),
-            CueAnnotation(cueID: "alternate", label: "Press the other bell down",
+            CueAnnotation(cueID: "alternate", label: "Row one, press the other",
                           labelPoint: CGPoint(x: 0.464, y: 0.80),
-                          leaderLength: 40, joint: "hand_R"),
+                          leaderLength: 40, joint: "hand_L"),
             CueAnnotation(cueID: "scapula", label: "Squeeze shoulder blades",
                           labelPoint: CGPoint(x: 0.435, y: 0.14),
                           leaderLength: 40, joint: "scapula_L")
@@ -16337,8 +16347,8 @@ enum SampleData {
         stabilisers: ["erector spinae", "glutes", "obliques"],
         setup: [
             "Stand wide with two kettlebells on the floor between your feet.",
-            "Bend your knees and push your hips back until your torso is nearly level.",
-            "Grip both handles, back flat, arms straight."
+            "Bend your knees and push your hips back until your chest is over the bells.",
+            "Grip both handles with a flat back."
         ],
         comparison: FormComparisonCopy(
             correctBadge: "CORRECT FORM",
@@ -16367,12 +16377,12 @@ enum SampleData {
             CueAnnotation(cueID: "grip", label: "Overhand, outside shoulders",
                           labelPoint: CGPoint(x: 0.51, y: 0.16),
                           leaderLength: 40, joint: "hand_R"),
-            CueAnnotation(cueID: "elbow", label: "Elbows ~45° from the body",
+            CueAnnotation(cueID: "elbow", label: "Elbows 30–45° from the body",
                           labelPoint: CGPoint(x: 0.490, y: 0.310),
                           leaderLength: 40, joint: "forearm_L"),
             CueAnnotation(cueID: "barpath", label: "Chest to the bar",
                           labelPoint: CGPoint(x: 0.540, y: 0.235),
-                          leaderLength: 40, joint: "support_PectoralisMajor_Sternal_L"),
+                          leaderLength: 40, joint: "chest"),
             CueAnnotation(cueID: "scapula", label: "Squeeze shoulder blades",
                           labelPoint: CGPoint(x: 0.565, y: 0.66),
                           labelSide: .trailing,
@@ -16460,15 +16470,15 @@ enum SampleData {
             CueAnnotation(cueID: "body", label: "Heels to head in one line",
                           labelPoint: CGPoint(x: 0.470, y: 0.335),
                           leaderLength: 40, joint: "pelvis"),
-            CueAnnotation(cueID: "grip", label: "Overhand, a bit wider than shoulders",
+            CueAnnotation(cueID: "grip", label: "Overhand, outside shoulders",
                           labelPoint: CGPoint(x: 0.339, y: 0.165),
-                          labelSide: .trailing, leaderLength: 40, joint: "hand_L"),
-            CueAnnotation(cueID: "elbow", label: "Elbows ~45° from the body",
+                          labelSide: .trailing, leaderLength: 40, joint: "hand_R"),
+            CueAnnotation(cueID: "elbow", label: "Elbows 30–45° from the body",
                           labelPoint: CGPoint(x: 0.517, y: 0.700),
                           leaderLength: 40, joint: "forearm_L"),
             CueAnnotation(cueID: "barpath", label: "Chest to the bar",
                           labelPoint: CGPoint(x: 0.890, y: 0.240),
-                          leaderLength: 40, joint: "support_PectoralisMajor_Sternal_L"),
+                          leaderLength: 40, joint: "chest"),
             CueAnnotation(cueID: "scapula", label: "Squeeze shoulder blades",
                           labelPoint: CGPoint(x: 0.979, y: 0.770),
                           leaderLength: 40, joint: "scapula_L")
@@ -16527,7 +16537,7 @@ enum SampleData {
         ],
         stabilisers: ["glutes", "core"],
         setup: [
-            "Set a bar at about hip height and a bench in front of it.",
+            "Set a Smith bar about 75 cm up and a flat bench in front of it.",
             "Grip the bar overhand, a little wider than your shoulders.",
             "Rest your heels on the bench and straighten your body into a plank."
         ],
@@ -16556,8 +16566,7 @@ enum SampleData {
                           labelSide: .trailing,
                           leaderLength: 40, joint: "hand_L"),
             CueAnnotation(cueID: "elbow", label: "Elbows close to the ribs",
-                          labelPoint: CGPoint(x: 0.550, y: 0.75),
-                          labelSide: .trailing,
+                          labelPoint: CGPoint(x: 0.45, y: 0.4),
                           leaderLength: 40, joint: "forearm_L"),
             CueAnnotation(cueID: "barpath", label: "Chest to the bar",
                           labelPoint: CGPoint(x: 0.668, y: 0.28),
@@ -16655,8 +16664,9 @@ enum SampleData {
     static let wideGripPullUpContent = ExerciseContent(
         annotations: [
             CueAnnotation(cueID: "scapula", label: "Shoulders down first",
-                          labelPoint: CGPoint(x: 0.400, y: 0.66),
-                          leaderLength: 40, joint: "scapula_L"),
+                          labelPoint: CGPoint(x: 0.57, y: 0.68),
+                          labelSide: .trailing,
+                          leaderLength: 40, joint: "scapula_R"),
             CueAnnotation(cueID: "elbow", label: "Elbows to the ribs",
                           labelPoint: CGPoint(x: 0.362, y: 0.50),
                           leaderLength: 40, joint: "forearm_L"),
@@ -16759,8 +16769,9 @@ enum SampleData {
     static let neutralGripPullUpContent = ExerciseContent(
         annotations: [
             CueAnnotation(cueID: "scapula", label: "Shoulders down first",
-                          labelPoint: CGPoint(x: 0.400, y: 0.66),
-                          leaderLength: 40, joint: "scapula_L"),
+                          labelPoint: CGPoint(x: 0.57, y: 0.68),
+                          labelSide: .trailing,
+                          leaderLength: 40, joint: "scapula_R"),
             CueAnnotation(cueID: "elbow", label: "Elbows to the ribs",
                           labelPoint: CGPoint(x: 0.362, y: 0.50),
                           leaderLength: 40, joint: "forearm_L"),
@@ -16785,7 +16796,7 @@ enum SampleData {
             TechniqueCue(
                 id: "elbow",
                 title: "Elbow Path",
-                mistake: "Letting the elbows drift forward in front of the body and curling up."
+                mistake: "Letting the elbows flare out wide instead of driving them down to the ribs."
             ),
             TechniqueCue(
                 id: "grip",
@@ -16860,12 +16871,13 @@ enum SampleData {
     static let archerPullUpContent = ExerciseContent(
         annotations: [
             CueAnnotation(cueID: "scapula", label: "Shoulders down first",
-                          labelPoint: CGPoint(x: 0.400, y: 0.66),
-                          leaderLength: 40, joint: "scapula_L"),
-            CueAnnotation(cueID: "elbow", label: "Elbows to the ribs",
+                          labelPoint: CGPoint(x: 0.57, y: 0.68),
+                          labelSide: .trailing,
+                          leaderLength: 40, joint: "scapula_R"),
+            CueAnnotation(cueID: "elbow", label: "Pulling elbow to ribs",
                           labelPoint: CGPoint(x: 0.362, y: 0.50),
                           leaderLength: 40, joint: "forearm_L"),
-            CueAnnotation(cueID: "grip", label: "Very wide",
+            CueAnnotation(cueID: "grip", label: "Very wide grip",
                           labelPoint: CGPoint(x: 0.233, y: 0.15),
                           leaderLength: 40, joint: "hand_L"),
             CueAnnotation(cueID: "barpath", label: "Chin over the bar",
@@ -16956,12 +16968,13 @@ enum SampleData {
     static let weightedPullUpContent = ExerciseContent(
         annotations: [
             CueAnnotation(cueID: "scapula", label: "Shoulders down first",
-                          labelPoint: CGPoint(x: 0.400, y: 0.66),
-                          leaderLength: 40, joint: "scapula_L"),
+                          labelPoint: CGPoint(x: 0.57, y: 0.68),
+                          labelSide: .trailing,
+                          leaderLength: 40, joint: "scapula_R"),
             CueAnnotation(cueID: "elbow", label: "Elbows to the ribs",
                           labelPoint: CGPoint(x: 0.362, y: 0.50),
                           leaderLength: 40, joint: "forearm_L"),
-            CueAnnotation(cueID: "grip", label: "Slightly wide",
+            CueAnnotation(cueID: "grip", label: "Slightly wide grip",
                           labelPoint: CGPoint(x: 0.285, y: 0.12),
                           leaderLength: 40, joint: "hand_L"),
             CueAnnotation(cueID: "barpath", label: "Chin over the bar",
@@ -16971,7 +16984,7 @@ enum SampleData {
             CueAnnotation(cueID: "feet", label: "Plate hangs still",
                           labelPoint: CGPoint(x: 0.653, y: 0.86),
                           labelSide: .trailing,
-                          leaderLength: 40, joint: "foot_L")
+                          leaderLength: 40, joint: "patella_L")
         ],
         cues: [
             TechniqueCue(
@@ -17052,7 +17065,7 @@ enum SampleData {
     static let neutralGripChinUpContent = ExerciseContent(
         annotations: [
             CueAnnotation(cueID: "scapula", label: "Shoulders down first",
-                          labelPoint: CGPoint(x: 0.609, y: 0.68),
+                          labelPoint: CGPoint(x: 0.58, y: 0.6),
                           labelSide: .trailing,
                           leaderLength: 40, joint: "scapula_R"),
             CueAnnotation(cueID: "elbow", label: "Elbows to the ribs",
@@ -17079,7 +17092,7 @@ enum SampleData {
             TechniqueCue(
                 id: "elbow",
                 title: "Elbow Path",
-                mistake: "Letting the elbows drift forward in front of the body and curling up."
+                mistake: "Letting the elbows flare out wide instead of driving them down to the ribs."
             ),
             TechniqueCue(
                 id: "grip",
@@ -17147,8 +17160,9 @@ enum SampleData {
     static let weightedChinUpContent = ExerciseContent(
         annotations: [
             CueAnnotation(cueID: "scapula", label: "Shoulders down first",
-                          labelPoint: CGPoint(x: 0.400, y: 0.66),
-                          leaderLength: 40, joint: "scapula_L"),
+                          labelPoint: CGPoint(x: 0.57, y: 0.68),
+                          labelSide: .trailing,
+                          leaderLength: 40, joint: "scapula_R"),
             CueAnnotation(cueID: "elbow", label: "Elbows to the ribs",
                           labelPoint: CGPoint(x: 0.362, y: 0.50),
                           leaderLength: 40, joint: "forearm_L"),
@@ -17162,7 +17176,7 @@ enum SampleData {
             CueAnnotation(cueID: "feet", label: "Plate hangs still",
                           labelPoint: CGPoint(x: 0.653, y: 0.86),
                           labelSide: .trailing,
-                          leaderLength: 40, joint: "foot_L")
+                          leaderLength: 40, joint: "patella_L")
         ],
         cues: [
             TechniqueCue(
@@ -17173,7 +17187,7 @@ enum SampleData {
             TechniqueCue(
                 id: "elbow",
                 title: "Elbow Path",
-                mistake: "Letting the elbows drift forward in front of the body and curling up."
+                mistake: "Letting the elbows flare out wide instead of driving them down to the ribs."
             ),
             TechniqueCue(
                 id: "grip",
@@ -17286,7 +17300,7 @@ enum SampleData {
             TechniqueCue(
                 id: "barpath",
                 title: "Range of Motion",
-                mistake: "Short reps, or craning the neck to get the chin over."
+                mistake: "Short reps, or craning the neck to get the chin over the handles."
             ),
             TechniqueCue(
                 id: "feet",
@@ -17470,7 +17484,7 @@ enum SampleData {
             CueAnnotation(cueID: "barpath", label: "Bar to chest",
                           labelPoint: CGPoint(x: 0.728, y: 0.55),
                           labelSide: .trailing,
-                          leaderLength: 40, joint: "hand_R"),
+                          leaderLength: 40, joint: "forearm_R"),
             CueAnnotation(cueID: "feet", label: "Thighs locked under pads",
                           labelPoint: CGPoint(x: 0.450, y: 0.86),
                           leaderLength: 40, joint: "patella_L")
@@ -17560,13 +17574,12 @@ enum SampleData {
                           labelPoint: CGPoint(x: 0.362, y: 0.535),
                           leaderLength: 40, joint: "forearm_L"),
             CueAnnotation(cueID: "grip", label: "Palms facing in",
-                          labelPoint: CGPoint(x: 0.68, y: 0.19),
-                          labelSide: .trailing,
-                          leaderLength: 40, joint: "hand_R"),
+                          labelPoint: CGPoint(x: 0.26, y: 0.06),
+                          leaderLength: 40, joint: "hand_L"),
             CueAnnotation(cueID: "barpath", label: "Handles to chest",
                           labelPoint: CGPoint(x: 0.665, y: 0.55),
                           labelSide: .trailing,
-                          leaderLength: 40, joint: "hand_R"),
+                          leaderLength: 40, joint: "forearm_R"),
             CueAnnotation(cueID: "feet", label: "Thighs locked under pads",
                           labelPoint: CGPoint(x: 0.450, y: 0.86),
                           leaderLength: 40, joint: "patella_L")
@@ -17590,7 +17603,7 @@ enum SampleData {
             TechniqueCue(
                 id: "barpath",
                 title: "Bar Path",
-                mistake: "Pulling the bar down behind the neck."
+                mistake: "Stopping at the chin, well short of the chest."
             ),
             TechniqueCue(
                 id: "feet",
@@ -17652,7 +17665,7 @@ enum SampleData {
             CueAnnotation(cueID: "elbow", label: "Elbows to the ribs",
                           labelPoint: CGPoint(x: 0.362, y: 0.52),
                           leaderLength: 40, joint: "forearm_L"),
-            CueAnnotation(cueID: "grip", label: "V-bar grips",
+            CueAnnotation(cueID: "grip", label: "Wrists straight",
                           labelPoint: CGPoint(x: 0.26, y: 0.155),
                           leaderLength: 40, joint: "hand_L"),
             CueAnnotation(cueID: "barpath", label: "Handle to chest",
@@ -17748,7 +17761,7 @@ enum SampleData {
                           labelPoint: CGPoint(x: 0.638, y: 0.55),
                           labelSide: .trailing,
                           leaderLength: 40, joint: "hand_R"),
-            CueAnnotation(cueID: "feet", label: "Hips forward, glutes tight",
+            CueAnnotation(cueID: "feet", label: "Hips over knees",
                           labelPoint: CGPoint(x: 0.479, y: 0.86),
                           leaderLength: 40, joint: "pelvis")
         ],
@@ -17866,7 +17879,7 @@ enum SampleData {
             TechniqueCue(
                 id: "grip",
                 title: "Grip",
-                mistake: "Hanging from the fingers with the wrists bent back."
+                mistake: "Holding the rope near the middle instead of at the ends."
             ),
             TechniqueCue(
                 id: "barpath",
@@ -17979,7 +17992,7 @@ enum SampleData {
             ),
             TechniqueCue(
                 id: "barpath",
-                title: "Bar Path",
+                title: "Handle Path",
                 mistake: "Short reps that stop with the elbows above the shoulders."
             ),
             TechniqueCue(
@@ -18085,11 +18098,11 @@ enum SampleData {
             TechniqueCue(
                 id: "grip",
                 title: "Grip",
-                mistake: "Reaching up with the shoulders to take the handles."
+                mistake: "Gripping the far ends of the handles and reaching with the shoulders."
             ),
             TechniqueCue(
                 id: "barpath",
-                title: "Bar Path",
+                title: "Handle Path",
                 mistake: "Leaning toward the working side to finish the pull."
             ),
             TechniqueCue(
@@ -18158,9 +18171,8 @@ enum SampleData {
             CueAnnotation(cueID: "elbow", label: "Elbow to the ribs",
                           labelPoint: CGPoint(x: 0.347, y: 0.50),
                           leaderLength: 40, joint: "forearm_L"),
-            CueAnnotation(cueID: "grip", label: "D-handle, palm in",
-                          labelPoint: CGPoint(x: 0.653, y: 0.14),
-                          labelSide: .trailing,
+            CueAnnotation(cueID: "grip", label: "Palm in, turning up",
+                          labelPoint: CGPoint(x: 0.3, y: 0.03),
                           leaderLength: 40, joint: "hand_L"),
             CueAnnotation(cueID: "barpath", label: "Handle to the shoulder",
                           labelPoint: CGPoint(x: 0.420, y: 0.56),
@@ -18173,7 +18185,7 @@ enum SampleData {
             TechniqueCue(
                 id: "core",
                 title: "Anti-Rotation",
-                mistake: "Twisting the torso open to heave the handle back."
+                mistake: "Twisting the torso open to heave the handle down."
             ),
             TechniqueCue(
                 id: "elbow",
@@ -18248,7 +18260,7 @@ enum SampleData {
                           labelPoint: CGPoint(x: 0.522, y: 0.14),
                           leaderLength: 40, joint: "scapula_L"),
             CueAnnotation(cueID: "elbow", label: "Elbows past the torso",
-                          labelPoint: CGPoint(x: 0.43, y: 0.20),
+                          labelPoint: CGPoint(x: 0.5, y: 0.2),
                           leaderLength: 40, joint: "forearm_L"),
             CueAnnotation(cueID: "grip", label: "Wide overhand grip",
                           labelPoint: CGPoint(x: 0.420, y: 0.265),
@@ -18351,9 +18363,9 @@ enum SampleData {
             CueAnnotation(cueID: "elbow", label: "Elbows back past the torso",
                           labelPoint: CGPoint(x: 0.519, y: 0.77),
                           leaderLength: 40, joint: "forearm_L"),
-            CueAnnotation(cueID: "grip", label: "Grips close, palms in",
+            CueAnnotation(cueID: "grip", label: "Wrists straight",
                           labelPoint: CGPoint(x: 0.450, y: 0.25),
-                          leaderLength: 40, joint: "hand_L"),
+                          leaderLength: 40, joint: "CTRL_finger_middle_01_L"),
             CueAnnotation(cueID: "barpath", label: "Handle to the navel",
                           labelPoint: CGPoint(x: 0.450, y: 0.67),
                           leaderLength: 40, joint: "hand_L"),
@@ -18425,7 +18437,7 @@ enum SampleData {
         setup: [
             "Clip a double-D handle to the cable of a seated row station.",
             "Sit with your feet on the footplate, knees soft.",
-            "Hold both grips of the handle, palms facing, and sit tall with your arms straight."
+            "Hold both grips of the handle, palms facing, and sit tall with your arms reaching forward."
         ],
         comparison: FormComparisonCopy(
             correctBadge: "CORRECT FORM",
@@ -18450,7 +18462,7 @@ enum SampleData {
             CueAnnotation(cueID: "elbow", label: "Elbows back past the torso",
                           labelPoint: CGPoint(x: 0.519, y: 0.825),
                           leaderLength: 40, joint: "forearm_L"),
-            CueAnnotation(cueID: "grip", label: "Palms facing in",
+            CueAnnotation(cueID: "grip", label: "Wrists straight",
                           labelPoint: CGPoint(x: 0.335, y: 0.41),
                           leaderLength: 40, joint: "hand_L"),
             CueAnnotation(cueID: "barpath", label: "Handles to the chest",
@@ -18458,7 +18470,7 @@ enum SampleData {
                           labelSide: .trailing,
                           leaderLength: 40, joint: "hand_R"),
             CueAnnotation(cueID: "torso", label: "Torso still, sit tall",
-                          labelPoint: CGPoint(x: 0.594, y: 0.86),
+                          labelPoint: CGPoint(x: 0.7, y: 0.62),
                           labelSide: .trailing,
                           leaderLength: 40, joint: "spine")
         ],
@@ -18550,15 +18562,15 @@ enum SampleData {
             CueAnnotation(cueID: "scapula", label: "Reach, then squeeze",
                           labelPoint: CGPoint(x: 0.522, y: 0.14),
                           leaderLength: 40, joint: "scapula_L"),
-            CueAnnotation(cueID: "elbow", label: "Elbows back past the torso",
+            CueAnnotation(cueID: "elbow", label: "Elbows past the torso",
                           labelPoint: CGPoint(x: 0.519, y: 0.25),
                           leaderLength: 40, joint: "forearm_L"),
-            CueAnnotation(cueID: "grip", label: "Underhand grip",
+            CueAnnotation(cueID: "grip", label: "Wrists straight",
                           labelPoint: CGPoint(x: 0.350, y: 0.30),
-                          leaderLength: 40, joint: "hand_L"),
+                          leaderLength: 40, joint: "CTRL_finger_middle_01_L"),
             CueAnnotation(cueID: "barpath", label: "Bar to the upper belly",
                           labelPoint: CGPoint(x: 0.519, y: 0.77),
-                          leaderLength: 40, joint: "hand_R"),
+                          leaderLength: 40, joint: "hand_L"),
             CueAnnotation(cueID: "torso", label: "Sit tall, slight lean back",
                           labelPoint: CGPoint(x: 0.550, y: 0.86),
                           labelSide: .trailing,
@@ -18649,10 +18661,10 @@ enum SampleData {
             CueAnnotation(cueID: "scapula", label: "Reach, then squeeze",
                           labelPoint: CGPoint(x: 0.492, y: 0.12),
                           leaderLength: 40, joint: "scapula_L"),
-            CueAnnotation(cueID: "elbow", label: "Elbows back past the torso",
+            CueAnnotation(cueID: "elbow", label: "Elbows past the torso",
                           labelPoint: CGPoint(x: 0.519, y: 0.20),
                           leaderLength: 40, joint: "forearm_L"),
-            CueAnnotation(cueID: "grip", label: "Wrists straight on the handles",
+            CueAnnotation(cueID: "grip", label: "Wrists straight",
                           labelPoint: CGPoint(x: 0.435, y: 0.50),
                           leaderLength: 40, joint: "hand_L"),
             CueAnnotation(cueID: "barpath", label: "Handles to the ribs",
@@ -18718,7 +18730,7 @@ enum SampleData {
         setup: [
             "Set both pulleys just below hip height and take a handle in each hand.",
             "Step back into a staggered stance until the cables are tight.",
-            "Stand tall with soft knees, arms straight in front."
+            "Stand tall with soft knees, arms reaching forward."
         ],
         comparison: FormComparisonCopy(
             correctBadge: "CORRECT FORM",
@@ -18743,17 +18755,17 @@ enum SampleData {
             CueAnnotation(cueID: "elbow", label: "Elbow to the hip",
                           labelPoint: CGPoint(x: 0.400, y: 0.67),
                           leaderLength: 40, joint: "forearm_L"),
-            CueAnnotation(cueID: "grip", label: "Handle, palm in",
+            CueAnnotation(cueID: "grip", label: "Wrist straight",
                           labelPoint: CGPoint(x: 0.335, y: 0.25),
                           leaderLength: 40, joint: "hand_L"),
             CueAnnotation(cueID: "core", label: "Torso square",
-                          labelPoint: CGPoint(x: 0.715, y: 0.64),
-                          labelSide: .trailing,
-                          leaderLength: 40, joint: "spine"),
-            CueAnnotation(cueID: "torso", label: "Sit tall, chest up",
                           labelPoint: CGPoint(x: 0.555, y: 0.72),
                           labelSide: .trailing,
-                          leaderLength: 40, joint: "chest")
+                          leaderLength: 40, joint: "pelvis"),
+            CueAnnotation(cueID: "torso", label: "Sit tall, chest up",
+                          labelPoint: CGPoint(x: 0.715, y: 0.64),
+                          labelSide: .trailing,
+                          leaderLength: 40, joint: "spine")
         ],
         cues: [
             TechniqueCue(
@@ -18814,7 +18826,7 @@ enum SampleData {
         setup: [
             "Attach a D-handle to the cable of a seated row station.",
             "Sit with your feet on the footplate, knees soft.",
-            "Take the handle in one hand, rest the other on your thigh, and sit tall."
+            "Take the handle in one hand, palm facing in, rest the other hand on your hip, and sit tall."
         ],
         comparison: FormComparisonCopy(
             correctBadge: "CORRECT FORM",
@@ -18839,7 +18851,7 @@ enum SampleData {
             CueAnnotation(cueID: "elbow", label: "Elbow to the hip",
                           labelPoint: CGPoint(x: 0.332, y: 0.50),
                           leaderLength: 40, joint: "forearm_L"),
-            CueAnnotation(cueID: "grip", label: "Handle, palm in",
+            CueAnnotation(cueID: "grip", label: "Wrist straight",
                           labelPoint: CGPoint(x: 0.318, y: 0.32),
                           leaderLength: 40, joint: "hand_L"),
             CueAnnotation(cueID: "core", label: "Hips and shoulders square",
@@ -18902,9 +18914,9 @@ enum SampleData {
         ],
         stabilisers: ["glutes", "transversus abdominis"],
         setup: [
-            "Set a single handle at about hip height.",
+            "Set a single handle at about chest height when kneeling.",
             "Kneel on one knee, the other foot forward, facing the stack.",
-            "Take the handle in one hand, arm straight, glutes squeezed."
+            "Take the handle in one hand, palm facing in, arm reaching forward, glutes squeezed."
         ],
         comparison: FormComparisonCopy(
             correctBadge: "CORRECT FORM",
@@ -18937,11 +18949,12 @@ enum SampleData {
                           labelPoint: CGPoint(x: 0.32, y: 0.28),
                           leaderLength: 40, joint: "hand_L"),
             CueAnnotation(cueID: "barpath", label: "Row to the belly",
+                          labelPoint: CGPoint(x: 0.62, y: 0.33),
+                          labelSide: .trailing,
+                          leaderLength: 40, joint: "upper_arm_L.mid"),
+            CueAnnotation(cueID: "scapula", label: "Squeeze, don't shrug",
                           labelPoint: CGPoint(x: 0.665, y: 0.16),
                           labelSide: .trailing,
-                          leaderLength: 40, joint: "hand_R"),
-            CueAnnotation(cueID: "scapula", label: "Squeeze, don't shrug",
-                          labelPoint: CGPoint(x: 0.419, y: 0.14),
                           leaderLength: 40, joint: "scapula_L")
         ],
         cues: [
@@ -18958,7 +18971,7 @@ enum SampleData {
             TechniqueCue(
                 id: "grip",
                 title: "Grip",
-                mistake: "Reaching for the handles with the shoulders rounded."
+                mistake: "Taking the handles palms down, which flares the elbows out."
             ),
             TechniqueCue(
                 id: "barpath",
@@ -19034,11 +19047,12 @@ enum SampleData {
                           labelPoint: CGPoint(x: 0.32, y: 0.28),
                           leaderLength: 40, joint: "hand_L"),
             CueAnnotation(cueID: "barpath", label: "Alternate sides",
+                          labelPoint: CGPoint(x: 0.62, y: 0.33),
+                          labelSide: .trailing,
+                          leaderLength: 40, joint: "upper_arm_L.mid"),
+            CueAnnotation(cueID: "scapula", label: "Squeeze, don't shrug",
                           labelPoint: CGPoint(x: 0.665, y: 0.16),
                           labelSide: .trailing,
-                          leaderLength: 40, joint: "hand_R"),
-            CueAnnotation(cueID: "scapula", label: "Squeeze, don't shrug",
-                          labelPoint: CGPoint(x: 0.419, y: 0.14),
                           leaderLength: 40, joint: "scapula_L")
         ],
         cues: [
@@ -19055,7 +19069,7 @@ enum SampleData {
             TechniqueCue(
                 id: "grip",
                 title: "Grip",
-                mistake: "Reaching for the handles with the shoulders rounded."
+                mistake: "Taking the handles palms down, which flares the elbows out."
             ),
             TechniqueCue(
                 id: "barpath",
@@ -19131,8 +19145,8 @@ enum SampleData {
             CueAnnotation(cueID: "grip", label: "Handle, palm in",
                           labelPoint: CGPoint(x: 0.31, y: 0.27),
                           leaderLength: 40, joint: "hand_L"),
-            CueAnnotation(cueID: "brace", label: "Free hand on the front bar",
-                          labelPoint: CGPoint(x: 0.486, y: 0.14),
+            CueAnnotation(cueID: "brace", label: "Free hand on the bar",
+                          labelPoint: CGPoint(x: 0.95, y: 0.25),
                           leaderLength: 40, joint: "hand_R"),
             CueAnnotation(cueID: "scapula", label: "Squeeze, don't shrug",
                           labelPoint: CGPoint(x: 0.510, y: 0.86),
@@ -19152,7 +19166,7 @@ enum SampleData {
             TechniqueCue(
                 id: "grip",
                 title: "Grip",
-                mistake: "Hanging from the fingers with the wrist bent."
+                mistake: "Taking the handle palm down, which flares the elbow out."
             ),
             TechniqueCue(
                 id: "brace",
@@ -19249,7 +19263,7 @@ enum SampleData {
             TechniqueCue(
                 id: "grip",
                 title: "Grip",
-                mistake: "Reaching for the handle with the shoulders rounded."
+                mistake: "Curling the handle up with the arms instead of driving the elbows back."
             ),
             TechniqueCue(
                 id: "feet",
@@ -19338,7 +19352,7 @@ enum SampleData {
             TechniqueCue(
                 id: "grip",
                 title: "Grip",
-                mistake: "Holding the dumbbells loosely with the wrists bent back."
+                mistake: "Turning the palms to face your feet, which flares the elbows out."
             ),
             TechniqueCue(
                 id: "elbow",
@@ -19425,7 +19439,7 @@ enum SampleData {
         stabilisers: ["serratus anterior", "core"],
         setup: [
             "Lie along a flat bench with a dumbbell in each hand.",
-            "Hold them over your chest, palms facing, arms nearly straight.",
+            "Hold them over your chest, palms facing each other.",
             "Plant your feet and keep a slight bend in your elbows."
         ],
         comparison: FormComparisonCopy(
@@ -19453,7 +19467,7 @@ enum SampleData {
         // follows the model. Framing, labels and ghosts stand.
         annotations: [
             CueAnnotation(cueID: "elbow", label: "Drive with the elbows",
-                          labelPoint: CGPoint(x: 0.751, y: 0.607),
+                          labelPoint: CGPoint(x: 0.978, y: 0.661),
                           leaderLength: 40, joint: "forearm_L"),
             CueAnnotation(cueID: "grip", label: "Hands loose on the bar",
                           labelPoint: CGPoint(x: 0.770, y: 0.064),
@@ -19466,13 +19480,13 @@ enum SampleData {
                           leaderLength: 40, joint: "spine"),
             CueAnnotation(cueID: "scapula", label: "Shoulders down",
                           labelPoint: CGPoint(x: 0.326, y: 0.532),
-                          leaderLength: 40, joint: "scapula_R")
+                          leaderLength: 40, joint: "attachment_TrapeziusUpper_R")
         ],
         cues: [
             TechniqueCue(
                 id: "elbow",
                 title: "Elbow Drive",
-                mistake: "Pulling the bar down with the hands and bending the arms."
+                mistake: "Pulling the bar down with the hands instead of driving the elbows into the pads."
             ),
             TechniqueCue(
                 id: "grip",
@@ -22484,7 +22498,7 @@ enum SampleData {
                           labelSide: .trailing,
                           leaderLength: 40, joint: "attachment_TrapeziusUpper_L"),
             CueAnnotation(cueID: "path", label: "Straight up, no rolling",
-                          labelPoint: CGPoint(x: 0.435, y: 0.32),
+                          labelPoint: CGPoint(x: 0.435, y: 0.38),
                           leaderLength: 40, joint: "attachment_TrapeziusUpper_R"),
             CueAnnotation(cueID: "head", label: "Chin level, neck long",
                           labelPoint: CGPoint(x: 0.406, y: 0.16),
@@ -22618,7 +22632,7 @@ enum SampleData {
         stabilisers: ["core", "erector spinae", "rhomboids"],
         setup: [
             "Set the bar on the hooks at about mid-thigh height.",
-            "Stand close, feet hip-width, the bar against your thighs.",
+            "Stand close to the bar, feet hip-width.",
             "Grip it overhand at about shoulder-width.",
             "Twist the bar off the hooks and stand tall, arms straight."
         ],
@@ -22653,7 +22667,7 @@ enum SampleData {
                           labelSide: .trailing,
                           leaderLength: 40, joint: "forearm_L"),
             CueAnnotation(cueID: "stance", label: "Centred, knees soft",
-                          labelPoint: CGPoint(x: 0.376, y: 0.64),
+                          labelPoint: CGPoint(x: 0.376, y: 0.56),
                           leaderLength: 40, joint: "patella_R")
         ],
         cues: [
@@ -22796,13 +22810,48 @@ enum SampleData {
         ]
     )
 
+    /// The shrugs' Forward Lean stances (`ExerciseStance.coaching`, 2026-12-07):
+    /// the head follows the hinged back on these models, so the neck cue asks
+    /// for the neck in line with the back instead of the Upright stance's level
+    /// chin. The Smith lean steps back on purpose, so its bar mistake is
+    /// reaching for the bar; the trap bar lean hinges a little, so its posture
+    /// cue allows that and still rules out leaning back.
+    static let dumbbellShrugLeanContent = dumbbellShrugContent.replacing(shrugLeanHead, label: "Neck in line with back")
+    static let barbellShrugLeanContent = barbellShrugContent.replacing(shrugLeanHead, label: "Neck in line with back")
+    static let smithMachineShrugLeanContent = smithMachineShrugContent
+        .replacing(shrugLeanHead, label: "Neck in line with back")
+        .replacing(
+            TechniqueCue(
+                id: "bar",
+                title: "Bar Position",
+                mistake: "Standing so far from the bar that the arms reach forward to it."
+            ),
+            label: "Stand close to the bar"
+        )
+    static let cableShrugLeanContent = cableShrugContent.replacing(shrugLeanHead, label: "Neck in line with back")
+    static let trapBarShrugLeanContent = trapBarShrugContent
+        .replacing(shrugLeanHead, label: "Neck in line with back")
+        .replacing(
+            TechniqueCue(
+                id: "posture",
+                title: "Posture",
+                mistake: "Leaning back and rocking the hips forward to heave the bar up."
+            ),
+            label: "Slight hinge, no lean back"
+        )
+    private static let shrugLeanHead = TechniqueCue(
+        id: "head",
+        title: "Head and Neck",
+        mistake: "Poking the chin forward as the shoulders rise."
+    )
+
     static let behindTheBackBarbellShrugContent = ExerciseContent(
         annotations: [
             CueAnnotation(cueID: "range", label: "Shoulders up to the ears",
                           labelPoint: CGPoint(x: 0.450, y: 0.16),
                           leaderLength: 40, joint: "attachment_TrapeziusUpper_L"),
             CueAnnotation(cueID: "path", label: "Straight up, no rolling",
-                          labelPoint: CGPoint(x: 0.565, y: 0.25),
+                          labelPoint: CGPoint(x: 0.565, y: 0.36),
                           labelSide: .trailing,
                           leaderLength: 40, joint: "attachment_TrapeziusUpper_R"),
             CueAnnotation(cueID: "head", label: "Chin level, neck long",
@@ -29314,8 +29363,8 @@ enum SampleData {
             CueAnnotation(cueID: "floor", label: "Bar back to the floor",
                           labelPoint: CGPoint(x: 0.406, y: 0.70),
                           leaderLength: 40, joint: "hand_L"),
-            CueAnnotation(cueID: "pull", label: "Row to the lower chest",
-                          labelPoint: CGPoint(x: 0.420, y: 0.80),
+            CueAnnotation(cueID: "pull", label: "Elbows past the torso",
+                          labelPoint: CGPoint(x: 0.4, y: 0.46),
                           leaderLength: 40, joint: "forearm_L"),
             CueAnnotation(cueID: "shoulders", label: "Shoulders back",
                           labelPoint: CGPoint(x: 0.303, y: 0.24),
@@ -29359,7 +29408,7 @@ enum SampleData {
         ],
         stabilisers: ["erector spinae", "hamstrings", "glutes"],
         setup: [
-            "Stand with your feet about hip-width apart, the bar on the floor in front of your toes.",
+            "Stand with your feet about hip-width apart, the bar on the floor over your mid-foot.",
             "Bend your knees well and push your hips back until your back is close to level.",
             "Grip the bar overhand, hands a little wider than your shoulders.",
             "Brace with a flat back and your shoulders held back, arms reaching down to the bar."
@@ -43390,21 +43439,20 @@ enum SampleData {
     static let rowingMachineContent = ExerciseContent(
         annotations: [
             CueAnnotation(cueID: "setup", label: "Chest forward",
-                          labelPoint: CGPoint(x: 0.288, y: 0.32),
+                          labelPoint: CGPoint(x: 0.288, y: 0.30),
                           leaderLength: 40, joint: "clavicle_L"),
-            CueAnnotation(cueID: "drive", label: "Arms straight",
-                          labelPoint: CGPoint(x: 0.288, y: 0.16),
-                          leaderLength: 40, joint: "forearm_L"),
+            CueAnnotation(cueID: "drive", label: "Legs first, then arms",
+                          labelPoint: CGPoint(x: 0.318, y: 0.80),
+                          leaderLength: 40, joint: "thigh_L.mid"),
             CueAnnotation(cueID: "swing", label: "Swing from the hips",
                           labelPoint: CGPoint(x: 0.624, y: 0.80),
                           labelSide: .trailing,
                           leaderLength: 40, joint: "pelvis"),
             CueAnnotation(cueID: "finish", label: "Handle to the ribs",
-                          labelPoint: CGPoint(x: 0.638, y: 0.16),
-                          labelSide: .trailing,
+                          labelPoint: CGPoint(x: 0.3, y: 0.40),
                           leaderLength: 40, joint: "hand_L"),
             CueAnnotation(cueID: "recovery", label: "Knees bend last",
-                          labelPoint: CGPoint(x: 0.318, y: 0.80),
+                          labelPoint: CGPoint(x: 0.318, y: 0.74),
                           leaderLength: 40, joint: "patella_L")
         ],
         cues: [
@@ -43420,7 +43468,7 @@ enum SampleData {
             ),
             TechniqueCue(
                 id: "swing",
-                title: "Body Swing",
+                title: "Body Lean",
                 mistake: "Opening the back before the legs are down, or getting the lean by rounding and then arching the lower back instead of rotating at the hips."
             ),
             TechniqueCue(
@@ -43449,7 +43497,7 @@ enum SampleData {
         stabilisers: ["core", "forearms", "tibialis anterior"],
         setup: [
             "Sit down, put both feet on the footplate and do the straps up across the balls of your feet so your feet cannot slide.",
-            "Take the handle overhand, hands a little inside the ends of the bar and about shoulder-width apart.",
+            "Take the handle overhand, hands a little inside its ends.",
             "Slide forward until your knees are bent, your arms are straight and your shoulders are a little in front of your hips.",
             "Drive in order - legs, then body, then arms - then come forward in reverse: arms, body, knees - and row on for the set time.",
             "Take the lean from your hips with a flat back rather than rounding the lower back, and let the handle and the seat start together."
