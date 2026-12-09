@@ -1946,6 +1946,26 @@ JOBS = {
     "thay-1207/367_assisted_nordic_curl":                             "Legs/AssistedNordicCurl",
     "thay-1207/374_sliding_leg_curl":                                 "Legs/SlidingLegCurl",
     "thay-1207/375_single_leg_sliding_curl":                          "Legs/SingleLegSlidingCurl",
+    # Desktop "Thay" folder, 2026-12-09 (JOBS "thay-1209"): the owner's exports of the HIKSEMI BLENDER/Fix_Back_20261207
+    # round (the model points of the 12-07 back cue review, README_VI.md there), exported 12-09 09:00-09:54.
+    # Cloned to SourceExports/thay-1209/ (`_names.tsv`, textures/); replaced models in SourceExports/_app_before_thay1209/Back/.
+    "thay-1209/230_cable_shrug_nghieng_truoc":                        "Back/CableShrugLean",
+    "thay-1209/230_cable_shrug":                                      "Back/CableShrug",
+    "thay-1209/228_barbell_shrug_nghieng_truoc":                      "Back/BarbellShrugLean",
+    "thay-1209/228_barbell_shrug":                                    "Back/BarbellShrug",
+    "thay-1209/178_wide_grip_seated_cable_row":                       "Back/WideGripSeatedCableRow",
+    "thay-1209/150_seal_row":                                         "Back/SealRow",
+    "thay-1209/155_renegade_row":                                     "Back/RenegadeRow",
+    "thay-1209/161_wide_grip_pull_up":                                "Back/WideGripPullUp",
+    "thay-1209/162_neutral_grip_pull_up":                             "Back/NeutralGripPullUp",
+    "thay-1209/163_archer_pull_up":                                   "Back/ArcherPullUp",
+    "thay-1209/164_weighted_pull_up":                                 "Back/WeightedPullUp",
+    "thay-1209/166_neutral_grip_chin_up":                             "Back/NeutralGripChinUp",
+    "thay-1209/167_weighted_chin_up":                                 "Back/WeightedChinUp",
+    "thay-1209/152_landmine_row":                                     "Back/LandmineRow",
+    "thay-1209/18_pull_up":                                           "Back/PullUp",
+    "thay-1209/19_chin_up":                                           "Back/ChinUp",
+    "thay-1209/188_reverse_grip_t_bar_row":                           "Back/ReverseGripTBarRow",
     # Stretch prototype, 2026-11-28: one of the 30 female stretch exports on ~/Desktop/Gian co (the owner's
     # decision of 2026-11-14: the female model is kept for stretches). Cloned to SourceExports/Stretch/
     # with its textures/. Holds the rack (HG_Rack_Root); CAM_Ngang's name plates are parked off-stage.

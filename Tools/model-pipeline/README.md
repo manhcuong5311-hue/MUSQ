@@ -2131,3 +2131,61 @@ the playing pose).
 
 Still open: the chest review's camera picks (Archer Push-Up, Incline Cable
 Press, Decline Cable Press).
+
+Desktop "Thay" folder, 2026-12-09 (JOBS "thay-1209"): the owner's exports of
+the HIKSEMI `BLENDER/Fix_Back_20261207` round (the model points of the 12-07
+back cue review; README_VI.md there), exported 12-09 09:00-09:54 and swapped
+in on the owner's word ("folder Thay ngoài desktop thay vào app"); 17
+replaced models, none new.
+- Pull-Up and Chin-Up: chin over the bar, wrists straightened, and the
+  shoulder set now rides with the pull from the first frame (no straight-arm
+  phase; the owner: back and arms pull together, like the Wide-Grip
+  Pull-Up). Wide-Grip, Neutral-Grip, Archer and Weighted Pull-Up,
+  Neutral-Grip and Weighted Chin-Up: 4 cm higher, feet together.
+- Seal Row bottom 170°; Landmine Row back to its source depth with the
+  elbows tucked; Renegade Row support arm straight (172°); Wide-Grip Seated
+  Cable Row bar 74 -> 94 cm; Reverse-Grip T-Bar Row re-staged (handle inside
+  the plates, to the stomach, wrists straight); Barbell Shrug's Forward Lean
+  bar on the thighs; both Cable Shrugs knees soft (165-167°). The upright
+  Barbell Shrug export is the same motion and paint as before.
+
+Cloned with `cp -c` to `SourceExports/thay-1209/` (`_names.tsv`, `textures/`);
+the replaced models are in `SourceExports/_app_before_thay1209/Back/`.
+Converted for this job only, `one_side_tiers.py` (nothing unlit),
+`lift_capped_diffuse.py` (nothing lifted), `shorts/rebase_shorts.py`, padded,
+slimmed against `AnatomyBodyV2.usdc` (1.0-2.6 MB). All 1-192.
+Against the replaced models (`drive_diff.py` with `M` pointed at the
+checkpoint): paint unchanged on all 17, so no activation row moves. Biggest
+moves: Reverse-Grip T-Bar Row hands 24 cm (handle and plates 23-24 cm),
+Chin-Up forearms 17 cm, Barbell Shrug lean bar 12.4 cm, Landmine Row hands
+11 cm, Wide-Grip Seated Cable Row hands 10 cm, Pull-Up feet 9.7 cm (4.7 cm
+higher on average), the other pull-ups 6.7 cm (feet), Renegade Row 7.4 cm,
+Seal Row 5 cm, Cable Shrugs 3.4-4.5 cm (shins).
+
+App copy that followed the models (EN + VI; `content.py check`: 7510
+strings, 0 missing, 0 stale):
+- The eight pull-ups and chin-ups: "Set blades first" / "Shoulders down
+  first" -> "Blades down" ("Bả vai hạ xuống"): the dot sits on the shoulder
+  blade and the models set the blades during the pull, so "first" was wrong.
+  "Shoulders down as you pull" was tried first: in English it covered the
+  Pull-Up and Chin-Up arm and the variants' shoes, so the timing stays in the
+  mistake line; "Shoulders down" ("Vai hạ xuống") followed, and the owner
+  asked for the word of the spot the dot is on. Pull-Up and Chin-Up's
+  shoulder mistake -> "Shrugging the shoulders up toward the ears as the
+  pull starts." (the variants' line). Setup "Hang with straight arms and
+  your shoulders pulled down." -> "Hang with straight arms." and "Brace your
+  core and pull your shoulders down." -> "Brace your core." (the models hang
+  relaxed and set the shoulders as they pull). Pill moves: Neutral-Grip
+  Chin-Up x 0.58 -> 0.62 (the shoes, 4 cm higher now, reached it at the
+  top), Chin-Up slot x 139 -> 133 (clears the lats).
+- Landmine Row: "Handle to the lower chest" -> "Handle to the stomach"
+  ("Tay cầm về bụng", the T-bar's key; its dot is on the hand). At the top
+  the hands stop at 0.77 of the pelvis-to-chest joint line, about 20 cm off
+  it (upper stomach, short of the body); the replaced model reached 1.10, the
+  lower chest. "Pull until blades squeeze" stood there for a while and named
+  the blades from a hand dot. Mistake "Short reps that stop well below the
+  chest." -> "Short reps that stop before the shoulder blades squeeze." (the
+  short-row ghost still fits).
+- The other nine lifts' cues already describe the new models (support arm,
+  wide bar, handle to the stomach, bar on the thighs, soft knees, chin over
+  the bar).

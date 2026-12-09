@@ -977,9 +977,7 @@
 /* Pull-Up · label */
 "No kipping" = "Không lấy đà";
 /* Pull-Up · label */
-"Set blades first" = "Khóa bả vai trước";
 /* Pull-Up · mistake */
-"Hanging in a fully shrugged position and pulling straight from there." = "Treo người ở tư thế nhún vai hết cỡ rồi kéo luôn từ đó.";
 /* Pull-Up · mistake */
 "Elbows drifting forward, turning the pull into mostly a biceps curl." = "Khuỷu tay trôi ra trước, biến động tác kéo chủ yếu thành biceps curl.";
 /* Pull-Up · mistake */
@@ -997,7 +995,7 @@
 /* Pull-Up · setup */
 "Grip the bar overhand, slightly wider than shoulder-width." = "Nắm xà kiểu cầm sấp, rộng hơn vai một chút.";
 /* Pull-Up · setup */
-"Hang with straight arms and your shoulders pulled down." = "Treo người với hai tay duỗi thẳng và vai kéo xuống.";
+"Hang with straight arms." = "Treo người, hai tay duỗi thẳng.";
 /* Pull-Up · setup */
 "Cross your ankles and brace your core." = "Bắt chéo cổ chân và gồng chặt cơ lõi.";
 /* Pull-Up · mistakeBadge */
@@ -1015,7 +1013,6 @@
 /* Chin-Up · label */
 "Underhand grip" = "Cầm ngửa";
 /* Chin-Up · mistake */
-"Starting every rep from a fully shrugged, passive hang." = "Bắt đầu mỗi lần kéo từ tư thế treo thụ động, vai nhún hết cỡ.";
 /* Chin-Up · mistake */
 "Letting the elbows flare out wide, which fights the underhand grip's natural path." = "Để khuỷu tay mở rộng ra hai bên, đi ngược với đường đi tự nhiên của kiểu cầm ngửa.";
 /* Chin-Up · mistake */
@@ -2005,6 +2002,7 @@
 "Shrugging hands the top of each rep to the upper trapezius and takes tension off the lateral deltoid." = "Nhún vai giao phần trên của mỗi lần nâng cho cơ thang trên và làm mất độ căng trên cơ delta giữa.";
 /* Dumbbell Front Raise · label */
 "Shoulders down" = "Vai hạ xuống";
+"Blades down" = "Bả vai hạ xuống";
 "Shoulders to the bench" = "Vai chạm ghế";
 /* Dumbbell Front Raise · label */
 "No backward lean" = "Không ngả ra sau";
@@ -4732,7 +4730,7 @@
 /* Landmine Row · mistake */
 "Flaring the elbows out wide." = "Mở rộng khuỷu tay ra hai bên.";
 /* Landmine Row · mistake */
-"Short reps that stop well below the chest." = "Kéo ngắn, dừng ở vị trí thấp hơn ngực nhiều.";
+"Short reps that stop before the shoulder blades squeeze." = "Kéo ngắn, dừng trước khi bả vai siết.";
 /* Landmine Row · mistake */
 "Curling the handle up with the arms instead of driving the elbows back." = "Cuốn tay cầm lên bằng cánh tay thay vì kéo khuỷu tay về sau.";
 /* Landmine Row · mistake */
@@ -4873,7 +4871,6 @@
 /* Underhand Inverted Row · correctNote */
 "A rigid body lets the lats and biceps lift it all the way to the bar." = "Cơ thể giữ cứng giúp cơ lưng rộng và cơ nhị đầu cánh tay nâng nó lên đến tận thanh.";
 /* Wide-Grip Pull-Up · label */
-"Shoulders down first" = "Hạ vai xuống trước";
 /* Wide-Grip Pull-Up · label */
 "Elbows to the ribs" = "Khuỷu tay về sát sườn";
 "Pulling elbow to ribs" = "Khuỷu tay bên kéo về sườn";
@@ -4900,7 +4897,7 @@
 /* Wide-Grip Pull-Up · setup */
 "Hang with straight arms, legs together, knees slightly bent." = "Treo người với tay thẳng, hai chân khép, gối hơi gập.";
 /* Wide-Grip Pull-Up · setup */
-"Brace your core and pull your shoulders down." = "Gồng chặt cơ lõi và kéo vai xuống.";
+"Brace your core." = "Gồng chặt cơ lõi.";
 /* Wide-Grip Pull-Up · correctCue */
 "Dead hang, strict pull" = "Treo thẳng tay, kéo chuẩn";
 /* Wide-Grip Pull-Up · mistakeCue */

@@ -5558,13 +5558,13 @@ enum SampleData {
             backAnnotation("barpath", "Chin over the bar", "head", slot: (x: 233.0 / 382.0, y: 242.3 / 655.0), side: .trailing, leader: 44),
             backAnnotation("grip", "Slightly wide overhand", "hand_L", slot: (x: 171.9 / 382.0, y: 49.1 / 655.0), leader: 34),
             backAnnotation("feet", "No kipping", "pelvis", slot: backSlotBase, side: .trailing, leader: 40),
-            backAnnotation("scapula", "Set blades first", "scapula_L", slot: (x: 122.2 / 382.0, y: 184.1 / 655.0), leader: 46)
+            backAnnotation("scapula", "Blades down", "scapula_L", slot: (x: 122.2 / 382.0, y: 184.1 / 655.0), leader: 46)
         ],
         cues: [
             TechniqueCue(
                 id: "scapula",
                 title: "Scapular Position",
-                mistake: "Hanging in a fully shrugged position and pulling straight from there."
+                mistake: "Shrugging the shoulders up toward the ears as the pull starts."
             ),
             TechniqueCue(
                 id: "elbow",
@@ -5618,7 +5618,7 @@ enum SampleData {
         stabilisers: ["lower trapezius", "core"],
         setup: [
             "Grip the bar overhand, slightly wider than shoulder-width.",
-            "Hang with straight arms and your shoulders pulled down.",
+            "Hang with straight arms.",
             "Cross your ankles and brace your core."
         ],
         comparison: FormComparisonCopy(
@@ -5641,13 +5641,13 @@ enum SampleData {
             backAnnotation("barpath", "Chin over the bar", "head", slot: (x: 230.0 / 382.0, y: 239.7 / 655.0), side: .trailing, leader: 44),
             backAnnotation("grip", "Underhand grip", "hand_L", slot: (x: 150.1 / 382.0, y: 60.3 / 655.0), leader: 34),
             backAnnotation("feet", "No kipping", "pelvis", slot: backSlotBase, side: .trailing, leader: 40),
-            backAnnotation("scapula", "Set blades first", "scapula_L", slot: (x: 139.0 / 382.0, y: 255.5 / 655.0), leader: 46)
+            backAnnotation("scapula", "Blades down", "scapula_L", slot: (x: 133.0 / 382.0, y: 255.5 / 655.0), leader: 46)
         ],
         cues: [
             TechniqueCue(
                 id: "scapula",
                 title: "Scapular Position",
-                mistake: "Starting every rep from a fully shrugged, passive hang."
+                mistake: "Shrugging the shoulders up toward the ears as the pull starts."
             ),
             TechniqueCue(
                 id: "elbow",
@@ -5703,7 +5703,7 @@ enum SampleData {
         stabilisers: ["core"],
         setup: [
             "Grip the bar underhand, about shoulder-width apart.",
-            "Hang with straight arms and your shoulders pulled down.",
+            "Hang with straight arms.",
             "Cross your ankles and brace your core."
         ],
         comparison: FormComparisonCopy(
@@ -15975,7 +15975,7 @@ enum SampleData {
                           labelPoint: CGPoint(x: 0.550, y: 0.32),
                           labelSide: .trailing,
                           leaderLength: 40, joint: "forearm_L"),
-            CueAnnotation(cueID: "barpath", label: "Handle to the lower chest",
+            CueAnnotation(cueID: "barpath", label: "Handle to the stomach",
                           labelPoint: CGPoint(x: 0.464, y: 0.86),
                           leaderLength: 40, joint: "hand_R"),
             CueAnnotation(cueID: "grip", label: "Close neutral grip",
@@ -15999,7 +15999,7 @@ enum SampleData {
             TechniqueCue(
                 id: "barpath",
                 title: "Row Path",
-                mistake: "Short reps that stop well below the chest."
+                mistake: "Short reps that stop before the shoulder blades squeeze."
             ),
             TechniqueCue(
                 id: "grip",
@@ -16663,7 +16663,7 @@ enum SampleData {
 
     static let wideGripPullUpContent = ExerciseContent(
         annotations: [
-            CueAnnotation(cueID: "scapula", label: "Shoulders down first",
+            CueAnnotation(cueID: "scapula", label: "Blades down",
                           labelPoint: CGPoint(x: 0.57, y: 0.68),
                           labelSide: .trailing,
                           leaderLength: 40, joint: "scapula_R"),
@@ -16749,7 +16749,7 @@ enum SampleData {
         setup: [
             "Grip the bar overhand, about one and a half shoulder-widths apart.",
             "Hang with straight arms, legs together, knees slightly bent.",
-            "Brace your core and pull your shoulders down."
+            "Brace your core."
         ],
         comparison: FormComparisonCopy(
             correctBadge: "CORRECT FORM",
@@ -16768,7 +16768,7 @@ enum SampleData {
 
     static let neutralGripPullUpContent = ExerciseContent(
         annotations: [
-            CueAnnotation(cueID: "scapula", label: "Shoulders down first",
+            CueAnnotation(cueID: "scapula", label: "Blades down",
                           labelPoint: CGPoint(x: 0.57, y: 0.68),
                           labelSide: .trailing,
                           leaderLength: 40, joint: "scapula_R"),
@@ -16851,7 +16851,7 @@ enum SampleData {
         setup: [
             "Grip the parallel handles, palms facing each other.",
             "Hang with straight arms, legs together, knees slightly bent.",
-            "Brace your core and pull your shoulders down."
+            "Brace your core."
         ],
         comparison: FormComparisonCopy(
             correctBadge: "CORRECT FORM",
@@ -16870,7 +16870,7 @@ enum SampleData {
 
     static let archerPullUpContent = ExerciseContent(
         annotations: [
-            CueAnnotation(cueID: "scapula", label: "Shoulders down first",
+            CueAnnotation(cueID: "scapula", label: "Blades down",
                           labelPoint: CGPoint(x: 0.57, y: 0.68),
                           labelSide: .trailing,
                           leaderLength: 40, joint: "scapula_R"),
@@ -16967,7 +16967,7 @@ enum SampleData {
 
     static let weightedPullUpContent = ExerciseContent(
         annotations: [
-            CueAnnotation(cueID: "scapula", label: "Shoulders down first",
+            CueAnnotation(cueID: "scapula", label: "Blades down",
                           labelPoint: CGPoint(x: 0.57, y: 0.68),
                           labelSide: .trailing,
                           leaderLength: 40, joint: "scapula_R"),
@@ -17064,8 +17064,8 @@ enum SampleData {
 
     static let neutralGripChinUpContent = ExerciseContent(
         annotations: [
-            CueAnnotation(cueID: "scapula", label: "Shoulders down first",
-                          labelPoint: CGPoint(x: 0.58, y: 0.6),
+            CueAnnotation(cueID: "scapula", label: "Blades down",
+                          labelPoint: CGPoint(x: 0.62, y: 0.6),
                           labelSide: .trailing,
                           leaderLength: 40, joint: "scapula_R"),
             CueAnnotation(cueID: "elbow", label: "Elbows to the ribs",
@@ -17140,7 +17140,7 @@ enum SampleData {
         setup: [
             "Grip the close parallel handles, palms facing each other.",
             "Hang with straight arms, legs together, knees slightly bent.",
-            "Brace your core and pull your shoulders down."
+            "Brace your core."
         ],
         comparison: FormComparisonCopy(
             correctBadge: "CORRECT FORM",
@@ -17159,7 +17159,7 @@ enum SampleData {
 
     static let weightedChinUpContent = ExerciseContent(
         annotations: [
-            CueAnnotation(cueID: "scapula", label: "Shoulders down first",
+            CueAnnotation(cueID: "scapula", label: "Blades down",
                           labelPoint: CGPoint(x: 0.57, y: 0.68),
                           labelSide: .trailing,
                           leaderLength: 40, joint: "scapula_R"),

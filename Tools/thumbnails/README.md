@@ -343,3 +343,12 @@ and 11-08 tiles do (Charcoal shots). All 15 were shot in Charcoal, and `shots.sh
 `-trainer.modelLook charcoal` itself (`LOOK=black` etc. for another look, nothing saved; the edited script
 reproduces the Sliding Leg Curl tile byte for byte). The 12-05 Belt Squat tile, shot in Black, was re-shot in
 Charcoal (`lib-belt-squat` 9f2581c0 -> 52b52a4b, 94,891 B).
+
+Thay folder, 2026-12-09 (JOBS "thay-1209", see `Tools/model-pipeline/README.md`): 13 back tiles re-shot in
+Charcoal at their stored framings, the ones whose pose at the tile time moved 4 cm or more: Pull-Up, Chin-Up,
+Wide-Grip, Neutral-Grip, Archer and Weighted Pull-Up, Neutral-Grip and Weighted Chin-Up, Landmine Row,
+Renegade Row, Wide-Grip Seated Cable Row, Reverse-Grip T-Bar Row and Cable Shrug (4.0 cm, the soft knees).
+`posetime.py` (run on a copy) moved three pose times; two applied by hand: Chin-Up 1.33 -> 1.5 s and
+Reverse-Grip T-Bar Row 1.33 -> 1.67 s (both reach the top later now). Its Renegade Row pick, 5.33 s, is the
+right arm's rep at the same height (hand 66 cm up), so the tile stays on the left arm at 1.33 s. Seal Row and Barbell Shrug kept their tiles
+(0 cm at the tile time). The old tiles are in `SourceExports/_app_before_thay1209/tiles/`.
