@@ -176,3 +176,11 @@ UI = {
     'English': 'English',
     'Tiếng Việt': 'Tiếng Việt',
 }
+
+
+def copy():
+    """The Vietnamese page copy, keyed by the English exercise name."""
+    out = {}
+    for n in (1, 2, 3):
+        out.update(__import__(f'page_copy_vi_{n}').COPY_VI)
+    return out

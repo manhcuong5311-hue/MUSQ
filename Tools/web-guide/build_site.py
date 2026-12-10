@@ -20,6 +20,7 @@ SITE = Path(sys.argv[sys.argv.index('--site') + 1]) if '--site' in sys.argv else
 sys.path.insert(0, str(HERE))
 from page_copy import COPY  # noqa: E402
 import site_vi as VI  # noqa: E402
+import site_es as ES  # noqa: E402
 
 ORIGIN = 'https://musq.app'
 # The hub is the site's home page; the guides, the library, the models and the
@@ -36,7 +37,7 @@ MODEL_VIEWER = 'https://cdn.jsdelivr.net/npm/@google/model-viewer@4.1.0/dist/mod
 PUBLISHED = '2026-10-22'
 MODIFIED = '2026-12-10'
 GROUPS = {'chest': 'Chest', 'legs': 'Legs', 'back': 'Back', 'shoulders': 'Shoulders', 'arms': 'Arms', 'core': 'Abs'}
-VERSION = '5'
+VERSION = '6'
 # Also pasted into the hand-written support/, privacy.html and terms.html.
 ICON_LINKS = ['<link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48">',
               f'<link rel="icon" href="{GUIDE}assets/icon-192.png" sizes="192x192" type="image/png">',
@@ -47,43 +48,49 @@ LIBRARY = GUIDE + 'library/'
 # of page links, HUB and LIBRARY follow the language.
 LANG = 'en'
 PG = GUIDE
-ALT = ('/', '/vi/')  # the page being written, in English and in Vietnamese
+# Languages besides English: code -> module with UI, LEVEL, RANK, GROUPS, SHORT,
+# SECTION_HEADINGS, EQUIP_CHIPS, content(s, rev) and COPY (the page copy).
+LANGS = {'vi': VI, 'es': ES}
+LANG_NAMES = {'en': 'English', 'vi': 'Tiếng Việt', 'es': 'Español'}
+OG_LOCALE = {'en': 'en_US', 'vi': 'vi_VN', 'es': 'es_ES'}
+L = None  # the module of the page language, None for English
+ALT = {}  # the page being written: language -> its path
 MISSING = set()
 
 
 def T(s, **kw):
     """Interface text in the page language ({} fields filled from kw)."""
-    if LANG == 'vi':
-        if s in VI.UI:
-            s = VI.UI[s]
+    if L:
+        if s in L.UI:
+            s = L.UI[s]
         else:
             MISSING.add(s)
     return s.format(**kw) if kw else s
 
 
 def lv(level):
-    return VI.LEVEL[level] if LANG == 'vi' else nice(level)
+    return L.LEVEL[level] if L else nice(level)
 
 
 def eq(equipment):
-    if LANG != 'vi':
+    if not L:
         return nice(equipment)
-    v = VI.content(nice(equipment))
-    return v if v != nice(equipment) else nice(VI.content(equipment))
+    v = L.content(nice(equipment))
+    return v if v != nice(equipment) else nice(L.content(equipment))
 
 
 def grp(key):
-    return VI.GROUPS[key] if LANG == 'vi' else GROUPS[key]
+    return L.GROUPS[key] if L else GROUPS[key]
 
 
-def vi_page(path):
-    return '/vi' + path
+def lang_path(lang, path):
+    return path if lang == 'en' else f'/{lang}' + path
 
 
 def set_lang(lang):
-    global LANG, PG, HUB, LIBRARY
-    LANG = lang
-    pre = '/vi' if lang == 'vi' else ''
+    global LANG, L, PG, HUB, LIBRARY
+    LANG, L = lang, LANGS.get(lang)
+    pre = '' if lang == 'en' else f'/{lang}'
     PG, HUB, LIBRARY = pre + GUIDE, pre + '/', pre + GUIDE + 'library/'
 
 # The library's sections: (id, heading, app category, primary muscles or None
@@ -281,9 +288,8 @@ def gpu_gate():
 
 def head(title, description, path, image, jsonld, noindex=False, model=False):
     url = ORIGIN + path
-    alts = [] if noindex else [f'<link rel="alternate" hreflang="en" href="{e(ORIGIN + ALT[0])}">',
-                               f'<link rel="alternate" hreflang="vi" href="{e(ORIGIN + ALT[1])}">',
-                               f'<link rel="alternate" hreflang="x-default" href="{e(ORIGIN + ALT[0])}">']
+    alts = [] if noindex else ([f'<link rel="alternate" hreflang="{k}" href="{e(ORIGIN + v)}">' for k, v in ALT.items()]
+                               + [f'<link rel="alternate" hreflang="x-default" href="{e(ORIGIN + ALT["en"])}">'])
     tags = [
         '<!doctype html>',
         f'<html lang="{LANG}" data-waitlist="{e(ENDPOINT)}" data-sheet="{e(SHEET)}">',
@@ -294,7 +300,7 @@ def head(title, description, path, image, jsonld, noindex=False, model=False):
         f'<meta name="description" content="{e(description)}">',
         f'<link rel="canonical" href="{e(url)}">',
         *alts,
-        '<meta property="og:locale" content="vi_VN">' if LANG == 'vi' else '<meta property="og:locale" content="en_US">',
+        f'<meta property="og:locale" content="{OG_LOCALE[LANG]}">',
         '<meta name="theme-color" content="#08090a">',
         '<meta name="robots" content="noindex">' if noindex else '<meta name="robots" content="index, follow, max-image-preview:large">',
         '<meta property="og:site_name" content="MUSQ">',
@@ -355,12 +361,14 @@ def social_links():
 
 
 def lang_switch():
-    """EN / VI link to this page in the other language."""
-    if ALT[1] is None:
+    """Menu of this page in every language."""
+    if len(ALT) < 2:
         return ''
-    other, label, code = (ALT[0], 'EN', 'en') if LANG == 'vi' else (ALT[1], 'VI', 'vi')
-    name = 'English' if code == 'en' else 'Tiếng Việt'
-    return f'<a class="lang" href="{e(other)}" hreflang="{code}" lang="{code}" title="{name}" aria-label="{name}">{label}</a>'
+    cur = ' aria-current="true"'
+    links = ''.join(f'<a href="{e(v)}" hreflang="{k}" lang="{k}"{cur if k == LANG else ""}>'
+                    f'<b>{k.upper()}</b> {LANG_NAMES[k]}</a>' for k, v in ALT.items())
+    return (f'<details class="lang"><summary aria-label="{LANG_NAMES[LANG]}">{LANG.upper()}</summary>'
+            f'<div class="lang-menu">{links}</div></details>')
 
 
 def footer():
@@ -382,7 +390,7 @@ def orbit(yaw):
 def viewer(x, eager=False):
     poster = f'{GUIDE}{x["slug"]}/poster.webp'
     has_poster = (SITE / poster.lstrip('/')).exists()
-    alt = e(T('3D model of the {name} with the worked muscles highlighted in orange', name=x['name'] if LANG == 'vi' else x['name'].lower()))
+    alt = e(T('3D model of the {name} with the worked muscles highlighted in orange', name=x['name'] if L else x['name'].lower()))
     attrs = [
         f'src="{GUIDE}{x["slug"]}/musq-{x["slug"]}.glb"',
         f'poster="{poster}"' if has_poster else '',
@@ -499,14 +507,14 @@ def card(x):
 def exercise_page(x, rows, app_count):
     path = f'{PG}{x["slug"]}/'
     group = grp(x['group'])
-    low = x['name'] if LANG == 'vi' else x['name'].lower()
+    low = x['name'] if L else x['name'].lower()
     # page_copy may give a title built around what people search for.
     title = x.get('title') or T('{name}: Form Guide & Muscles Worked in 3D | MUSQ', name=x['name'])
     og = f'{GUIDE}{x["slug"]}/og.jpg'
     jsonld = [
         {'@context': 'https://schema.org', '@type': 'BreadcrumbList', 'itemListElement': [
             {'@type': 'ListItem', 'position': 1, 'name': T('3D Exercise Guide'), 'item': ORIGIN + HUB},
-            {'@type': 'ListItem', 'position': 2, 'name': T('{group} exercises', group=group.lower() if LANG == 'vi' else group), 'item': ORIGIN + HUB + '#' + x['group']},
+            {'@type': 'ListItem', 'position': 2, 'name': T('{group} exercises', group=group.lower() if L else group), 'item': ORIGIN + HUB + '#' + x['group']},
             {'@type': 'ListItem', 'position': 3, 'name': x['name'], 'item': ORIGIN + path}]},
         {'@context': 'https://schema.org', '@type': 'Article', 'headline': T('How to do the {name}', name=low), 'inLanguage': LANG,
          'description': x['description'], 'image': [ORIGIN + og], 'datePublished': PUBLISHED, 'dateModified': MODIFIED,
@@ -535,7 +543,7 @@ def exercise_page(x, rows, app_count):
     # Text links to two guides from every other group, so each page links across the site.
     others = [r for g in GROUPS if g != x['group'] for r in [r for r in rows if r['group'] == g][:2]]
     more_links = ' · '.join(f'<a href="{PG}{r["slug"]}/">{e(r["name"])}</a>' for r in others)
-    prim = ', '.join(m['name'] for m in x['muscles'] if m['rank'] == 'primary') or (x['primary'] if LANG == 'vi' else nice(x['primary']))
+    prim = ', '.join(m['name'] for m in x['muscles'] if m['rank'] == 'primary') or (x['primary'] if L else nice(x['primary']))
     body = f'''{header()}
 <main class="wrap">
   <nav class="crumbs" aria-label="{T('Breadcrumb')}"><a href="{HUB}">{T('3D exercise guide')}</a><span aria-hidden="true">/</span><a href="{HUB}#{x["group"]}">{group}</a><span aria-hidden="true">/</span><span aria-current="page">{e(x["name"])}</span></nav>
@@ -596,7 +604,7 @@ SHORT = {'chest': 'Chest', 'back': 'Back', 'shoulders': 'Shoulders', 'biceps': '
 
 
 def section_links(sections, base=''):
-    return ''.join(f'<a href="{base}#{sid}">{(VI.SHORT if LANG == "vi" else SHORT)[sid]} <span>{len(sections[sid])}</span></a>' for sid, *_ in SECTIONS)
+    return ''.join(f'<a href="{base}#{sid}">{(L.SHORT if L else SHORT)[sid]} <span>{len(sections[sid])}</span></a>' for sid, *_ in SECTIONS)
 
 
 def library_page(sections, app_count):
@@ -615,7 +623,7 @@ def library_page(sections, app_count):
     for sid, heading, *_ in SECTIONS:
         items = ''
         for it in sections[sid]:
-            meta = f'{eq(it["equipment"]) if LANG == "vi" else equip_label(it["equipment"])} · {lv(it["level"])}'
+            meta = f'{eq(it["equipment"]) if L else equip_label(it["equipment"])} · {lv(it["level"])}'
             data = (f'data-search="{e((it["name"] + " " + it["equipment"]).lower())}" '
                     f'data-equip="{EQUIP_FAMILY.get(it["equipment"], "other")}"')
             inner = f'<span class="nm">{e(it["name"])}</span><span class="mt">{e(meta)}</span>'
@@ -626,14 +634,14 @@ def library_page(sections, app_count):
                 items += (f'<li class="lib-row" {data}><button type="button" data-in-app="{e(it["name"])}">{inner}'
                           f'<span class="tag">{ICON["lock"]}{T("In app")}</span></button></li>\n')
         groups += f'''<section class="lib-group" id="{sid}" aria-labelledby="h-{sid}">
-  <div class="group-head"><h2 id="h-{sid}">{VI.SECTION_HEADINGS[sid] if LANG == 'vi' else heading}</h2><span><b data-n>{len(sections[sid])}</b> {T('exercises')}</span></div>
+  <div class="group-head"><h2 id="h-{sid}">{L.SECTION_HEADINGS[sid] if L else heading}</h2><span><b data-n>{len(sections[sid])}</b> {T('exercises')}</span></div>
   <ul class="lib-list">
 {items}  </ul>
 </section>
 '''
     equip = [('all', 'All'), ('barbell', 'Barbell'), ('dumbbell', 'Dumbbell'), ('cable', 'Cable'), ('machine', 'Machine'),
              ('bodyweight', 'Bodyweight'), ('kettlebell', 'Kettlebell'), ('other', 'Other')]
-    chips = ''.join(f'<button type="button" data-equip="{k}" aria-pressed="{str(k == "all").lower()}">{VI.EQUIP_CHIPS[v] if LANG == "vi" else v}</button>' for k, v in equip)
+    chips = ''.join(f'<button type="button" data-equip="{k}" aria-pressed="{str(k == "all").lower()}">{L.EQUIP_CHIPS[v] if L else v}</button>' for k, v in equip)
     guides = sum(1 for items in sections.values() for it in items if it['slug'])
     body = f'''{header()}
 <main class="wrap">
@@ -771,17 +779,14 @@ def write(rel, text):
     p.write_text(text)
 
 
-def vi_rows(rows):
-    """The guide rows in Vietnamese: page copy from page_copy_vi_*, muscles
-    and cues from the app's own Vietnamese."""
-    copy = {}
-    for n in (1, 2, 3):
-        copy.update(__import__(f'page_copy_vi_{n}').COPY_VI)
+def loc_rows(rows, mod):
+    """The guide rows in another language: its page copy, muscles and cues."""
+    copy = mod.copy()
     out = []
     for x in rows:
         y = dict(x, **copy[x['name']])
-        y['muscles'] = [dict(m, name=VI.content(m['name']), rank_label=VI.RANK[m['rank']]) for m in x['muscles']]
-        y['cues'] = [{k: VI.content(v, CUE_REV) if v else v for k, v in c.items()} for c in x['cues']]
+        y['muscles'] = [dict(m, name=mod.content(m['name']), rank_label=mod.RANK[m['rank']]) for m in x['muscles']]
+        y['cues'] = [{k: mod.content(v, CUE_REV) if v else v for k, v in c.items()} for c in x['cues']]
         out.append(y)
     return out
 
@@ -796,24 +801,26 @@ def main():
     assert listed == app_count
     icons()
     pages = []
-    for lang in ('en', 'vi'):
+    langs = ['en', *LANGS]
+    alt = lambda path: {k: lang_path(k, path) for k in langs}
+    for lang in langs:
         set_lang(lang)
-        rs = vi_rows(rows) if lang == 'vi' else rows
-        pre = 'vi/' if lang == 'vi' else ''
+        rs = loc_rows(rows, L) if L else rows
+        pre = '' if lang == 'en' else f'{lang}/'
         for x in rs:
-            ALT = (f'{GUIDE}{x["slug"]}/', vi_page(f'{GUIDE}{x["slug"]}/'))
+            ALT = alt(f'{GUIDE}{x["slug"]}/')
             write(f'{pre}exercises/{x["slug"]}/index.html', exercise_page(x, rs, app_count))
-        ALT = ('/', '/vi/')
+        ALT = alt('/')
         write(f'{pre}index.html', hub_page(rs, app_count, sections))
-        ALT = (GUIDE + 'library/', vi_page(GUIDE + 'library/'))
+        ALT = alt(GUIDE + 'library/')
         write(f'{pre}exercises/library/index.html', library_page(sections, app_count))
         write(f'{pre}exercises/index.html', moved(HUB))
         pages += [HUB, LIBRARY] + [f'{PG}{r["slug"]}/' for r in rs]
     set_lang('en')
-    ALT = ('/waitlist/', None)
+    ALT = {'en': '/waitlist/'}
     write('waitlist/index.html', owner_page())
     if MISSING:
-        print('NO VIETNAMESE FOR', sorted(MISSING))
+        print('NO TRANSLATION FOR', sorted(MISSING))
     print('library', {sid: len(items) for sid, items in sections.items()})
     urls = pages[:2] + ['/support/', '/privacy.html', '/terms.html'] + pages[2:]
     write('sitemap.xml', '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
