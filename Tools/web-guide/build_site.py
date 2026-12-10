@@ -24,6 +24,7 @@ import site_es as ES  # noqa: E402
 import site_pt as PT  # noqa: E402
 import site_ja as JA  # noqa: E402
 import site_ko as KO  # noqa: E402
+import site_zh as ZH  # noqa: E402
 
 ORIGIN = 'https://musq.app'
 # The hub is the site's home page; the guides, the library, the models and the
@@ -40,7 +41,7 @@ MODEL_VIEWER = 'https://cdn.jsdelivr.net/npm/@google/model-viewer@4.1.0/dist/mod
 PUBLISHED = '2026-10-22'
 MODIFIED = '2026-12-10'
 GROUPS = {'chest': 'Chest', 'legs': 'Legs', 'back': 'Back', 'shoulders': 'Shoulders', 'arms': 'Arms', 'core': 'Abs'}
-VERSION = '11'
+VERSION = '12'
 # Also pasted into the hand-written support/, privacy.html and terms.html.
 ICON_LINKS = ['<link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48">',
               f'<link rel="icon" href="{GUIDE}assets/icon-192.png" sizes="192x192" type="image/png">',
@@ -53,9 +54,11 @@ LANG = 'en'
 PG = GUIDE
 # Languages besides English: code -> module with UI, LEVEL, RANK, GROUPS, SHORT,
 # SECTION_HEADINGS, EQUIP_CHIPS, content(s, rev) and COPY (the page copy).
-LANGS = {'vi': VI, 'es': ES, 'pt': PT, 'ja': JA, 'ko': KO}
-LANG_NAMES = {'en': 'English', 'vi': 'Tiếng Việt', 'es': 'Español', 'pt': 'Português', 'ja': '日本語', 'ko': '한국어'}
-OG_LOCALE = {'en': 'en_US', 'vi': 'vi_VN', 'es': 'es_ES', 'pt': 'pt_BR', 'ja': 'ja_JP', 'ko': 'ko_KR'}
+LANGS = {'vi': VI, 'es': ES, 'pt': PT, 'ja': JA, 'ko': KO, 'zh': ZH}
+LANG_NAMES = {'en': 'English', 'vi': 'Tiếng Việt', 'es': 'Español', 'pt': 'Português', 'ja': '日本語', 'ko': '한국어', 'zh': '繁體中文'}
+OG_LOCALE = {'en': 'en_US', 'vi': 'vi_VN', 'es': 'es_ES', 'pt': 'pt_BR', 'ja': 'ja_JP', 'ko': 'ko_KR', 'zh': 'zh_TW'}
+# Codes in paths and menus are short; html lang and hreflang need the script.
+HREFLANG = {'zh': 'zh-Hant'}
 L = None  # the module of the page language, None for English
 ALT = {}  # the page being written: language -> its path
 MISSING = set()
@@ -291,11 +294,11 @@ def gpu_gate():
 
 def head(title, description, path, image, jsonld, noindex=False, model=False):
     url = ORIGIN + path
-    alts = [] if noindex else ([f'<link rel="alternate" hreflang="{k}" href="{e(ORIGIN + v)}">' for k, v in ALT.items()]
+    alts = [] if noindex else ([f'<link rel="alternate" hreflang="{HREFLANG.get(k, k)}" href="{e(ORIGIN + v)}">' for k, v in ALT.items()]
                                + [f'<link rel="alternate" hreflang="x-default" href="{e(ORIGIN + ALT["en"])}">'])
     tags = [
         '<!doctype html>',
-        f'<html lang="{LANG}" data-waitlist="{e(ENDPOINT)}" data-sheet="{e(SHEET)}">',
+        f'<html lang="{HREFLANG.get(LANG, LANG)}" data-waitlist="{e(ENDPOINT)}" data-sheet="{e(SHEET)}">',
         '<head>',
         '<meta charset="utf-8">',
         '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">',
@@ -368,7 +371,7 @@ def lang_switch():
     if len(ALT) < 2:
         return ''
     cur = ' aria-current="true"'
-    links = ''.join(f'<a href="{e(v)}" hreflang="{k}" lang="{k}"{cur if k == LANG else ""}>'
+    links = ''.join(f'<a href="{e(v)}" hreflang="{HREFLANG.get(k, k)}" lang="{HREFLANG.get(k, k)}"{cur if k == LANG else ""}>'
                     f'<b>{k.upper()}</b> {LANG_NAMES[k]}</a>' for k, v in ALT.items())
     return (f'<details class="lang"><summary aria-label="{LANG_NAMES[LANG]}">{LANG.upper()}</summary>'
             f'<div class="lang-menu">{links}</div></details>')
