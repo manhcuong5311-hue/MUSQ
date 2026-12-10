@@ -22,6 +22,7 @@ from page_copy import COPY  # noqa: E402
 import site_vi as VI  # noqa: E402
 import site_es as ES  # noqa: E402
 import site_pt as PT  # noqa: E402
+import site_ja as JA  # noqa: E402
 
 ORIGIN = 'https://musq.app'
 # The hub is the site's home page; the guides, the library, the models and the
@@ -38,7 +39,7 @@ MODEL_VIEWER = 'https://cdn.jsdelivr.net/npm/@google/model-viewer@4.1.0/dist/mod
 PUBLISHED = '2026-10-22'
 MODIFIED = '2026-12-10'
 GROUPS = {'chest': 'Chest', 'legs': 'Legs', 'back': 'Back', 'shoulders': 'Shoulders', 'arms': 'Arms', 'core': 'Abs'}
-VERSION = '7'
+VERSION = '10'
 # Also pasted into the hand-written support/, privacy.html and terms.html.
 ICON_LINKS = ['<link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48">',
               f'<link rel="icon" href="{GUIDE}assets/icon-192.png" sizes="192x192" type="image/png">',
@@ -51,9 +52,9 @@ LANG = 'en'
 PG = GUIDE
 # Languages besides English: code -> module with UI, LEVEL, RANK, GROUPS, SHORT,
 # SECTION_HEADINGS, EQUIP_CHIPS, content(s, rev) and COPY (the page copy).
-LANGS = {'vi': VI, 'es': ES, 'pt': PT}
-LANG_NAMES = {'en': 'English', 'vi': 'Tiếng Việt', 'es': 'Español', 'pt': 'Português'}
-OG_LOCALE = {'en': 'en_US', 'vi': 'vi_VN', 'es': 'es_ES', 'pt': 'pt_BR'}
+LANGS = {'vi': VI, 'es': ES, 'pt': PT, 'ja': JA}
+LANG_NAMES = {'en': 'English', 'vi': 'Tiếng Việt', 'es': 'Español', 'pt': 'Português', 'ja': '日本語'}
+OG_LOCALE = {'en': 'en_US', 'vi': 'vi_VN', 'es': 'es_ES', 'pt': 'pt_BR', 'ja': 'ja_JP'}
 L = None  # the module of the page language, None for English
 ALT = {}  # the page being written: language -> its path
 MISSING = set()
