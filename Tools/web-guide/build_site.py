@@ -19,6 +19,7 @@ REPO = HERE.parent.parent
 SITE = Path(sys.argv[sys.argv.index('--site') + 1]) if '--site' in sys.argv else REPO.parent / 'musq-site'
 sys.path.insert(0, str(HERE))
 from page_copy import COPY  # noqa: E402
+import site_vi as VI  # noqa: E402
 
 ORIGIN = 'https://musq.app'
 # The hub is the site's home page; the guides, the library, the models and the
@@ -35,12 +36,55 @@ MODEL_VIEWER = 'https://cdn.jsdelivr.net/npm/@google/model-viewer@4.1.0/dist/mod
 PUBLISHED = '2026-10-22'
 MODIFIED = '2026-12-10'
 GROUPS = {'chest': 'Chest', 'legs': 'Legs', 'back': 'Back', 'shoulders': 'Shoulders', 'arms': 'Arms', 'core': 'Abs'}
-VERSION = '4'
+VERSION = '5'
 # Also pasted into the hand-written support/, privacy.html and terms.html.
 ICON_LINKS = ['<link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48">',
               f'<link rel="icon" href="{GUIDE}assets/icon-192.png" sizes="192x192" type="image/png">',
               f'<link rel="apple-touch-icon" href="{GUIDE}assets/icon-180.png">']
 LIBRARY = GUIDE + 'library/'
+# The page language: main() renders every page in English, then again under /vi/.
+# GUIDE stays the base of the shared assets, models and pictures; PG is the base
+# of page links, HUB and LIBRARY follow the language.
+LANG = 'en'
+PG = GUIDE
+ALT = ('/', '/vi/')  # the page being written, in English and in Vietnamese
+MISSING = set()
+
+
+def T(s, **kw):
+    """Interface text in the page language ({} fields filled from kw)."""
+    if LANG == 'vi':
+        if s in VI.UI:
+            s = VI.UI[s]
+        else:
+            MISSING.add(s)
+    return s.format(**kw) if kw else s
+
+
+def lv(level):
+    return VI.LEVEL[level] if LANG == 'vi' else nice(level)
+
+
+def eq(equipment):
+    if LANG != 'vi':
+        return nice(equipment)
+    v = VI.content(nice(equipment))
+    return v if v != nice(equipment) else nice(VI.content(equipment))
+
+
+def grp(key):
+    return VI.GROUPS[key] if LANG == 'vi' else GROUPS[key]
+
+
+def vi_page(path):
+    return '/vi' + path
+
+
+def set_lang(lang):
+    global LANG, PG, HUB, LIBRARY
+    LANG = lang
+    pre = '/vi' if lang == 'vi' else ''
+    PG, HUB, LIBRARY = pre + GUIDE, pre + '/', pre + GUIDE + 'library/'
 
 # The library's sections: (id, heading, app category, primary muscles or None
 # for the whole category). Every exercise must land in exactly one.
@@ -237,15 +281,20 @@ def gpu_gate():
 
 def head(title, description, path, image, jsonld, noindex=False, model=False):
     url = ORIGIN + path
+    alts = [] if noindex else [f'<link rel="alternate" hreflang="en" href="{e(ORIGIN + ALT[0])}">',
+                               f'<link rel="alternate" hreflang="vi" href="{e(ORIGIN + ALT[1])}">',
+                               f'<link rel="alternate" hreflang="x-default" href="{e(ORIGIN + ALT[0])}">']
     tags = [
         '<!doctype html>',
-        f'<html lang="en" data-waitlist="{e(ENDPOINT)}" data-sheet="{e(SHEET)}">',
+        f'<html lang="{LANG}" data-waitlist="{e(ENDPOINT)}" data-sheet="{e(SHEET)}">',
         '<head>',
         '<meta charset="utf-8">',
         '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">',
         f'<title>{e(title)}</title>',
         f'<meta name="description" content="{e(description)}">',
         f'<link rel="canonical" href="{e(url)}">',
+        *alts,
+        '<meta property="og:locale" content="vi_VN">' if LANG == 'vi' else '<meta property="og:locale" content="en_US">',
         '<meta name="theme-color" content="#08090a">',
         '<meta name="robots" content="noindex">' if noindex else '<meta name="robots" content="index, follow, max-image-preview:large">',
         '<meta property="og:site_name" content="MUSQ">',
@@ -274,11 +323,11 @@ def head(title, description, path, image, jsonld, noindex=False, model=False):
 
 
 def header():
-    cta = (f'<a class="btn small" href="{e(APP_STORE)}">Get the app</a>' if APP_STORE
+    cta = (f'<a class="btn small" href="{e(APP_STORE)}">{T("Get the app")}</a>' if APP_STORE
            else '<a class="btn small" href="#waitlist">Join waitlist</a>')
     return f'''<header class="site-head"><div class="wrap">
-  <a class="brand" href="{HUB}" aria-label="MUSQ exercise guide home"><img src="{GUIDE}assets/icon-64.png" alt="" width="30" height="30"><span class="wordmark" aria-hidden="true"></span></a>
-  <nav class="site-nav" aria-label="Main"><a class="hide-sm" href="{HUB}">3D guides</a><a class="hide-xs" href="{LIBRARY}">All exercises</a><a class="hide-sm" href="{HUB}#demos">App demos</a><span class="social head-social">{social_links()}</span>{cta}</nav>
+  <a class="brand" href="{HUB}" aria-label="{T('MUSQ exercise guide home')}"><img src="{GUIDE}assets/icon-64.png" alt="" width="30" height="30"><span class="wordmark" aria-hidden="true"></span></a>
+  <nav class="site-nav" aria-label="Main"><a class="hide-sm" href="{HUB}">{T('3D guides')}</a><a class="hide-xs" href="{LIBRARY}">{T('All exercises')}</a><a class="hide-sm" href="{HUB}#demos">{T('App demos')}</a>{lang_switch()}<span class="social head-social">{social_links()}</span>{cta}</nav>
 </div></header>'''
 
 
@@ -305,11 +354,20 @@ def social_links():
                    for name, url, svg in SOCIAL)
 
 
+def lang_switch():
+    """EN / VI link to this page in the other language."""
+    if ALT[1] is None:
+        return ''
+    other, label, code = (ALT[0], 'EN', 'en') if LANG == 'vi' else (ALT[1], 'VI', 'vi')
+    name = 'English' if code == 'en' else 'Tiếng Việt'
+    return f'<a class="lang" href="{e(other)}" hreflang="{code}" lang="{code}" title="{name}" aria-label="{name}">{label}</a>'
+
+
 def footer():
     return f'''<footer class="site-foot"><div class="wrap">
-  <div class="foot-top"><span class="wordmark" aria-hidden="true"></span><div class="social" aria-label="Follow MUSQ"><span>Follow MUSQ</span>{social_links()}</div></div>
-  <nav aria-label="Footer"><a href="{HUB}">3D exercise guide</a><a href="{LIBRARY}">All exercises</a><a href="/support/">Support</a><a href="/privacy.html">Privacy</a><a href="/terms.html">Terms</a></nav>
-  <p>© 2026 MUSQ by Cuong Sam Manh. 3D models, animations and form content are the property of MUSQ and may not be reused or redistributed.</p>
+  <div class="foot-top"><span class="wordmark" aria-hidden="true"></span><div class="social" aria-label="{T('Follow MUSQ')}"><span>{T('Follow MUSQ')}</span>{social_links()}</div></div>
+  <nav aria-label="Footer"><a href="{HUB}">{T('3D exercise guide')}</a><a href="{LIBRARY}">{T('All exercises')}</a><a href="/support/">{T('Support')}</a><a href="/privacy.html">{T('Privacy')}</a><a href="/terms.html">{T('Terms')}</a></nav>
+  <p>{T('© 2026 MUSQ by Cuong Sam Manh. 3D models, animations and form content are the property of MUSQ and may not be reused or redistributed.')}</p>
 </div></footer>
 {ANALYTICS}
 </body>
@@ -324,7 +382,7 @@ def orbit(yaw):
 def viewer(x, eager=False):
     poster = f'{GUIDE}{x["slug"]}/poster.webp'
     has_poster = (SITE / poster.lstrip('/')).exists()
-    alt = f'3D model of the {e(x["name"].lower())} with the worked muscles highlighted in orange'
+    alt = e(T('3D model of the {name} with the worked muscles highlighted in orange', name=x['name'] if LANG == 'vi' else x['name'].lower()))
     attrs = [
         f'src="{GUIDE}{x["slug"]}/musq-{x["slug"]}.glb"',
         f'poster="{poster}"' if has_poster else '',
@@ -340,14 +398,14 @@ def viewer(x, eager=False):
     still = f'<img src="{poster}" alt="{alt}" width="960" height="960"{lazy}>' if has_poster else ''
     return f'''<div class="viewer">
   <model-viewer {" ".join(a for a in attrs if a)}></model-viewer>
-  <div class="flat">{still}<button class="ctl" type="button" data-act="3d">{ICON["cube"]}View in 3D</button></div>
-  <span class="chip">3D · drag to turn</span>
+  <div class="flat">{still}<button class="ctl" type="button" data-act="3d">{ICON["cube"]}{T('View in 3D')}</button></div>
+  <span class="chip">{T('3D · drag to turn')}</span>
   <span class="wordmark mark" aria-hidden="true"></span>
   <div class="ctls">
-    <button class="ctl" type="button" data-act="play" aria-pressed="false">{ICON["play"]}<span>Pause</span></button>
+    <button class="ctl" type="button" data-act="play" aria-pressed="false">{ICON["play"]}<span>{T('Pause')}</span></button>
     <button class="ctl" type="button" data-act="slow" aria-pressed="false">{ICON["slow"]}0.5×</button>
-    <button class="ctl" type="button" data-act="reset" aria-label="Reset view">{ICON["reset"]}</button>
-    <span class="ctl legend">Worked</span>
+    <button class="ctl" type="button" data-act="reset" aria-label="{T('Reset view')}">{ICON["reset"]}</button>
+    <span class="ctl legend">{T('Worked')}</span>
   </div>
   <div class="loading" aria-hidden="true"></div>
 </div>'''
@@ -356,7 +414,7 @@ def viewer(x, eager=False):
 def join(uid):
     """The waitlist form, or the App Store button once the app is out."""
     if APP_STORE:
-        return f'<a class="btn" href="{e(APP_STORE)}">Download on the App Store</a>'
+        return f'<a class="btn" href="{e(APP_STORE)}">{T("Download on the App Store")}</a>'
     return f'''<form class="wl-form" data-waitlist novalidate>
     <div class="wl-field">
       <label class="visually-hidden" for="{uid}-email">Email address</label>
@@ -373,23 +431,21 @@ def join(uid):
 def sheet():
     """The dialog an exercise without a web guide opens: it's in the app."""
     return f'''<dialog class="sheet" id="app-sheet" aria-labelledby="sheet-title">
-  <form method="dialog"><button class="sheet-close" aria-label="Close">×</button></form>
-  <p class="eyebrow"><span class="dot">●</span> In the MUSQ app</p>
-  <h2 id="sheet-title" data-sheet-name>This exercise</h2>
-  <p class="lead">See it on the 3D lifter with the muscles it works, the form cues and the common mistakes. {
-      'Get MUSQ on the App Store.' if APP_STORE else "MUSQ is coming soon to iPhone: join the waitlist and we'll email you on launch day."}</p>
+  <form method="dialog"><button class="sheet-close" aria-label="{T('Close')}">×</button></form>
+  <p class="eyebrow"><span class="dot">●</span> {T('In the MUSQ app')}</p>
+  <h2 id="sheet-title" data-sheet-name>{T('This exercise')}</h2>
+  <p class="lead">{T('See it on the 3D lifter with the muscles it works, the form cues and the common mistakes. Get MUSQ on the App Store.')}</p>
   {join('sheet')}
 </dialog>'''
 
 
 def waitlist(app_count, heading=None, wide=False):
-    heading = heading or 'Train every lift in 3D with MUSQ'
-    body = ('Nearly 500 exercises in 3D, x-ray set-up demos, stretching and a plan built around the days you '
-            'train. ' + ('MUSQ is free on iPhone.' if APP_STORE else 'MUSQ is coming soon to iPhone.'))
+    heading = heading or T('Train every lift in 3D with MUSQ')
+    body = T('Nearly 500 exercises in 3D, x-ray set-up demos, stretching and a plan built around the days you train. MUSQ is free on iPhone.')
     action = join('wl')
     return f'''<section class="waitlist{' wide' if wide else ''}" id="waitlist" aria-labelledby="wl-title">
   <div>
-    <p class="eyebrow"><span class="dot">●</span> {'Free on the App Store' if APP_STORE else 'Coming soon to iPhone'}</p>
+    <p class="eyebrow"><span class="dot">●</span> {T('Free on the App Store')}</p>
     <h2 id="wl-title" style="margin:10px 0 12px">{e(heading)}</h2>
     <p class="lead">{e(body)}</p>
   </div>
@@ -416,14 +472,14 @@ DEMOS = [
 def demos_block():
     figures = ''.join(f'''
     <figure class="demo" id="{did}">
-      <div class="phone"><video src="{GUIDE}assets/{stem}.mp4" poster="{GUIDE}assets/{stem}.webp" muted loop playsinline preload="none" data-inview aria-label="MUSQ app screen recording: {e(shows)}"></video></div>
-      <figcaption><b>{e(title)}</b>{e(caption)}</figcaption>
+      <div class="phone"><video src="{GUIDE}assets/{stem}.mp4" poster="{GUIDE}assets/{stem}.webp" muted loop playsinline preload="none" data-inview aria-label="{e(T('MUSQ app screen recording: {shows}', shows=shows))}"></video></div>
+      <figcaption><b>{e(T(title))}</b>{e(T(caption))}</figcaption>
     </figure>''' for stem, did, title, caption, shows, _ in DEMOS)
     return f'''<section class="demos" id="demos" aria-labelledby="demos-title">
   <div class="demos-head">
-    <p class="eyebrow">Inside the app</p>
-    <h2 id="demos-title" style="margin:10px 0 12px">See it the way MUSQ shows it</h2>
-    <p class="lead">Screen recordings from the MUSQ app on iPhone.</p>
+    <p class="eyebrow">{T('Inside the app')}</p>
+    <h2 id="demos-title" style="margin:10px 0 12px">{T('See it the way MUSQ shows it')}</h2>
+    <p class="lead">{T('Screen recordings from the MUSQ app on iPhone.')}</p>
   </div>
   <div class="demo-grid">{figures}
   </div>
@@ -432,26 +488,27 @@ def demos_block():
 
 def card(x):
     pic = f'{GUIDE}{x["slug"]}/card.webp'
-    img = (f'<img src="{pic}" alt="{e(x["name"])} 3D model" width="480" height="480" loading="lazy" decoding="async">'
+    img = (f'<img src="{pic}" alt="{e(T("{name} 3D model", name=x["name"]))}" width="480" height="480" loading="lazy" decoding="async">'
            if (SITE / pic.lstrip('/')).exists() else '')
-    return (f'<a class="card" href="{GUIDE}{x["slug"]}/"><div class="pic">{img}</div>'
-            f'<div class="meta"><strong>{e(x["name"])}</strong><span>{e(nice(x["equipment"]))} · {e(nice(x["level"]))}</span></div></a>')
+    return (f'<a class="card" href="{PG}{x["slug"]}/"><div class="pic">{img}</div>'
+            f'<div class="meta"><strong>{e(x["name"])}</strong><span>{e(eq(x["equipment"]))} · {e(lv(x["level"]))}</span></div></a>')
 
 
 # ---------------------------------------------------------------- pages
 
 def exercise_page(x, rows, app_count):
-    path = f'{GUIDE}{x["slug"]}/'
-    group = GROUPS[x['group']]
+    path = f'{PG}{x["slug"]}/'
+    group = grp(x['group'])
+    low = x['name'] if LANG == 'vi' else x['name'].lower()
     # page_copy may give a title built around what people search for.
-    title = x.get('title') or f'{x["name"]}: Form Guide & Muscles Worked in 3D | MUSQ'
+    title = x.get('title') or T('{name}: Form Guide & Muscles Worked in 3D | MUSQ', name=x['name'])
     og = f'{GUIDE}{x["slug"]}/og.jpg'
     jsonld = [
         {'@context': 'https://schema.org', '@type': 'BreadcrumbList', 'itemListElement': [
-            {'@type': 'ListItem', 'position': 1, 'name': '3D Exercise Guide', 'item': ORIGIN + HUB},
-            {'@type': 'ListItem', 'position': 2, 'name': f'{group} exercises', 'item': ORIGIN + HUB + '#' + x['group']},
+            {'@type': 'ListItem', 'position': 1, 'name': T('3D Exercise Guide'), 'item': ORIGIN + HUB},
+            {'@type': 'ListItem', 'position': 2, 'name': T('{group} exercises', group=group.lower() if LANG == 'vi' else group), 'item': ORIGIN + HUB + '#' + x['group']},
             {'@type': 'ListItem', 'position': 3, 'name': x['name'], 'item': ORIGIN + path}]},
-        {'@context': 'https://schema.org', '@type': 'Article', 'headline': f'How to do the {x["name"].lower()}',
+        {'@context': 'https://schema.org', '@type': 'Article', 'headline': T('How to do the {name}', name=low), 'inLanguage': LANG,
          'description': x['description'], 'image': [ORIGIN + og], 'datePublished': PUBLISHED, 'dateModified': MODIFIED,
          'author': {'@type': 'Organization', 'name': 'MUSQ', 'url': ORIGIN + HUB},
          'publisher': {'@type': 'Organization', 'name': 'MUSQ', 'logo': {'@type': 'ImageObject', 'url': ORIGIN + GUIDE + 'assets/icon-512.png'}},
@@ -460,73 +517,73 @@ def exercise_page(x, rows, app_count):
             {'@type': 'Question', 'name': q, 'acceptedAnswer': {'@type': 'Answer', 'text': a}} for q, a in x['faqs']]},
     ]
     muscles = '\n'.join(
-        f'<li class="{m["rank"]}"><span class="name">{e(m["name"])}</span><span class="rank {m["rank"]}">{e(m["rank"])}</span>'
-        f'<span class="bar" role="img" aria-label="{e(m["name"])}: {m["rank"]}, about {round(m["fraction"] * 100)}% activation"><i style="width:{round(m["fraction"] * 100)}%"></i></span></li>'
+        f'<li class="{m["rank"]}"><span class="name">{e(m["name"])}</span><span class="rank {m["rank"]}">{e(m["rank_label"])}</span>'
+        f'<span class="bar" role="img" aria-label="{e(T("{name}: {rank}, about {pct}% activation", name=m["name"], rank=m["rank_label"], pct=round(m["fraction"] * 100)))}"><i style="width:{round(m["fraction"] * 100)}%"></i></span></li>'
         for m in x['muscles'])
     steps = '\n'.join(f'<li>{e(s)}</li>' for s in x['steps'])
     cues = '\n'.join(f'''<article class="cue">
   <h3>{e(c["title"])}</h3>
   <p>{e(c["intro"])}</p>
   <div class="rows">
-    <div class="row why">{ICON["why"]}<p><b>Why it matters</b>{e(c["why"])}</p></div>
-    <div class="row bad">{ICON["bad"]}<p><b>Common mistake</b>{e(c["mistake"])}</p></div>
-    <div class="row good">{ICON["good"]}<p><b>Do this instead</b>{e(c["correct"])}</p></div>
+    <div class="row why">{ICON["why"]}<p><b>{T('Why it matters')}</b>{e(c["why"])}</p></div>
+    <div class="row bad">{ICON["bad"]}<p><b>{T('Common mistake')}</b>{e(c["mistake"])}</p></div>
+    <div class="row good">{ICON["good"]}<p><b>{T('Do this instead')}</b>{e(c["correct"])}</p></div>
   </div>
 </article>''' for c in x['cues'])
     faqs = '\n'.join(f'<details><summary>{e(q)}</summary><p>{e(a)}</p></details>' for q, a in x['faqs'])
     related = [r for r in rows if r['group'] == x['group'] and r['slug'] != x['slug']][:4]
     # Text links to two guides from every other group, so each page links across the site.
     others = [r for g in GROUPS if g != x['group'] for r in [r for r in rows if r['group'] == g][:2]]
-    more_links = ' · '.join(f'<a href="{GUIDE}{r["slug"]}/">{e(r["name"])}</a>' for r in others)
-    prim = ', '.join(m['name'] for m in x['muscles'] if m['rank'] == 'primary') or nice(x['primary'])
+    more_links = ' · '.join(f'<a href="{PG}{r["slug"]}/">{e(r["name"])}</a>' for r in others)
+    prim = ', '.join(m['name'] for m in x['muscles'] if m['rank'] == 'primary') or (x['primary'] if LANG == 'vi' else nice(x['primary']))
     body = f'''{header()}
 <main class="wrap">
-  <nav class="crumbs" aria-label="Breadcrumb"><a href="{HUB}">3D exercise guide</a><span aria-hidden="true">/</span><a href="{HUB}#{x["group"]}">{group}</a><span aria-hidden="true">/</span><span aria-current="page">{e(x["name"])}</span></nav>
+  <nav class="crumbs" aria-label="{T('Breadcrumb')}"><a href="{HUB}">{T('3D exercise guide')}</a><span aria-hidden="true">/</span><a href="{HUB}#{x["group"]}">{group}</a><span aria-hidden="true">/</span><span aria-current="page">{e(x["name"])}</span></nav>
   <div class="ex-grid">
     <div class="ex-stage">
       {viewer(x, eager=True)}
-      <p class="viewer-note">Orange = the muscles this lift works. The same 3D lifter you train with in the MUSQ app.</p>
+      <p class="viewer-note">{T('Orange = the muscles this lift works. The same 3D lifter you train with in the MUSQ app.')}</p>
     </div>
     <article>
       <div class="ex-head">
-        <p class="eyebrow">{group} · {e(nice(x["equipment"]))} · {e(nice(x["level"]))}</p>
+        <p class="eyebrow">{group} · {e(eq(x["equipment"]))} · {e(lv(x["level"]))}</p>
         <h1>{e(x["name"])}</h1>
         <p class="lead">{e(x["intro"])}</p>
       </div>
       <dl class="facts">
-        <div class="wide"><dt>Primary muscles</dt><dd>{e(prim)}</dd></div>
-        <div><dt>Equipment</dt><dd>{e(nice(x["equipment"]))}</dd></div>
-        <div><dt>Level</dt><dd>{e(nice(x["level"]))}</dd></div>
-        <div><dt>Sets × reps</dt><dd>{e(x["sets"])}</dd></div>
-        <div><dt>Rest</dt><dd>{e(x["rest"])}</dd></div>
+        <div class="wide"><dt>{T('Primary muscles')}</dt><dd>{e(prim)}</dd></div>
+        <div><dt>{T('Equipment')}</dt><dd>{e(eq(x["equipment"]))}</dd></div>
+        <div><dt>{T('Level')}</dt><dd>{e(lv(x["level"]))}</dd></div>
+        <div><dt>{T('Sets × reps')}</dt><dd>{e(x["sets"])}</dd></div>
+        <div><dt>{T('Rest')}</dt><dd>{e(x["rest"])}</dd></div>
       </dl>
       <section class="section" aria-labelledby="muscles">
-        <h2 id="muscles">Muscles worked</h2>
-        <p class="sub">Estimated activation, matching the orange paint on the 3D model.</p>
+        <h2 id="muscles">{T('Muscles worked')}</h2>
+        <p class="sub">{T('Estimated activation, matching the orange paint on the 3D model.')}</p>
         <ul class="muscles">{muscles}</ul>
       </section>
       <section class="section" aria-labelledby="how">
-        <h2 id="how">How to do the {e(x["name"].lower())}</h2>
+        <h2 id="how">{e(T('How to do the {name}', name=low))}</h2>
         <ol class="steps">{steps}</ol>
       </section>
       <section class="section" aria-labelledby="form">
-        <h2 id="form">Form cues and common mistakes</h2>
-        <p class="sub">The same coaching points MUSQ shows on the lifter in the app.</p>
+        <h2 id="form">{T('Form cues and common mistakes')}</h2>
+        <p class="sub">{T('The same coaching points MUSQ shows on the lifter in the app.')}</p>
         <div class="cues">{cues}</div>
       </section>
       {waitlist(app_count)}
       <section class="section faq" aria-labelledby="faq">
-        <h2 id="faq">{e(x["name"])} FAQ</h2>
+        <h2 id="faq">{e(T('{name} FAQ', name=x['name']))}</h2>
         {faqs}
       </section>
     </article>
   </div>
   {demos_block()}
   <section class="section" aria-labelledby="more">
-    <div class="group-head"><h2 id="more">More {group.lower()} exercises</h2><a href="{HUB}#{x["group"]}" class="btn small ghost">All {group.lower()}</a></div>
+    <div class="group-head"><h2 id="more">{T('More {group} exercises', group=group.lower())}</h2><a href="{HUB}#{x["group"]}" class="btn small ghost">{T('All {group}', group=group.lower())}</a></div>
     <div class="cards">{"".join(card(r) for r in related)}</div>
-    <p class="lib-more">More 3D form guides: {more_links}</p>
-    <p class="lib-more"><a href="{LIBRARY}">Browse all {app_count} exercises in the app →</a></p>
+    <p class="lib-more">{T('More 3D form guides:')} {more_links}</p>
+    <p class="lib-more"><a href="{LIBRARY}">{T('Browse all {n} exercises in the app →', n=app_count)}</a></p>
   </section>
 </main>
 {footer()}'''
@@ -539,61 +596,61 @@ SHORT = {'chest': 'Chest', 'back': 'Back', 'shoulders': 'Shoulders', 'biceps': '
 
 
 def section_links(sections, base=''):
-    return ''.join(f'<a href="{base}#{sid}">{SHORT[sid]} <span>{len(sections[sid])}</span></a>' for sid, *_ in SECTIONS)
+    return ''.join(f'<a href="{base}#{sid}">{(VI.SHORT if LANG == "vi" else SHORT)[sid]} <span>{len(sections[sid])}</span></a>' for sid, *_ in SECTIONS)
 
 
 def library_page(sections, app_count):
     path = LIBRARY
-    title = f'Gym Exercise List by Muscle Group: {app_count} Exercises | MUSQ'
-    desc = (f'All {app_count} exercises in the MUSQ app by muscle and equipment: chest, back, shoulders, arms, '
-            'abs and legs, each on a 3D lifter. Free 3D guides for ' + str(sum(1 for items in sections.values() for it in items if it['slug'])) + ' lifts.')
+    title = T('Gym Exercise List by Muscle Group: {n} Exercises | MUSQ', n=app_count)
+    desc = T('All {n} exercises in the MUSQ app by muscle and equipment: chest, back, shoulders, arms, abs and legs, each on a 3D lifter. Free 3D guides for {g} lifts.',
+             n=app_count, g=sum(1 for items in sections.values() for it in items if it['slug']))
     jsonld = [
-        {'@context': 'https://schema.org', '@type': 'CollectionPage', 'name': 'MUSQ exercise library',
+        {'@context': 'https://schema.org', '@type': 'CollectionPage', 'name': T('MUSQ exercise library'),
          'description': desc, 'url': ORIGIN + path, 'publisher': {'@type': 'Organization', 'name': 'MUSQ'}},
         {'@context': 'https://schema.org', '@type': 'BreadcrumbList', 'itemListElement': [
-            {'@type': 'ListItem', 'position': 1, 'name': '3D Exercise Guide', 'item': ORIGIN + HUB},
-            {'@type': 'ListItem', 'position': 2, 'name': 'Exercise library', 'item': ORIGIN + path}]},
+            {'@type': 'ListItem', 'position': 1, 'name': T('3D Exercise Guide'), 'item': ORIGIN + HUB},
+            {'@type': 'ListItem', 'position': 2, 'name': T('Exercise library'), 'item': ORIGIN + path}]},
     ]
     groups = ''
     for sid, heading, *_ in SECTIONS:
         items = ''
         for it in sections[sid]:
-            meta = f'{equip_label(it["equipment"])} · {nice(it["level"])}'
+            meta = f'{eq(it["equipment"]) if LANG == "vi" else equip_label(it["equipment"])} · {lv(it["level"])}'
             data = (f'data-search="{e((it["name"] + " " + it["equipment"]).lower())}" '
                     f'data-equip="{EQUIP_FAMILY.get(it["equipment"], "other")}"')
             inner = f'<span class="nm">{e(it["name"])}</span><span class="mt">{e(meta)}</span>'
             if it['slug']:
-                items += (f'<li class="lib-row guide" {data}><a href="{GUIDE}{it["slug"]}/">{inner}'
-                          f'<span class="tag guide">3D guide</span></a></li>\n')
+                items += (f'<li class="lib-row guide" {data}><a href="{PG}{it["slug"]}/">{inner}'
+                          f'<span class="tag guide">{T("3D guide")}</span></a></li>\n')
             else:
                 items += (f'<li class="lib-row" {data}><button type="button" data-in-app="{e(it["name"])}">{inner}'
-                          f'<span class="tag">{ICON["lock"]}In app</span></button></li>\n')
+                          f'<span class="tag">{ICON["lock"]}{T("In app")}</span></button></li>\n')
         groups += f'''<section class="lib-group" id="{sid}" aria-labelledby="h-{sid}">
-  <div class="group-head"><h2 id="h-{sid}">{heading}</h2><span><b data-n>{len(sections[sid])}</b> exercises</span></div>
+  <div class="group-head"><h2 id="h-{sid}">{VI.SECTION_HEADINGS[sid] if LANG == 'vi' else heading}</h2><span><b data-n>{len(sections[sid])}</b> {T('exercises')}</span></div>
   <ul class="lib-list">
 {items}  </ul>
 </section>
 '''
     equip = [('all', 'All'), ('barbell', 'Barbell'), ('dumbbell', 'Dumbbell'), ('cable', 'Cable'), ('machine', 'Machine'),
              ('bodyweight', 'Bodyweight'), ('kettlebell', 'Kettlebell'), ('other', 'Other')]
-    chips = ''.join(f'<button type="button" data-equip="{k}" aria-pressed="{str(k == "all").lower()}">{v}</button>' for k, v in equip)
+    chips = ''.join(f'<button type="button" data-equip="{k}" aria-pressed="{str(k == "all").lower()}">{VI.EQUIP_CHIPS[v] if LANG == "vi" else v}</button>' for k, v in equip)
     guides = sum(1 for items in sections.values() for it in items if it['slug'])
     body = f'''{header()}
 <main class="wrap">
-  <nav class="crumbs" aria-label="Breadcrumb"><a href="{HUB}">3D exercise guide</a><span aria-hidden="true">/</span><span aria-current="page">Exercise library</span></nav>
+  <nav class="crumbs" aria-label="{T('Breadcrumb')}"><a href="{HUB}">{T('3D exercise guide')}</a><span aria-hidden="true">/</span><span aria-current="page">{T('Exercise library')}</span></nav>
   <div class="ex-head" style="max-width:760px">
-    <p class="eyebrow"><span class="dot">●</span> MUSQ · {app_count} exercises in 3D</p>
-    <h1>Gym exercise list by muscle group</h1>
-    <p class="lead">Every exercise in the MUSQ app, sorted by the muscle it trains. {guides} have free 3D form guides on this site; the rest are in the app with their 3D lifter, the muscles they work and their form cues.</p>
+    <p class="eyebrow"><span class="dot">●</span> {T('MUSQ · {n} exercises in 3D', n=app_count)}</p>
+    <h1>{T('Gym exercise list by muscle group')}</h1>
+    <p class="lead">{T('Every exercise in the MUSQ app, sorted by the muscle it trains. {g} have free 3D form guides on this site; the rest are in the app with their 3D lifter, the muscles they work and their form cues.', g=guides)}</p>
   </div>
-  <nav class="chips jump wrapchips" aria-label="Muscle groups">{section_links(sections)}</nav>
+  <nav class="chips jump wrapchips" aria-label="{T('Muscle groups')}">{section_links(sections)}</nav>
   <div class="lib-tools" data-library>
-    <label class="lib-search">{ICON["search"]}<span class="visually-hidden">Search exercises</span><input type="search" placeholder="Search {app_count} exercises" autocomplete="off" enterkeyhint="search"></label>
+    <label class="lib-search">{ICON["search"]}<span class="visually-hidden">{T('Search exercises')}</span><input type="search" placeholder="{T('Search {n} exercises', n=app_count)}" autocomplete="off" enterkeyhint="search"></label>
     <div class="chips" role="group" aria-label="Equipment">{chips}</div>
   </div>
   {groups}
-  <p class="lib-empty" hidden>No exercise matches. Try another name or equipment.</p>
-  {waitlist(app_count, heading=f'All {app_count} exercises, in 3D, in your pocket', wide=True)}
+  <p class="lib-empty" hidden>{T('No exercise matches. Try another name or equipment.')}</p>
+  {waitlist(app_count, heading=T('All {n} exercises, in 3D, in your pocket', n=app_count), wide=True)}
 </main>
 {sheet()}
 {footer()}'''
@@ -603,15 +660,13 @@ def library_page(sections, app_count):
 def hub_page(rows, app_count, sections):
     path = HUB
     feat = rows[0]
-    title = '3D Exercise Guide: Proper Form for Every Muscle Group | MUSQ'
-    desc = (f'Free 3D form guides for {len(rows)} key gym exercises for chest, back, legs, shoulders, arms and abs: watch each lift from any angle, '
-            'see the muscles it works and avoid the common mistakes. From MUSQ, '
-            + ('free on iPhone.' if APP_STORE else 'coming soon to iPhone.'))
+    title = T('3D Exercise Guide: Proper Form for Every Muscle Group | MUSQ')
+    desc = T('Free 3D form guides for {n} key gym exercises for chest, back, legs, shoulders, arms and abs: watch each lift from any angle, see the muscles it works and avoid the common mistakes. From MUSQ, free on iPhone.', n=len(rows))
     jsonld = [
-        {'@context': 'https://schema.org', '@type': 'CollectionPage', 'name': '3D Exercise Guide', 'description': desc,
+        {'@context': 'https://schema.org', '@type': 'CollectionPage', 'name': T('3D Exercise Guide'), 'description': desc, 'inLanguage': LANG,
          'url': ORIGIN + path, 'publisher': {'@type': 'Organization', 'name': 'MUSQ'},
          'mainEntity': {'@type': 'ItemList', 'itemListElement': [
-             {'@type': 'ListItem', 'position': i + 1, 'url': ORIGIN + GUIDE + r['slug'] + '/', 'name': r['name']}
+             {'@type': 'ListItem', 'position': i + 1, 'url': ORIGIN + PG + r['slug'] + '/', 'name': r['name']}
              for i, r in enumerate(rows)]}},
         {'@context': 'https://schema.org', '@type': 'Organization', 'name': 'MUSQ', 'url': ORIGIN + HUB,
          'logo': ORIGIN + GUIDE + 'assets/icon-512.png', 'sameAs': [url for _, url, _ in SOCIAL] + [APP_STORE]},
@@ -621,10 +676,11 @@ def hub_page(rows, app_count, sections):
           'contentUrl': ORIGIN + GUIDE + f'assets/{stem}.mp4', 'uploadDate': MODIFIED, 'duration': f'PT{secs}S'}
          for stem, _, title, _, shows, secs in DEMOS]
     groups = ''
-    for key, label in GROUPS.items():
+    for key in GROUPS:
+        label = grp(key)
         items = [r for r in rows if r['group'] == key]
         groups += f'''<section class="section" id="{key}" aria-labelledby="g-{key}">
-  <div class="group-head"><h2 id="g-{key}">{label}</h2><span>{len(items)} exercises</span></div>
+  <div class="group-head"><h2 id="g-{key}">{label}</h2><span>{len(items)} {T('exercises')}</span></div>
   <div class="cards">{"".join(card(r) for r in items)}</div>
 </section>'''
     features = [
@@ -634,27 +690,27 @@ def hub_page(rows, app_count, sections):
         ('stretch', 'Stretching in 3D', 'Guided stretches for every muscle group on the same 3D lifter.'),
         ('plan', 'Recovery and a weekly plan', 'Log your sets, see which muscles have recovered and get a plan built around the days you train.'),
     ]
-    feats = ''.join(f'<div class="feature"><span class="ico">{ICON[i]}</span><h3>{e(t)}</h3><p>{e(d)}</p></div>' for i, t, d in features)
-    hero_cta = (f'<a class="btn" href="{e(APP_STORE)}">Download on the App Store</a>' if APP_STORE
+    feats = ''.join(f'<div class="feature"><span class="ico">{ICON[i]}</span><h3>{e(T(t))}</h3><p>{e(T(d))}</p></div>' for i, t, d in features)
+    hero_cta = (f'<a class="btn" href="{e(APP_STORE)}">{T("Download on the App Store")}</a>' if APP_STORE
                 else '<a class="btn" href="#waitlist">Join the waitlist</a>')
     body = f'''{header()}
 <main class="wrap">
   <section class="hero">
     <div>
-      <p class="eyebrow"><span class="dot">●</span> MUSQ · 3D exercise guide</p>
-      <h1 style="margin-top:14px">Learn every lift <em>in 3D.</em></h1>
-      <p class="lead">Turn the lifter, slow the rep down and see exactly which muscles do the work. Free 3D form guides for {len(rows)} key exercises for chest, back, legs, shoulders, arms and abs, from the MUSQ app.</p>
-      {hero_cta} <a class="btn ghost" href="#chest">Browse exercises</a>
-      <div class="stats"><a href="{LIBRARY}" style="text-decoration:none"><strong>{app_count}</strong><span>exercises in the app →</span></a><div><strong>3D</strong><span>every rep, any angle</span></div><div><strong>X-ray</strong><span>set-up demos</span></div></div>
+      <p class="eyebrow"><span class="dot">●</span> {T('MUSQ · 3D exercise guide')}</p>
+      <h1 style="margin-top:14px">{T('Learn every lift <em>in 3D.</em>')}</h1>
+      <p class="lead">{T('Turn the lifter, slow the rep down and see exactly which muscles do the work. Free 3D form guides for {n} key exercises for chest, back, legs, shoulders, arms and abs, from the MUSQ app.', n=len(rows))}</p>
+      {hero_cta} <a class="btn ghost" href="#chest">{T('Browse exercises')}</a>
+      <div class="stats"><a href="{LIBRARY}" style="text-decoration:none"><strong>{app_count}</strong><span>{T('exercises in the app →')}</span></a><div><strong>3D</strong><span>{T('every rep, any angle')}</span></div><div><strong>X-ray</strong><span>{T('set-up demos')}</span></div></div>
     </div>
-    <div>{viewer(feat, eager=True)}<p class="viewer-note"><a href="{GUIDE}{feat["slug"]}/">{e(feat["name"])} form guide →</a></p></div>
+    <div>{viewer(feat, eager=True)}<p class="viewer-note"><a href="{PG}{feat["slug"]}/">{e(T('{name} form guide →', name=feat['name']))}</a></p></div>
   </section>
-  <section class="section" aria-labelledby="features"><h2 id="features" class="visually-hidden">What MUSQ does</h2><div class="features">{feats}</div></section>
+  <section class="section" aria-labelledby="features"><h2 id="features" class="visually-hidden">{T('What MUSQ does')}</h2><div class="features">{feats}</div></section>
   {groups}
   <section class="section" aria-labelledby="lib-title">
-    <div class="group-head"><h2 id="lib-title">The full library: {app_count} exercises</h2><a class="btn small ghost" href="{LIBRARY}">Browse all</a></div>
-    <p class="sub">Every exercise in the MUSQ app, by the muscle it trains. {len(rows)} have free 3D guides here; the rest are in the app.</p>
-    <nav class="chips wrapchips" aria-label="Exercise library by muscle">{section_links(sections, LIBRARY)}</nav>
+    <div class="group-head"><h2 id="lib-title">{T('The full library: {n} exercises', n=app_count)}</h2><a class="btn small ghost" href="{LIBRARY}">{T('Browse all')}</a></div>
+    <p class="sub">{T('Every exercise in the MUSQ app, by the muscle it trains. {g} have free 3D guides here; the rest are in the app.', g=len(rows))}</p>
+    <nav class="chips wrapchips" aria-label="{T('Exercise library by muscle')}">{section_links(sections, LIBRARY)}</nav>
   </section>
   {demos_block()}
   {waitlist(app_count, heading=None if APP_STORE else 'Be first to train with MUSQ', wide=True)}
@@ -715,20 +771,51 @@ def write(rel, text):
     p.write_text(text)
 
 
+def vi_rows(rows):
+    """The guide rows in Vietnamese: page copy from page_copy_vi_*, muscles
+    and cues from the app's own Vietnamese."""
+    copy = {}
+    for n in (1, 2, 3):
+        copy.update(__import__(f'page_copy_vi_{n}').COPY_VI)
+    out = []
+    for x in rows:
+        y = dict(x, **copy[x['name']])
+        y['muscles'] = [dict(m, name=VI.content(m['name']), rank_label=VI.RANK[m['rank']]) for m in x['muscles']]
+        y['cues'] = [{k: VI.content(v, CUE_REV) if v else v for k, v in c.items()} for c in x['cues']]
+        out.append(y)
+    return out
+
+
 def main():
+    global ALT
     rows, app_count = app_data()
+    for x in rows:
+        for m in x['muscles']:
+            m['rank_label'] = m['rank']
     sections, listed = library(rows)
     assert listed == app_count
     icons()
-    for x in rows:
-        write(f'exercises/{x["slug"]}/index.html', exercise_page(x, rows, app_count))
-    write('index.html', hub_page(rows, app_count, sections))
-    write('exercises/index.html', moved(HUB))
-    write('exercises/library/index.html', library_page(sections, app_count))
+    pages = []
+    for lang in ('en', 'vi'):
+        set_lang(lang)
+        rs = vi_rows(rows) if lang == 'vi' else rows
+        pre = 'vi/' if lang == 'vi' else ''
+        for x in rs:
+            ALT = (f'{GUIDE}{x["slug"]}/', vi_page(f'{GUIDE}{x["slug"]}/'))
+            write(f'{pre}exercises/{x["slug"]}/index.html', exercise_page(x, rs, app_count))
+        ALT = ('/', '/vi/')
+        write(f'{pre}index.html', hub_page(rs, app_count, sections))
+        ALT = (GUIDE + 'library/', vi_page(GUIDE + 'library/'))
+        write(f'{pre}exercises/library/index.html', library_page(sections, app_count))
+        write(f'{pre}exercises/index.html', moved(HUB))
+        pages += [HUB, LIBRARY] + [f'{PG}{r["slug"]}/' for r in rs]
+    set_lang('en')
+    ALT = ('/waitlist/', None)
     write('waitlist/index.html', owner_page())
+    if MISSING:
+        print('NO VIETNAMESE FOR', sorted(MISSING))
     print('library', {sid: len(items) for sid, items in sections.items()})
-    urls = ([HUB, '/support/', '/privacy.html', '/terms.html', LIBRARY]
-            + [f'{GUIDE}{r["slug"]}/' for r in rows])
+    urls = pages[:2] + ['/support/', '/privacy.html', '/terms.html'] + pages[2:]
     write('sitemap.xml', '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
           + ''.join(f'  <url><loc>{ORIGIN}{u}</loc><lastmod>{MODIFIED}</lastmod></url>\n' for u in urls) + '</urlset>\n')
     write('robots.txt', f'User-agent: *\nAllow: /\n\nSitemap: {ORIGIN}/sitemap.xml\n')
