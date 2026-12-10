@@ -33,7 +33,7 @@ APP_STORE = 'https://apps.apple.com/app/musq/id6816021196'
 APP_ID = '6816021196'
 MODEL_VIEWER = 'https://cdn.jsdelivr.net/npm/@google/model-viewer@4.1.0/dist/model-viewer.min.js'
 PUBLISHED = '2026-10-22'
-MODIFIED = '2026-11-13'
+MODIFIED = '2026-12-10'
 GROUPS = {'chest': 'Chest', 'legs': 'Legs', 'back': 'Back', 'shoulders': 'Shoulders', 'arms': 'Arms', 'core': 'Abs'}
 VERSION = '4'
 # Also pasted into the hand-written support/, privacy.html and terms.html.
@@ -66,6 +66,31 @@ e = lambda s: html.escape(str(s), quote=True)
 
 
 # ---------------------------------------------------------------- app data
+
+# On 2026-12-06 the app cut its cue cards to the title and the mistake. The web
+# keeps the full coaching (intro, why, the fix) from the last app version that
+# had it, so the guides don't lose their text.
+CUE_REV = 'f60f6af'
+_CUES = None
+
+
+def cue_text(name, field):
+    global _CUES
+    if _CUES is None:
+        import subprocess
+        old = subprocess.run(['git', '-C', str(REPO), 'show', CUE_REV + ':GymWorkout/Models/SampleData.swift'],
+                             capture_output=True, text=True, check=True).stdout
+        conts = dict(re.findall(r'^\s*"([^"]+)":\s*(\w+Content),?\s*$', old, re.M))
+        _CUES = {}
+        for nm, cv in conts.items():
+            m = re.search(r'static let ' + cv + r'\s*=\s*', old)
+            if not m:
+                continue
+            text = block_from(old, old.index('(', m.end() - 1))
+            _CUES[nm] = [{k: field(block_from(text, cm.end() - 1), k) for k in ('title', 'intro', 'why', 'mistake', 'correct')}
+                         for cm in re.finditer(r'TechniqueCue\(', text)]
+    return _CUES.get(name)
+
 
 def app_data():
     src = (REPO / 'GymWorkout/Models/SampleData.swift').read_text()
@@ -109,10 +134,11 @@ def app_data():
                        r'equipment: "([^"]+)",\s*difficulty: \.(\w+)', src)
         m = re.search(r'static let ' + contents[name] + r'\s*=\s*', src)
         text = block(src.index('(', m.end() - 1))
-        cues = []
-        for cm in re.finditer(r'TechniqueCue\(', text):
-            seg = block_from(text, cm.end() - 1)
-            cues.append({k: field(seg, k) for k in ('title', 'intro', 'why', 'mistake', 'correct')})
+        cues = cue_text(name, field) or []
+        if not cues:
+            for cm in re.finditer(r'TechniqueCue\(', text):
+                seg = block_from(text, cm.end() - 1)
+                cues.append({k: field(seg, k) for k in ('title', 'intro', 'why', 'mistake', 'correct')})
         act = [dict(name=n, rank=r, fraction=float(f)) for n, r, f in
                re.findall(r'MuscleActivation\(name: "([^"]+)", rank: \.(\w+), fraction: ([0-9.]+)\)', text)]
         act.sort(key=lambda a: (a['rank'] != 'primary', -a['fraction']))
@@ -417,7 +443,8 @@ def card(x):
 def exercise_page(x, rows, app_count):
     path = f'{GUIDE}{x["slug"]}/'
     group = GROUPS[x['group']]
-    title = f'{x["name"]}: Form Guide & Muscles Worked in 3D | MUSQ'
+    # page_copy may give a title built around what people search for.
+    title = x.get('title') or f'{x["name"]}: Form Guide & Muscles Worked in 3D | MUSQ'
     og = f'{GUIDE}{x["slug"]}/og.jpg'
     jsonld = [
         {'@context': 'https://schema.org', '@type': 'BreadcrumbList', 'itemListElement': [
@@ -448,6 +475,9 @@ def exercise_page(x, rows, app_count):
 </article>''' for c in x['cues'])
     faqs = '\n'.join(f'<details><summary>{e(q)}</summary><p>{e(a)}</p></details>' for q, a in x['faqs'])
     related = [r for r in rows if r['group'] == x['group'] and r['slug'] != x['slug']][:4]
+    # Text links to two guides from every other group, so each page links across the site.
+    others = [r for g in GROUPS if g != x['group'] for r in [r for r in rows if r['group'] == g][:2]]
+    more_links = ' · '.join(f'<a href="{GUIDE}{r["slug"]}/">{e(r["name"])}</a>' for r in others)
     prim = ', '.join(m['name'] for m in x['muscles'] if m['rank'] == 'primary') or nice(x['primary'])
     body = f'''{header()}
 <main class="wrap">
@@ -495,6 +525,7 @@ def exercise_page(x, rows, app_count):
   <section class="section" aria-labelledby="more">
     <div class="group-head"><h2 id="more">More {group.lower()} exercises</h2><a href="{HUB}#{x["group"]}" class="btn small ghost">All {group.lower()}</a></div>
     <div class="cards">{"".join(card(r) for r in related)}</div>
+    <p class="lib-more">More 3D form guides: {more_links}</p>
     <p class="lib-more"><a href="{LIBRARY}">Browse all {app_count} exercises in the app →</a></p>
   </section>
 </main>
@@ -638,7 +669,7 @@ def owner_page():
   <p class="eyebrow">Owner</p>
   <h1 style="font-size:40px;margin:10px 0 18px">MUSQ waitlist</h1>
   <p class="wl-count" data-count hidden></p>
-  <p class="lead" style="margin:18px 0 22px">The public pages show only the number. The emails are in the Google Sheet, which only the owner's Google account (manhcuong531@gmail.com) can open.</p>
+  <p class="lead" style="margin:18px 0 22px">The public pages show only the number. The emails are in the Google Sheet, which only the owner's Google account can open.</p>
   <a class="btn" href="{e(SHEET)}" target="_blank" rel="noopener">Open the email list</a>
   <label style="display:flex;gap:10px;align-items:center;margin-top:28px;color:var(--text-2)"><input type="checkbox" data-owner-switch> Show a “View emails” link next to the count on this device</label>
 </main>

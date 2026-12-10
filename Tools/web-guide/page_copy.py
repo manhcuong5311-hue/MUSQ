@@ -30,7 +30,8 @@ COPY = {
         ],
     ),
     "Incline Dumbbell Press": dict(
-        description="How to do the incline dumbbell press for upper-chest growth: bench angle, elbow path and common mistakes, with the movement shown in 3D.",
+        title="How to Do the Incline Dumbbell Press: Form, Angle & Muscles (3D) | MUSQ",
+        description="Incline dumbbell press form in 3D: the best bench angle, elbow path and the mistakes that move the work off your upper chest.",
         intro="The incline dumbbell press works the upper chest by pressing a pair of dumbbells from an inclined bench. The angle shifts work toward the upper (clavicular) fibres of the pecs and the front shoulders, and the dumbbells let each arm move freely through a deep range.",
         steps=[
             "Set an adjustable bench to about 30° and sit with a dumbbell resting on each thigh.",
@@ -348,7 +349,8 @@ COPY = {
         ],
     ),
     "Lat Pulldown": dict(
-        description="How to do the lat pulldown: thigh pad set-up, grip, torso angle, elbow path and where to pull the bar, shown in 3D.",
+        title="Lat Pulldown Form: Grip, Muscles Worked & Mistakes (3D) | MUSQ",
+        description="How to do the lat pulldown on the cable machine: grip width, where to pull the bar and the mistakes that cut out your lats, in 3D.",
         intro="The lat pulldown trains the same pulling pattern as the pull-up but lets you choose the load. Seated under a cable stack, you pull a wide bar down to your upper chest, building the lats, upper back and biceps.",
         steps=[
             "Set the thigh pads snug against your thighs.",
@@ -411,7 +413,8 @@ COPY = {
         ],
     ),
     "Seated Cable Row": dict(
-        description="How to do the seated cable row: base position, grip, row path and shoulder blades, plus the mistakes that turn it into a back swing, shown in 3D.",
+        title="Seated Cable Row Form: Muscles Worked & Mistakes (3D) | MUSQ",
+        description="How to do the seated cable row: set-up, handle, row path and shoulder blades, plus the mistakes that turn it into a back swing, in 3D.",
         intro="The seated cable row trains the middle back under steady cable tension. Sitting tall with your feet braced, you pull the handle to your stomach and squeeze your shoulder blades together, building the lats, middle traps and rhomboids.",
         steps=[
             "Sit with your feet on the platform and your knees slightly bent.",
@@ -432,7 +435,8 @@ COPY = {
         ],
     ),
     "Barbell Overhead Press": dict(
-        description="How to do the barbell overhead press (military press): grip, bar path, head position and bracing, plus the common mistakes, shown in 3D.",
+        title="Overhead Press (Military Press) Form & Muscles Worked in 3D | MUSQ",
+        description="How to overhead press a barbell: grip, bar path, head position and bracing, plus the common military press mistakes, in 3D.",
         intro="The barbell overhead press, also called the military press or strict press, builds strong shoulders by pressing a bar from your collarbones to straight arms overhead. It trains the front and side delts and the triceps, and asks your whole trunk to stay braced while you stand under the load.",
         steps=[
             "Set the bar in a rack at upper-chest height and grip it just outside shoulder width, wrists stacked over your forearms.",
@@ -454,7 +458,8 @@ COPY = {
         ],
     ),
     "Dumbbell Lateral Raise": dict(
-        description="How to do the dumbbell lateral raise for wider shoulders: arm path, elbow bend, range and the mistakes to avoid, shown in 3D.",
+        title="Dumbbell Lateral Raise: Proper Form & Common Mistakes (3D) | MUSQ",
+        description="How to do dumbbell lateral raises for wider shoulders: arm path, elbow bend, how high to lift and the mistakes to avoid, in 3D.",
         intro="The dumbbell lateral raise isolates the side (lateral) deltoids, the muscles that make your shoulders look wider. Standing with a light dumbbell in each hand, you raise your arms out to shoulder height and lower them slowly. Light weight and strict form work far better than heavy swinging.",
         steps=[
             "Stand with your feet about hip width apart and a dumbbell in each hand at your sides, palms facing in.",
@@ -542,7 +547,8 @@ COPY = {
         ],
     ),
     "Rope Pushdown": dict(
-        description="How to do the triceps rope pushdown on a cable: elbow position, rope split, body angle and the mistakes to avoid, shown in 3D.",
+        title="Tricep Rope Pushdown: Form, Muscles & Mistakes (3D) | MUSQ",
+        description="How to do the tricep rope pushdown on a cable: elbow position, splitting the rope and the mistakes that bring in your shoulders, in 3D.",
         intro="The rope pushdown, a version of the triceps pushdown, trains the triceps on a high cable. With your elbows pinned to your sides, you push the rope down until your arms are straight and spread the ends apart at the bottom. The cable keeps tension on the triceps through the whole rep.",
         steps=[
             "Attach a rope to a high pulley, hold one end in each hand and step close to the stack.",
@@ -586,7 +592,8 @@ COPY = {
         ],
     ),
     "Dumbbell Overhead Triceps Extension": dict(
-        description="How to do the dumbbell overhead triceps extension: two-hand grip, elbow position, trunk control and common mistakes, shown in 3D.",
+        title="Overhead Tricep Extension (Dumbbell): Form & Muscles in 3D | MUSQ",
+        description="How to do the dumbbell overhead tricep extension: grip, elbow position and keeping your lower back still, plus common mistakes, in 3D.",
         intro="The overhead triceps extension trains the triceps with the arms raised over your head, holding one dumbbell with both hands. Lowering the weight behind your head stretches the long head of the triceps more than most triceps exercises, which makes it a great builder for the back of the arm.",
         steps=[
             "Stand with your feet about hip width apart and hold one dumbbell with both hands under its top plate.",
