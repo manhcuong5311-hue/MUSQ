@@ -105,7 +105,8 @@ the left leg in front; the four lunges switch legs between reps, so their
 one-leg cues name `<stem>_front` / `<stem>_back`, which the app resolves every
 frame (`Exercise3DView.trackedPoint`) and `probe.py` now writes for the lifts
 in its `ALTERNATING` set. `probe.py` also probes `toe_L/R` (skipped on rigs
-without them). The model briefs came from a leg-motion summary (knee and hip
+without them). A dot can also sit halfway down a bone (`thigh_L.mid`,
+`shin_L.mid`), with a role too (`thigh_front.mid`). The model briefs came from a leg-motion summary (knee and hip
 angles per leg, foot positions and heights, trunk lean, pelvis height every
 0.5 s). The Swift lives under `// MARK: - Legs 300-350 (2026-09-26)` at the
 end of SampleData; the setup steps were appended to `setup.py`.
@@ -934,3 +935,35 @@ three kickbacks and the ab wheel, except what the owner's fixes changed.
   the adductors and Vertical Hack High the hamstrings, which their exercises
   keep as stabilisers.
 `setup.py` and `spec_1029_female.py` follow; Vietnamese merged (13276 of 13276).
+
+
+Desktop "Thay" folder, the six variants (2026-12-12): six owner exports joined
+as stances (JOBS "thay-1212b", see `Tools/model-pipeline/README.md`): a
+Double-D Handle stance for the T-Bar Row, V-Bar Lat Pulldown and Close-Grip
+Seated Cable Row (first stances Crossbar, V-Bar, Standard), Elbow Wide (the
+exercise's model) and Elbow Tucked for the One-Arm Dumbbell Row, and Hands
+Back and Hands Forward after Upright and Lean on the Hip Abduction Machine.
+- Rows follow the paint. Only Elbow Tucked differs from its exercise's model
+  (the lat alone bright), so only it has a list of its own: Latissimus Dorsi
+  primary 0.72, the trapezius, rhomboids and rear delt 0.60, rotator cuff
+  0.50, Teres Major and biceps 0.45, forearms 0.30 secondary, estimates moved
+  from the Elbow Wide list (no EMG of a tucked one-arm row was found;
+  Vasconcelos et al. 2023 for the direction). The handle stances keep the
+  exercise's rows; Hands Back and Hands Forward take Lean's.
+- Each stance's own coaching key (`ExerciseStance.coaching`, with a matching
+  `FaultPoses` table) where the shared copy was wrong for its model: Elbow
+  Tucked (elbow, row path, grip), T-Bar Double-D (grip), V-Bar Double-D
+  (lean ~30°, the handle kept level), Hands Back and Hands Forward (hand
+  position). Close-Grip Double-D rows like the exercise's model and shares
+  its coaching. Pill words name the dot's spot ("Row to the hip" on the hip,
+  "Hands on the back pad", "Hold the tower").
+- No stance calls another's motion a mistake, so three lines of the One-Arm
+  copy (now Elbow Wide's) were reworded: "Elbow stays close" -> "Elbow out
+  ~30°" ("Khuỷu tay mở ~30°"), the elbow mistake -> "The elbow drifting
+  further out from the side as the dumbbell comes up.", the grip mistake ->
+  "Swinging the dumbbell forward at the bottom to get it moving." (the
+  cut-short stretch was Elbow Tucked's design), with its ghost.
+- Notes (One-Arm, the two hip stances) and setups (every new stance) are in
+  `stancesByExercise`; `setup.py` lists exercises, not stances.
+Vietnamese added in place in `Content.strings` (a `content.py` merge would
+have reordered the table; `content.py check`: 7545 of 7545, 0 stale).

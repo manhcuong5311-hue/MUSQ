@@ -243,15 +243,17 @@ struct ExerciseContent {
     }
 
     /// This coaching with one cue and its callout rewritten, for a stance that
-    /// differs in that alone (2026-12-03). The callout keeps its place and
-    /// side unless given new ones.
+    /// differs in that alone (2026-12-03). The callout keeps its place, side
+    /// and dot unless given new ones (`joint`, 2026-12-12: a stance whose
+    /// model finishes the lift on another spot).
     func replacing(_ cue: TechniqueCue, label: String, at point: CGPoint? = nil,
-                   side: HorizontalEdge? = nil) -> ExerciseContent {
+                   side: HorizontalEdge? = nil, joint: String? = nil) -> ExerciseContent {
         ExerciseContent(
             annotations: annotations.map {
                 guard $0.cueID == cue.id else { return $0 }
                 return CueAnnotation(cueID: cue.id, label: label, labelPoint: point ?? $0.labelPoint,
-                                     labelSide: side ?? $0.labelSide, leaderLength: $0.leaderLength, joint: $0.joint)
+                                     labelSide: side ?? $0.labelSide, leaderLength: $0.leaderLength,
+                                     joint: joint ?? $0.joint)
             },
             cues: cues.map { $0.id == cue.id ? cue : $0 },
             activation: activation, stabilisers: stabilisers, setup: setup, comparison: comparison, glows: glows

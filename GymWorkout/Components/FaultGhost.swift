@@ -24,8 +24,10 @@ struct FaultGhost: View {
             guard let pose = FaultGhost.solve(fault, tracker.transforms) else { return }
             let project = { (p: SIMD3<Float>) in tracker.projector?(p) }
 
-            // Where each moved joint came from.
-            for (name, ghost) in pose.ghost where simd_distance(ghost, pose.real[name] ?? ghost) > 0.002 {
+            // Where each moved joint came from, for the joints that are drawn
+            // (a guide to an undrawn one would end in empty space).
+            let drawn = Set(pose.chains.joined())
+            for (name, ghost) in pose.ghost where drawn.contains(name) && simd_distance(ghost, pose.real[name] ?? ghost) > 0.002 {
                 guard let a = pose.real[name].flatMap(project), let b = project(ghost) else { continue }
                 var guide = Path()
                 guide.move(to: a)
@@ -192,6 +194,8 @@ struct FaultGhost: View {
         case .between(let a, let b, let from, let to):
             guard let p = real[a], let q = real[b], abs(to - from) > 1e-5 else { return 1 }
             return max(0, min(1, (simd_distance(p, q) / torso - from) / (to - from)))
+        case .both(let first, let second):
+            return min(self.strength(first, real, torso: torso), self.strength(second, real, torso: torso))
         }
     }
 }
