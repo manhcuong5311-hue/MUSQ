@@ -2189,3 +2189,272 @@ strings, 0 missing, 0 stale):
 - The other nine lifts' cues already describe the new models (support arm,
   wide bar, handle to the stomach, bar on the thighs, soft knees, chin over
   the bar).
+
+Desktop "Thay" folder, 2026-12-12 (JOBS "thay-1212"): the owner's exports of
+the HIKSEMI `BLENDER/Fix_Shoulder_20261212` round (the model points of the
+12-11 shoulder cue review; README_VI.md there), exported 12-12 09:06-10:20 and
+swapped in on the owner's word ("Tôi đã xuất ở thư mục THAY ngoài desktop cho
+vào app đi"); 8 replaced models, none new. The six older files in
+`~/Desktop/Thay` (081B, 081C, 16B, 172B, 179B, 24B) and its `color_020202.exr`
+are not part of this job.
+- Machine Shoulder Press and Arnold Press: a soft lockout at the top, elbows
+  145 -> 168° and 159 -> 168°; the bottoms are unchanged.
+- Seated Barbell Overhead Press and Z Press: wrists stacked at the bottom
+  (wrist bend 66 -> 23° and 70 -> 27°, forearms 5° and 11° off vertical;
+  elbows 38 -> 28° and 44 -> 32°), the bar path unchanged. Z Press legs
+  straight (knees 144 -> 172°, hips 75 -> 86°).
+- Split Jerk and the jerk of the Barbell Clean and Jerk: a split catch, front
+  knee 136 -> 111°, back knee 110 -> 158°, ankles 68 -> 102 cm apart, back
+  heel up, hips and bar 10 cm lower; the clean part of 481 is unchanged.
+  Both now wear the master's navy refit shorts (the owner's request; they
+  wore the pre-11-14 grey-black ones): `DARK_Clothing_Matte` 0.0144 grey ->
+  navy 0.0116/0.0203/0.0395. Both are near-black (`isNearBlack`), so the app
+  recolours them with the Model color look as before.
+- Dumbbell Lateral Raise: upper arms 20° forward of the trunk at the top (was
+  2°), shoulder angle as before, so the hands sit 4 cm lower in the world.
+- Face Pull: the shoulder blades squeeze at the end of the pull (gap 28.5 ->
+  25.5 cm, 28.5 with the arms out), and the right arm is the left one's
+  mirror (right hand 157.1 -> 159.4 cm, level with the left; wrists 52.2 ->
+  55.5 cm apart at the face).
+
+Cloned with `cp -c` to `SourceExports/thay-1212/` (`_names.tsv`, `textures/`;
+on the exFAT SSD `cp -c` falls back to a plain copy and leaves `._*` files);
+the replaced models are in `SourceExports/_app_before_thay1212/Shoulder/`.
+Converted for this job only, `one_side_tiers.py` (nothing unlit),
+`lift_capped_diffuse.py` (nothing lifted), `shorts/rebase_shorts.py`, padded,
+slimmed against `AnatomyBodyV2.usdc` (0.85-1.97 MB). All 1-192.
+Against the replaced models (`drive_diff.py` with `M` pointed at the
+checkpoint): paint unchanged on all 8, so no activation row moves. Biggest
+moves: Split Jerk and Clean and Jerk back foot 35 cm and the whole body 19.4
+cm (the catch and the way up from it; bar 10-12 cm lower), Dumbbell Lateral
+Raise hands 16.8 cm, Face Pull right hand 8.9 cm, Z Press shins 8.4 cm
+(hands 6.2 cm), Machine Shoulder Press forearms 6.4 cm, Seated Barbell
+Overhead Press hands 6.2 cm (bar 0), Arnold Press forearms 2.2 cm.
+
+App changes with the swap (`content.py check`: 7515 strings,
+0 missing, 0 stale):
+- Copy: none. Every pill, mistake line and setup step of the 8 was re-read
+  against the new motion and already describes it ("Press to a soft
+  lockout", "Finish over the shoulders", "Wrists over elbows", "Sit tall,
+  legs straight", "Arms slightly forward", "Squeeze the blades", "Back heel
+  up", "Punch and split").
+- Pill positions (EN and VI): the longer split puts the back shoe on "Dip
+  straight down" ("Nhún thẳng xuống", y 0.80) in the catch and on the way up.
+  Barbell Clean and Jerk: y 0.80 -> 0.86, between the shoe and the legend.
+  Split Jerk: "Back heel up" already sits under the shoe, so "Elbows low,
+  not high" moves up (0.64 -> 0.54) and "Dip straight down" takes its place
+  (0.80 -> 0.64); the leaders don't cross.
+- Mistake ghost: Dumbbell Lateral Raise "plane" (arms pulled back behind the
+  body at the top) `armsTurned(.up, -25)` -> `-45`. The new top holds the
+  arms 20° forward, so -25° left the ghost arm about 5° behind the trunk,
+  where it read as a small bend; -45° puts it about 25° behind, as the old
+  ghost was (Swift comment). The Blender round asked for this check.
+- Tiles: see `Tools/thumbnails/README.md` (6 re-shot in Charcoal).
+
+Checked on the harness simulator (a lab build with the 8 models): every lift
+in English and Vietnamese at 6 stills (96 views; the jerks again after the
+pill moves) and the 29 mistake ghosts of the six lifts that have them
+(English). Framing unchanged on all 8: Dumbbell Lateral Raise's dumbbells,
+forward at the top, now sit further inside the card (the card edges cut both
+plates before; now the left plate only touches its edge), and the Z Press's
+straight legs stay inside it. Dots on their joints; the other 28 ghosts read
+as before. Close calls left as they are: Machine Shoulder Press's left handle
+sits just under "Press to a soft lockout" at the top hold, a little closer
+than before (moving the pill up meets "Elbows under the handles"); in
+Vietnamese the wider Split Jerk rack pill ("Khuỷu thấp, không cao") touches
+the edge of the shorts at the rack and the dip (at 0.64 it touched the
+thigh). The lab's stepped stills (`HARNESS_STILLS`, a mirror-only patch of
+`USDZViewport`) can miss: the last still often showed the one before it, and
+a late capture the next one; those were re-shot one still per launch, and
+the sheets were checked for repeated poses.
+
+Still open (the Blender round's notes in README_VI.md there; the owner's
+call): Machine Shoulder Press A-04 (elbows 12 cm behind the handles at the
+bottom, and 15 cm below the shoulders); Z Press knees at 172° (straighter
+sinks the calves into the mat); Z Press and Seated Barbell Overhead Press
+elbows more bent at the bottom (32° and 28°; less needs a new bar path);
+both jerks' 12 mm heel sink in the standing frames, the long split (back
+thigh 40° behind the trunk; kB=155 or Hc=0.69 shortens it) and the hips 9.5
+cm back on the way up; the Clean and Jerk's back calf touches the shoe
+collar in frames 90, 92 and 120; Dumbbell Lateral Raise wrists 3.5 cm below
+the shoulder joint at the top (level needs about 4° more); Face Pull gap
+25.5 cm (24.5 is one re-run away). The web guide's lateral-raise and
+face-pull pages still load the replaced models.
+
+Desktop "Thay" folder, 2026-12-12, the six variants (JOBS "thay-1212b"): the
+six older files in `~/Desktop/Thay` that "thay-1212" left out, the owner's
+exports of three HIKSEMI rounds (`BLENDER/Bai_moi_TBar_DoubleD_20261209`: 24B,
+172B, 179B on the double-D handle N33; `Bai_moi_DBRow_Xo_20261209`: 16B;
+`Bai_moi_HipAbd_TaySau_20261209`: 081B, and 081C on the tower abductor N34),
+exported 12-09 14:56 to 12-10 15:13 and added on the owner's word ("Có, cho
+vào") as stances of their exercises: 6 new models, none replaced, no new
+exercise.
+- T-Bar Row, Double-D Handle (24B, `Back/TBarRowDoubleD`): the T-Bar rig with
+  the handle under the bar, palms facing. A shorter pull than the Crossbar
+  model: the hands travel 30.2 cm (41.5) and finish at the same height (1.08
+  of the pelvis-to-chest joint line, Crossbar 1.13) but 21.7 cm from the
+  chest joint (12.8), about 9 cm short of the chest.
+- V-Bar Lat Pulldown, Double-D Handle (172B, `Back/VBarLatPulldownDoubleD`):
+  the trunk 31.5° behind vertical at the finish (V-Bar 16.2°), the hands at
+  the same height (1.26 of the line, V-Bar 1.24), palms facing, wrists bent
+  29-38° (mostly sideways).
+- Close-Grip Seated Cable Row, Double-D Handle (179B,
+  `Back/CloseGripSeatedCableRowDoubleD`): the exercise's motion (trunk 0-5°
+  off vertical, handle to 0.39-0.40 of the hips-to-shoulders line, elbows
+  4-6 cm behind the trunk at the finish, wrists within 21° of straight) with
+  the narrow N33 handle (grips 14.9 cm apart against 25.6).
+- One-Arm Dumbbell Row, Elbow Tucked (16B, `Back/OneArmDumbbellRowLats`): the
+  elbow 4.5-5.9° out from the side (the exercise's model 15.6-29.4°), the
+  dumbbell rowed back to the hip, the free foot 35 cm behind the hip with the
+  heel up; torso 21.5-28.6° above level (23.4-28.1°), blade retraction 5.2 cm
+  (3.5).
+- Hip Abduction Machine, Hands Back (081B,
+  `Legs/HipAbductionMachineHandsBack`): the Lean model with both hands on the
+  back pad, arms straight (elbows 172°; hands 9 cm behind and 16 cm above the
+  hip joints), the trunk 37.2° forward of vertical (Lean 21.3°, Upright -11°).
+- Hip Abduction Machine, Hands Forward (081C,
+  `Legs/HipAbductionMachineHandsForward`): N34, a dual abductor with a tower in
+  front of the seat; both hands hold its middle opening level with the
+  shoulder joints, 81 cm in front of the hips, elbows 177°, trunk 30.2°.
+
+Copied to `SourceExports/thay-1212b/` (`_names.tsv`, `textures/`; the folder
+is a symlink to `App/GymWorkout-SourceExports/thay-1212b` on the HIKSEMI SSD).
+Converted for this job only: `one_side_tiers.py` unlit 16B's right side
+(Biceps, Forearms, Lats, RearDelt, RotatorCuff, TeresMajor, UpperBack), as
+on the Elbow Wide model, nothing on the others; `lift_capped_diffuse.py`
+lifted 081B's and 081C's `FF_Highlight_Glutes_L/R` (diffuse capped at 0.15
+-> 1.0), nothing on the others; `shorts/rebase_shorts.py`, padded, slimmed
+against `AnatomyBodyV2.usdc` (1.0-2.4 MB). All 1-192. 179B's cable became
+76 segments like the other cable stations. 172B and 179B have no
+GluteusMaximus or GluteusMedius meshes, on purpose: the slim layer turns the
+shared body's off too, and no hole shows (the shorts cover the hips). Never
+add them back.
+
+Paint (`tiers.py`): 24B, 172B and 179B light exactly their exercise's models'
+groups; 081B and 081C the Lean model's (the three glutes bright; brighter
+orange than Lean in the app, whose 0.15 cap is the 12-05 leftover above).
+16B is the Elbow Wide model reversed: the lat alone bright; trapezius,
+rhomboid, rear delt, rotator cuff, teres major and minor, biceps and forearms
+dim (Elbow Wide: upper back, rear delt and cuff bright, lat dim).
+
+App changes (`content.py check`: 7545 strings, 0 missing, 0
+stale):
+- `stancesByExercise`: T-Bar Row (Crossbar, Double-D Handle), V-Bar Lat
+  Pulldown (V-Bar, Double-D Handle), Close-Grip Seated Cable Row (Standard,
+  Double-D Handle), One-Arm Dumbbell Row (Elbow Wide, Elbow Tucked), and Hip
+  Abduction Machine adds Hands Back and Hands Forward after Upright and Lean.
+  The first stance of each new picker is the exercise's model at its
+  `modelByExercise` framing; the variants were solved with `solve_pick.py`
+  (body) at the same yaw and given the change from the base model's solve.
+  Hands Forward is the exception: at the exercise's yaw (-0.3) the tower
+  stands between the camera and the lifter, so it is turned toward the
+  lifter's left, yaw -1.2 (zoom 0.960, offset [0.054, -0.030, -0.138], the
+  solver's body framing there): the tower is a band at the left edge with
+  the hands on it, and the knees still read opening. At -1.0 the tower
+  covered the hands in the card; from -1.4 the knees open toward the camera.
+- Rows: only Elbow Tucked has a list of its own (the paint above): Latissimus
+  Dorsi primary 0.72; Middle Trapezius, Rhomboids, Posterior Deltoid 0.60,
+  Rotator Cuff 0.50, Teres Major 0.45, Biceps Brachii 0.45, Forearms 0.30
+  secondary. Estimates moved from the Elbow Wide list (no EMG of this row was
+  found; Vasconcelos et al. 2023: elbows out raise trapezius and rear delt
+  and lower the lats). Hands Back and Hands Forward take the Lean list; the
+  handle stances keep the exercise's rows.
+- Notes: One-Arm's two stances name the elbow, where it rows to and what
+  works more; Hands Back and Hands Forward say where the hands go. The handle
+  stances have none (the label says it).
+- Coaching (`ExerciseStance.coaching`, a `FaultPoses` table each): Elbow
+  Tucked, T-Bar and V-Bar Double-D, Hands Back and Hands Forward have their
+  own, built with `replacing` (which gained `joint:`) from the base content;
+  Close-Grip Double-D shares the exercise's. Each stance's pills, mistakes and
+  setup describe its own model, and no stance calls another's motion a
+  mistake. That meant rewording three lines of the exercise's own One-Arm
+  copy, which is now Elbow Wide's: the pill "Elbow stays close" -> "Elbow out
+  ~30°" (the model's elbow is 25-29° out at the top), the elbow mistake "The
+  elbow flaring out wide, away from the body, during the pull." -> "The elbow
+  drifting further out from the side as the dumbbell comes up.", and the grip
+  mistake "Stopping the dumbbell short of full extension, cutting the stretch
+  off before it starts." -> "Swinging the dumbbell forward at the bottom to
+  get it moving." (Elbow Tucked stops short of a full stretch by design).
+- Pill positions: the picker and a two-line note shorten the card (581 pt
+  against 655), so One-Arm's Elbow Wide pills were relaid (row path y 106 ->
+  113, torso 140 -> 153, "Let the arm hang long" from the fist to the bench
+  below it); Elbow Tucked's "Row to the hip" sits right of the hips (its own
+  dot on the hip); V-Bar Double-D's "Handle stays level" above the raised
+  hands; "Hands on the back pad" right of the trunk; on Hands Forward "Hold
+  the tower" above the hands and "Lean from the hips" and "Hips stay in the
+  seat" stacked under the arms (0.377/0.355 and 0.40/0.45, both leading).
+- Ghosts: One-Arm's grip ghost (a forward shift, the cut-short stretch) is
+  now the straight arm swung 30° forward, fading as the elbow bends. New
+  tables: Elbow Tucked (elbow winged ~50°, the hand lifted to the chest, the
+  wrist bent back; torso and blade as Elbow Wide), V-Bar Double-D (the right
+  hand pulled 0.12 torso lengths ahead, the handle tipping; the rest as
+  V-Bar), T-Bar Double-D (T-Bar's), Hands Back and Hands Forward (Lean's,
+  seen from the side at -1.5 in all: Hands Forward's turn is -0.3 on top of
+  its -1.2 framing, the others' -1.2 on -0.3).
+- Tiles: none (stances have no library tiles).
+
+Checked on the harness simulator (a lab build with the 6 models, installed
+files = repo): the 11 stance views in English and Vietnamese at 6 stills
+(the changed ones again after the moves), the pickers (the four-segment Hip
+Abduction picker fits in Vietnamese), the 30 English and 8 Vietnamese
+ghosts of the new and reworded cues, and One-Arm's Muscles Worked panel per
+stance. `check_layout.py` on every stance and language with the measured
+card heights: clean except "Handle to chest" crossing the face at the start
+of both V-Bar stances, which the V-Bar card had before. Stills that repeated
+the one before were re-shot one per launch.
+
+Still open (the owner's calls):
+- The Close-Grip base model's own setup names a double-D handle (the wider
+  one, 25.6 cm), so "Standard" against "Double-D Handle" is a soft contrast;
+  "Wide Double-D" / "Narrow Double-D" is the alternative.
+- T-Bar Double-D stops 9 cm short of the chest; it shares "Handle to the
+  lower chest" and the short-pull mistake. A longer pull in the blend, or a
+  pill of its own, if the owner wants them to match.
+- Hands Forward's framing (-1.2 set; -1.0, -1.4, the side view or the
+  other side are the alternatives) and Hands Back's (the exercise's front
+  view, where its hands sit behind the body and the hand dot shows at the
+  side of the hip; -1.0 shows the arm on the back pad).
+- V-Bar's grip mistake "Gripping loosely with the wrists bent." stays on the
+  V-Bar stance only; 172B's wrists bend 29-38°, so its stance coaches the
+  level handle instead.
+- The base T-Bar's grip mistake ("Gripping the crossbar wide, so the elbows
+  flare out...") does not match its own ghost (rounded shoulders reaching,
+  which Double-D's mistake now names); not changed.
+
+Desktop "THAY" folder, 2026-12-13 (JOBS "thay-1213"): the owner's exports of
+the HIKSEMI round `BLENDER/Fix_Arms_20261212` (the model points of the 12-12
+arms cue review, README_VI.md there), exported 12-13 14:59-15:33 and swapped
+in on the owner's word ("ok cho cả 3 vào bài tập và sửa cho đúng cues"). The
+owner saved each blend once more just before exporting. The Wrist Roller of
+that round is not in it: the owner kept the old model (the hands take turns),
+so its copy follows the model instead.
+- Barbell Curl (`Biceps/BarbellCurl`, b5ebdf2d -> 4e50cef7, 1,209,447 B): the
+  elbows open to 169° at the bottom (123°), 61° at the top as before, the
+  upper arms still (7° forward); the hands moved up to 8.3 cm, grip 52 cm.
+- Rope Pushdown (`Triceps/RopePushdown`, 5f349aec -> 88822b40, 1,288,354 B):
+  the rope ends 51.8 cm apart at the bottom (39.2), elbows 178°; trunk 23°
+  forward, knees 164°.
+- Assisted Dip (`Triceps/AssistedDip`, d08574f2 -> 5f4c6bb1, 20,814,766 B; it
+  keeps its own rotated rig, so no shared body): the owner's version C, the
+  elbows right over the hands and both sides even, 75° at the bottom and 167°
+  at the top, trunk 12°.
+
+Copied to `SourceExports/thay-1213/` (`_names.tsv`, `textures/`; a symlink to
+the HIKSEMI SSD, like every batch), the replaced models and tiles in
+`SourceExports/_app_before_thay1213/`. Pipeline as for "thay-1212": convert,
+one_side (nothing unlit), capped diffuse (0 lifted), rebase_shorts (the first
+two; navy shorts on all three), pad, slim (0 missing, 0 extra, 0 different).
+Paint and equipment unchanged on all three, so the muscle rows stay.
+
+Copy and cues after the swap:
+- Pills placed again for the new poses (`SampleData.swift`), the Assisted Dip
+  dots on the lifter's near side so no leader crosses the body. Rope Pushdown
+  framing -0.6 / 0.883 -> -0.6 / 0.850, moved to the left: the labels stand
+  beside the lifter and the mistake banner clears the head.
+- Ghosts (`FaultPoses.swift`): Barbell Curl shoulder, grip and torso, Rope
+  Pushdown split and feet, Assisted Dip all five redrawn at a size that reads
+  on the card; each shows what its sentence says.
+- One sentence: Rope Pushdown's "Hip-width, knees soft" pill now has the
+  matching mistake "Feet together and knees locked, so the body sways with
+  each rep." (it named standing too close to the stack). The Triceps Pushdown
+  lifts keep the old line.

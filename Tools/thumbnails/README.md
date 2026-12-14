@@ -352,3 +352,23 @@ Renegade Row, Wide-Grip Seated Cable Row, Reverse-Grip T-Bar Row and Cable Shrug
 Reverse-Grip T-Bar Row 1.33 -> 1.67 s (both reach the top later now). Its Renegade Row pick, 5.33 s, is the
 right arm's rep at the same height (hand 66 cm up), so the tile stays on the left arm at 1.33 s. Seal Row and Barbell Shrug kept their tiles
 (0 cm at the tile time). The old tiles are in `SourceExports/_app_before_thay1209/tiles/`.
+
+Thay folder, 2026-12-12 (JOBS "thay-1212", see `Tools/model-pipeline/README.md`): 6 shoulder tiles re-shot in
+Charcoal at their stored framings and pose times, the ones whose pose at the tile time moved 4 cm or more:
+Dumbbell Lateral Raise (20.8 cm, the arms forward at the top; 86ce0079 -> cccb94c2, 68,386 B), Face Pull (11.5 cm,
+the right hand; ad051d13 -> c510ae7e, 87,872 B), Z Press (8.4 cm, the straight legs; 6a27a257 -> 6af72b68, 76,768 B),
+Machine Shoulder Press (6.4 cm, the lockout; 5fb667d3 -> e52cf559, 97,879 B), Barbell Clean and Jerk and Split Jerk
+(34.8 cm, the new split, navy shorts now; edd5f305 -> d3ebb23f, 57,763 B and 19407c25 -> 82ef483c, 58,148 B). Where
+the body does not move between old and new (the legs), the tones match the old tiles within 2-4 levels (red 65-72
+against 69-74).
+`posetime.py` (run on a copy) moved four pose times, none applied: Split Jerk 1.17 -> 2.0 s (the stored time opens
+the catch hold, 1.17-1.58 s; 2.0 s is the way up out of it), Barbell Clean and Jerk 4.5 -> 4.67 s (both on the way
+up out of the split, the front foot stepping back, as in the old tile), Seated Barbell Overhead Press and Z Press
+1.33 -> 1.83 s (the bar overhead at both; the arms' timing is unchanged, the pick moved with the new bottom pose
+it measures from). Arnold Press (2.2 cm) and Seated Barbell Overhead Press (0 cm at the tile time) kept their tiles. The old
+tiles are in `SourceExports/_app_before_thay1212/tiles/`.
+
+THAY folder, 2026-12-13 (JOBS "thay-1213"): Barbell Curl (b5fd6eb6 -> e5770b42), Rope Pushdown (04e1fa3c -> 30f6bbeb) and
+Assisted Dip (27bdbc1e -> b5ed476c) re-shot in Charcoal at their stored framings and pose times (1.33 s). The pose moved
+9.8, 7.8 and 1.5 cm; the Assisted Dip and Rope Pushdown tiles also still showed the grey shorts, the models wear the navy
+ones. The old tiles are in `SourceExports/_app_before_thay1213/tiles/`.

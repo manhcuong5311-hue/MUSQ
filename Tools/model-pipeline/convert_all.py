@@ -1966,6 +1966,41 @@ JOBS = {
     "thay-1209/18_pull_up":                                           "Back/PullUp",
     "thay-1209/19_chin_up":                                           "Back/ChinUp",
     "thay-1209/188_reverse_grip_t_bar_row":                           "Back/ReverseGripTBarRow",
+    # Desktop "Thay" folder, 2026-12-12 (JOBS "thay-1212"): the owner's exports of the HIKSEMI BLENDER/Fix_Shoulder_20261212
+    # round (the model points of the 12-11 shoulder cue review, README_VI.md there), exported 12-12 09:06-10:20: lockouts
+    # (Machine Shoulder Press, Arnold), Z Press legs straight + wrists stacked, Seated OHP wrists stacked, the split jerk
+    # catch (482 + the jerk of 481; both now in the master's navy refit shorts), DB Lateral Raise arms 20° forward at the
+    # top, Face Pull blade squeeze + right arm mirrored from the left. Cloned to SourceExports/thay-1212/ (`_names.tsv`,
+    # textures/); replaced models in SourceExports/_app_before_thay1212/Shoulder/.
+    "thay-1212/dumbbell_lateral_raise":                               "Shoulder/DumbbellLateralRaise",
+    "thay-1212/machine_shoulder_press":                               "Shoulder/MachineShoulderPress",
+    "thay-1212/face_pull":                                            "Shoulder/FacePull",
+    "thay-1212/191_seated_barbell_overhead_press":                    "Shoulder/SeatedBarbellOverheadPress",
+    "thay-1212/199_z_press":                                          "Shoulder/ZPress",
+    "thay-1212/30_arnold_press":                                      "Shoulder/ArnoldPress",
+    "thay-1212/481_barbell_clean_and_jerk":                           "Shoulder/BarbellCleanAndJerk",
+    "thay-1212/482_split_jerk":                                       "Shoulder/SplitJerk",
+    # The six older files in the same folder (JOBS "thay-1212b"), new stance models, added on the owner's word ("Có,
+    # cho vào"): the owner's double-D hub handle (N33) on the T-Bar Row, V-Bar Lat Pulldown and Close-Grip Seated
+    # Cable Row (HIKSEMI BLENDER/Bai_moi_TBar_DoubleD_20261209, exported 12-09; 172B and 179B carry no gluteus
+    # maximus/medius meshes, the owner deleted them, so the slim switches the body's off), the lats One-Arm Dumbbell
+    # Row (Bai_moi_DBRow_Xo_20261209, 12-10) and two Hip Abduction Machine stances, hands behind on the back pad and
+    # hands forward on the N34 tower (Bai_moi_HipAbd_TaySau_20261209, 12-10). Cloned to SourceExports/thay-1212b/
+    # (`_names.tsv`, textures/). Nothing replaced.
+    "thay-1212b/24B_t_bar_row_double_d":                              "Back/TBarRowDoubleD",
+    "thay-1212b/172B_v_bar_lat_pulldown_double_d":                    "Back/VBarLatPulldownDoubleD",
+    "thay-1212b/179B_close_grip_seated_cable_row_double_d":           "Back/CloseGripSeatedCableRowDoubleD",
+    "thay-1212b/16B_one_arm_dumbbell_row_lats":                       "Back/OneArmDumbbellRowLats",
+    "thay-1212b/081B_hip_abduction_lean_hands_back":                  "Legs/HipAbductionMachineHandsBack",
+    "thay-1212b/081C_hip_abduction_tower_hands_forward":              "Legs/HipAbductionMachineHandsForward",
+    # Desktop "THAY" folder, 2026-12-13 (JOBS "thay-1213"): the owner's exports of the HIKSEMI BLENDER/Fix_Arms_20261212
+    # round (the model points of the 12-12 arms cue review, README_VI.md there), exported 12-13 14:59-15:33: Barbell Curl
+    # lowers to almost straight arms with the upper arms still, Rope Pushdown spreads the rope ends at the bottom,
+    # Assisted Dip keeps the elbows over the hands, both sides even (the owner's version C). Cloned to
+    # SourceExports/thay-1213/ (`_names.tsv`, textures/); replaced models in SourceExports/_app_before_thay1213/.
+    "thay-1213/40_barbell_curl":                                      "Biceps/BarbellCurl",
+    "thay-1213/054_rope_pushdown":                                    "Triceps/RopePushdown",
+    "thay-1213/057_assisted_dip":                                     "Triceps/AssistedDip",
     # Stretch prototype, 2026-11-28: one of the 30 female stretch exports on ~/Desktop/Gian co (the owner's
     # decision of 2026-11-14: the female model is kept for stretches). Cloned to SourceExports/Stretch/
     # with its textures/. Holds the rack (HG_Rack_Root); CAM_Ngang's name plates are parked off-stage.
