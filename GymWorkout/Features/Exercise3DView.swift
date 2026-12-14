@@ -217,7 +217,15 @@ struct Exercise3DView: View {
 
             if showingMistake, let content {
                 VStack {
+                    // Centred in the space left of the two round buttons:
+                    // centred on the screen, a long cue name ran under the
+                    // top one.
                     MistakeBanner(text: "COMMON MISTAKE · \(content.cue(cueID).title.localizedContent.uppercased())")
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.8)
+                        .frame(maxWidth: .infinity)
+                        .padding(.leading, DS.Metric.viewportInset + 4)
+                        .padding(.trailing, DS.Metric.viewportInset + 54)
                         .padding(.top, 72)
                     Spacer()
                 }

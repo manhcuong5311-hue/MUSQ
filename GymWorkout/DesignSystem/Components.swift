@@ -668,7 +668,10 @@ struct SheetScaffold<Content: View>: View {
     }
 }
 
-/// The `SHOWING COMMON MISTAKE · …` banner.
+/// The `SHOWING COMMON MISTAKE · …` banner. Dark glass in either appearance,
+/// like the labels on the model: it floats over the grey studio, over bright
+/// machine parts, over the light page (a lift with a stance picker) and over
+/// the white premium hero, and its pale text has to read on all of them.
 struct MistakeBanner: View {
     var text: String
 
@@ -696,11 +699,16 @@ struct MistakeBanner: View {
         .background(
             RoundedRectangle(cornerRadius: 11, style: .continuous)
                 .fill(DS.activation.opacity(0.16))
+                .background(
+                    RoundedRectangle(cornerRadius: 11, style: .continuous)
+                        .fill(DS.glass(0.82))
+                )
         )
         .overlay(
             RoundedRectangle(cornerRadius: 11, style: .continuous)
                 .strokeBorder(DS.activation.opacity(0.5), lineWidth: 1)
         )
+        .environment(\.colorScheme, .dark)
     }
 }
 
