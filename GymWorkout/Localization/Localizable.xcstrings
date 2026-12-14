@@ -32271,7 +32271,7 @@
       }
     },
     "Style" : {
-      "comment" : "Preferences: the look of the Dynamic Island, Lock Screen and widgets",
+      "comment" : "Preferences: the look of the Dynamic Island, Lock Screen and widgets\nPreferences: the look of the progress chart under each exercise's sets",
       "localizations" : {
         "vi" : {
           "stringUnit" : {
