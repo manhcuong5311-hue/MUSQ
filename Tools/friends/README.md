@@ -1,6 +1,6 @@
 # MUSQ Friends v1: store, review and deploy notes
 
-Owner checklist for shipping Friends v1 (spec approved 2026-11-28). No remote push in v1.
+Owner checklist for shipping Friends v1 (spec approved 2026-11-28). Push notifications: section 7 (2026-12-14).
 Privacy policy: `~/Developer/musq-site/privacy.html` section 4 "Friends (optional)" was edited
 locally on 2026-11-28 (sections after it renumbered 5–13). Not pushed: publish it with the app release.
 
@@ -24,18 +24,19 @@ App Store Connect › MUSQ › App Privacy › Edit. For every type below: **Lin
 | User Content › **Other User Content** | Yes | Keep. Reactions, nudges (templated), reports, emoji avatar; **[photos]** captions (≤120), workout tag, comments (≤300). |
 | Health & Fitness › Health | Yes | No change. Apple Health data is NEVER sent by Friends. |
 | Usage Data › Product Interaction | Yes | Keep (last-active time, nudge counts). |
+| Identifiers › **Device ID** | Check in ASC | **[push]** App Functionality, linked, no tracking: the phone's Firebase installation ID, kept with the account so friends' notifications reach it. If the label already has Device ID for ads, add this purpose to it. |
 
 Do NOT add: Contacts (no address-book access; friends are added by code), Location (photo metadata incl. GPS is
 stripped on the phone by re-encoding), Messages: **[photos]** comments are public-to-the-post replies under a photo,
 not private messages between users (Apple's "Emails or text messages" = in-app messages). If you read Apple's wording
 differently, adding Other User Content already covers comments; do not add Messages unless DMs are built.
 `GymWorkout/PrivacyInfo.xcprivacy` matches the label (checked 2026-11-28 [photos]): Photos or Videos, Other User Content,
-User ID, Fitness all declared, linked, App Functionality, no tracking; no change needed; no Name entry (see above).
+User ID, Fitness all declared, linked, App Functionality, no tracking; no Name entry (see above). **[push]** Device ID added 2026-12-14.
 
 ## 2. App Review notes (paste into "Notes" for the version with Friends)
 
 > **Friends (new, optional).** Profile › Friends. Needs Sign in with Apple; the rest of the app works without an account.
-> **How to test with two accounts:** 1) Device A: sign in with Apple, create a Friends profile (name + emoji, or an optional profile photo), tap Copy code (6 characters) or Share link (https://musq.app/f/?i=CODE opens Add a friend with the code filled in). 2) Device B (or a second Apple Account): sign in, create a profile, Add a friend › enter A's code (or open A's link) › Send. 3) Device A: Friends › Requests › Accept. 4) On either device, finish a short workout (or log water to the goal), then open Friends: the item appears in the other person's feed; react (4 fixed reactions); open the weekly board; send a nudge (it appears on the other device next time the app is opened/foregrounded, as an in-app banner + local notification).
+> **How to test with two accounts:** 1) Device A: sign in with Apple, create a Friends profile (name + emoji, or an optional profile photo), tap Copy code (6 characters) or Share link (https://musq.app/f/?i=CODE opens Add a friend with the code filled in). 2) Device B (or a second Apple Account): sign in, create a profile, Add a friend › enter A's code (or open A's link) › Send. 3) Device A: Friends › Requests › Accept. 4) On either device, finish a short workout (or log water to the goal), then open Friends: the item appears in the other person's feed; react (4 fixed reactions); open the weekly board; send a nudge (a notification on the other device if it allows them, and an in-app banner when MUSQ is open there).
 > If you can only use one account, use our demo friend code **<DEMO_CODE>** (a test account we keep active; it accepts requests automatically: <confirm with server agent or remove>).
 > **Photo check-ins [photos]:** Friends tab › big camera button › take or pick a photo › optional caption › Post. With the two accounts above (already friends): post on device A; it appears live (no refresh) at the top of B's Friends feed, and A's avatar gets a ring for 24 h. On B, tap the post › react and write a comment; it appears live on A. On A, delete B's comment (poster can delete any comment), or report it. On B, tap ⋯ › Report post. Block from a friend's page hides that person's posts and comments.
 > **Moderation of photos and text [photos]:** every photo, caption and comment is checked server-side by OpenAI's moderation model (omni-moderation-latest) BEFORE it is stored for or shown to anyone else; flagged content is rejected with an error and never posted. Photos are visible only to the poster's friends, never public; location/EXIF metadata is removed on the device. Limits: 10 photos and 100 comments per user per day. A post reported by 2 different users is hidden automatically until we review it; every report alerts the developer, who acts within 24 hours. Users agree to the photo/comment rules (no nudity, violence, harassment, people without consent, minors) in the Terms of Use community rules.
@@ -108,3 +109,63 @@ App Store Connect › App Information › Age Rating › Edit:
 6. Push the site with the release: `privacy.html`, `terms.html` (Friends community rules, `#friends`) and the new
    `404.html`, which turns an invite link `https://musq.app/f/<CODE>` into a page with the code and the App Store link
    (GitHub Pages serves it for any missing path).
+
+## 6. [training] Training together (2026-12-14)
+
+Friends' avatars beside the same day, muscle group and exercise; live "training now"; cheers; "Hide today". Off until the
+member turns it on (asked once on Train, or the fifth switch in the Friends profile). Never weights, sets or reps.
+
+1. **Server first, then the app build** (an app from before the switch keeps working; a new app on the old server shows nothing).
+   Deployed 2026-12-14; the same commands for a later change:
+   `firebase deploy --only firestore:rules,firestore:indexes --project musq-app` (read rules for `friendInbox/{uid}/training` and
+   `/cheers`; TTL on `friendTraining`, `training`, `cheers`, `cheerCounters`), then
+   `firebase deploy --project musq-app --only functions:friendsTrainingSet,functions:friendsCheer,functions:friendsPushSet,functions:friendsNudge,functions:friendsProfileSet,functions:friendsSync,functions:friendsRequest,functions:friendsRespond,functions:friendsRemove,functions:friendsBlock,functions:deleteAccount`
+   (`friendsPushSet` and `friendsNudge` are section 7's; everything goes up together).
+2. **Privacy policy**: section 4 "Training together" (switch table, `#friends-training`, retention rows). Push with the release.
+3. **App Privacy label**: no change. Planned muscle groups, exercise names and live workouts are Health & Fitness › Fitness
+   (already declared, linked, App Functionality); cheers are Other User Content.
+4. **App Review notes**, add: "Training together (optional, off by default): Train tab › Share. With two accounts that are
+   friends, start a workout on A (log one set): B sees A's avatar on the same muscle group and 'A is training now' within
+   seconds. Tap the avatar on B to send a cheer (4 fixed reactions, no text); it pops up on A. The eye button on Train hides today."
+5. Emulator tests: `functions/src/test/friendsTraining*.test.ts`.
+
+## 7. [push] Friends' notifications (2026-12-14)
+
+A friend starts a workout, cheers or nudges: a notification, also while MUSQ isn't open. Firebase Cloud Messaging, sent by
+the functions (`functions/src/friendsPush.ts`; who, when and the words: `friendsPushRules.ts`); the phone's side is
+`Services/Friends/FriendsPushService.swift`, with three switches in Profile › Notifications.
+
+| Kind | When | Never |
+|---|---|---|
+| `training` | A friend's first set of the day; no sound | Twice a day about one friend, more than 3 a day, 22:30–7:30 on the phone's clock, 45 min late |
+| `cheer` | Each cheer; one per friend stays on the Lock Screen | With a sound at night |
+| `nudge` | The daily nudge | With a sound at night |
+
+Muted friends never notify. The phone registers its Firebase installation ID only while signed in, with a Friends profile,
+notifications allowed and a switch on; signing out, all three switches off, or 60 days unused ends it.
+
+**Nothing arrives before both of these are done** (the first one is, since 2026-12-14):
+
+1. **APNs key (done 2026-12-14, production only; a private key, so never through Claude or the repo).** To replace it:
+   1. https://developer.apple.com/account/resources/authkeys/list › **+** › name it "MUSQ push" › tick **Apple Push
+      Notifications service (APNs)** › **Configure**: *Production*, *Topic Specific* with only `com.SamCorp.GymWorkout` ›
+      Continue › Register › **Download** (the `.p8` downloads once only; keep it somewhere safe) and note the **Key ID**.
+      Not *Team Scoped*: Apple allows two of those per environment and they are taken. A topic-specific key works in one
+      environment: Production covers TestFlight and the App Store. An app run from Xcode (Sandbox) needs a second key.
+   2. https://console.firebase.google.com/project/musq-app/settings/cloudmessaging › the iOS app › **APNs authentication key** ›
+      **Upload**: the `.p8`, the Key ID and the Team ID (Apple Developer › Membership details), in the **production** row (a Sandbox key goes in the
+      development row).
+2. **A build with the app side.** The entitlement is `aps-environment`; automatic signing turns Push Notifications on for the
+   App ID at the next archive (`-allowProvisioningUpdates`).
+
+Then, with two accounts on two phones: friends, notifications allowed on B, MUSQ closed on B; log a set on A. In the
+functions' log, `push not sent` lists what Google answered: `messaging/third-party-auth-error` = the APNs key is missing or
+wrong, `messaging/mismatched-credential` or a permission error = the server's account may not send (give it *Firebase Cloud
+Messaging API Admin*).
+
+**App Review notes**, add: "Friends' notifications (optional): Profile › Notifications, three switches. Only about friends
+the user accepted: one starts a workout, cheers or nudges (fixed texts). Not used for marketing."
+
+**Emulators**: no push service there, so the messages land in Firestore `pushOutbox`; the app registers with
+`-ai.emulator YES -friends.push.fid <16+ letters>`. Show one with `xcrun simctl push <sim> com.SamCorp.GymWorkout payload.json`.
+Tests: `functions/src/test/friendsPush*.test.ts`.

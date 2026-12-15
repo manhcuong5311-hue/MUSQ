@@ -4,11 +4,13 @@
  * doc), requests and declines either way, the member's feed events, their
  * reactions on others' events, nudges to and from them, their nudge and
  * code-lookup counters, blocks either way and the reports they filed, and
- * their photo check-ins (posts, photos, comments, reactions, inbox) and
+ * their photo check-ins (posts, photos, comments, reactions, inbox),
  * profile photos (every friend's copy, the file and its record,
- * friendsAvatar.ts). Reports about them lose the subject uid and the
- * reported name, avatar and profile photo path, keeping only the reason,
- * date and status (anonymous, for the owner).
+ * friendsAvatar.ts), training (every friend's copy of their plan and
+ * workouts, the cheers either way, friendsTraining.ts) and the phones
+ * registered for notifications (friendsPush.ts). Reports about them lose
+ * the subject uid and the reported name, avatar and profile photo path,
+ * keeping only the reason, date and status (anonymous, for the owner).
  *
  * The profile goes first, on its own: every call that creates a friendship,
  * a request or a feed event checks the profile in its transaction, so none
@@ -26,6 +28,8 @@ import { COL } from "./friends.js";
 import { REACTIONS } from "./friendsRules.js";
 import { logger } from "firebase-functions/v2";
 import { cleanupJob, cleanupRef, deletePhotoData, firebaseStore, type PhotoStore } from "./friendsPhotos.js";
+import { deleteSentCheers, deleteTrainingInbox, dropTraining } from "./friendsTraining.js";
+import { deletePushData } from "./friendsPush.js";
 
 /** Every query whose matches are deleted outright (exported for tests). */
 export function friendsDeleteQueries(db: Firestore, uid: string): Query[] {
@@ -63,10 +67,16 @@ export async function deleteFriendsData(db: Firestore, uid: string, store: Photo
   first.set(jobRef, cleanupJob("account", uid, null, Date.now()));
   await first.commit();
 
+  // Their plan, workouts and cheers leave the friends' apps first, while
+  // the friendships still say who holds them; their own phones get nothing
+  // more.
+  await Promise.all([dropTraining(db, uid), deleteSentCheers(db, uid), deletePushData(db, uid)]);
   const count = await sweep(db, uid);
   // A transaction that read the profile just before it went may have
   // written after the sweep's queries ran: once more for those.
   await sweep(db, uid);
+  // No friendship is left to write to them: what they held can go.
+  await deleteTrainingInbox(db, uid);
   // Profile photos and photo check-ins: their photos (copies, files and
   // records), posts (copies and photos), comments, reactions, inbox and
   // counter (friendsPhotos.ts deletePhotoData). Reports go with the sweep

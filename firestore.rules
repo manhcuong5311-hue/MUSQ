@@ -1,11 +1,11 @@
 rules_version = '2';
 
 // The Cloud Functions (Admin SDK) write everything and read almost
-// everything. The app may only READ its own MUSQ Friends photo inbox
-// (friendsPhotos.ts, friendsAvatar.ts): the server fans out a copy of each
-// post, comment and profile photo to every reader under
-// friendInbox/{reader uid}, so a member reading only paths keyed by their
-// own uid sees exactly what they're allowed to. No client writes anywhere;
+// everything. The app may only READ its own MUSQ Friends inbox
+// (friendsPhotos.ts, friendsAvatar.ts, friendsTraining.ts): the server fans
+// out a copy of each post, comment, profile photo and friend's training to
+// every reader under friendInbox/{reader uid}, so a member reading only
+// paths keyed by their own uid sees exactly what they're allowed to. No client writes anywhere;
 // everything else is refused.
 service cloud.firestore {
   match /databases/{database}/documents {
@@ -24,6 +24,15 @@ service cloud.firestore {
     // Profile photos: the member's own and their accepted friends' (one doc
     // per photo, keyed by its id; the Storage rules read these too).
     match /friendInbox/{uid}/avatars/{avatarId} {
+      allow get, list: if request.auth != null && request.auth.uid == uid;
+    }
+
+    // Training together: one doc per friend who shares their plan and live
+    // workouts (keyed by the friend id), and the cheers friends sent.
+    match /friendInbox/{uid}/training/{friendId} {
+      allow get, list: if request.auth != null && request.auth.uid == uid;
+    }
+    match /friendInbox/{uid}/cheers/{cheerId} {
       allow get, list: if request.auth != null && request.auth.uid == uid;
     }
   }

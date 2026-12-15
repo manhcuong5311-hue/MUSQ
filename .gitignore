@@ -19,3 +19,6 @@ __pycache__/
 # public), and the emulators' debug logs.
 GoogleService-Info.plist
 *-debug.log
+
+# Apple private keys (APNs, Sign in with Apple): never in the repo, it is public.
+*.p8

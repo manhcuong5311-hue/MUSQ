@@ -22,7 +22,8 @@
  * - friendRequests/{requestId}: from, to, createdAt, expireAt (+30 days)
  * - friendEvents/{eventId}: uid, kind, day, data, createdAt, expireAt
  *   (+30 days), reactions {uid: emoji}
- * - nudges/{auto}: from, to, pair, kind, createdAt, delivered, expireAt (+7 days)
+ * - nudges/{auto}: from, to, pair, kind, createdAt, delivered, expireAt (+7
+ *   days), pushed (a phone of theirs already showed it: friendsPush.ts)
  * - nudgeCounters/{uid}: day (UTC), total, pairs, expireAt (+2 days)
  * - requestCounters/{uid}: day (UTC), lookups (friend codes tried, found
  *   or not), expireAt (+2 days)
@@ -34,6 +35,8 @@
  *   the app-readable friendInbox/{uid}/posts (see friendsPhotos.ts)
  * - profile photos: friendAvatars and the app-readable
  *   friendInbox/{uid}/avatars (see friendsAvatar.ts)
+ * - training together: friendTraining, cheerCounters and the app-readable
+ *   friendInbox/{uid}/training and /cheers (see friendsTraining.ts)
  * - friendReports/{reportId}: reporter, subject, reason, subjectName,
  *   subjectEmoji, subjectAvatarPath (the profile photo then, or null),
  *   createdAt, status "new" (for the owner, in the console;
@@ -48,6 +51,8 @@ import { appleSubject } from "./access.js";
 import { Reason } from "./reasons.js";
 import { INLINE_CLEANUP_MS, cleanupJob, cleanupRef, commentAuthor, firebaseStore, settleCleanup } from "./friendsPhotos.js";
 import { prepareAvatarLink } from "./friendsAvatar.js";
+import { dropTraining, prepareTrainingLink, trainingBetween } from "./friendsTraining.js";
+import { notifyNudge } from "./friendsPush.js";
 import { avatarPathOf, isAvatarId } from "./friendsAvatarRules.js";
 import {
   DEFAULT_SHARE, EVENTS_PER_DAY, EVENT_SHARE, MAX_FRIENDS, MAX_OUTGOING, REACTIONS, afterCursor, blockId, boardWeek,
@@ -225,6 +230,7 @@ export async function profileSet(db: Firestore, uid: string, data: unknown, now 
   // A switch turned off takes back what was already shared of that kind,
   // so turning it on again later doesn't bring old items back.
   if (turnedOff.length > 0) await deleteEventsOf(db, uid, turnedOff);
+  if (turnedOff.includes("training")) await dropTraining(db, uid);
   return result;
 }
 
@@ -286,7 +292,7 @@ export async function sync(db: Firestore, uid: string, _data: unknown, now = Dat
     if (!f || !p || f.muted || !live(doc)) return [];
     return [{
       id: doc.id, fromId: f.id, fromName: p.displayName, fromEmoji: p.emoji, fromAvatarPath: avatarPathOf(p.avatarId),
-      kind: String(doc.get("kind")), createdAt: iso(doc.get("createdAt")),
+      kind: String(doc.get("kind")), createdAt: iso(doc.get("createdAt")), pushed: doc.get("pushed") === true,
     }];
   }).sort(byNewest);
   if (nudges.size > 0) {
@@ -354,8 +360,10 @@ export async function request(db: Firestore, uid: string, data: unknown, now = D
       // Each sees the other's profile photo from now on (friendsAvatar.ts).
       const link = await prepareAvatarLink(db, tx,
         { uid, avatarId: me.avatarId }, { uid: target, avatarId: readProfile(targetProfile)?.avatarId });
+      const linkTraining = await prepareTrainingLink(db, tx, uid, target, now);
       newFriendship(tx, db, uid, target, now);
       link();
+      linkTraining();
       return { status: "accepted" as const };
     }
     const mineLive = mine.exists && ms(mine.get("expireAt")) > now;
@@ -402,8 +410,10 @@ export async function respond(db: Firestore, uid: string, data: unknown, now = D
     // Each sees the other's profile photo from now on (friendsAvatar.ts).
     const link = await prepareAvatarLink(db, tx,
       { uid, avatarId: me.avatarId }, { uid: from, avatarId: readProfile(fromProfile)?.avatarId });
+    const linkTraining = await prepareTrainingLink(db, tx, uid, from, now);
     newFriendship(tx, db, uid, from, now);
     link();
+    linkTraining();
   });
   return {};
 }
@@ -423,7 +433,10 @@ export async function remove(db: Firestore, uid: string, data: unknown, now = Da
   // finished by friendsPhotoSweep (friendsPhotos.ts).
   const job = cleanupJob("unlink", uid, other, now);
   const jobRef = cleanupRef(db, "unlink", uid, other);
-  if (kind === "friend") batch.set(jobRef, job);
+  if (kind === "friend") {
+    batch.set(jobRef, job);
+    for (const ref of await trainingBetween(db, uid, other)) batch.delete(ref);
+  }
   await batch.commit();
   if (kind === "friend") await settleCleanup(db, jobRef, job, firebaseStore(), Date.now() + INLINE_CLEANUP_MS);
   return {};
@@ -447,6 +460,7 @@ export async function block(db: Firestore, uid: string, data: unknown, now = Dat
   batch.delete(db.doc(`${COL.requests}/${requestId(uid, other)}`));
   batch.delete(db.doc(`${COL.requests}/${requestId(other, uid)}`));
   for (const doc of nudges.docs) batch.delete(doc.ref);
+  for (const ref of await trainingBetween(db, uid, other)) batch.delete(ref);
   // Photo check-ins: posts and comments hidden both ways; the job commits
   // with the block, so friendsPhotoSweep finishes what this call can't.
   const job = cleanupJob("block", uid, other, now);
@@ -617,7 +631,7 @@ export async function nudge(db: Firestore, uid: string, data: unknown, now = Dat
   const id = readId(d.friendId, "friendId");
   const kind = readNudgeKind(d.kind);
   const today = utcDay(now);
-  await db.runTransaction(async (tx) => {
+  const sent = await db.runTransaction(async (tx) => {
     const [friendship, counterSnap] = await Promise.all([
       tx.get(db.doc(`${COL.friendships}/${id}`)), tx.get(db.doc(`${COL.nudgeCounters}/${uid}`)),
     ]);
@@ -639,12 +653,19 @@ export async function nudge(db: Firestore, uid: string, data: unknown, now = Dat
     });
     // Muted: counted and accepted, never delivered, so muting never shows.
     const mutedBy = friendship.get("mutedBy");
-    if (Array.isArray(mutedBy) && mutedBy.includes(other)) return;
-    tx.set(db.collection(COL.nudges).doc(), {
+    if (Array.isArray(mutedBy) && mutedBy.includes(other)) return undefined;
+    const ref = db.collection(COL.nudges).doc();
+    tx.set(ref, {
       from: uid, to: other, pair: id, kind, delivered: false,
       createdAt: Timestamp.fromMillis(now), expireAt: Timestamp.fromMillis(now + NUDGE_TTL_DAYS * DAY_MS),
     });
+    return { ref, other };
   });
+  // On their phone already: the app then shows it without notifying again.
+  // (Gone meanwhile, by a block: nothing left to mark.)
+  if (sent && await notifyNudge(db, uid, sent.other, id, sent.ref.id, kind, now)) {
+    await sent.ref.update({ pushed: true }).catch(() => undefined);
+  }
   return {};
 }
 

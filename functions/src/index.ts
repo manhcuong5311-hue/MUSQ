@@ -6,7 +6,8 @@
  * photo). appStoreNotifications is Apple's (signed) refund feed. The
  * OpenAI key is a Secret Manager secret, never in the app. friends*.ts is
  * MUSQ Friends (codes, requests, a summarized feed, nudges, reactions, photo
- * check-ins with comments, profile photos).
+ * check-ins with comments, profile photos, training together,
+ * notifications).
  */
 import { initializeApp } from "firebase-admin/app";
 import { setGlobalOptions } from "firebase-functions/v2";
@@ -30,3 +31,5 @@ export {
   friendsPhotoSweep,
 } from "./friendsPhotos.js";
 export { friendsAvatarSet, friendsAvatarRemove } from "./friendsAvatar.js";
+export { friendsTrainingSet, friendsCheer } from "./friendsTraining.js";
+export { friendsPushSet } from "./friendsPush.js";

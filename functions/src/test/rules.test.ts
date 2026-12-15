@@ -1,7 +1,7 @@
 /**
  * firestore.rules and storage.rules with @firebase/rules-unit-testing: the
  * app may read only its own friendInbox (posts and their comments, profile
- * photos), a photo only while its inbox holds that post and a profile photo
+ * photos, friends' training and cheers), a photo only while its inbox holds that post and a profile photo
  * only while its inbox holds that photo; nothing else, and no writes.
  * Skipped unless both emulators run; run with
  *   firebase emulators:exec --project demo-musq --only firestore,storage "node --test lib/test/rules.test.js"
@@ -45,6 +45,12 @@ before(async () => {
     await setDoc(doc(db, `friendInbox/alice/avatars/${AV}`), { id: AV, authorId: "me", isMine: true, imagePath: `friendAvatars/${AV}.jpg` });
     await setDoc(doc(db, `friendInbox/bob/avatars/${AV2}`), { id: AV2, authorId: "me", isMine: true, imagePath: `friendAvatars/${AV2}.jpg` });
     await setDoc(doc(db, `friendAvatars/${AV}`), { uid: "alice" });
+    for (const who of ["alice", "bob"]) {
+      await setDoc(doc(db, `friendInbox/${who}/training/${POST}`), { friendId: POST, state: "training" });
+      await setDoc(doc(db, `friendInbox/${who}/cheers/c1`), { id: "c1", fromId: POST });
+    }
+    await setDoc(doc(db, "friendTraining/alice"), { uid: "alice" });
+    await setDoc(doc(db, "cheerCounters/alice"), { total: 1 });
     const storage = ctx.storage();
     await uploadBytes(ref(storage, `friendPhotos/${POST}.jpg`), new Uint8Array([0xff, 0xd8, 0xff, 0xd9]), { contentType: "image/jpeg" });
     await uploadBytes(ref(storage, `friendPhotos/${OTHER}.jpg`), new Uint8Array([0xff, 0xd8, 0xff, 0xd9]), { contentType: "image/jpeg" });
@@ -135,4 +141,24 @@ test("Storage: a profile photo is readable only while the reader's inbox holds i
   // The copy goes (a new photo, removal, unfriend, block, deletion): access ends.
   await env.withSecurityRulesDisabled(async (ctx) => { await deleteDoc(doc(ctx.firestore(), `friendInbox/alice/avatars/${AV}`)); });
   await assertFails(getBytes(ref(alice, `friendAvatars/${AV}.jpg`)));
+});
+
+test("Firestore: a member reads only their own inbox's training and cheers, and writes none", { skip: !ON }, async () => {
+  const alice = env.authenticatedContext("alice").firestore();
+  const anon = env.unauthenticatedContext().firestore();
+  for (const [kind, id] of [["training", POST], ["cheers", "c1"]]) {
+    await assertSucceeds(getDoc(doc(alice, `friendInbox/alice/${kind}/${id}`)));
+    await assertSucceeds(getDocs(collection(alice, `friendInbox/alice/${kind}`)));
+    await assertFails(getDoc(doc(alice, `friendInbox/bob/${kind}/${id}`)));
+    await assertFails(getDocs(collection(alice, `friendInbox/bob/${kind}`)));
+    await assertFails(getDoc(doc(anon, `friendInbox/alice/${kind}/${id}`)));
+    await assertFails(setDoc(doc(alice, `friendInbox/alice/${kind}/new`), { id: "new" }));
+    await assertFails(setDoc(doc(alice, `friendInbox/bob/${kind}/new`), { id: "new" }));
+    await assertFails(updateDoc(doc(alice, `friendInbox/alice/${kind}/${id}`), { state: "done" }));
+    await assertFails(deleteDoc(doc(alice, `friendInbox/alice/${kind}/${id}`)));
+  }
+  // The records behind the copies stay the server's own.
+  await assertFails(getDoc(doc(alice, "friendTraining/alice")));
+  await assertFails(setDoc(doc(alice, "friendTraining/alice"), { state: "done" }));
+  await assertFails(getDoc(doc(alice, "cheerCounters/alice")));
 });

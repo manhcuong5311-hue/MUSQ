@@ -69,10 +69,10 @@ test("avatars and reactions come from fixed lists, with or without the variation
   assert.equal(code(() => readReportReason("bad")), "invalid-argument:reason invalid");
 });
 
-test("share toggles default to workouts and water on, meals and goal off", () => {
-  assert.deepEqual(readShare(undefined), { workouts: true, water: true, meals: false, goal: false });
-  assert.deepEqual(readShare({ meals: true, water: "yes" }), { workouts: true, water: true, meals: true, goal: false });
-  assert.deepEqual(readShare({ workouts: false }, { ...DEFAULT_SHARE, goal: true }), { workouts: false, water: true, meals: false, goal: true });
+test("share toggles default to workouts and water on; meals, goal and training off", () => {
+  assert.deepEqual(readShare(undefined), { workouts: true, water: true, meals: false, goal: false, training: false });
+  assert.deepEqual(readShare({ meals: true, water: "yes" }), { workouts: true, water: true, meals: true, goal: false, training: false });
+  assert.deepEqual(readShare({ workouts: false }, { ...DEFAULT_SHARE, goal: true }), { workouts: false, water: true, meals: false, goal: true, training: false });
 });
 
 test("days are real yyyy-MM-dd dates", () => {
@@ -112,7 +112,7 @@ test("events the share toggles don't allow are dropped, repeats collapse", () =>
   const all = readEvents(events, DEFAULT_SHARE, NOW);
   assert.deepEqual(all.map((e) => e.kind), ["workout", "water", "pr"]);
   assert.equal(all[0].data.minutes, 45);
-  assert.deepEqual(readEvents(events, { workouts: false, water: false, meals: true, goal: false }, NOW).map((e) => e.kind), ["meals"]);
+  assert.deepEqual(readEvents(events, { workouts: false, water: false, meals: true, goal: false, training: false }, NOW).map((e) => e.kind), ["meals"]);
   assert.equal(code(() => readEvents(new Array(21).fill(events[3]), DEFAULT_SHARE, NOW)), "invalid-argument:too many events");
   assert.deepEqual(readEvents(undefined, DEFAULT_SHARE, NOW), []);
 });

@@ -47,4 +47,11 @@ export const Reason = {
   avatarRejected: "friends-avatar-not-allowed",
   /** 10 profile photos set today, refused ones included (resource-exhausted). */
   avatarLimit: "friends-avatar-limit",
+  // Training together (friendsTraining.ts).
+  /** Sharing the plan and live workouts is off (failed-precondition). */
+  trainingOff: "friends-training-off",
+  /** 300 updates today (resource-exhausted). */
+  trainingLimit: "friends-training-limit",
+  /** 5 cheers to this friend, or 60 in all, today (resource-exhausted). */
+  cheerLimit: "friends-cheer-limit",
 } as const;

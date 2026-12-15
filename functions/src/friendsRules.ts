@@ -115,13 +115,15 @@ export function readReaction(value: unknown): Reaction | null {
   return emoji;
 }
 
-export interface Share { workouts: boolean; water: boolean; meals: boolean; goal: boolean }
-export const DEFAULT_SHARE: Share = { workouts: true, water: true, meals: false, goal: false };
+/** `training`: the plan and live workouts (friendsTraining.ts, 2026-12-14).
+ *  Off until the member turns it on; apps from before it never send it. */
+export interface Share { workouts: boolean; water: boolean; meals: boolean; goal: boolean; training: boolean }
+export const DEFAULT_SHARE: Share = { workouts: true, water: true, meals: false, goal: false, training: false };
 
 export function readShare(value: unknown, current: Share = DEFAULT_SHARE): Share {
   const v = (value && typeof value === "object" ? value : {}) as Record<string, unknown>;
   const flag = (key: keyof Share) => (typeof v[key] === "boolean" ? (v[key] as boolean) : current[key]);
-  return { workouts: flag("workouts"), water: flag("water"), meals: flag("meals"), goal: flag("goal") };
+  return { workouts: flag("workouts"), water: flag("water"), meals: flag("meals"), goal: flag("goal"), training: flag("training") };
 }
 
 /** Words a display name (or a shared workout title) may not contain.
@@ -202,7 +204,7 @@ function int(value: unknown, min: number, max: number): number | undefined {
   return typeof value === "number" && Number.isFinite(value) && value >= min && value <= max ? Math.round(value) : undefined;
 }
 
-function shortText(value: unknown, max: number): string | undefined {
+export function shortText(value: unknown, max: number): string | undefined {
   if (typeof value !== "string") return undefined;
   const t = value.normalize("NFC").replace(/[\u0000-\u001F\u007F-\u009F​-‏‪-‮⁠-⁯﻿]/g, "").replace(/\s+/g, " ").trim();
   if (!t) return undefined;
@@ -214,7 +216,7 @@ function shortText(value: unknown, max: number): string | undefined {
  *  event doesn't lose the rest). Never calories, weights, photos or health
  *  data: only titles, counts, minutes and a PR's kg. */
 /** MuscleGroup raw values in the app (Models/TrainingModels.swift). */
-const MUSCLE_GROUPS = new Set([
+export const MUSCLE_GROUPS = new Set([
   "chest", "back", "shoulders", "biceps", "triceps", "forearms",
   "abs", "glutes", "quads", "hamstrings", "calves", "adductors",
 ]);
