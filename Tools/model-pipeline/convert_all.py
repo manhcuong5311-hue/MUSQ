@@ -2014,6 +2014,16 @@ JOBS = {
     "new-1214/chest_supported_lateral_raise_feet_floor":              "Shoulder/ChestSupportedLateralRaiseFeetFloor",
     "new-1214/belt_squat_romanian_deadlift":                          "Legs/BeltSquatRomanianDeadlift",
     "new-1214/decline_cable_triceps_extension":                       "Triceps/DeclineCableTricepsExtension",
+    # Desktop "New" folder, 2026-12-15 (JOBS "beltsquat-1215"): the owner's exports of the HIKSEMI round
+    # BLENDER/Fix_BeltSquat_CoChan_20261215 (README_VI.md there), models only. Standard and Narrow shins capped at
+    # 17° (55.5° / 44.5° before), Low at 42° (58.3°, the quads stance), High at 17° (39.9°) with the trunk turned
+    # 15° further forward at the bottom (39°); the hips go straight back at the same height and the deck's cable exit
+    # moves back with them (Standard 16.2 cm, High 14.2, Narrow 9.8, Low 4.4), feet unchanged. Wide is not in it.
+    # Copied to SourceExports/beltsquat-1215/ (`_names.tsv`, textures/).
+    "beltsquat-1215/13_belt_squat":                                   "Legs/BeltSquat",
+    "beltsquat-1215/13_belt_squat_high":                              "Legs/BeltSquatHigh",
+    "beltsquat-1215/13_belt_squat_low":                               "Legs/BeltSquatLow",
+    "beltsquat-1215/13_belt_squat_narrow":                            "Legs/BeltSquatNarrow",
     # Stretch prototype, 2026-11-28: one of the 30 female stretch exports on ~/Desktop/Gian co (the owner's
     # decision of 2026-11-14: the female model is kept for stretches). Cloned to SourceExports/Stretch/
     # with its textures/. Holds the rack (HG_Rack_Root); CAM_Ngang's name plates are parked off-stage.

@@ -241,15 +241,15 @@
 /* stancesByExercise · note */
 "Bar about waist height: the body starts more upright, which makes the row easier" = "Thanh ở khoảng ngang thắt lưng: thân người bắt đầu dựng cao hơn, nên động tác kéo dễ hơn";
 /* stancesByExercise · note */
-"Feet about shoulder-width, ankles in line with the cable; the model lights the quads brightest" = "Chân rộng khoảng bằng vai, cổ chân thẳng hàng với dây cáp; mô hình tô sáng nhất cơ tứ đầu đùi";
+"Feet about shoulder-width, heels 7 cm ahead of the cable; the model lights the quads brightest" = "Chân rộng khoảng bằng vai, gót ở trước dây cáp 7 cm; mô hình tô sáng nhất cơ tứ đầu đùi";
 /* stancesByExercise · note */
-"Feet 10 cm further forward, ahead of the cable: hips bend more, knees less; the model lights the glutes" = "Chân đặt lên trước thêm 10 cm, phía trước dây cáp: hông gập nhiều hơn, gối gập ít hơn; mô hình tô sáng cơ mông";
+"Feet further forward, heels 15 cm ahead of the cable: the chest leans further, the hips bend more; the model lights the glutes" = "Chân đặt lên trước hơn, gót ở trước dây cáp 15 cm: thân đổ về trước nhiều hơn, hông gập nhiều hơn; mô hình tô sáng cơ mông";
 /* stancesByExercise · note */
-"Feet a little further back, behind the cable: the squat stops a little higher; the model lights the quads" = "Chân lùi về sau một chút, phía sau dây cáp: mỗi lần squat dừng cao hơn một chút; mô hình tô sáng cơ tứ đầu đùi";
+"Feet further back, the cable under the arches: the knees pass the toes and the squat stops a little higher; the model lights the quads" = "Chân lùi về sau, dây cáp dưới vòm bàn chân: gối vượt mũi chân, squat dừng cao hơn một chút; mô hình tô sáng cơ tứ đầu đùi";
 /* stancesByExercise · note */
-"Feet well wider than the shoulders, toes out more, 10 cm forward; the model lights the inner thighs and glutes" = "Chân rộng hơn vai nhiều, mũi chân xoay ra ngoài nhiều hơn, đặt lên trước 10 cm; mô hình tô sáng mặt trong đùi và cơ mông";
+"Feet well wider than the shoulders, toes out more, heels in line with the cable; the model lights the inner thighs and glutes" = "Chân rộng hơn vai nhiều, mũi chân xoay ra ngoài nhiều hơn, gót thẳng hàng với dây cáp; mô hình tô sáng mặt trong đùi và cơ mông";
 /* stancesByExercise · note */
-"Feet about hip-width, toes almost straight, 10 cm forward; the model lights the glutes and outer quad" = "Chân rộng khoảng bằng hông, mũi chân gần như thẳng, đặt lên trước 10 cm; mô hình tô sáng cơ mông và phần ngoài cơ tứ đầu đùi";
+"Feet about hip-width, toes almost straight, heels 10 cm ahead of the cable; the model lights the glutes and outer quad" = "Chân rộng bằng hông, mũi chân gần như thẳng, gót ở trước dây cáp 10 cm; mô hình tô sáng cơ mông và phần ngoài cơ tứ đầu đùi";
 /* stancesByExercise · note */
 "Feet shoulder-width in the middle of the platform; the model lights the quads and glutes" = "Chân rộng bằng vai, đặt giữa bàn đạp; mô hình tô sáng cơ tứ đầu đùi và cơ mông";
 /* stancesByExercise · note */
@@ -1803,11 +1803,11 @@
 /* Smith Machine Squat · mistakeNote */
 "Standing directly under the bar forces the knees to travel far past the toes to follow the fixed vertical path, loading the knee joint awkwardly." = "Đứng ngay dưới thanh tạ buộc gối phải vượt xa mũi chân để đi theo quỹ đạo thẳng đứng cố định, khiến khớp gối chịu tải lệch.";
 /* Sissy Squat · label */
-"Trunk upright" = "Thân thẳng đứng";
+"Lean back with control" = "Ngả sau có kiểm soát";
 /* Sissy Squat · label */
 "Brace the core" = "Gồng chặt cơ lõi";
 /* Sissy Squat · label */
-"Hips back and down" = "Hông ra sau và xuống";
+"Knee, hip and shoulder in line" = "Gối, hông và vai thẳng hàng";
 /* Sissy Squat · label */
 "Go only as far as controlled" = "Chỉ xuống tới mức còn kiểm soát";
 /* Sissy Squat · label */
@@ -1815,19 +1815,19 @@
 /* Sissy Squat · title */
 "Ankle Anchor" = "Neo cổ chân";
 /* Sissy Squat · mistake */
-"Setting up with the ankles loose or only half hooked under the pad, which lets the feet slip mid-rep." = "Vào tư thế với cổ chân lỏng hoặc chỉ móc hờ một nửa dưới đệm, khiến bàn chân bị trượt giữa chừng.";
+"Setting up with the ankles loose or only half hooked under the pad, which lets the base slip mid-rep." = "Vào tư thế với cổ chân lỏng hoặc chỉ móc hờ một nửa dưới đệm, khiến điểm tựa bị trượt giữa chừng.";
 /* Sissy Squat · title */
-"Sit Back" = "Ngồi ra sau";
+"Body Line" = "Trục cơ thể";
 /* Sissy Squat · mistake */
-"Pushing the knees forward instead of sending the hips back, so the calves come off the rear pad." = "Đẩy gối ra trước thay vì đưa hông ra sau, khiến bắp chân rời khỏi đệm phía sau.";
+"Bending at the hips like a regular squat, which turns the exercise into a shallow squat and takes tension off the quads." = "Gập hông như squat thông thường, biến bài tập thành một kiểu squat nông và làm mất độ căng trên cơ tứ đầu đùi.";
 /* Sissy Squat · title */
-"Upright Trunk" = "Thân thẳng đứng";
+"Controlled Lean" = "Ngả có kiểm soát";
 /* Sissy Squat · mistake */
-"Leaning the chest forward over the thighs on the way down." = "Đổ ngực ra trước, phía trên đùi, khi hạ xuống.";
+"Staying too upright through the movement, which turns it into a normal squat and loses the quad-specific overload." = "Giữ người quá thẳng suốt động tác, biến nó thành squat thông thường và mất đi phần quá tải dành riêng cho cơ tứ đầu đùi.";
 /* Sissy Squat · mistake */
-"Relaxing the core as you sit back, so the lower back arches." = "Thả lỏng cơ lõi khi ngồi ra sau, khiến lưng dưới ưỡn cong.";
+"Letting the lower back arch or round to chase more lean than the hips and ankles can actually support." = "Để lưng dưới ưỡn hoặc cong gù nhằm ngả sâu hơn mức hông và cổ chân thực sự chịu được.";
 /* Sissy Squat · mistake */
-"Going deeper than you can control, so you drop into the bottom and jerk your way back up." = "Xuống sâu hơn mức bạn kiểm soát được, khiến người rơi nhanh xuống điểm thấp nhất rồi phải giật người để đứng lên.";
+"Forcing a deeper lean than mobility allows, which shows up as the hips breaking the straight line to compensate." = "Cố ngả sâu hơn mức độ linh hoạt cho phép, biểu hiện qua việc hông gập lại, phá vỡ đường thẳng để bù trừ.";
 /* Sissy Squat · stabilisers */
 "hip flexors" = "nhóm cơ gấp hông";
 /* Sissy Squat · setup */
@@ -1835,7 +1835,7 @@
 /* Sissy Squat · setup */
 "Stand tall with your hips fully extended." = "Đứng thẳng, hông duỗi hoàn toàn.";
 /* Sissy Squat · setup */
-"Reach both arms straight out in front at shoulder height for balance." = "Duỗi thẳng hai tay ra trước, ngang vai, để giữ thăng bằng.";
+"Hold your hands in front of your chest for balance." = "Đưa hai tay ra trước ngực để giữ thăng bằng.";
 /* Sissy Squat · mistakeBadge */
 "HIPS BREAKING THE LINE" = "HÔNG PHÁ VỠ ĐƯỜNG THẲNG";
 /* Sissy Squat · correctCue */
@@ -3048,8 +3048,6 @@
 "Elbows ~30–45°" = "Khuỷu tay mở ~30–45°";
 /* Push-Up · label */
 "Chest near the floor" = "Ngực hạ sát sàn";
-/* Push-Up · title */
-"Body Line" = "Trục cơ thể";
 /* Push-Up · mistake */
 "Letting the hips sag toward the floor, or piking them up." = "Để hông võng xuống sàn, hoặc chổng hông lên cao.";
 /* Push-Up · mistake */
@@ -8016,6 +8014,8 @@
 "The upper and lower back rounding as the chest leans forward on the way down to the box." = "Lưng trên và lưng dưới gù lại khi ngực đổ về trước trên đường xuống hộp.";
 /* Box Squat · mistake */
 "Relaxing on the box, the brace let go, the lower back rounding and the trunk rocking back, then rocking forward to get up." = "Thả lỏng trên hộp, buông lực gồng, lưng dưới gù và thân ngả ra sau, rồi rướn người về trước để đứng dậy.";
+/* Box Squat · title */
+"Sit Back" = "Ngồi ra sau";
 /* Box Squat · mistake */
 "Squatting straight down, the knees shooting forward and the hips landing on the front edge of the box." = "Squat thẳng xuống, gối lao về trước và hông đáp xuống mép trước của hộp.";
 /* Box Squat · mistake */
@@ -8177,7 +8177,7 @@
 /* Belt Squat · label */
 "Hands light on handles" = "Tay chạm nhẹ tay cầm";
 /* Belt Squat · label */
-"Cable between your feet" = "Cáp ở giữa hai chân";
+"Cable between your legs" = "Cáp ở giữa hai chân";
 /* Belt Squat · label */
 "Sink deep" = "Hạ sâu";
 /* Belt Squat · label */
@@ -8187,7 +8187,7 @@
 /* Belt Squat · mistake */
 "Hauling on the handles to pull yourself up out of the bottom." = "Kéo mạnh tay cầm để tự kéo người lên khỏi đáy.";
 /* Belt Squat · mistake */
-"Setting the feet too far in front of the cable, so it pulls you back off balance as you sink." = "Đặt chân quá xa phía trước dây cáp, khiến cáp kéo bạn ra sau và mất thăng bằng khi hạ xuống.";
+"Standing off to one side of the cable, so it pulls the hips sideways as you sink." = "Đứng lệch sang một bên dây cáp, khiến cáp kéo hông lệch sang bên khi hạ xuống.";
 /* Belt Squat · mistake */
 "Stopping high, with the knees bent only to about a right angle." = "Dừng ở mức cao, gối mới gập khoảng một góc vuông.";
 /* Belt Squat · title */
@@ -9424,6 +9424,8 @@
 "Pushing up straightens the hip and shortens the hamstrings at the top, and turns the end of each rep into a heave." = "Đẩy người lên làm hông duỗi thẳng và nhóm cơ đùi sau co ngắn ở đỉnh, đồng thời biến phần cuối mỗi lần thành một cú giật.";
 /* Cable Standing Leg Curl · label */
 "Knee not fully straight" = "Không duỗi thẳng hết gối";
+/* Cable Standing Leg Curl · label */
+"Trunk upright" = "Thân thẳng đứng";
 /* Cable Standing Leg Curl · label */
 "Cuff on the ankle" = "Đai ở cổ chân";
 /* Cable Standing Leg Curl · label */

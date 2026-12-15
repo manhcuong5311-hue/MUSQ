@@ -3532,27 +3532,33 @@ enum SampleData {
         // Machine Squat (068 narrow/wide). Notes and muscle lists added
         // 2026-10-22: each stance's list follows its own model's paint, as the
         // female stance sets do; recovery still counts the exercise's own list.
+        // Belt Squat notes since 2026-12-15 (hips-back models, the deck's cable
+        // exit moved back with the hips): each gives the heels' distance from the
+        // cable as measured on its model (Standard 6.7 cm, High 14.7, Narrow 10.3,
+        // Wide 0.8 behind; Low's cable 3.6 cm ahead of the ankles). High's and
+        // Low's wording (and Narrow's in VI) is cut to fit the note's two lines
+        // (12 pt) on a 402-pt phone; the longer first drafts ended in "…".
         "Belt Squat": [
             ExerciseStance(label: "Standard", model: ExerciseModel(resource: "BeltSquat", framing: ModelFraming(yaw: -1.5, zoom: 0.767, offset: [0.004, -0.034, -0.061])),
-                           note: "Feet about shoulder-width, ankles in line with the cable; the model lights the quads brightest",
+                           note: "Feet about shoulder-width, heels 7 cm ahead of the cable; the model lights the quads brightest",
                            activation: [
                 MuscleActivation(name: "Quadriceps", rank: .primary, fraction: 0.88),
                 MuscleActivation(name: "Gluteus Maximus", rank: .secondary, fraction: 0.46)
                            ]),
             ExerciseStance(label: "High", model: ExerciseModel(resource: "BeltSquatHigh", framing: ModelFraming(yaw: -1.5, zoom: 0.767, offset: [0.004, -0.034, -0.061])),
-                           note: "Feet 10 cm further forward, ahead of the cable: hips bend more, knees less; the model lights the glutes",
+                           note: "Feet further forward, heels 15 cm ahead of the cable: the chest leans further, the hips bend more; the model lights the glutes",
                            activation: [
                 MuscleActivation(name: "Gluteus Maximus", rank: .primary, fraction: 0.46),
                 MuscleActivation(name: "Quadriceps", rank: .secondary, fraction: 0.88)
                            ]),
             ExerciseStance(label: "Low", model: ExerciseModel(resource: "BeltSquatLow", framing: ModelFraming(yaw: -1.5, zoom: 0.767, offset: [0.004, -0.034, -0.061])),
-                           note: "Feet a little further back, behind the cable: the squat stops a little higher; the model lights the quads",
+                           note: "Feet further back, the cable under the arches: the knees pass the toes and the squat stops a little higher; the model lights the quads",
                            activation: [
                 MuscleActivation(name: "Quadriceps", rank: .primary, fraction: 0.88),
                 MuscleActivation(name: "Gluteus Maximus", rank: .secondary, fraction: 0.46)
                            ]),
             ExerciseStance(label: "Wide", model: ExerciseModel(resource: "BeltSquatWide", framing: ModelFraming(yaw: -1.5, zoom: 0.767, offset: [0.004, -0.034, -0.061])),
-                           note: "Feet well wider than the shoulders, toes out more, 10 cm forward; the model lights the inner thighs and glutes",
+                           note: "Feet well wider than the shoulders, toes out more, heels in line with the cable; the model lights the inner thighs and glutes",
                            activation: [
                 // Follows the BeltSquatWide model's paint: adductors, glutes and
                 // the sartorius (hip flexors) bright, quads dim (the outer quad
@@ -3568,7 +3574,7 @@ enum SampleData {
                 MuscleActivation(name: "Quadriceps", rank: .secondary, fraction: 0.88)
                            ]),
             ExerciseStance(label: "Narrow", model: ExerciseModel(resource: "BeltSquatNarrow", framing: ModelFraming(yaw: -1.5, zoom: 0.767, offset: [0.004, -0.034, -0.061])),
-                           note: "Feet about hip-width, toes almost straight, 10 cm forward; the model lights the glutes and outer quad",
+                           note: "Feet about hip-width, toes almost straight, heels 10 cm ahead of the cable; the model lights the glutes and outer quad",
                            activation: [
                 // The outer quad (vastus lateralis) is lit bright and the rest
                 // of the quads dim, so the one Quadriceps row is primary.
@@ -7504,14 +7510,14 @@ enum SampleData {
 
     static let sissySquatContent = ExerciseContent(
         annotations: [
-            CueAnnotation(cueID: "lean", label: "Trunk upright",
+            CueAnnotation(cueID: "lean", label: "Lean back with control",
                           labelPoint: CGPoint(x: 0.021, y: 0.5),
                           leaderLength: 50, joint: "chest"),
             CueAnnotation(cueID: "core", label: "Brace the core",
                           labelPoint: CGPoint(x: 0.67, y: 0.544),
                           labelSide: .trailing, leaderLength: 40, joint: "spine"),
-            CueAnnotation(cueID: "line", label: "Hips back and down",
-                          labelPoint: CGPoint(x: 0.398, y: 0.663),
+            CueAnnotation(cueID: "line", label: "Knee, hip and shoulder in line",
+                          labelPoint: CGPoint(x: 0.522, y: 0.656),
                           leaderLength: 42, joint: "pelvis"),
             CueAnnotation(cueID: "depth", label: "Go only as far as controlled",
                           labelPoint: CGPoint(x: 0.503, y: 0.763),
@@ -7524,27 +7530,27 @@ enum SampleData {
             TechniqueCue(
                 id: "anchor",
                 title: "Ankle Anchor",
-                mistake: "Setting up with the ankles loose or only half hooked under the pad, which lets the feet slip mid-rep."
+                mistake: "Setting up with the ankles loose or only half hooked under the pad, which lets the base slip mid-rep."
             ),
             TechniqueCue(
                 id: "line",
-                title: "Sit Back",
-                mistake: "Pushing the knees forward instead of sending the hips back, so the calves come off the rear pad."
+                title: "Body Line",
+                mistake: "Bending at the hips like a regular squat, which turns the exercise into a shallow squat and takes tension off the quads."
             ),
             TechniqueCue(
                 id: "lean",
-                title: "Upright Trunk",
-                mistake: "Leaning the chest forward over the thighs on the way down."
+                title: "Controlled Lean",
+                mistake: "Staying too upright through the movement, which turns it into a normal squat and loses the quad-specific overload."
             ),
             TechniqueCue(
                 id: "core",
                 title: "Core Bracing",
-                mistake: "Relaxing the core as you sit back, so the lower back arches."
+                mistake: "Letting the lower back arch or round to chase more lean than the hips and ankles can actually support."
             ),
             TechniqueCue(
                 id: "depth",
                 title: "Range of Motion",
-                mistake: "Going deeper than you can control, so you drop into the bottom and jerk your way back up."
+                mistake: "Forcing a deeper lean than mobility allows, which shows up as the hips breaking the straight line to compensate."
             )
         ],
         activation: [
@@ -7561,7 +7567,7 @@ enum SampleData {
         setup: [
             "On a sissy squat bench, lock your ankles under the foot pad, calves against the rear pad.",
             "Stand tall with your hips fully extended.",
-            "Reach both arms straight out in front at shoulder height for balance."
+            "Hold your hands in front of your chest for balance."
         ],
         comparison: FormComparisonCopy(
             correctBadge: "CORRECT FORM",
@@ -28256,7 +28262,7 @@ enum SampleData {
             CueAnnotation(cueID: "knee", label: "Knees track toes",
                           labelPoint: CGPoint(x: 0.335, y: 0.672),
                           leaderLength: 40, joint: "patella_L"),
-            CueAnnotation(cueID: "cable", label: "Cable between your feet",
+            CueAnnotation(cueID: "cable", label: "Cable between your legs",
                           labelPoint: CGPoint(x: 0.618, y: 0.855),
                           labelSide: .trailing,
                           leaderLength: 40, joint: "foot_R"),
@@ -28283,7 +28289,7 @@ enum SampleData {
             TechniqueCue(
                 id: "cable",
                 title: "Foot Position",
-                mistake: "Setting the feet too far in front of the cable, so it pulls you back off balance as you sink."
+                mistake: "Standing off to one side of the cable, so it pulls the hips sideways as you sink."
             ),
             TechniqueCue(
                 id: "depth",

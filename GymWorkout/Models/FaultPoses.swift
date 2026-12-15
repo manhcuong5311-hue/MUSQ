@@ -2931,15 +2931,14 @@ enum FaultPoses {
     )
     // MARK: 30-leg set machine squat pieces (2026-09-28)
 
-    /// Belt squat: the feet set ahead of the cable, so the cable (and the
-    /// hips hanging on it) sits behind the heels. Both feet 0.2 torso lengths
-    /// (~12 cm) further ahead along the floor, the knees re-seated between the
-    /// same hips and the moved ankles, so the shins stand more upright and the
-    /// hips sit back behind the feet. Grows with the knee bend: at the top the
-    /// knees are nearly straight (161°) and there is no room to re-seat them.
-    private static let machineFeetAheadOfCable = FaultPose(
-        chains: [legs, hips],
-        moves: [.shift(["foot_*", "foot_*.tip"], ahead: 0.2),
+    /// Belt squat: standing off to one side of the cable, which then drags
+    /// the hips toward its side as the lifter sinks. Everything from the
+    /// chest down swings 12° sideways about the neck (the head stays over the
+    /// feet), the knees re-seated over the planted feet: the hips ~12 cm
+    /// aside at the bottom. Grows with the knee bend, as the drag does.
+    private static let machineHipsPulledSideways = FaultPose(
+        chains: [spine, legs, hips],
+        moves: [.turn(pivot: "neck", points: ["chest", "spine", "pelvis", "thigh_*"], axis: .forward, degrees: 12),
                 .resolve(["shin_*"])],
         strength: .withBend("shin_L")
     )
@@ -8313,21 +8312,21 @@ enum FaultPoses {
             // Feet slipping forward out of the anchor.
             "anchor": FaultPose(chains: [legs], moves: [.shift(["foot_*", "foot_*.tip"], ahead: 0.1), .resolve(["shin_*"])],
                                 view: sideOn).drawn(2),
-            // The knees pushed forward over the toes, the hips staying above
-            // the feet instead of going back.
-            "line": FaultPose(chains: [spine, legs, hips],
-                              moves: [.shift(carried, ahead: 0.42, rise: 0.02), .resolve(["shin_*"])],
-                              strength: .withBend("shin_L"), view: sideOn),
-            // The chest leaning forward over the thighs.
-            "lean": FaultPose(chains: [spine, arms],
+            // Folding at the hips like a squat.
+            "line": FaultPose(chains: [spine, arms],
                               moves: [.turn(pivot: "pelvis", points: trunk, axis: .lateral, degrees: -35)],
                               strength: .withBend("shin_L"), view: sideOn),
+            // Too upright: the hips stay over the knees.
+            "lean": FaultPose(chains: [spine, arms, legs, hips],
+                              moves: [.shift(carried, ahead: 0.15, rise: 0.08), .resolve(["shin_*"])],
+                              strength: .withBend("shin_L"), view: sideOn).drawn(1.25),
             "core": FaultPose(chains: [spine],
                               moves: [.shift(["pelvis"], up: 0.05), .shift(["spine"], forward: 0.22), .shift(["chest"], forward: 0.11)],
                               strength: .withBend("shin_L"), view: sideOn),
-            // Dropped below the depth of the rep, the hips under the knees.
+            // The hips breaking the line to sink lower.
             "depth": FaultPose(chains: [spine, legs, hips],
-                               moves: [.shift(carried, rise: -0.24), .resolve(["shin_*"])],
+                               moves: [.shift(["pelvis", "thigh_*"], ahead: -0.2, rise: -0.06), .shift(["spine"], ahead: -0.11, rise: -0.03),
+                                       .shift(["chest"], ahead: -0.04), .resolve(["shin_*"])],
                                strength: .withBend("shin_L"), view: sideOn)
         ],
         "Romanian Deadlift": [
@@ -10797,21 +10796,24 @@ enum FaultPoses {
         // clear). Both legs work together on both lifts, so the faults use
         // `*` and `shin_L` for the bend.
         "Belt Squat": [
-            // Feet ahead of the cable: the hips sit back behind the heels.
-            // Seen from the framing: the feet slide ~12 cm toward the
-            // upright along the deck and the shins stand up.
-            "cable": machineFeetAheadOfCable,
+            // Off to one side of the cable (2026-12-15: the models' cable now
+            // comes up behind the heels with the hips sitting back, so the old
+            // "feet ahead of the cable" ghost looked like the right pose). From
+            // behind, like the knees: the hips pulled ~12 cm aside.
+            "cable": machineHipsPulledSideways.seen(-1.6),
             // "hands" has no ghost: hauling on the handles is a matter of
             // force, not position (the hands stay on the fixed handles
             // either way).
             // From behind (-1.5 - 1.6 = -3.1): the knees fold in across the
             // screen, ~10 cm each.
             "knee": kneesIn().seen(-1.6).drawn(1.5),
-            // Stopping with the knees near a right angle: the hips ~21 cm
-            // higher, straight up (they barely move back in this model), the
-            // knees opening from 54° to ~88°; the arms are left out, since
-            // the hands stay on the fixed handles. Seen from the framing.
-            "depth": shallow(0.35, withArms: false),
+            // Stopping with the knees near a right angle: the hips ~15 cm
+            // higher, straight up (in the 2026-12-15 models the hips are
+            // already back when the knees pass 90° on the way down), the
+            // knees opening from 71° to ~92° (Low 68° to 94°, Wide 68° to
+            // 89°); the arms are left out, since the hands stay on the fixed
+            // handles. Seen from the framing.
+            "depth": shallow(0.25, withArms: false),
             // Seen from the framing: the heel rocks up off the deck and the
             // knee drives forward.
             "heel": heelsUp().drawn(1.3)

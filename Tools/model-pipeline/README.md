@@ -2513,3 +2513,67 @@ Still open (the owner's calls):
 - Chest-Supported T-Bar Row: the right hem of the shorts sticks out like a
   small fin from behind. The app's shorts are the export's to the last digit,
   so it is in the blend (the hem is skinned to the thigh alone).
+
+Desktop "New" folder, 2026-12-15 (JOBS "beltsquat-1215"): the owner's exports of the HIKSEMI round
+`BLENDER/Fix_BeltSquat_CoChan_20261215` (README_VI.md there), swapped in on the owner's word ("thay vào app cho
+tôi ở thư mục NEW desktop"). Four replaced models, none new; Wide was not in the round. The owner saved each
+blend once more before exporting (Standard 17:27 -> export 17:28, Narrow 17:30 -> 17:31, Low 17:50 -> 17:51,
+High 18:24 -> 18:25). Against the round's own saves, those differ only in the frame on screen (scene, objects,
+f-curves, meshes, props and materials compared), so the exports carry the round's poses.
+
+| Stance | Model, md5 before -> after, bytes | At the bottom (f33) |
+|---|---|---|
+| Standard | `Legs/BeltSquat`, beace6dc -> 405e86ee, 1,536,656 | shins 55.5 -> 17.0°, hips 25.6 cm further back |
+| High | `Legs/BeltSquatHigh`, 8986d522 -> 1813e1e1, 1,519,087 | shins 39.9 -> 17.0°, trunk 25 -> 39° (hip fold 129°, Standard 116°), hips 15.7 cm back |
+| Low | `Legs/BeltSquatLow`, 48b1fb7f -> fdcd24e7, 1,561,612 | shins 58.3 -> 42.0° (the quads stance; knee 3.4 cm past the shoe tip), hips 12.6 cm back |
+| Narrow | `Legs/BeltSquatNarrow`, 823000c6 -> 88a28f91, 1,535,755 | shins 44.5 -> 17.0°, hips 17.6 cm back |
+
+The hips go straight back at the same height (pelvis at the bottom 74.0 cm, Low 82.1, as before) and the feet
+stay where they were (0.00 cm). The upper body moves as one piece with the grip kept. The deck's cable exit
+moved back with the hips: Standard 16.2 cm, High 14.2, Narrow 9.8, Low 4.4.
+
+Heels to the exit, measured on the models: Standard 6.7 cm ahead of it, High 14.7, Narrow 10.3, Wide
+(unchanged) 0.8. On Low the exit sits 3.6 cm ahead of the ankles.
+
+Copied to `SourceExports/beltsquat-1215/` (`_names.tsv`, `textures/`; a symlink to the HIKSEMI SSD, like every
+batch). The replaced models and the tile are in `SourceExports/_app_before_beltsquat1215/`. Converted for this
+job only, then:
+- one_side: nothing unlit
+- capped diffuse: 0 lifted
+- rebase_shorts
+- pad
+- slim against `AnatomyBodyV2.usdc`: 0 missing, 0 extra, 0 different
+
+Paint and props are unchanged on all four, so the muscle rows stay.
+
+App changes with the swap (EN + VI):
+- **Stance notes.** Each note now gives that stance's heels-to-cable distance. This replaces "ankles in line
+  with the cable" (Standard) and "10 cm forward" (Wide, Narrow, measured from Standard's old placement). The
+  exit moved, so those no longer held. High's "hips bend more, knees less" became "the chest leans further,
+  the hips bend more", because its knees now bend as far as Standard's. Low names the knees passing the toes.
+- **Note length.** The first drafts of High (EN), Low (VI) and Narrow (VI) ended in "…" on the trainer card. The
+  card shows two lines of 12 pt. They were cut to fit. New wordings were measured with the system font's
+  widths, calibrated on the shots' own line breaks, then checked on new shots.
+- **Cable cue: the owner's pick A of three.**
+  - Pill "Cable between your feet" -> "Cable between your legs". The exit is behind the heels on three stances,
+    and the VI "Cáp ở giữa hai chân" already said legs.
+  - Mistake "Setting the feet too far in front of the cable, so it pulls you back off balance as you sink." ->
+    "Standing off to one side of the cable, so it pulls the hips sideways as you sink."
+  - Ghost `machineFeetAheadOfCable` (feet 12 cm ahead of the hips; on the new models that is the right pose) ->
+    `machineHipsPulledSideways`. Everything from the chest down swings 12° about the neck, so the hips sit
+    ~12 cm aside at the bottom. It is seen from behind, like the knees ghost.
+- **Depth ghost** `shallow(0.35)` -> `shallow(0.25)`. With the hips already back when the knees pass 90°, 21 cm
+  straight up opened the knees to 102°. 15 cm gives ~92° (Low 94°, Wide 89°), the mistake's "about a right
+  angle".
+- **Tile** re-shot in Charcoal at its stored framing and pose time. See `Tools/thumbnails/README.md`.
+- **Foundations squat lesson.** It lists the Belt Squat and says "Sit back as if into a chair". It agrees with
+  the new pose better than with the old one, so it was left as it is.
+
+Checked on the harness simulator (a lab build; the mirror's Exercise3DView reads a `HARNESS_STANCE` index for
+its stance, a patch in the mirror only):
+- All five stances at the bottom, in English and Vietnamese.
+- The four mistakes on Standard, in both languages.
+- Cable, depth and heel on the other four stances, in English.
+- The new tile next to the old one.
+
+Pills, ghosts and mistake banners are clear of each other.

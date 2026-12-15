@@ -378,3 +378,8 @@ Plate-Loaded Lat Pulldown, Single-Arm Plate-Loaded Pulldown, Chest-Supported T-B
 Decline Cable Triceps Extension. Framings from `thumbsolve.py` at the trainer's own turn, pose times from `posetime.py`.
 Smith Machine Row joined `BODY_ONLY`: the whole rack made the lifter tiny. Chest-Supported Lateral Raise keeps its
 kneeling tile (stances have none).
+
+Desktop "New" folder, 2026-12-15 (JOBS "beltsquat-1215", see `Tools/model-pipeline/README.md`): Belt Squat re-shot in
+Charcoal at its stored framing and pose time (yaw -1.5, zoom 0.857, 1.33 s). `posetime.py` and `thumbsolve.py`, run on a
+copy, kept both. At the tile time the shins are upright now and the hips further back (`lib-belt-squat` 52b52a4b ->
+bd5bbfa0, 96,849 B). The old tile is in `SourceExports/_app_before_beltsquat1215/tiles/`.
