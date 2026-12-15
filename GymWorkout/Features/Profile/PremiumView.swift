@@ -282,6 +282,9 @@ struct PremiumView: View {
             return (String(localized: "See your goal"),
                     String(localized: "Premium includes \(Purchases.Tier.premium.ai?.goalPhotosPerYear ?? 0) goal photos a year, plus more coach questions, the common mistakes, more presets and no ads.",
                            comment: "Premium sheet, opened from the goal photo: Premium's goal photos a year; “coach questions” are questions the member asks the AI coach (Ask MUSQ)"))
+        case .tip:
+            return (Foundations.text("Training tips come with Premium"),
+                    Foundations.text("Premium and Pro add training tips to Foundations: easier ways into the moves, like a bench to squat to and a stick to hinge with. The lessons themselves stay free."))
         case .onboarding, .profile:
             return (String(localized: "Train with MUSQ Premium"),
                     String(localized: "Everything in MUSQ stays free to train with. Premium adds the common mistakes, more presets and no ads."))
@@ -297,6 +300,7 @@ struct PremiumView: View {
             .init(symbol: "list.bullet.clipboard", title: "Workout log, history and recovery", free: true),
             .init(symbol: "square.stack", title: "Basic, Advanced and Preset 1", free: true),
             .init(symbol: "exclamationmark.triangle", title: "Common mistakes over the lifter", free: false),
+            .init(symbol: "graduationcap", title: "Training tips in Foundations", free: false),
             .init(symbol: "square.stack.3d.up", title: "Preset 2 and 3 for every group", free: false),
             .init(symbol: "nosign", title: "No ads", free: false),
         ]
@@ -325,6 +329,8 @@ struct PremiumView: View {
                        detail: "Drawn over the lifter for every key tip.")
             BenefitRow(symbol: "square.stack.3d.up", title: "Preset 2 and 3",
                        detail: "For every muscle group.")
+            BenefitRow(symbol: "graduationcap", title: "Training tips",
+                       detail: "Easier ways to learn the moves, in Foundations.")
             if purchases.isPro {
                 BenefitRow(symbol: "figure.flexibility", title: "Stretches & warm-ups",
                            detail: "\(StretchCatalog.all.count) guided stretches and warm-ups, in 3D.")
@@ -615,7 +621,7 @@ struct PremiumView: View {
                                comment: "Pro upgrade headline for a Premium member, opened from the locked Stretch filter in the exercise library"),
                         String(localized: "The \(StretchCatalog.all.count) guided stretches and warm-ups are part of Pro. Pro keeps everything in your plan and adds them.",
                                comment: "Pro upgrade for a Premium member, opened from the locked Stretch filter: how many guided stretches and warm-ups Pro adds"))
-            case .onboarding, .profile, .mistake, .preset:
+            case .onboarding, .profile, .mistake, .preset, .tip:
                 return (String(localized: "Get more with Pro"),
                         photos
                         ? String(localized: "Pro keeps everything in your plan and gives you \(proChats) questions a day, meal scans and \(proPhotos) goal photos a year.",
@@ -624,7 +630,7 @@ struct PremiumView: View {
             }
         }
         switch reason {
-        case .mistake, .preset:
+        case .mistake, .preset, .tip:
             // The Premium feature they tapped; the table shows Pro beside it.
             return headline
         case .stretch:
@@ -674,6 +680,8 @@ struct PremiumView: View {
             .init(symbol: "list.bullet.clipboard", title: "Workout log, history and recovery", free: .check, premium: .check, pro: .check),
             .init(symbol: "square.stack", title: "Basic, Advanced and Preset 1", free: .check, premium: .check, pro: .check),
             .init(symbol: "exclamationmark.triangle", title: "Common mistakes over the lifter", free: .none, premium: .check, pro: .check),
+            // The Foundations tip lessons (owner 2026-12-15); the lessons themselves are free.
+            .init(symbol: "graduationcap", title: "Training tips in Foundations", free: .none, premium: .check, pro: .check),
             .init(symbol: "square.stack.3d.up", title: "Preset 2 and 3 for every group", free: .none, premium: .check, pro: .check),
             .init(symbol: "nosign", title: "No ads", free: .none, premium: .check, pro: .check),
             .init(symbol: "figure.flexibility", title: "Stretches & warm-ups", free: .none, premium: .none, pro: .check),

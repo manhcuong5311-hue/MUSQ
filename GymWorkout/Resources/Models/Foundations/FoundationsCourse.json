@@ -1,0 +1,1626 @@
+{
+ "version": 1,
+ "fps": 24,
+ "sections": [
+  {
+   "title": "PATH",
+   "lessons": [
+    "mo_dau",
+    "squat",
+    "squat_ghe_bench",
+    "squat_ke_got",
+    "gong_bung",
+    "hip_hinge",
+    "hip_hinge_gay",
+    "hip_hinge_cong_lung",
+    "squat_hip_hinge"
+   ]
+  },
+  {
+   "title": "PUSH",
+   "lessons": [
+    "day_hai_huong",
+    "day_ngang",
+    "day_doc"
+   ]
+  },
+  {
+   "title": "PULL",
+   "lessons": [
+    "keo_hai_huong",
+    "keo_ngang",
+    "keo_doc"
+   ]
+  },
+  {
+   "title": "STEP · TURN · CARRY",
+   "lessons": [
+    "lunge",
+    "xoay_than",
+    "mang_vac"
+   ]
+  }
+ ],
+ "lessons": [
+  {
+   "id": "mo_dau",
+   "kind": "intro",
+   "title": "Ten foundation moves",
+   "subtitle": null,
+   "frames": 992,
+   "seconds": 41.33,
+   "note": null,
+   "lifts": [],
+   "alsoLifts": [],
+   "parts": [
+    {
+     "start": 1,
+     "end": 65,
+     "type": "intro",
+     "label": "Bracing",
+     "line": "Brace your abs, hold your back still",
+     "sub": "It runs through the next nine"
+    },
+    {
+     "start": 66,
+     "end": 151,
+     "type": "intro",
+     "label": "Hip hinge",
+     "line": "Bend down to pick things up",
+     "sub": "Deadlift, Barbell Hip Thrust",
+     "lifts": [
+      "Deadlift",
+      "Barbell Hip Thrust"
+     ]
+    },
+    {
+     "start": 152,
+     "end": 267,
+     "type": "intro",
+     "label": "Carry",
+     "line": "Carry the shopping home",
+     "sub": "Farmer's Carry, Suitcase Carry",
+     "lifts": [
+      "Farmer's Carry",
+      "Suitcase Carry"
+     ]
+    },
+    {
+     "start": 268,
+     "end": 337,
+     "type": "intro",
+     "label": "Push forward",
+     "line": "Push a door open",
+     "sub": "Barbell Bench Press, Push-Up",
+     "lifts": [
+      "Barbell Bench Press",
+      "Push-Up"
+     ]
+    },
+    {
+     "start": 338,
+     "end": 411,
+     "type": "intro",
+     "label": "Pull toward you",
+     "line": "Pull a door closed",
+     "sub": "Dumbbell Row, Seated Cable Row",
+     "lifts": [
+      "Dumbbell Row",
+      "Seated Cable Row"
+     ]
+    },
+    {
+     "start": 412,
+     "end": 503,
+     "type": "intro",
+     "label": "Pull down",
+     "line": "Pull a shutter down",
+     "sub": "Lat Pulldown, Pull-Up",
+     "lifts": [
+      "Lat Pulldown",
+      "Pull-Up"
+     ]
+    },
+    {
+     "start": 504,
+     "end": 635,
+     "type": "intro",
+     "label": "Push overhead",
+     "line": "Put a box on a high shelf",
+     "sub": "Barbell Overhead Press, Arnold Press",
+     "lifts": [
+      "Barbell Overhead Press",
+      "Arnold Press"
+     ]
+    },
+    {
+     "start": 636,
+     "end": 713,
+     "type": "intro",
+     "label": "Rotation",
+     "line": "Turn to hand something over",
+     "sub": "Cable Wood Chop, Russian Twist",
+     "lifts": [
+      "Cable Wood Chop",
+      "Russian Twist"
+     ]
+    },
+    {
+     "start": 714,
+     "end": 837,
+     "type": "intro",
+     "label": "Lunge",
+     "line": "Kneel down, get back up",
+     "sub": "Reverse Lunge, Split Squat",
+     "lifts": [
+      "Reverse Lunge",
+      "Split Squat"
+     ]
+    },
+    {
+     "start": 838,
+     "end": 992,
+     "type": "intro",
+     "label": "Squat",
+     "line": "Sit down, stand back up",
+     "sub": "Back Squat, Leg Press",
+     "lifts": [
+      "Back Squat",
+      "Leg Press"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "squat",
+   "kind": "basic",
+   "title": "Squat",
+   "subtitle": null,
+   "frames": 998,
+   "seconds": 41.58,
+   "note": null,
+   "lifts": [
+    "Squat",
+    "Back Squat",
+    "Front Squat",
+    "Goblet Squat",
+    "Dumbbell Sumo Squat",
+    "Barbell Sumo Squat",
+    "Kettlebell Goblet Squat",
+    "Box Squat",
+    "Pause Squat",
+    "Safety Bar Squat",
+    "Zercher Squat",
+    "Overhead Squat",
+    "Landmine Squat",
+    "Belt Squat",
+    "V-Squat",
+    "Vertical Leg Press",
+    "45-Degree Leg Press",
+    "Single-Leg Press",
+    "Heel-Elevated Squat",
+    "Cyclist Squat",
+    "Pistol Squat",
+    "Assisted Pistol Squat",
+    "Smith Machine Front Squat",
+    "Hack Squat (Stances)",
+    "Pendulum Squat (Stances)",
+    "Vertical Hack Squat",
+    "Barbell Thruster",
+    "Dumbbell Thruster",
+    "Kettlebell Thruster",
+    "Squat Jump",
+    "Box Jump",
+    "Smith Machine Squat",
+    "Leg Press",
+    "Dumbbell Deadlift"
+   ],
+   "alsoLifts": [
+    "Push Press",
+    "Dumbbell Push Press",
+    "Push Jerk",
+    "Barbell Clean and Jerk",
+    "Barbell Power Clean",
+    "Hang Clean",
+    "Power Snatch",
+    "Deadlift",
+    "Trap Bar Deadlift"
+   ],
+   "parts": [
+    {
+     "start": 1,
+     "end": 87,
+     "type": "right",
+     "label": "Feet",
+     "line": "Whole foot on the floor",
+     "sub": "Steady as a tripod"
+    },
+    {
+     "start": 88,
+     "end": 229,
+     "type": "wrong",
+     "label": "Knees",
+     "line": "Knees caving in",
+     "sub": "This twists the knee joint"
+    },
+    {
+     "start": 230,
+     "end": 385,
+     "type": "right",
+     "label": "Knees",
+     "line": "Knees follow your toes",
+     "sub": "Push out as if stretching a band"
+    },
+    {
+     "start": 386,
+     "end": 535,
+     "type": "wrong",
+     "label": "Back",
+     "line": "Rounded back, heels up",
+     "sub": "Your back bends like a bow"
+    },
+    {
+     "start": 536,
+     "end": 647,
+     "type": "right",
+     "label": "Back",
+     "line": "Sit back as if into a chair",
+     "sub": "Back straight as a stick"
+    },
+    {
+     "start": 648,
+     "end": 711,
+     "type": "right",
+     "label": "Stand up",
+     "line": "Push the floor to stand up",
+     "sub": "As if pressing the ground away"
+    },
+    {
+     "start": 712,
+     "end": 998,
+     "type": "real",
+     "label": "Real lift",
+     "line": "Add a bar: Back Squat",
+     "sub": "Every squat starts here",
+     "lifts": [
+      "Back Squat"
+     ]
+    }
+   ],
+   "tips": [
+    "squat_ghe_bench",
+    "squat_ke_got"
+   ]
+  },
+  {
+   "id": "squat_ghe_bench",
+   "kind": "tip",
+   "title": "Squat to a bench",
+   "subtitle": null,
+   "frames": 600,
+   "seconds": 25.0,
+   "note": "Use a bench about knee height. When it feels easy, go lower, then take it away.",
+   "lifts": [],
+   "alsoLifts": [],
+   "parts": [
+    {
+     "start": 1,
+     "end": 81,
+     "type": "right",
+     "label": "Stand",
+     "line": "Stand in front of a bench",
+     "sub": "Feet shoulder width, arms straight ahead"
+    },
+    {
+     "start": 82,
+     "end": 151,
+     "type": "right",
+     "label": "Hips",
+     "line": "Fold at the hips first",
+     "sub": "Push your hips toward the bench"
+    },
+    {
+     "start": 152,
+     "end": 235,
+     "type": "right",
+     "label": "Knees",
+     "line": "Then bend your knees and sit",
+     "sub": "Touch the bench softly, do not drop"
+    },
+    {
+     "start": 236,
+     "end": 315,
+     "type": "right",
+     "label": "Stand up",
+     "line": "Push the floor to stand up",
+     "sub": "Press with your whole foot, do not rock"
+    },
+    {
+     "start": 316,
+     "end": 449,
+     "type": "right",
+     "label": "One move",
+     "line": "Now in one smooth move",
+     "sub": "Hips and knees bend together"
+    },
+    {
+     "start": 450,
+     "end": 600,
+     "type": "right",
+     "label": "Squat",
+     "line": "That is a squat",
+     "sub": "When it feels easy, take the bench away"
+    }
+   ],
+   "tipFor": "squat",
+   "hook": "Can't squat deep yet?",
+   "tagline": "Touch the bench, then stand up",
+   "preview": [
+    152,
+    272
+   ]
+  },
+  {
+   "id": "squat_ke_got",
+   "kind": "tip",
+   "title": "Squat with heels up",
+   "subtitle": null,
+   "frames": 600,
+   "seconds": 25.0,
+   "note": "Use two thin plates, 2.5–5 kg, one under each heel. A thin board works too.",
+   "lifts": [],
+   "alsoLifts": [],
+   "parts": [
+    {
+     "start": 1,
+     "end": 118,
+     "type": "intro",
+     "label": "Stiff ankles",
+     "line": "Stiff ankles keep your shins upright",
+     "sub": "Your knees cannot move forward"
+    },
+    {
+     "start": 119,
+     "end": 270,
+     "type": "wrong",
+     "label": "Tipping back",
+     "line": "Go deep and you tip backward",
+     "sub": "You fold over and round your back to stay up"
+    },
+    {
+     "start": 271,
+     "end": 336,
+     "type": "right",
+     "label": "Raise heels",
+     "line": "Put your heels on thin plates",
+     "sub": "Heels 2–3 cm up, toes stay on the floor"
+    },
+    {
+     "start": 337,
+     "end": 476,
+     "type": "right",
+     "label": "Squat",
+     "line": "Knees travel forward, back stays straight",
+     "sub": "Your weight stays over mid-foot"
+    },
+    {
+     "start": 477,
+     "end": 600,
+     "type": "right",
+     "label": "Plates off",
+     "line": "As your ankles loosen, remove the plates",
+     "sub": "Stretch your calves every day"
+    }
+   ],
+   "tipFor": "squat",
+   "hook": "Tipping back as you squat?",
+   "tagline": "Heels up, back straight",
+   "preview": [
+    300,
+    420
+   ]
+  },
+  {
+   "id": "gong_bung",
+   "kind": "basic",
+   "title": "Bracing",
+   "subtitle": null,
+   "frames": 872,
+   "seconds": 36.33,
+   "note": "High blood pressure, a heart condition or pregnancy: breathe out on effort and never hold your breath.",
+   "lifts": [
+    "Plank",
+    "Hollow Body Hold",
+    "Hollow Body Rock",
+    "Dead Bug",
+    "Bird Dog",
+    "Ab Wheel Rollout",
+    "Side Plank",
+    "Mountain Climber",
+    "Plank Shoulder Tap",
+    "Plank Hip Dip",
+    "Plank Knee to Elbow",
+    "RKC Plank",
+    "Weighted Plank",
+    "Side Plank Hip Lift",
+    "Copenhagen Plank",
+    "Pallof Press",
+    "Stability Ball Rollout",
+    "Body Saw",
+    "Bear Crawl"
+   ],
+   "alsoLifts": [
+    "Renegade Row"
+   ],
+   "parts": [
+    {
+     "start": 1,
+     "end": 123,
+     "type": "wrong",
+     "label": "Sucked in",
+     "line": "Sucking your belly in",
+     "sub": "Your back loses its support"
+    },
+    {
+     "start": 124,
+     "end": 237,
+     "type": "wrong",
+     "label": "Arched",
+     "line": "Arched back, ribs flared",
+     "sub": "This squeezes your lower back"
+    },
+    {
+     "start": 238,
+     "end": 333,
+     "type": "right",
+     "label": "Stance",
+     "line": "Ribs stacked over hips",
+     "sub": "Stand tall, no arching, no slouching"
+    },
+    {
+     "start": 334,
+     "end": 399,
+     "type": "right",
+     "label": "Breathe in",
+     "line": "Breathe in, expand all around",
+     "sub": "Front, back and both sides"
+    },
+    {
+     "start": 400,
+     "end": 469,
+     "type": "right",
+     "label": "Brace",
+     "line": "Brace all around your waist",
+     "sub": "Like bracing for a punch"
+    },
+    {
+     "start": 470,
+     "end": 579,
+     "type": "right",
+     "label": "Breathe out",
+     "line": "Breathe out slowly, stay firm",
+     "sub": "Breathe out on effort, never hold your breath"
+    },
+    {
+     "start": 580,
+     "end": 872,
+     "type": "real",
+     "label": "Real lift",
+     "line": "Brace, then lift: Deadlift",
+     "sub": "Every heavy lift starts this way",
+     "lifts": [
+      "Deadlift"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "hip_hinge",
+   "kind": "basic",
+   "title": "Hip hinge",
+   "subtitle": null,
+   "frames": 960,
+   "seconds": 40.0,
+   "note": null,
+   "lifts": [
+    "Romanian Deadlift",
+    "Deadlift",
+    "Sumo Deadlift",
+    "Trap Bar Deadlift",
+    "Deficit Deadlift",
+    "Snatch-Grip Deadlift",
+    "Rack Pull",
+    "Block Pull",
+    "Dumbbell Romanian Deadlift",
+    "Stiff-Leg Deadlift",
+    "Single-Leg Romanian Deadlift",
+    "Barbell Single-Leg Romanian Deadlift",
+    "Dumbbell Single-Leg Romanian Deadlift",
+    "B-Stance Romanian Deadlift",
+    "Smith Machine Romanian Deadlift",
+    "Cable Romanian Deadlift",
+    "Kettlebell Romanian Deadlift",
+    "Belt Squat Romanian Deadlift",
+    "Good Morning",
+    "Seated Good Morning",
+    "Smith Machine Good Morning",
+    "Cable Pull-Through",
+    "Kettlebell Swing",
+    "Sumo Kettlebell Deadlift",
+    "Kettlebell Deadlift",
+    "45-Degree Hip Extension",
+    "Single-Leg Back Extension",
+    "Reverse Hyperextension",
+    "Barbell Power Clean",
+    "Hang Clean",
+    "Dumbbell Hang Clean",
+    "Kettlebell Clean",
+    "Power Snatch",
+    "Dumbbell Snatch",
+    "Kettlebell Snatch",
+    "Glute Bridge",
+    "Single-Leg Glute Bridge",
+    "Banded Glute Bridge",
+    "Barbell Hip Thrust",
+    "Dumbbell Hip Thrust",
+    "Smith Machine Hip Thrust",
+    "Machine Hip Thrust",
+    "Single-Leg Hip Thrust",
+    "B-Stance Hip Thrust"
+   ],
+   "alsoLifts": [
+    "Clean and Press",
+    "Dumbbell Clean and Press",
+    "Kettlebell Clean and Press",
+    "Barbell Clean and Jerk",
+    "Barbell Bent-Over Row",
+    "Pendlay Row",
+    "Barbell Yates Row",
+    "Reverse-Grip Barbell Row",
+    "Wide-Grip Barbell Row",
+    "Smith Machine Row",
+    "Dumbbell Row",
+    "Dumbbell Bent-Over Row",
+    "Kettlebell Row",
+    "Gorilla Row",
+    "One-Arm Dumbbell Row",
+    "T-Bar Row",
+    "Reverse-Grip T-Bar Row",
+    "Landmine Row",
+    "Single-Arm Landmine Row",
+    "Meadows Row",
+    "Rowing Machine",
+    "Rear Delt Row",
+    "Reverse Dumbbell Fly",
+    "Standing Hinge Kickback",
+    "Donkey Calf Raise",
+    "Machine Donkey Calf Raise",
+    "Kettlebell Windmill",
+    "Medicine Ball Slam"
+   ],
+   "parts": [
+    {
+     "start": 1,
+     "end": 119,
+     "type": "right",
+     "label": "Hinge",
+     "line": "Fold at your hips",
+     "sub": "Hips are the hinge, your back stays still"
+    },
+    {
+     "start": 120,
+     "end": 241,
+     "type": "wrong",
+     "label": "Back",
+     "line": "Rounding your back",
+     "sub": "Your lower back takes all the load"
+    },
+    {
+     "start": 242,
+     "end": 381,
+     "type": "right",
+     "label": "Back",
+     "line": "Push your hips back",
+     "sub": "Like closing a door with your hips"
+    },
+    {
+     "start": 382,
+     "end": 509,
+     "type": "wrong",
+     "label": "Knees",
+     "line": "Knees shoot forward",
+     "sub": "That turns it into a squat"
+    },
+    {
+     "start": 510,
+     "end": 619,
+     "type": "right",
+     "label": "Knees",
+     "line": "Soft knees, shins upright",
+     "sub": "Stop when you feel a stretch behind your thighs"
+    },
+    {
+     "start": 620,
+     "end": 689,
+     "type": "right",
+     "label": "Stand up",
+     "line": "Squeeze your glutes, stand tall",
+     "sub": "Hips forward, do not lean back"
+    },
+    {
+     "start": 690,
+     "end": 960,
+     "type": "real",
+     "label": "Real lift",
+     "line": "Add a bar: Romanian Deadlift",
+     "sub": "Every deadlift starts here",
+     "lifts": [
+      "Romanian Deadlift"
+     ]
+    }
+   ],
+   "tips": [
+    "hip_hinge_gay"
+   ]
+  },
+  {
+   "id": "hip_hinge_gay",
+   "kind": "tip",
+   "title": "Hip hinge with a stick",
+   "subtitle": null,
+   "frames": 624,
+   "seconds": 26.0,
+   "note": "Any straight stick about 1.2 m long. A broom handle works.",
+   "lifts": [],
+   "alsoLifts": [],
+   "parts": [
+    {
+     "start": 1,
+     "end": 127,
+     "type": "right",
+     "label": "Set-up",
+     "line": "Hold a stick along your back",
+     "sub": "One hand above your head, one at your tailbone"
+    },
+    {
+     "start": 128,
+     "end": 271,
+     "type": "right",
+     "label": "Three points",
+     "line": "Keep three points on the stick",
+     "sub": "Back of your head, upper back, tailbone"
+    },
+    {
+     "start": 272,
+     "end": 415,
+     "type": "wrong",
+     "label": "Back",
+     "line": "Round your back and the stick lifts off",
+     "sub": "If your tailbone loses the stick, start again"
+    },
+    {
+     "start": 416,
+     "end": 535,
+     "type": "right",
+     "label": "Hips",
+     "line": "Push your hips back, the stick stays on",
+     "sub": "Stop when you feel a stretch behind your thighs"
+    },
+    {
+     "start": 536,
+     "end": 624,
+     "type": "right",
+     "label": "Stand up",
+     "line": "Squeeze your glutes, stand tall",
+     "sub": "All three points still on the stick"
+    }
+   ],
+   "tipFor": "hip_hinge",
+   "hook": "Back rounds when you bend?",
+   "tagline": "Bend with a straight back",
+   "preview": [
+    416,
+    536
+   ]
+  },
+  {
+   "id": "hip_hinge_cong_lung",
+   "kind": "basic",
+   "title": "Hip hinge or rounded back",
+   "subtitle": null,
+   "frames": 660,
+   "seconds": 27.5,
+   "note": null,
+   "lifts": [],
+   "alsoLifts": [],
+   "parts": [
+    {
+     "start": 1,
+     "end": 84,
+     "type": "intro",
+     "label": "Two ways",
+     "line": "Two ways to bend over; only one is right",
+     "sub": "Fold at the hips, or curl the back"
+    },
+    {
+     "start": 85,
+     "end": 230,
+     "type": "right",
+     "label": "Hip hinge",
+     "line": "Hip hinge: fold at the hip joint",
+     "sub": "Hips move back, spine stays straight"
+    },
+    {
+     "start": 231,
+     "end": 380,
+     "type": "wrong",
+     "label": "Rounding",
+     "line": "Rounding: bending at the spine",
+     "sub": "Your hips barely move"
+    },
+    {
+     "start": 381,
+     "end": 520,
+     "type": "intro",
+     "label": "Compare",
+     "line": "The glow shows where you bend",
+     "sub": "Glow at the hips is right, at the back is wrong"
+    },
+    {
+     "start": 521,
+     "end": 660,
+     "type": "intro",
+     "label": "Self-check",
+     "line": "Hips moving back means you are hinging",
+     "sub": "Bending with still hips means a rounded back"
+    }
+   ]
+  },
+  {
+   "id": "squat_hip_hinge",
+   "kind": "basic",
+   "title": "The hip hinge inside a squat",
+   "subtitle": null,
+   "frames": 624,
+   "seconds": 26.0,
+   "note": null,
+   "lifts": [],
+   "alsoLifts": [],
+   "parts": [
+    {
+     "start": 1,
+     "end": 120,
+     "type": "right",
+     "label": "Two hinges",
+     "line": "A squat has two hinges: hips and knees",
+     "sub": "Hips and knees fold together"
+    },
+    {
+     "start": 121,
+     "end": 214,
+     "type": "right",
+     "label": "Hip hinge",
+     "line": "Fold only at the hips: that is a hip hinge",
+     "sub": "Hips back, back straight, knees soft"
+    },
+    {
+     "start": 215,
+     "end": 340,
+     "type": "right",
+     "label": "Add knees",
+     "line": "Now bend the knees too: that is a squat",
+     "sub": "Hips go back first, knees follow"
+    },
+    {
+     "start": 341,
+     "end": 470,
+     "type": "wrong",
+     "label": "Knees only",
+     "line": "Bending only at the knees",
+     "sub": "Knees shoot forward, heels come up"
+    },
+    {
+     "start": 471,
+     "end": 624,
+     "type": "right",
+     "label": "Hinge first",
+     "line": "Learn the hip hinge first, then the squat",
+     "sub": "A solid hinge makes a solid squat"
+    }
+   ]
+  },
+  {
+   "id": "day_hai_huong",
+   "kind": "direction",
+   "title": "Pushing has two directions",
+   "subtitle": null,
+   "frames": 628,
+   "seconds": 26.17,
+   "note": null,
+   "lifts": [],
+   "alsoLifts": [],
+   "parts": [
+    {
+     "start": 1,
+     "end": 71,
+     "type": "direction",
+     "label": "Two directions",
+     "line": "Out in front, or overhead",
+     "sub": "Every push is one of these two"
+    },
+    {
+     "start": 72,
+     "end": 211,
+     "type": "direction",
+     "label": "Push forward",
+     "line": "Push away from your chest",
+     "sub": "Mostly chest: Push-Up, Bench Press",
+     "lifts": [
+      "Push-Up",
+      "Barbell Bench Press"
+     ]
+    },
+    {
+     "start": 212,
+     "end": 371,
+     "type": "direction",
+     "label": "Push overhead",
+     "line": "Push up over your head",
+     "sub": "Mostly shoulders: Overhead Press",
+     "lifts": [
+      "Barbell Overhead Press"
+     ]
+    },
+    {
+     "start": 372,
+     "end": 628,
+     "type": "direction",
+     "label": "Shoulder joint",
+     "line": "Keep your elbows angled in",
+     "sub": "Flared elbows strain your shoulders"
+    }
+   ]
+  },
+  {
+   "id": "day_ngang",
+   "kind": "basic",
+   "title": "Push forward",
+   "subtitle": "Push-up",
+   "frames": 1028,
+   "seconds": 42.83,
+   "note": null,
+   "lifts": [
+    "Barbell Bench Press",
+    "Incline Barbell Bench Press",
+    "Decline Barbell Bench Press",
+    "Pause Bench Press",
+    "Larsen Press",
+    "Reverse-Grip Bench Press",
+    "Dumbbell Bench Press",
+    "Incline Dumbbell Press",
+    "Chest Press Machine",
+    "Barbell Floor Press",
+    "Smith Machine Bench Press",
+    "Smith Machine Incline Press",
+    "Smith Machine Decline Press",
+    "Dumbbell Floor Press",
+    "Single-Arm Dumbbell Bench Press",
+    "Alternating Dumbbell Bench Press",
+    "Neutral-Grip Dumbbell Press",
+    "Dumbbell Squeeze Press",
+    "Incline Dumbbell Squeeze Press",
+    "Incline Chest Press Machine",
+    "Decline Chest Press Machine",
+    "Plate-Loaded Chest Press",
+    "Wide-Grip Chest Press Machine",
+    "Cable Chest Press",
+    "Single-Arm Cable Chest Press",
+    "Incline Cable Press",
+    "Decline Cable Press",
+    "Single-Arm Landmine Press",
+    "Landmine Chest Press",
+    "Push-Up",
+    "Incline Push-Up",
+    "Wide-Grip Push-Up",
+    "Diamond Push-Up",
+    "Medicine Ball Push-Up",
+    "Archer Push-Up",
+    "Decline Push-Up",
+    "Plyometric Push-Up",
+    "Medicine Ball Chest Pass",
+    "Chest Dip",
+    "Weighted Chest Dip",
+    "Close-Grip Bench Press",
+    "Bench Dip",
+    "Assisted Dip"
+   ],
+   "alsoLifts": [
+    "Burpee",
+    "Renegade Row"
+   ],
+   "parts": [
+    {
+     "start": 1,
+     "end": 91,
+     "type": "right",
+     "label": "Body",
+     "line": "Straight as a plank",
+     "sub": "One line from head to heels"
+    },
+    {
+     "start": 92,
+     "end": 223,
+     "type": "wrong",
+     "label": "Hips",
+     "line": "Hips sagging",
+     "sub": "This squeezes your lower back"
+    },
+    {
+     "start": 224,
+     "end": 351,
+     "type": "right",
+     "label": "Hips",
+     "line": "Tighten your abs and glutes",
+     "sub": "Your whole body moves as one"
+    },
+    {
+     "start": 352,
+     "end": 487,
+     "type": "wrong",
+     "label": "Elbow angle",
+     "line": "Elbows out at 90 degrees",
+     "sub": "This pinches your shoulders"
+    },
+    {
+     "start": 488,
+     "end": 649,
+     "type": "right",
+     "label": "Elbow angle",
+     "line": "Elbows at 45–60 degrees",
+     "sub": "The best angle for your shoulders"
+    },
+    {
+     "start": 650,
+     "end": 779,
+     "type": "right",
+     "label": "Push up",
+     "line": "Push the floor away",
+     "sub": "At the top, reach a little further"
+    },
+    {
+     "start": 780,
+     "end": 1028,
+     "type": "real",
+     "label": "Real lift",
+     "line": "Flip over: it is a Bench Press",
+     "sub": "Keep your elbows at 45–60 degrees",
+     "lifts": [
+      "Barbell Bench Press"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "day_doc",
+   "kind": "basic",
+   "title": "Push overhead",
+   "subtitle": "Overhead press",
+   "frames": 1026,
+   "seconds": 42.75,
+   "note": null,
+   "lifts": [
+    "Barbell Overhead Press",
+    "Dumbbell Shoulder Press",
+    "Arnold Press",
+    "Machine Shoulder Press",
+    "Seated Barbell Overhead Press",
+    "Behind-the-Neck Press",
+    "Push Press",
+    "Clean and Press",
+    "Dumbbell Clean and Press",
+    "Kettlebell Clean and Press",
+    "Barbell Clean and Jerk",
+    "Split Jerk",
+    "Push Jerk",
+    "Dumbbell Push Press",
+    "Standing Dumbbell Press",
+    "Seated Dumbbell Press",
+    "Neutral-Grip Dumbbell Shoulder Press",
+    "Single-Arm Dumbbell Shoulder Press",
+    "Z Press",
+    "Landmine Shoulder Press",
+    "Half-Kneeling Landmine Press",
+    "Cable Shoulder Press",
+    "Single-Arm Cable Shoulder Press",
+    "Smith Machine Shoulder Press",
+    "Viking Press"
+   ],
+   "alsoLifts": [
+    "Barbell Thruster",
+    "Dumbbell Thruster",
+    "Kettlebell Thruster",
+    "Overhead Carry"
+   ],
+   "parts": [
+    {
+     "start": 1,
+     "end": 95,
+     "type": "right",
+     "label": "Forearms",
+     "line": "Forearms like pillars",
+     "sub": "Wrists stacked over your elbows"
+    },
+    {
+     "start": 96,
+     "end": 231,
+     "type": "wrong",
+     "label": "Elbow angle",
+     "line": "Elbows pulled behind your shoulders",
+     "sub": "In a front press this pinches your shoulders"
+    },
+    {
+     "start": 232,
+     "end": 371,
+     "type": "right",
+     "label": "Elbow angle",
+     "line": "Elbows 30 degrees forward",
+     "sub": "This gives your shoulders room"
+    },
+    {
+     "start": 372,
+     "end": 499,
+     "type": "wrong",
+     "label": "Back",
+     "line": "Arching your back to press",
+     "sub": "This squeezes your lower back"
+    },
+    {
+     "start": 500,
+     "end": 639,
+     "type": "right",
+     "label": "Back",
+     "line": "Brace and press straight up",
+     "sub": "Keep the bar over your feet"
+    },
+    {
+     "start": 640,
+     "end": 781,
+     "type": "right",
+     "label": "Shoulder blades",
+     "line": "Reach up at the top",
+     "sub": "Blades turn up, so nothing gets pinched"
+    },
+    {
+     "start": 782,
+     "end": 1026,
+     "type": "real",
+     "label": "Real lift",
+     "line": "Swap the stick for a bar: Overhead Press",
+     "sub": "Keep your elbows slightly forward",
+     "lifts": [
+      "Barbell Overhead Press"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "keo_hai_huong",
+   "kind": "direction",
+   "title": "Pulling has two directions",
+   "subtitle": null,
+   "frames": 704,
+   "seconds": 29.33,
+   "note": null,
+   "lifts": [],
+   "alsoLifts": [],
+   "parts": [
+    {
+     "start": 1,
+     "end": 71,
+     "type": "direction",
+     "label": "Two directions",
+     "line": "From in front, or from above",
+     "sub": "Every pull is one of these two"
+    },
+    {
+     "start": 72,
+     "end": 211,
+     "type": "direction",
+     "label": "Pull toward you",
+     "line": "Pull from the front to your belly",
+     "sub": "Mostly mid back: Dumbbell Row",
+     "lifts": [
+      "Dumbbell Row"
+     ]
+    },
+    {
+     "start": 212,
+     "end": 371,
+     "type": "direction",
+     "label": "Pull down",
+     "line": "Pull from above to your chest",
+     "sub": "Mostly lats: Lat Pulldown, Pull-Up",
+     "lifts": [
+      "Lat Pulldown",
+      "Pull-Up"
+     ]
+    },
+    {
+     "start": 372,
+     "end": 704,
+     "type": "direction",
+     "label": "Shoulder blades",
+     "line": "Every pull starts with your shoulder blades",
+     "sub": "Blades first, then your arms"
+    }
+   ]
+  },
+  {
+   "id": "keo_ngang",
+   "kind": "basic",
+   "title": "Pull toward you",
+   "subtitle": "Row to your belly",
+   "frames": 1062,
+   "seconds": 44.25,
+   "note": null,
+   "lifts": [
+    "Barbell Bent-Over Row",
+    "Pendlay Row",
+    "Barbell Yates Row",
+    "Reverse-Grip Barbell Row",
+    "Wide-Grip Barbell Row",
+    "Smith Machine Row",
+    "Dumbbell Row",
+    "Dumbbell Bent-Over Row",
+    "Kettlebell Row",
+    "Gorilla Row",
+    "Renegade Row",
+    "One-Arm Dumbbell Row",
+    "Chest-Supported Dumbbell Row",
+    "Seal Row",
+    "Inverted Row",
+    "Underhand Inverted Row",
+    "Feet-Elevated Inverted Row",
+    "Seated Cable Row",
+    "Close-Grip Seated Cable Row",
+    "Wide-Grip Seated Cable Row",
+    "Single-Arm Cable Row",
+    "Low Cable Row",
+    "High Cable Row",
+    "Standing Cable Row",
+    "Half-Kneeling Cable Row",
+    "T-Bar Row",
+    "Reverse-Grip T-Bar Row",
+    "Landmine Row",
+    "Single-Arm Landmine Row",
+    "Meadows Row",
+    "Chest-Supported Row Machine",
+    "Kneeling Chest-Supported Row",
+    "Chest-Supported T-Bar Row",
+    "Machine Seated Row",
+    "Iso-Lateral Row Machine",
+    "Single-Arm Machine Row",
+    "High Row Machine",
+    "Face Pull",
+    "Rear Delt Row",
+    "Machine Rear Delt Row",
+    "Cable Rear Delt Row"
+   ],
+   "alsoLifts": [],
+   "parts": [
+    {
+     "start": 1,
+     "end": 95,
+     "type": "right",
+     "label": "Set-up",
+     "line": "Sit tall, reach long",
+     "sub": "Back straight, as if against a wall"
+    },
+    {
+     "start": 96,
+     "end": 223,
+     "type": "wrong",
+     "label": "Body",
+     "line": "Rocking in your seat",
+     "sub": "Your lower back does the work"
+    },
+    {
+     "start": 224,
+     "end": 351,
+     "type": "right",
+     "label": "Body",
+     "line": "Body steady, elbows back",
+     "sub": "A slight lean is fine, no rocking"
+    },
+    {
+     "start": 352,
+     "end": 487,
+     "type": "wrong",
+     "label": "Shoulder blades",
+     "line": "Pulling with your arms only",
+     "sub": "Your shoulder blades never move"
+    },
+    {
+     "start": 488,
+     "end": 651,
+     "type": "right",
+     "label": "Shoulder blades",
+     "line": "Shoulder blades first, then arms",
+     "sub": "Squeeze as if holding a pen between them"
+    },
+    {
+     "start": 652,
+     "end": 789,
+     "type": "right",
+     "label": "Return",
+     "line": "Return slowly",
+     "sub": "Let your shoulder blades slide forward"
+    },
+    {
+     "start": 790,
+     "end": 1062,
+     "type": "real",
+     "label": "Real lift",
+     "line": "Bend over with a bar: Bent-Over Row",
+     "sub": "Every row starts with the shoulder blades",
+     "lifts": [
+      "Barbell Bent-Over Row"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "keo_doc",
+   "kind": "basic",
+   "title": "Pull down",
+   "subtitle": "Pull from above",
+   "frames": 1268,
+   "seconds": 52.83,
+   "note": null,
+   "lifts": [
+    "Pull-Up",
+    "Wide-Grip Pull-Up",
+    "Neutral-Grip Pull-Up",
+    "Archer Pull-Up",
+    "Weighted Pull-Up",
+    "Machine Pull-Up",
+    "Chin-Up",
+    "Neutral-Grip Chin-Up",
+    "Weighted Chin-Up",
+    "Lat Pulldown",
+    "Wide-Grip Lat Pulldown",
+    "Reverse-Grip Lat Pulldown",
+    "Neutral-Grip Lat Pulldown",
+    "Single-Arm Lat Pulldown",
+    "Kneeling Lat Pulldown",
+    "Rope Lat Pulldown",
+    "Machine Lat Pulldown",
+    "Iso-Lateral Lat Pulldown",
+    "Plate-Loaded Lat Pulldown",
+    "Single-Arm Plate-Loaded Pulldown",
+    "Close-Grip Lat Pulldown",
+    "V-Bar Lat Pulldown"
+   ],
+   "alsoLifts": [],
+   "parts": [
+    {
+     "start": 1,
+     "end": 95,
+     "type": "right",
+     "label": "Set-up",
+     "line": "Sit firm, reach up high",
+     "sub": "Back straight, chest open"
+    },
+    {
+     "start": 96,
+     "end": 231,
+     "type": "wrong",
+     "label": "Shoulder blades",
+     "line": "Shrugging, pulling with your arms",
+     "sub": "Shoulders by your ears, back not working"
+    },
+    {
+     "start": 232,
+     "end": 393,
+     "type": "right",
+     "label": "Shoulder blades",
+     "line": "Pull your shoulder blades down first",
+     "sub": "Shoulders away from ears, then bend your arms"
+    },
+    {
+     "start": 394,
+     "end": 529,
+     "type": "wrong",
+     "label": "Path",
+     "line": "Pulling behind your neck",
+     "sub": "This strains your shoulders"
+    },
+    {
+     "start": 530,
+     "end": 659,
+     "type": "right",
+     "label": "Body",
+     "line": "Lean back 10–30 degrees",
+     "sub": "Hinge at your hips, back stays straight"
+    },
+    {
+     "start": 660,
+     "end": 793,
+     "type": "right",
+     "label": "Path",
+     "line": "Pull to your upper chest",
+     "sub": "Drive your elbows to your back pockets"
+    },
+    {
+     "start": 794,
+     "end": 929,
+     "type": "right",
+     "label": "Return",
+     "line": "Let it rise slowly",
+     "sub": "Let your shoulder blades slide up"
+    },
+    {
+     "start": 930,
+     "end": 1268,
+     "type": "real",
+     "label": "Real lift",
+     "line": "Hang from a bar: Pull-Up",
+     "sub": "Here too, blades go down first",
+     "lifts": [
+      "Pull-Up"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "lunge",
+   "kind": "basic",
+   "title": "Lunge",
+   "subtitle": "Step back, drop straight down",
+   "frames": 1048,
+   "seconds": 43.67,
+   "note": null,
+   "lifts": [
+    "Lunge",
+    "Bulgarian Split Squat",
+    "Walking Lunge",
+    "Reverse Lunge",
+    "Forward Lunge",
+    "Smith Machine Reverse Lunge",
+    "Curtsy Lunge",
+    "Split Squat",
+    "Front-Foot-Elevated Split Squat",
+    "Rear-Foot-Elevated Split Squat",
+    "Barbell Bulgarian Split Squat",
+    "Smith Machine Bulgarian Split Squat",
+    "Lateral Lunge",
+    "Cossack Squat",
+    "Dumbbell Lateral Step-Up",
+    "Barbell Step-Up",
+    "Step-Up",
+    "Step-Up Jump"
+   ],
+   "alsoLifts": [
+    "Split Jerk",
+    "Half-Kneeling Landmine Press",
+    "Half-Kneeling Cable Row"
+   ],
+   "parts": [
+    {
+     "start": 1,
+     "end": 99,
+     "type": "right",
+     "label": "Feet",
+     "line": "Feet on two rails",
+     "sub": "Hip-width apart keeps you steady"
+    },
+    {
+     "start": 100,
+     "end": 231,
+     "type": "wrong",
+     "label": "Feet",
+     "line": "Feet on one line",
+     "sub": "Like a tightrope: you will wobble"
+    },
+    {
+     "start": 232,
+     "end": 359,
+     "type": "right",
+     "label": "Lower",
+     "line": "Go straight down like an elevator",
+     "sub": "Back knee drops, chest stays tall"
+    },
+    {
+     "start": 360,
+     "end": 495,
+     "type": "wrong",
+     "label": "Lower",
+     "line": "Front heel up, knee shooting forward",
+     "sub": "Your front knee takes all the load"
+    },
+    {
+     "start": 496,
+     "end": 623,
+     "type": "right",
+     "label": "Stand up",
+     "line": "Push through your front heel",
+     "sub": "Glutes and front thigh do the work"
+    },
+    {
+     "start": 624,
+     "end": 755,
+     "type": "right",
+     "label": "Step",
+     "line": "New to this? Step back",
+     "sub": "Easier on your knees than stepping forward"
+    },
+    {
+     "start": 756,
+     "end": 1048,
+     "type": "real",
+     "label": "Real lift",
+     "line": "Add dumbbells: Reverse Lunge",
+     "sub": "The base of split squats and step-ups",
+     "lifts": [
+      "Reverse Lunge"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "xoay_than",
+   "kind": "basic",
+   "title": "Rotation",
+   "subtitle": "Hips and shoulders turn together",
+   "frames": 1104,
+   "seconds": 46.0,
+   "note": null,
+   "lifts": [
+    "Russian Twist",
+    "Cable Wood Chop",
+    "Reverse Cable Wood Chop",
+    "Cable Rotation",
+    "Landmine Rotation",
+    "Landmine 180",
+    "Medicine Ball Russian Twist",
+    "Weighted Russian Twist",
+    "Kettlebell Windmill"
+   ],
+   "alsoLifts": [],
+   "parts": [
+    {
+     "start": 1,
+     "end": 105,
+     "type": "right",
+     "label": "Axis",
+     "line": "Turn around your spine",
+     "sub": "Like a door on its hinge"
+    },
+    {
+     "start": 106,
+     "end": 233,
+     "type": "wrong",
+     "label": "Hips",
+     "line": "Standing turn with locked hips",
+     "sub": "Your lower back takes all the strain"
+    },
+    {
+     "start": 234,
+     "end": 371,
+     "type": "right",
+     "label": "Hips",
+     "line": "Hips and shoulders turn together",
+     "sub": "Let your back heel lift and turn"
+    },
+    {
+     "start": 372,
+     "end": 509,
+     "type": "wrong",
+     "label": "Back",
+     "line": "Standing hunched over, then twisting",
+     "sub": "With weight, this squeezes and twists your discs"
+    },
+    {
+     "start": 510,
+     "end": 655,
+     "type": "right",
+     "label": "Back",
+     "line": "Stand tall first, then turn",
+     "sub": "As if a string lifts your head"
+    },
+    {
+     "start": 656,
+     "end": 811,
+     "type": "right",
+     "label": "Tempo",
+     "line": "Turn slowly, stop anytime",
+     "sub": "Your side abs are the brakes"
+    },
+    {
+     "start": 812,
+     "end": 1104,
+     "type": "real",
+     "label": "Real lift",
+     "line": "Add a cable: Cable Wood Chop",
+     "sub": "The same turn as a throw or a swing",
+     "lifts": [
+      "Cable Wood Chop"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "mang_vac",
+   "kind": "basic",
+   "title": "Carry",
+   "subtitle": "Walk tall",
+   "frames": 936,
+   "seconds": 39.0,
+   "note": null,
+   "lifts": [
+    "Farmer's Carry",
+    "Suitcase Carry",
+    "Overhead Carry",
+    "Farmer Carry March",
+    "Suitcase Carry March",
+    "Farmer's Walk on Toes",
+    "Sled Push",
+    "Sled Drag"
+   ],
+   "alsoLifts": [],
+   "parts": [
+    {
+     "start": 1,
+     "end": 112,
+     "type": "right",
+     "label": "Posture",
+     "line": "Stand tall, drop your shoulders",
+     "sub": "Shoulders away from your ears, chest open"
+    },
+    {
+     "start": 113,
+     "end": 236,
+     "type": "wrong",
+     "label": "Trunk",
+     "line": "Leaning toward the weight",
+     "sub": "Your spine gets pulled to one side"
+    },
+    {
+     "start": 237,
+     "end": 404,
+     "type": "right",
+     "label": "Trunk",
+     "line": "Upright like a post",
+     "sub": "Your abs on the other side hold you up"
+    },
+    {
+     "start": 405,
+     "end": 520,
+     "type": "wrong",
+     "label": "Shoulders",
+     "line": "Shrugging and rounding",
+     "sub": "Your neck and upper back tire first"
+    },
+    {
+     "start": 521,
+     "end": 672,
+     "type": "right",
+     "label": "Steps",
+     "line": "Short, even steps",
+     "sub": "Keep the weights still, no swinging"
+    },
+    {
+     "start": 673,
+     "end": 936,
+     "type": "real",
+     "label": "Real lift",
+     "line": "Heavier weights: Farmer's Carry",
+     "sub": "Just like carrying the shopping home",
+     "lifts": [
+      "Farmer's Carry"
+     ]
+    }
+   ]
+  }
+ ]
+}

@@ -219,7 +219,9 @@ struct Exercise3DView: View {
 
             if let content {
                 SetupDrawer(steps: content.setup.map { L10n.content($0) }, isExpanded: $setupExpanded,
-                            accessory: AnyView(addToTodayButton))
+                            accessory: AnyView(addToTodayButton),
+                            lead: Foundations.lesson(forExercise: exercise.name) == nil ? nil
+                                : AnyView(FoundationsBaseMoveLine(exercise: exercise.name)))
                     .frame(maxHeight: .infinity, alignment: .bottom)
             }
 
@@ -1109,6 +1111,9 @@ struct Exercise3DView: View {
             SectionEyebrow(text: content.setup.count == 1 ? "SETUP · 1 STEP" : "SETUP · \(content.setup.count) STEPS")
             SetupStepList(steps: content.setup.map { L10n.content($0) })
                 .padding(.top, 14)
+            // The Foundations lesson this exercise is built on (2026-12-15).
+            FoundationsBaseMoveLine(exercise: exercise.name)
+                .padding(.top, 16)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }

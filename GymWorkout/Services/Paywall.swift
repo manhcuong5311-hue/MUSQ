@@ -27,6 +27,10 @@ final class Paywall {
         /// tôi muốn đổi stretching chỉ cho pro thôi"), so a Premium member
         /// gets here too, for the upgrade.
         case stretch
+        /// A training tip in the Foundations course (2026-12-15): the tips
+        /// are Premium and Pro, the lessons free (owner: "Pro và premium mới
+        /// có mẹo, còn cái giải thích thường là free").
+        case tip
         var id: String { rawValue }
     }
 

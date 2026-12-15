@@ -150,6 +150,19 @@ struct ExerciseLibraryView: View {
     /// opens the paywall.
     private var stretchLocked: Bool { !purchases.isPro }
 
+    /// The Foundations course card (2026-12-15): over the whole library
+    /// only, not a search, a group, Saved or the stretches.
+    private var showsFoundations: Bool {
+        query.isEmpty && !savedOnly && !stretchOnly && filter == .all && level == nil
+    }
+
+    /// One muscle group picked: its base moves instead (2026-12-15), when
+    /// the course teaches any (not Arms).
+    private var showsGroupFoundations: Bool {
+        query.isEmpty && !savedOnly && !stretchOnly && filter != .all && level == nil
+            && !Foundations.lessons(for: filter).isEmpty
+    }
+
     /// The stretches are on screen: picked, and the account still has Pro.
     /// Pro that lapses while they're on (a refund, an expiry, a move down to
     /// Premium) sends the library back to All (`onChange` below); this keeps
@@ -862,6 +875,13 @@ struct ExerciseLibraryView: View {
         ScrollView(showsIndicators: false) {
             let parts = visibleParts
             LazyVStack(spacing: 10) {
+                if showsFoundations {
+                    FoundationsLibraryCard()
+                        .padding(.bottom, 4)
+                } else if showsGroupFoundations {
+                    FoundationsGroupCard(group: filter)
+                        .padding(.bottom, 4)
+                }
                 ForEach(parts.ready) { exercise in
                     row(exercise, dimmed: false)
                 }
@@ -1245,6 +1265,14 @@ struct ExerciseLibraryView: View {
                 } else if parts.ready.isEmpty && parts.missing.isEmpty {
                     emptyState
                 } else {
+                  VStack(alignment: .leading, spacing: 22) {
+                    if showsFoundations {
+                        FoundationsLibraryCard()
+                            .frame(maxWidth: 560, alignment: .leading)
+                    } else if showsGroupFoundations {
+                        FoundationsGroupCard(group: filter)
+                            .frame(maxWidth: 560, alignment: .leading)
+                    }
                     LazyVGrid(columns: DS.flexibleColumns(columns, spacing: spacing),
                               alignment: .leading, spacing: 24) {
                         ForEach(parts.ready) { exercise in
@@ -1262,6 +1290,7 @@ struct ExerciseLibraryView: View {
                     }
                     .frame(maxWidth: widest, alignment: .leading)
                     .frame(maxWidth: .infinity, alignment: .leading)
+                  }
                 }
             }
             .padding(inset)
@@ -1395,7 +1424,13 @@ struct ExerciseCard: View {
                     .clipShape(tile)
             }
             .overlay {
-                tile.strokeBorder(DS.silver.opacity(0.07), lineWidth: 1)
+                // Soft red until the base move's lesson is learned, soft
+                // green for a few days after (`FoundationsProgress.mark`).
+                if let mark = FoundationsProgress.shared.mark(forExercise: exercise.name) {
+                    tile.strokeBorder(mark.border, lineWidth: 2)
+                } else {
+                    tile.strokeBorder(DS.silver.opacity(0.07), lineWidth: 1)
+                }
             }
             .overlay(alignment: .topTrailing) {
                 badges.padding(10)
@@ -1686,6 +1721,14 @@ struct ExerciseRow: View {
                     RenderSlot(id: exercise.slotID)
                         .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
                 )
+                .overlay {
+                    // Soft red until the base move's lesson is learned, soft
+                    // green for a few days after (`FoundationsProgress.mark`).
+                    if let mark = FoundationsProgress.shared.mark(forExercise: exercise.name) {
+                        RoundedRectangle(cornerRadius: 14, style: .continuous)
+                            .strokeBorder(mark.border, lineWidth: 2)
+                    }
+                }
 
             VStack(alignment: .leading, spacing: 0) {
                 Text(exercise.name)

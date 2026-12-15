@@ -13859,6 +13859,16 @@
         }
       }
     },
+    "Easier ways to learn the moves, in Foundations." : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cách tập các động tác dễ hơn, trong khoá Nền tảng."
+          }
+        }
+      }
+    },
     "Eat" : {
       "comment" : "Balance pillar",
       "localizations" : {
@@ -38323,6 +38333,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Giờ tập"
+          }
+        }
+      }
+    },
+    "Training tips" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mẹo tập"
+          }
+        }
+      }
+    },
+    "Training tips in Foundations" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mẹo tập trong khoá Nền tảng"
           }
         }
       }

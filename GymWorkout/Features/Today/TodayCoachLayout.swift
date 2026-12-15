@@ -78,6 +78,9 @@ struct TodayCoachLayout: View {
             }
             // Dynamic Island / Lock Screen: offered once (2026-11-28).
             TodayLiveActivityCard()
+            // The free Foundations course, until it's watched or closed
+            // (2026-12-15).
+            FoundationsTodayCard()
             VStack(spacing: 10) {
                 // Today's steps first (2026-11-30, the owner's mockup A):
                 // the big ring, or Apple Health's slim invite in its place.

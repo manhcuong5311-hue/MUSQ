@@ -19,6 +19,8 @@ struct SetupDrawer: View {
     /// A control on the right of the bar, e.g. "Add to Today". Sits over the
     /// bar rather than inside its button, so its taps stay its own.
     var accessory: AnyView? = nil
+    /// A row over the steps, e.g. the Foundations base move (2026-12-15).
+    var lead: AnyView? = nil
 
     /// Height of the bar the drawer rests as. The viewport leaves exactly
     /// this much room below itself.
@@ -99,7 +101,10 @@ struct SetupDrawer: View {
     // MARK: - Steps
 
     private var stepList: some View {
-        SetupStepList(steps: steps)
+        VStack(alignment: .leading, spacing: 14) {
+            if let lead { lead }
+            SetupStepList(steps: steps)
+        }
             .padding(.top, 2)
             .padding(.bottom, 22)
             .accessibilityHidden(!isExpanded)
