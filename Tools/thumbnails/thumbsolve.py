@@ -56,7 +56,10 @@ BODY_ONLY = {"Wide-Grip Lat Pulldown", "Reverse-Grip Lat Pulldown", "Neutral-Gri
              # Shoulder re-exports (2026-11-02): the dual cable station of the
              # Cable Lateral Raise (1.2 m to the side) and the Cable Rear Delt
              # Fly (in front), framed body-only like the Cable Y-Raise.
-             "Cable Lateral Raise", "Cable Rear Delt Fly"}
+             "Cable Lateral Raise", "Cable Rear Delt Fly",
+             # Desktop "New" folder (2026-12-14): the Smith rack, as for the
+             # squats and lunges above.
+             "Smith Machine Row"}
 # Held parts a lift lets crop (401-500, 2026-10-04): the landmine chest press's
 # 1.9 m bar, as in its trainer framing.
 # The battle ropes (2026-10-21) run 3 m to the anchor and left the lifter a

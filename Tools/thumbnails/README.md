@@ -372,3 +372,9 @@ THAY folder, 2026-12-13 (JOBS "thay-1213"): Barbell Curl (b5fd6eb6 -> e5770b42),
 Assisted Dip (27bdbc1e -> b5ed476c) re-shot in Charcoal at their stored framings and pose times (1.33 s). The pose moved
 9.8, 7.8 and 1.5 cm; the Assisted Dip and Rope Pushdown tiles also still showed the grey shorts, the models wear the navy
 ones. The old tiles are in `SourceExports/_app_before_thay1213/tiles/`.
+
+"New" folder, 2026-12-14 (JOBS "new-1214"): seven new tiles in Charcoal, Smith Machine Row, Kneeling Chest-Supported Row,
+Plate-Loaded Lat Pulldown, Single-Arm Plate-Loaded Pulldown, Chest-Supported T-Bar Row, Belt Squat Romanian Deadlift and
+Decline Cable Triceps Extension. Framings from `thumbsolve.py` at the trainer's own turn, pose times from `posetime.py`.
+Smith Machine Row joined `BODY_ONLY`: the whole rack made the lifter tiny. Chest-Supported Lateral Raise keeps its
+kneeling tile (stances have none).

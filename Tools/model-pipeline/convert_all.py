@@ -2001,6 +2001,19 @@ JOBS = {
     "thay-1213/40_barbell_curl":                                      "Biceps/BarbellCurl",
     "thay-1213/054_rope_pushdown":                                    "Triceps/RopePushdown",
     "thay-1213/057_assisted_dip":                                     "Triceps/AssistedDip",
+    # Desktop "New" folder, 2026-12-14 (JOBS "new-1214"): the eight lifts built from the owner's Instagram photos
+    # (HIKSEMI BLENDER/Bai_moi_IG_20261128, all marked with the green dot; the decline extension in its
+    # Fix_IG_20261205 version), exported by the owner 12-02 16:47-17:15 and 12-06 09:12, new models, nothing
+    # replaced. The folder's other eight exports are the 12-05 ones already in as "fixlist-1205". Copied to
+    # SourceExports/new-1214/ (`_names.tsv`, textures/).
+    "new-1214/smith_machine_row":                                     "Back/SmithMachineRow",
+    "new-1214/kneeling_chest_supported_row":                          "Back/KneelingChestSupportedRow",
+    "new-1214/plate_loaded_lat_pulldown":                             "Back/PlateLoadedLatPulldown",
+    "new-1214/single_arm_plate_loaded_pulldown":                      "Back/SingleArmPlateLoadedPulldown",
+    "new-1214/chest_supported_tbar_row_standing":                     "Back/ChestSupportedTBarRow",
+    "new-1214/chest_supported_lateral_raise_feet_floor":              "Shoulder/ChestSupportedLateralRaiseFeetFloor",
+    "new-1214/belt_squat_romanian_deadlift":                          "Legs/BeltSquatRomanianDeadlift",
+    "new-1214/decline_cable_triceps_extension":                       "Triceps/DeclineCableTricepsExtension",
     # Stretch prototype, 2026-11-28: one of the 30 female stretch exports on ~/Desktop/Gian co (the owner's
     # decision of 2026-11-14: the female model is kept for stretches). Cloned to SourceExports/Stretch/
     # with its textures/. Holds the rack (HG_Rack_Root); CAM_Ngang's name plates are parked off-stage.

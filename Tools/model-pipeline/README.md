@@ -2458,3 +2458,58 @@ Copy and cues after the swap:
   matching mistake "Feet together and knees locked, so the body sways with
   each rep." (it named standing too close to the stack). The Triceps Pushdown
   lifts keep the old line.
+
+Desktop "New" folder, 2026-12-14 (JOBS "new-1214"): eight lifts built from the
+owner's Instagram photos in the HIKSEMI round `BLENDER/Bai_moi_IG_20261128`
+(01-08, all green; 08 in its `Fix_IG_20261205` version), exported by the owner
+12-02 16:47-17:15 and 12-06 09:12 and added on their word ("Desktop new có mấy
+bài mới cho vào app"). All new, nothing replaced: seven exercises and one
+stance. The folder's other eight exports are the 12-05 ones already in as
+"fixlist-1205". Lift 09 (single-arm cross-body cable triceps extension) is
+still red and is not in the folder, so not in the app.
+
+| Export | In the app | md5, bytes |
+|---|---|---|
+| smith_machine_row | Smith Machine Row, `Back/SmithMachineRow` | 0f7c5685, 1,267,330 |
+| kneeling_chest_supported_row | Kneeling Chest-Supported Row, `Back/KneelingChestSupportedRow` | c134c970, 1,678,971 |
+| plate_loaded_lat_pulldown | Plate-Loaded Lat Pulldown, `Back/PlateLoadedLatPulldown` | 8f7205cc, 1,907,924 |
+| single_arm_plate_loaded_pulldown | Single-Arm Plate-Loaded Pulldown, `Back/SingleArmPlateLoadedPulldown` | e26baf61, 2,389,000 |
+| chest_supported_tbar_row_standing | Chest-Supported T-Bar Row, `Back/ChestSupportedTBarRow` | 0c3ee209, 1,897,948 |
+| chest_supported_lateral_raise_feet_floor | stance "Feet on Floor" of Chest-Supported Lateral Raise (the old model is "Kneeling"), `Shoulder/ChestSupportedLateralRaiseFeetFloor` | 85b8e9f6, 1,535,651 |
+| belt_squat_romanian_deadlift | Belt Squat Romanian Deadlift, `Legs/BeltSquatRomanianDeadlift` | bee41aec, 1,844,871 |
+| decline_cable_triceps_extension | Decline Cable Triceps Extension, `Triceps/DeclineCableTricepsExtension` | b5dd03b7, 2,282,437 |
+
+Copied to `SourceExports/new-1214/` (`_names.tsv`, `textures/`; a symlink to
+the HIKSEMI SSD, like every batch). Pipeline as for "thay-1213": convert (14
+collapsed props switched off on the kneeling row and the belt squat),
+one_side (the pulldown's right arm and back unlit, it pulls with the left),
+capped diffuse (0 lifted), rebase_shorts (all eight), pad, slim.
+
+Rows, copy and cues:
+- Rows follow the paint (bright = primary), numbers from the sibling lifts with
+  the same paint. Belt Squat Romanian Deadlift wears no belt: the machine's
+  chain holds the bar, so its copy is the Romanian deadlift's.
+- Five pills each, one mistake line each, all with a ghost; new poses in
+  `FaultPoses.swift` under `Desktop "New" folder (2026-12-14)`. Feet on Floor
+  uses the kneeling raise's copy and ghosts, its own setup and pill places.
+- The "chest stays on the pad" dots of the two rows sit on
+  `support_PectoralisMajor_Abdominal_L`: `chest` is at the waist in those poses.
+- Plate-Loaded Lat Pulldown is seen from the front left (-1.05): from behind,
+  the plates and levers stand in front of the back.
+- Rule files: "romanian deadlift" reads as a hinge before "squat" reads as a
+  squat (`ExerciseRotation`); the bent-over, head-down and prone rules and the
+  back-friendly list know the new rows and the decline extension
+  (`ExerciseSafety`); any "pulldown" has the pulldown icon (`EquipmentCatalog`).
+- Tiles: seven, see `Tools/thumbnails/README.md`.
+
+Checked on the harness simulator (a lab build, installed files = repo): the
+nine views in English and Vietnamese at 4 stills, the 40 new ghosts in
+Vietnamese and the ones whose pill sits close to the ghost in English, the
+Muscles Worked panel of each, the Exercises tab with the new rows and tiles.
+`check_layout`-style measuring of pills, ghosts, head, buttons and legend in
+both languages: clean.
+
+Still open (the owner's calls):
+- Chest-Supported T-Bar Row: the right hem of the shorts sticks out like a
+  small fin from behind. The app's shorts are the export's to the last digit,
+  so it is in the blend (the hem is skinned to the thigh alone).
