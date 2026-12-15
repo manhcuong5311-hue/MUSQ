@@ -135,6 +135,10 @@ struct FriendsSetupView: View {
                                String(localized: "Workouts"),
                                String(localized: "Workout name, minutes, sets and PRs"))
                         divider
+                        toggle($share.training, "person.2",
+                               String(localized: "Training together", comment: "Friends profile switch: friends see the plan and workouts as they happen"),
+                               String(localized: "Your plan, today's exercises and when you're training, with a notification when you start — never your weights"))
+                        divider
                         toggle($share.water, "drop",
                                String(localized: "Water"),
                                String(localized: "When you hit your water goal"))
@@ -480,6 +484,8 @@ struct FriendsSetupView: View {
         do {
             try await service.saveProfile(name: trimmed, emoji: emoji, share: share, regenerateCode: regenerate)
             if let photo { avatars.startUpload(photo) }
+            if editing { FriendsTrainingService.shared.noteAnswered() }
+            if share.training { Task { await FriendsPushService.shared.askOnce() } }
             onDone()
             if editing { dismiss() }
         } catch {

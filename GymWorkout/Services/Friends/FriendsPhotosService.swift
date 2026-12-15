@@ -651,14 +651,15 @@ final class FriendsPhotoService {
 
     // MARK: Firebase
 
-    private func currentUID() -> String? {
+    func currentUID() -> String? {
         guard AIService.shared.isConfigured, FirebaseApp.app() != nil, AccountService.shared.isSignedIn else { return nil }
         return Auth.auth().currentUser?.uid
     }
 
     /// Firestore for the live reads only (no offline cache: friends' posts
-    /// aren't kept on the device beyond the photo cache).
-    private func firestore() -> Firestore? {
+    /// aren't kept on the device beyond the photo cache). FriendsTrainingService
+    /// listens on it too: its settings can only be set once.
+    func firestore() -> Firestore? {
         if let db { return db }
         guard AIService.shared.isConfigured, FirebaseApp.app() != nil else { return nil }
         let made = Firestore.firestore()

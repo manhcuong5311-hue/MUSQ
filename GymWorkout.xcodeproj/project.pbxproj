@@ -13,6 +13,7 @@
 		0DF1A02330F1000100A1B2C3 /* FirebaseFunctions in Frameworks */ = {isa = PBXBuildFile; productRef = 0DF1A01330F1000100A1B2C3 /* FirebaseFunctions */; };
 		0DF1A02430F1000100A1B2C3 /* FirebaseAppCheck in Frameworks */ = {isa = PBXBuildFile; productRef = 0DF1A01430F1000100A1B2C3 /* FirebaseAppCheck */; };
 		0DF1A02530F1000100A1B2C3 /* FirebaseFirestore in Frameworks */ = {isa = PBXBuildFile; productRef = 0DF1A01530F1000100A1B2C3 /* FirebaseFirestore */; };
+		0DF1A02630F1000100A1B2C3 /* FirebaseMessaging in Frameworks */ = {isa = PBXBuildFile; productRef = 0DF1A01630F1000100A1B2C3 /* FirebaseMessaging */; };
 		A60447B9A037D45927451D7F /* MUSQWidgets.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 76D91BFF4E0B8DFFD4E1E4D4 /* MUSQWidgets.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 /* End PBXBuildFile section */
 
@@ -97,6 +98,7 @@
 				0DF1A02330F1000100A1B2C3 /* FirebaseFunctions in Frameworks */,
 				0DF1A02430F1000100A1B2C3 /* FirebaseAppCheck in Frameworks */,
 				0DF1A02530F1000100A1B2C3 /* FirebaseFirestore in Frameworks */,
+				0DF1A02630F1000100A1B2C3 /* FirebaseMessaging in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -158,6 +160,7 @@
 				0DF1A01330F1000100A1B2C3 /* FirebaseFunctions */,
 				0DF1A01430F1000100A1B2C3 /* FirebaseAppCheck */,
 				0DF1A01530F1000100A1B2C3 /* FirebaseFirestore */,
+				0DF1A01630F1000100A1B2C3 /* FirebaseMessaging */,
 			);
 			productName = GymWorkout;
 			productReference = 0DE6167130565CF100D60C46 /* GymWorkout.app */;
@@ -625,6 +628,11 @@
 			isa = XCSwiftPackageProductDependency;
 			package = 0DF1A00130F1000100A1B2C3 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
 			productName = FirebaseFirestore;
+		};
+		0DF1A01630F1000100A1B2C3 /* FirebaseMessaging */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 0DF1A00130F1000100A1B2C3 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
+			productName = FirebaseMessaging;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};

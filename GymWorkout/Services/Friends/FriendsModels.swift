@@ -67,13 +67,32 @@ nonisolated enum FriendsCatalog {
     }
 }
 
-/// What a member shares with friends. Workouts and water on, meals and the
-/// goal off, until they choose.
+/// What a member shares with friends. Workouts and water on, meals, the goal
+/// and training off, until they choose.
 nonisolated struct FriendShare: Codable, Hashable, Sendable {
     var workouts = true
     var water = true
     var meals = false
     var goal = false
+    /// The week's plan and workouts as they happen (2026-12-14,
+    /// FriendsTrainingService.swift).
+    var training = false
+
+    init() {}
+
+    /// A switch the server doesn't send (one from before `training`) reads
+    /// as its default.
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        let base = FriendShare()
+        workouts = try c.decodeIfPresent(Bool.self, forKey: .workouts) ?? base.workouts
+        water = try c.decodeIfPresent(Bool.self, forKey: .water) ?? base.water
+        meals = try c.decodeIfPresent(Bool.self, forKey: .meals) ?? base.meals
+        goal = try c.decodeIfPresent(Bool.self, forKey: .goal) ?? base.goal
+        training = try c.decodeIfPresent(Bool.self, forKey: .training) ?? base.training
+    }
+
+    private enum CodingKeys: String, CodingKey { case workouts, water, meals, goal, training }
 }
 
 nonisolated enum FriendNudgeKind: String, Codable, CaseIterable, Identifiable, Sendable {
@@ -195,6 +214,8 @@ nonisolated struct FriendNudge: Codable, Hashable, Identifiable, Sendable {
     var createdAt: String
     /// The nudger's profile photo (always a friend) when they have one.
     var fromAvatarPath: String? = nil
+    /// A phone of the member's already showed it as a notification.
+    var pushed: Bool? = nil
 
     var createdDate: Date? { FriendsTime.date(createdAt) }
 }

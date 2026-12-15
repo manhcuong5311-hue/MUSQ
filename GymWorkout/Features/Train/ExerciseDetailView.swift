@@ -108,6 +108,11 @@ struct ExerciseDetailView: View {
         }
     }
 
+    /// The exercise is in today's workout.
+    private var isToday: Bool {
+        store.day(ofExercise: workoutExerciseID).map { Calendar.current.isDateInToday($0) } ?? false
+    }
+
     /// Back to the list, where the sets are logged. Pushed only: embedded,
     /// the list is already beside the pane.
     @ViewBuilder
@@ -192,7 +197,13 @@ struct ExerciseDetailView: View {
                 MetaLine(text: exercise.trainerMeta)
                     .padding(.top, 3)
             }
+            .layoutPriority(1)
             Spacer(minLength: 0)
+
+            let friends = isToday ? FriendsTrainingService.shared.presence(for: exercise.name) : []
+            if !friends.isEmpty {
+                FriendPresenceButton(people: friends, size: layout.isRegular ? 32 : 28, yieldsWidth: true)
+            }
 
             if case .embedded(let onClose, _) = presentation {
                 CircleIconButton(action: onClose) {

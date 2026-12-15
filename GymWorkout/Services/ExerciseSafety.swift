@@ -254,7 +254,8 @@ struct ExerciseSafety: Hashable {
             // Rows bent over without the chest supported.
             if pattern == .horizontalPull
                 && (["BARBELL", "LANDMINE"].contains(equipment)
-                    || has("dumbbell bent-over row", "gorilla row", "renegade row") || name == "Dumbbell Row")
+                    || has("dumbbell bent-over row", "smith machine row", "gorilla row", "renegade row")
+                    || name == "Dumbbell Row")
                 && !has("single-arm landmine row", "meadows row", "inverted row", "seal row") {
                 return true
             }
@@ -286,7 +287,7 @@ struct ExerciseSafety: Hashable {
         case .wristElbow:
             if olympic || has("front squat", "zercher") { return true }
             return has("wrist curl", "wrist roller", "finger curl", "plate pinch", "towel grip", "zottman",
-                       "reverse curl", "reverse preacher", "skull crusher",
+                       "reverse curl", "reverse preacher", "skull crusher", "decline cable triceps extension",
                        "diamond push-up", "archer push-up", "plyometric push-up", "bench dip", "renegade row",
                        "plank shoulder tap", "bear crawl", "body saw")
 
@@ -294,7 +295,7 @@ struct ExerciseSafety: Hashable {
             if olympic || maximalPull || weightedBodyweight { return true }
             // Head below the heart.
             return has("decline")
-                && (pattern == .horizontalPress || pattern == .crunch || pattern == .fly || has("push-up", "sit-up"))
+                && ([.horizontalPress, .crunch, .fly, .tricepsExtension].contains(pattern) || has("push-up", "sit-up"))
                 && !has("decline chest press machine")
 
         case .osteoporosis:
@@ -316,7 +317,8 @@ struct ExerciseSafety: Hashable {
             }
             if has("pistol", "cossack", "single-leg romanian deadlift", "archer") { return true }
             // Lying face down.
-            if has("lying leg curl", "single-leg curl", "seal row", "chest-supported dumbbell row", "reverse hyperextension",
+            if has("lying leg curl", "single-leg curl", "seal row", "chest-supported dumbbell row",
+                   "kneeling chest-supported row", "chest-supported t-bar row", "reverse hyperextension",
                    "spider curl", "incline lateral raise", "chest-supported lateral raise", "y-raise", "kneeling leg curl",
                    "incline bench cable kickback") {
                 return true
@@ -348,7 +350,8 @@ struct ExerciseSafety: Hashable {
                 "Dumbbell Romanian Deadlift", "Seated Leg Curl", "Lying Leg Curl", "Hip Abduction Machine", "Clamshell",
                 "Box Squat", "Reverse Lunge", "Split Squat"],
         .lowerBack: ["Crunch", "Side Plank", "Bird Dog", "Dead Bug", "Pallof Press", "Seal Row",
-                     "Chest-Supported Row Machine", "Chest-Supported Dumbbell Row", "Machine Seated Row", "Belt Squat",
+                     "Chest-Supported Row Machine", "Chest-Supported Dumbbell Row", "Chest-Supported T-Bar Row",
+                     "Kneeling Chest-Supported Row", "Machine Seated Row", "Belt Squat",
                      "Barbell Hip Thrust", "Glute Bridge", "Lat Pulldown", "Seated Cable Row"],
         .shoulder: ["Landmine Shoulder Press", "Half-Kneeling Landmine Press", "Single-Arm Landmine Press",
                     "Landmine Chest Press", "Neutral-Grip Dumbbell Press", "Dumbbell Floor Press", "Barbell Floor Press",

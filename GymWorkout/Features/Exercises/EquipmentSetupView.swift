@@ -4,8 +4,9 @@
 //
 //  "What equipment do you have?" — shown the first time the Exercises tab
 //  opens, and again from the library's filter menu (My equipment). Big
-//  preset cards first, then every item as a picture card to tick. Done sits
-//  at the bottom, under the thumb. Nothing leaves the device.
+//  preset cards first, then every item as a picture card to tick, by group,
+//  with one tap for a whole group. Done sits at the bottom, under the thumb.
+//  Nothing leaves the device.
 //
 
 import SwiftUI
@@ -112,7 +113,8 @@ struct EquipmentSetupView: View {
                     .multilineTextAlignment(.leading)
             }
             .padding(14)
-            .frame(maxWidth: .infinity, minHeight: 112, alignment: .topLeading)
+            // As tall as its neighbour, whichever has the longer words.
+            .frame(maxWidth: .infinity, minHeight: 112, maxHeight: .infinity, alignment: .topLeading)
             .background(
                 RoundedRectangle(cornerRadius: 18, style: .continuous)
                     .fill(isOn ? DS.silver : DS.surface)
@@ -150,17 +152,43 @@ struct EquipmentSetupView: View {
     }
 
     private func groupSection(_ group: GearGroup) -> some View {
-        VStack(alignment: .leading, spacing: 10) {
+        VStack(alignment: .leading, spacing: 4) {
+            groupHeader(group)
+            LazyVGrid(columns: [GridItem(.adaptive(minimum: layout.isRegular ? 130 : 100), spacing: 10)],
+                      spacing: 10) {
+                ForEach(group.items) { item in
+                    gearCard(item)
+                }
+            }
+        }
+    }
+
+    /// The group's name, and one tap for all of it: a gym often has every
+    /// machine of one kind and none of another.
+    private func groupHeader(_ group: GearGroup) -> some View {
+        let items = group.items
+        let isOn = draft.isSuperset(of: items)
+        let action = isOn ? String(localized: "Clear all") : String(localized: "Select all")
+        return HStack(alignment: .firstTextBaseline, spacing: 0) {
             Text(group.title)
                 .font(.ui(15, .semibold))
                 .foregroundStyle(DS.silver)
                 .accessibilityAddTraits(.isHeader)
-            LazyVGrid(columns: [GridItem(.adaptive(minimum: layout.isRegular ? 130 : 100), spacing: 10)],
-                      spacing: 10) {
-                ForEach(GearID.allCases.filter { $0.group == group }) { item in
-                    gearCard(item)
+            Spacer(minLength: 8)
+            Button {
+                withAnimation(.easeOut(duration: 0.18)) {
+                    if isOn { draft.subtract(items) } else { draft.formUnion(items) }
                 }
+            } label: {
+                Text(action)
+                    .font(.ui(13, .semibold))
+                    .foregroundStyle(DS.silver.opacity(0.55))
+                    .padding(.vertical, 10)
+                    .padding(.leading, 16)
+                    .contentShape(Rectangle())
             }
+            .buttonStyle(.plain)
+            .accessibilityLabel("\(action), \(group.title)")
         }
     }
 

@@ -55,6 +55,8 @@ struct CalendarStrip: View {
     var plan: (Date) -> CalendarDayMark = { _ in .none }
     /// Opens the schedule editor on a day, from today on. Nil hides it.
     var onPlanDay: ((Date) -> Void)? = nil
+    /// Friends who train the same that day; only asked for today and later.
+    var friends: (Date) -> [FriendPresence] = { _ in [] }
 
     /// The days either side of today that can be picked, in both the strip
     /// and the grid.
@@ -69,17 +71,22 @@ struct CalendarStrip: View {
     }()
 
     var body: some View {
+        let today = Calendar.current.startOfDay(for: Date())
+        let beside = Dictionary(uniqueKeysWithValues: days.filter { $0 >= today }.map { ($0, friends($0)) })
+        let hasFriends = beside.values.contains { !$0.isEmpty }
         ScrollViewReader { proxy in
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: layout.isRegular ? 8 : 7) {
                     ForEach(days, id: \.self) { day in
-                        let upcoming = day >= Calendar.current.startOfDay(for: Date())
+                        let upcoming = day >= today
                         DayChip(
                             day: day,
                             isSelected: Calendar.current.isDate(day, inSameDayAs: selection),
                             isToday: Calendar.current.isDateInToday(day),
                             isMarked: markedDays.contains(day),
                             mark: upcoming ? plan(day) : .none,
+                            friends: beside[day] ?? [],
+                            hasFriendsRow: hasFriends,
                             onPlan: upcoming ? onPlanDay.map { open -> () -> Void in { open(day) } } : nil
                         ) {
                             withAnimation(.easeOut(duration: 0.18)) { selection = day }
@@ -132,6 +139,7 @@ struct CalendarGrid: View {
     var markedDays: Set<Date>
     var plan: (Date) -> CalendarDayMark = { _ in .none }
     var onPlanDay: ((Date) -> Void)? = nil
+    var friends: (Date) -> [FriendPresence] = { _ in [] }
 
     private let columns = Array(repeating: GridItem(.flexible(), spacing: 6), count: 7)
 
@@ -161,6 +169,7 @@ struct CalendarGrid: View {
                             isToday: cell.date == today,
                             isMarked: markedDays.contains(cell.date),
                             mark: cell.date >= today ? plan(cell.date) : .none,
+                            friends: cell.date >= today ? friends(cell.date) : [],
                             onPlan: cell.date >= today ? onPlanDay.map { open -> () -> Void in { open(cell.date) } } : nil,
                             kind: .cell(dimmed: !calendar.isDate(cell.date, equalTo: selected, toGranularity: .month))
                         ) {
@@ -260,6 +269,11 @@ private struct DayChip: View {
     var isToday: Bool
     var isMarked: Bool
     var mark: CalendarDayMark = .none
+    /// Friends who train the same that day.
+    var friends: [FriendPresence] = []
+    /// Some day of the strip has friends: every chip keeps their row, so
+    /// the strip stays level.
+    var hasFriendsRow = false
     /// Opens the schedule editor on this day; nil for a past day.
     var onPlan: (() -> Void)? = nil
     var kind: Kind = .strip
@@ -280,7 +294,8 @@ private struct DayChip: View {
         .accessibilityLabel(day.formatted(date: .complete, time: .omitted))
         .accessibilityValue([isToday ? String(localized: "Today") : nil,
                              isMarked ? String(localized: "Workout logged") : nil,
-                             mark.accessibilityText]
+                             mark.accessibilityText,
+                             friends.isEmpty ? nil : FriendPresenceText.accessibility(friends)]
             .compactMap { $0 }.joined(separator: ", "))
         .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
@@ -295,11 +310,20 @@ private struct DayChip: View {
                 .foregroundStyle(isSelected ? DS.ink.opacity(0.7) : DS.silver.opacity(isToday ? 0.8 : 0.4))
             number(size: layout.isRegular ? 19 : 17)
             markRow(nameSize: layout.isRegular ? 8 : 7)
+            if hasFriendsRow { faces(ground: isSelected ? DS.silver : DS.ink) }
         }
         .frame(width: layout.isRegular ? 52 : 44)
         .padding(.vertical, layout.isRegular ? 10 : 9)
         .background(ground)
         .overlay(outline)
+    }
+
+    /// Friends' faces on a line of their own, its height kept without any:
+    /// three at most, the day's own line says how many.
+    private func faces(ground: Color) -> some View {
+        FriendPresenceStack(people: Array(friends.prefix(3)), size: 14, showsState: false, ground: ground)
+            .padding(.vertical, -3)
+            .frame(height: 14)
     }
 
     private func cell(dimmed: Bool) -> some View {
@@ -313,6 +337,8 @@ private struct DayChip: View {
         .frame(height: Self.cellHeight)
         .background(ground)
         .overlay(outline)
+        // Half over the lower edge: a cell has no room for a third line.
+        .overlay(alignment: .bottom) { faces(ground: DS.ink).offset(y: 7) }
         .contentShape(RoundedRectangle(cornerRadius: 13, style: .continuous))
     }
 

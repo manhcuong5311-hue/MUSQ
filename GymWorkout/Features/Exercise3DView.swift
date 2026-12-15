@@ -116,6 +116,8 @@ struct Exercise3DView: View {
         return content
     }
     private var stances: [SampleData.ExerciseStance] { SampleData.stances(for: exercise) }
+    /// Friends with this exercise in today's workout.
+    private var friends: [FriendPresence] { FriendsTrainingService.shared.presence(for: exercise.name) }
     private var currentStance: SampleData.ExerciseStance? {
         stances.isEmpty ? nil : stances[min(stance, stances.count - 1)]
     }
@@ -148,6 +150,12 @@ struct Exercise3DView: View {
             }
         }
         .animation(.easeOut(duration: 0.22), value: toast)
+        .overlay(alignment: .topLeading) {
+            FriendExerciseNote(exercise: exercise.name)
+                .padding(.top, layout.isRegular ? 84 : 62)
+                // Clear of the model's own buttons on the right.
+                .padding(.trailing, 40)
+        }
         .fullScreenCover(item: $xray) { demo in
             XRayDemoView(demo: demo, exerciseName: exercise.name)
         }
@@ -331,8 +339,13 @@ struct Exercise3DView: View {
                 MetaLine(text: exercise.trainerMeta)
                     .padding(.top, 3)
             }
+            .layoutPriority(1)
 
             Spacer(minLength: 0)
+
+            if !friends.isEmpty {
+                FriendPresenceButton(people: friends, size: 28, yieldsWidth: true)
+            }
 
             let isSaved = store.isSaved(exercise.name)
             CircleIconButton(action: { store.toggleSaved(exercise.name) }) {
@@ -792,8 +805,13 @@ struct Exercise3DView: View {
                     .lineLimit(1)
                     .padding(.top, 4)
             }
+            .layoutPriority(1)
 
             Spacer(minLength: 12)
+
+            if !friends.isEmpty {
+                FriendPresenceButton(people: friends, size: 32, yieldsWidth: true)
+            }
 
             let isSaved = store.isSaved(exercise.name)
             CircleIconButton(action: { store.toggleSaved(exercise.name) }) {

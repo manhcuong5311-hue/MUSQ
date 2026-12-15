@@ -83,10 +83,12 @@ struct TrainView: View {
                         VStack(alignment: .leading, spacing: 0) {
                             header
                             CalendarStrip(selection: $selectedDay, markedDays: store.trainedDays,
-                                          plan: calendarMark, onPlanDay: planDayAction)
+                                          plan: calendarMark, onPlanDay: planDayAction, friends: calendarFriends)
                                 .padding(.top, 16)
                             dayHeading
                                 .padding(.top, 22)
+                                .padding(.horizontal, DS.Metric.gutter)
+                            friendsSection
                                 .padding(.horizontal, DS.Metric.gutter)
                             content
                         }
@@ -230,6 +232,30 @@ struct TrainView: View {
         CalendarDayMark(ProgramAdvisor.plan(on: day, profile: store.profile, calendar: calendar))
     }
 
+    // MARK: - Friends
+
+    /// What the member trains on a day, for who trains the same.
+    private func myGroups(on day: Date) -> [MuscleGroup] {
+        FriendsTrainingSnapshot.groups(on: day, sessions: store.sessions, profile: store.profile, calendar: calendar)
+    }
+
+    private func calendarFriends(_ day: Date) -> [FriendPresence] {
+        FriendsTrainingService.shared.presence(on: day, groups: myGroups(on: day))
+    }
+
+    /// The one-time question, then who trains that day too.
+    @ViewBuilder
+    private var friendsSection: some View {
+        if !isPast {
+            if isToday {
+                FriendsTrainingAsk()
+                    .padding(.top, 16)
+            }
+            FriendsDayLine(day: selectedDay, mine: myGroups(on: selectedDay))
+                .padding(.top, 16)
+        }
+    }
+
     /// What the schedule holds for the selected day. A past day is a log, and
     /// a rest day turns open once the user trains anyway or has already
     /// planned something on it.
@@ -340,7 +366,10 @@ struct TrainView: View {
                     .tracking(-0.4)
                     .foregroundStyle(DS.silver)
                 Spacer(minLength: 8)
-                planDayButton
+                HStack(spacing: 8) {
+                    if isToday { FriendsTodayMenu() }
+                    planDayButton
+                }
             }
             if showsLegend {
                 rhythmLegend
@@ -492,11 +521,12 @@ struct TrainView: View {
     private func groupSection(_ title: String, groups: [MuscleGroup],
                               records: [MuscleGroup: MuscleTrainingRecord],
                               trained: Set<MuscleGroup>) -> some View {
-        VStack(alignment: .leading, spacing: 12) {
+        let friends = groupFriends(groups)
+        return VStack(alignment: .leading, spacing: 12) {
             SectionEyebrow(text: title)
             LazyVGrid(columns: columns, spacing: 10) {
                 ForEach(groups) { group in
-                    card(group, record: records[group], trained: trained)
+                    card(group, record: records[group], trained: trained, friends: friends)
                 }
             }
         }
@@ -504,8 +534,18 @@ struct TrainView: View {
         .padding(.top, 24)
     }
 
+    /// Friends training each group on the selected day; none on a past day.
+    private func groupFriends(_ groups: [MuscleGroup]) -> [MuscleGroup: [FriendPresence]] {
+        guard !isPast else { return [:] }
+        return Dictionary(uniqueKeysWithValues: groups.map {
+            ($0, FriendsTrainingService.shared.presence(for: $0, on: selectedDay))
+        })
+        .filter { !$0.value.isEmpty }
+    }
+
     private func card(_ group: MuscleGroup, record: MuscleTrainingRecord?,
-                      trained: Set<MuscleGroup>, size: MuscleCardSize = .standard) -> some View {
+                      trained: Set<MuscleGroup>, friends: [MuscleGroup: [FriendPresence]] = [:],
+                      size: MuscleCardSize = .standard) -> some View {
         let state = isPast ? MuscleCardState.ready : MuscleCardState(record?.status)
         // What the group opens on: the user's own list, else the preset.
         let exerciseCount = store.preview(group, level: store.defaultLevel(for: group)).count
@@ -538,7 +578,8 @@ struct TrainView: View {
         let tone = tone(for: group, state: state, trained: trained)
         let recovering = !isPast && record.map { $0.status != .ready } == true
         return MuscleGroupCard(group: group, state: state, detail: detail, secondaryDetail: secondary,
-                               tone: tone, edgeColor: cardColors.edge(for: tone), size: size) {
+                               tone: tone, edgeColor: cardColors.edge(for: tone), size: size,
+                               friends: friends[group] ?? [], hasFriendsRow: !friends.isEmpty) {
             if recovering {
                 showRecovery(group)
             } else {
@@ -683,6 +724,10 @@ struct TrainView: View {
                         .foregroundStyle(DS.silver.opacity(0.7))
                         .frame(maxWidth: .infinity)
                         .padding(.top, 6)
+                    if isToday {
+                        FriendsTogetherLine(groups: trainedGroups(session))
+                            .padding(.top, 4)
+                    }
 
                     if isToday, let walk = store.walkSuggestion {
                         walkCard(walk, session: session)
@@ -719,14 +764,16 @@ struct TrainView: View {
         let exercises = session.exercises.filter { $0.group == group }
         let current = store.level(for: group, on: selectedDay)
         let radius: CGFloat = size == .standard ? 16 : 20
+        let friends = isPast ? [] : FriendsTrainingService.shared.presence(for: group, on: selectedDay)
         return Button {
             router.push(.preset(group, day: selectedDay))
         } label: {
             WorkoutGroupRow(group: group, exercises: exercises, isToday: isToday,
                             workoutCompleted: session.completedAt != nil, showsChevron: false,
-                            size: size)
+                            size: size, friends: friends)
         }
         .buttonStyle(.plain)
+        .friendPresence(friends, size: size == .standard ? 20 : 24)
         .overlay(alignment: .trailing) {
             PresetMenu(group: group, current: current) {
                 open(group, on: $0)
@@ -748,6 +795,11 @@ struct TrainView: View {
                 .modifier(FinishMark(sessionID: session.id, completedAt: session.completedAt))
             Text("Workout completed · recovery updated")
         }
+    }
+
+    /// The groups with a set done.
+    private func trainedGroups(_ session: WorkoutSession) -> [MuscleGroup] {
+        session.groups.filter { group in session.exercises.contains { $0.group == group && !$0.completedSets.isEmpty } }
     }
 
     private func completeButton(_ session: WorkoutSession) -> some View {
@@ -779,14 +831,18 @@ struct TrainView: View {
             VStack(alignment: .leading, spacing: 0) {
                 HStack(alignment: .center, spacing: 16) {
                     GreetingHeader(greeting: greeting(roomy: true), fontSize: 36)
+                    if isToday { FriendsTodayMenu(size: 44) }
                     scheduleButton
                 }
                 .padding(.horizontal, layout.gutter)
                 CalendarStrip(selection: $selectedDay, markedDays: store.trainedDays,
-                              plan: calendarMark, onPlanDay: planDayAction)
+                              plan: calendarMark, onPlanDay: planDayAction, friends: calendarFriends)
                     .padding(.top, 20)
                 dayHeadingRow
                     .padding(.top, 28)
+                    .padding(.horizontal, layout.gutter)
+                friendsSection
+                    .dsReadable(560, alignment: .leading)
                     .padding(.horizontal, layout.gutter)
                 VStack(alignment: .leading, spacing: layout.sectionSpacing) {
                     if let session, !session.exercises.isEmpty {
@@ -819,6 +875,10 @@ struct TrainView: View {
                         .font(.ui(14, .semibold))
                         .foregroundStyle(DS.silver.opacity(0.7))
                         .padding(.top, 4)
+                    if isToday {
+                        FriendsTogetherLine(groups: trainedGroups(session))
+                            .fixedSize(horizontal: true, vertical: false)
+                    }
 
                     if isToday, let walk = store.walkSuggestion {
                         walkCard(walk, session: session)
@@ -861,7 +921,10 @@ struct TrainView: View {
                 SectionEyebrow(text: today.formatted(.dateTime.weekday(.wide).day().month(.wide)).uppercased())
                     .lineLimit(1)
                     .fixedSize()
-                scheduleButton
+                HStack(spacing: 12) {
+                    if isToday { FriendsTodayMenu(size: 44) }
+                    scheduleButton
+                }
             }
             .padding(.horizontal, layout.gutter)
             .padding(.top, 22)
@@ -894,7 +957,8 @@ struct TrainView: View {
         return ScrollView(showsIndicators: false) {
             VStack(alignment: .leading, spacing: 0) {
                 CalendarGrid(selection: $selectedDay, markedDays: store.trainedDays,
-                             plan: calendarMark, onPlanDay: planDayAction)
+                             plan: calendarMark, onPlanDay: planDayAction, friends: calendarFriends)
+                friendsSection
                 Hairline()
                     .padding(.vertical, 20)
                 if let session, !session.exercises.isEmpty {
@@ -991,11 +1055,12 @@ struct TrainView: View {
                                      range: layout.isWide ? 2...4 : 2...3)
         let count = max(1, min(groups.count, fit))
         let maxWidth = CGFloat(count) * 420 + CGFloat(count - 1) * spacing
+        let friends = groupFriends(groups)
         return VStack(alignment: .leading, spacing: 14) {
             SectionEyebrow(text: title)
             LazyVGrid(columns: DS.flexibleColumns(count, spacing: spacing), spacing: spacing) {
                 ForEach(groups) { group in
-                    card(group, record: records[group], trained: trained, size: .hero)
+                    card(group, record: records[group], trained: trained, friends: friends, size: .hero)
                 }
             }
             .frame(maxWidth: maxWidth, alignment: .leading)
@@ -1011,11 +1076,12 @@ struct TrainView: View {
         let spacing: CGFloat = 14
         let count = layout.columnCount(fitting: width, minimum: 200, spacing: spacing,
                                        range: layout.isWide ? 2...5 : 2...4)
+        let friends = groupFriends(groups)
         return VStack(alignment: .leading, spacing: 14) {
             SectionEyebrow(text: title)
             LazyVGrid(columns: DS.flexibleColumns(count, spacing: spacing), spacing: spacing) {
                 ForEach(groups) { group in
-                    card(group, record: records[group], trained: trained, size: .regular)
+                    card(group, record: records[group], trained: trained, friends: friends, size: .regular)
                 }
             }
         }
@@ -1132,6 +1198,8 @@ struct WorkoutGroupRow: View {
     /// The phone's metrics, or the iPad grid's larger ones (`.hero` reads
     /// as `.regular`).
     var size: MuscleCardSize = .standard
+    /// Friends who train the group that day.
+    var friends: [FriendPresence] = []
 
     private var done: Int { exercises.reduce(0) { $0 + $1.completedSets.count } }
     private var total: Int { exercises.reduce(0) { $0 + $1.sets.count } }
@@ -1156,6 +1224,8 @@ struct WorkoutGroupRow: View {
                         // Two to a row on iPad, beside a longer state.
                         .lineLimit(regular ? 1 : nil)
                         .minimumScaleFactor(regular ? 0.85 : 1)
+                    FriendPresenceSlot(people: friends, size: regular ? 24 : 20)
+                        .padding(.vertical, -6)
                     Spacer()
                     MuscleStateLabel(state: state, size: regular ? 9.5 : 8.5)
                 }

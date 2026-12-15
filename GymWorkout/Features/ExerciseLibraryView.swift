@@ -889,12 +889,13 @@ struct ExerciseLibraryView: View {
 
     /// A phone row; a dimmed one still opens, so the lift can be studied.
     private func row(_ exercise: Exercise, dimmed: Bool) -> some View {
+        let friends = FriendsTrainingService.shared.presence(for: exercise.name)
         // Its 3D trainer opens out of the row (`MotionKit`).
-        ZoomButton(id: exercise.id, cornerRadius: 14) {
+        return ZoomButton(id: exercise.id, cornerRadius: 14) {
             path.append(exercise)
         } label: {
             ExerciseRow(exercise: exercise, isSaved: store.isSaved(exercise.name),
-                        caution: store.safety.tag(for: exercise.name))
+                        caution: store.safety.tag(for: exercise.name), friends: friends)
                 .opacity(dimmed ? 0.4 : 1)
                 .overlay(alignment: .bottomTrailing) {
                     if dimmed {
@@ -904,6 +905,7 @@ struct ExerciseLibraryView: View {
         }
         .buttonStyle(.plain)
         .accessibilityHint(dimmed ? missingHint(exercise) : "")
+        .friendPresence(friends)
     }
 
     // MARK: - Regular (iPad)
@@ -1285,11 +1287,13 @@ struct ExerciseLibraryView: View {
 
     private func card(_ exercise: Exercise, dimmed: Bool = false) -> some View {
         let isSaved = store.isSaved(exercise.name)
+        let friends = FriendsTrainingService.shared.presence(for: exercise.name)
         // Its 3D trainer opens out of the card (`MotionKit`).
         return ZoomButton(id: exercise.id, cornerRadius: 20) {
             path.append(exercise)
         } label: {
-            ExerciseCard(exercise: exercise, isSaved: isSaved, caution: store.safety.tag(for: exercise.name))
+            ExerciseCard(exercise: exercise, isSaved: isSaved, caution: store.safety.tag(for: exercise.name),
+                         friends: friends)
                 .opacity(dimmed ? 0.4 : 1)
                 .overlay(alignment: .topLeading) {
                     if dimmed {
@@ -1299,6 +1303,7 @@ struct ExerciseLibraryView: View {
         }
         .buttonStyle(CardPressStyle())
         .accessibilityHint(dimmed ? missingHint(exercise) : "")
+        .friendPresence(friends, size: 28)
         .contentShape(.contextMenuPreview, RoundedRectangle(cornerRadius: 20, style: .continuous))
         .contextMenu {
             Button {
@@ -1347,6 +1352,8 @@ struct ExerciseCard: View {
     var isSaved = false
     /// "NOT ADVISED · KNEE" when the health answers rule it out.
     var caution: String? = nil
+    /// Friends with this exercise in today's workout.
+    var friends: [FriendPresence] = []
 
     private var hasModel: Bool { SampleData.model(for: exercise) != nil }
 
@@ -1392,6 +1399,9 @@ struct ExerciseCard: View {
             }
             .overlay(alignment: .topTrailing) {
                 badges.padding(10)
+            }
+            .overlay(alignment: .topLeading) {
+                FriendPresenceSlot(people: friends, size: 28).padding(8)
             }
             .overlay(alignment: .bottomLeading) {
                 difficulty.padding(10)
@@ -1663,6 +1673,9 @@ struct ExerciseRow: View {
     var isSaved = false
     /// "NOT ADVISED · KNEE" when the health answers rule it out.
     var caution: String? = nil
+    /// Friends with this exercise in today's workout.
+    var friends: [FriendPresence] = []
+
 
     var body: some View {
         HStack(spacing: 13) {
@@ -1714,6 +1727,11 @@ struct ExerciseRow: View {
                             .foregroundStyle(DS.silver.opacity(0.6))
                             .accessibilityLabel("Saved")
                     }
+                    if !friends.isEmpty {
+                        // On this line, so the name keeps the row's width.
+                        Spacer(minLength: 4)
+                        FriendPresenceSlot(people: friends).padding(.vertical, -7).offset(x: 6)
+                    }
                 }
                 .padding(.top, 8)
 
@@ -1729,6 +1747,8 @@ struct ExerciseRow: View {
                     .padding(.top, 6)
                 }
             }
+            // The whole width first: friends stand at the end of their line.
+            .layoutPriority(1)
 
             Spacer(minLength: 8)
 

@@ -620,13 +620,14 @@ struct ProfileView: View {
         .padding(.horizontal, -cardPadding)
     }
 
-    /// Notifications (2026-11-27): the nudges, one switch per kind.
+    /// Notifications (2026-11-27): the nudges, one switch per kind, and
+    /// what friends set off (2026-12-14).
     private var notificationSetting: some View {
         NavigationLink {
             NotificationSettingsView()
         } label: {
             pushRowLabel(String(localized: "Notifications"),
-                         detail: String(localized: "Nudges, on your phone", comment: "Profile: what the Notifications row holds"))
+                         detail: String(localized: "Nudges and friends", comment: "Notification settings header: the two groups of switches below"))
         }
         .buttonStyle(.plain)
         .dsHover(.highlight, radius: 12)

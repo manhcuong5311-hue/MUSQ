@@ -44,6 +44,8 @@ final class AppStores {
         NudgeScheduler.shared.attach(store: store, daily: daily)
         // Friends posts its activity summaries from the same live stores.
         FriendsActivity.shared.attach(store: store, daily: daily)
+        // And, for members who turned it on, the plan and today's workout.
+        FriendsTrainingService.shared.attach(store: store)
         // Dynamic Island, Lock Screen and widgets follow the same live stores
         // (LiveActivityManager); their buttons act on them (LiveActivityHandler).
         LiveActivityHandler.shared.attach(store: store, daily: daily, restTimer: restTimer)

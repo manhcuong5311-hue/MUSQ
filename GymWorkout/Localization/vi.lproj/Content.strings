@@ -496,6 +496,22 @@
 "Plant the other foot on the floor behind your hip, heel up." = "Đặt chân còn lại xuống sàn phía sau hông, nhón gót.";
 /* stancesByExercise · setup */
 "Hold the dumbbell palm in, the arm angled back toward your hip, back flat." = "Cầm tạ đơn lòng tay hướng vào trong, tay chếch về sau phía hông, lưng phẳng.";
+/* stancesByExercise · label */
+"Kneeling" = "Quỳ trên ghế";
+/* stancesByExercise · note */
+"Kneel on the seat of a low incline bench, chest on the pad" = "Quỳ trên mặt ghế dốc thấp, ngực tì vào đệm";
+/* stancesByExercise · label */
+"Feet on Floor" = "Đứng trên sàn";
+/* stancesByExercise · note */
+"Stand astride a steeper bench, chest on the pad" = "Đứng hai bên ghế dốc hơn, ngực tì vào đệm";
+/* stancesByExercise · setup */
+"Set an incline bench to about 55°." = "Chỉnh ghế dốc lên khoảng 55°.";
+/* stancesByExercise · setup */
+"Stand astride the seat, feet flat and wide, and lay your chest on the pad." = "Đứng hai chân hai bên ghế, bàn chân phẳng và mở rộng, rồi tì ngực lên đệm.";
+/* Chest-Supported Lateral Raise · setup */
+"Let the dumbbells hang straight down, palms facing in." = "Để tạ đơn buông thẳng xuống, lòng bàn tay hướng vào trong.";
+/* Chest-Supported Lateral Raise · setup */
+"Keep your chin just over the top of the pad." = "Giữ cằm ở ngay trên mép đệm.";
 /* Barbell Bench Press · label */
 "Keep wrists stacked" = "Cổ tay thẳng trên khuỷu tay";
 /* Barbell Bench Press · label */
@@ -6072,10 +6088,6 @@
 "Set an incline bench to about 35°." = "Chỉnh ghế dốc lên khoảng 35°.";
 /* Chest-Supported Lateral Raise · setup */
 "Kneel on the seat and rest your chest on the pad." = "Quỳ trên mặt ghế và tì ngực lên đệm.";
-/* Chest-Supported Lateral Raise · setup */
-"Let the dumbbells hang straight down, palms facing in." = "Để tạ đơn buông thẳng xuống, lòng bàn tay hướng vào trong.";
-/* Chest-Supported Lateral Raise · setup */
-"Keep your chin just over the top of the pad." = "Giữ cằm ở ngay trên mép đệm.";
 /* Chest-Supported Lateral Raise · correctCue */
 "Long arms, out to the sides" = "Tay duỗi dài, dang hai bên";
 /* Chest-Supported Lateral Raise · correctNote */
@@ -14936,6 +14948,52 @@
 "The bend happens at the hips: they fold deeply while your lower back stays long and barely changes shape. Your upper back may soften slightly, and your head tips down at the bottom because your eyes are on the ball." = "Chỗ gập nằm ở hông: hông gập sâu trong khi thắt lưng vẫn dài và gần như không đổi dáng. Lưng trên có thể hơi cong một chút, và đầu cúi xuống ở điểm thấp nhất vì mắt bạn đang nhìn vào bóng.";
 /* Medicine Ball Slam · mistakeNote */
 "The lower back rounds to get the ball to the floor, so the spine bends instead of the hips. Repeated over many fast reps, this is the slam fault coaches warn about most. Fix it by hinging at the hips and squatting lower rather than rounding your back to reach the ball." = "Thắt lưng cong lại để đưa bóng xuống sàn, khiến cột sống gập thay vì hông. Khi lặp lại qua nhiều lần đập nhanh, đây là lỗi đập bóng mà các huấn luyện viên cảnh báo nhiều nhất. Hãy sửa bằng cách gập hông và squat thấp hơn thay vì cong lưng để với tới bóng.";
+/* Smith Machine Row · label */
+"Bar to the lower belly" = "Thanh về bụng dưới";
+/* Smith Machine Row · mistake */
+"Standing almost upright at the top, which turns the row into a shrug." = "Đứng gần thẳng người ở đỉnh, biến động tác kéo thành nhún vai.";
+/* Smith Machine Row · setup */
+"Set the bar just below knee height, with the safety stops under it." = "Đặt thanh ngay dưới ngang gối, chốt an toàn ở bên dưới thanh.";
+/* Smith Machine Row · setup */
+"Stand with the bar over the middle of your feet, feet hip-width." = "Đứng sao cho thanh nằm trên giữa bàn chân, hai chân rộng bằng hông.";
+/* Smith Machine Row · setup */
+"Push your hips back, knees soft, back flat, and take the bar overhand, wider than your shoulders." = "Đẩy hông ra sau, gối hơi chùng, lưng phẳng, rồi cầm sấp thanh rộng hơn vai.";
+/* Smith Machine Row · correctNote */
+"With the bar over the middle of the feet, the rails bring it straight up to the lower belly." = "Khi thanh nằm trên giữa bàn chân, ray trượt đưa thanh thẳng lên bụng dưới.";
+/* Kneeling Chest-Supported Row · label */
+"Handles to the hips" = "Tay cầm về hông";
+/* Kneeling Chest-Supported Row · setup */
+"Kneel on the knee pad and tuck your calves under the rollers." = "Quỳ lên đệm gối và luồn bắp chân xuống dưới đệm chặn.";
+/* Kneeling Chest-Supported Row · setup */
+"Lay your chest on the pad, chin just past its top edge." = "Tì ngực lên đệm, cằm vừa nhô qua mép trên.";
+/* Kneeling Chest-Supported Row · setup */
+"Take the low handles, palms facing each other, and let your arms hang long." = "Nắm hai tay cầm thấp, lòng bàn tay hướng vào nhau, và để tay buông dài.";
+/* Plate-Loaded Lat Pulldown · label */
+"Just outside shoulders" = "Rộng hơn vai một chút";
+/* Single-Arm Plate-Loaded Pulldown · mistake */
+"Shrugging the shoulder up toward the ear as the pull starts." = "Nhún vai lên phía tai khi bắt đầu kéo.";
+/* Single-Arm Plate-Loaded Pulldown · setup */
+"Take the hanging handle in one hand and hold the fixed handle in front of you with the other." = "Một tay nắm tay cầm treo, tay kia giữ tay cầm cố định phía trước.";
+/* Single-Arm Plate-Loaded Pulldown · setup */
+"Sit tall with your working arm long overhead, shoulders level." = "Ngồi thẳng, tay kéo vươn dài qua đầu, hai vai ngang nhau.";
+/* Single-Arm Plate-Loaded Pulldown · setup */
+"Do all your reps, then switch sides." = "Làm đủ số lần rồi đổi bên.";
+/* Chest-Supported T-Bar Row · mistake */
+"Pushing up onto the toes to help the weight up." = "Kiễng mũi chân để giúp kéo tạ lên.";
+/* Chest-Supported T-Bar Row · setup */
+"Stand on the foot plate and lay your chest on the pad, its top edge at your upper chest." = "Đứng lên bàn đạp và tì ngực vào đệm, mép trên của đệm ngang ngực trên.";
+/* Chest-Supported T-Bar Row · setup */
+"Press your chest into the pad and let your arms hang long." = "Ép ngực vào đệm và để tay buông dài.";
+/* Belt Squat Romanian Deadlift · setup */
+"Clip a straight bar to the belt squat machine's chain in place of the belt." = "Móc một thanh thẳng vào xích của máy belt squat thay cho đai.";
+/* Belt Squat Romanian Deadlift · setup */
+"Stand on the platforms, feet hip-width, the chain between your feet." = "Đứng lên bục, hai chân rộng bằng hông, dây xích nằm giữa hai bàn chân.";
+/* Belt Squat Romanian Deadlift · setup */
+"Grip the bar overhand just outside your legs and stand up with it." = "Cầm sấp thanh ngay bên ngoài hai chân rồi đứng thẳng lên cùng thanh.";
+/* Decline Cable Triceps Extension · setup */
+"Set a decline bench with its head end toward a low pulley." = "Đặt ghế dốc xuống, đầu ghế quay về phía một ròng rọc thấp.";
+/* Decline Cable Triceps Extension · setup */
+"Take the bar overhand and start with straight arms, tilted slightly back toward your head." = "Cầm sấp thanh, bắt đầu với tay thẳng, hơi ngả về phía đầu.";
 /* benchScapula · title */
 "Shoulder Blades in X-Ray" = "Xương bả vai (X-quang)";
 /* benchScapula · summary */

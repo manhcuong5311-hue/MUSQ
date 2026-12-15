@@ -10,6 +10,9 @@
 //  2026-11-29), and everything worked out on the phone. DEBUG builds also show how often
 //  each type went out and was opened.
 //
+//  2026-12-14: what friends set off (FriendsPushService), three switches of
+//  their own; these come from the server, so also while MUSQ isn't open.
+//
 
 import SwiftUI
 import UserNotifications
@@ -93,10 +96,10 @@ struct NotificationSettingsView: View {
         }
     }
 
-    /// "ON YOUR PHONE · 3 A DAY MAX"
+    /// "NUDGES AND FRIENDS"
     private var headerMeta: String {
-        String(localized: "On your phone · 3 a day max",
-               comment: "Notification settings header: nudges are local, at most three a day").uppercased()
+        String(localized: "Nudges and friends",
+               comment: "Notification settings header: the two groups of switches below").uppercased()
     }
 
     private var typesSection: some View {
@@ -134,16 +137,27 @@ struct NotificationSettingsView: View {
                       comment: "Notification settings footnote; the quiet hours' start and end: never between 10:30 PM and 7:30 AM")
     }
 
-    /// Nudges from friends (Friends tab): a notification when the app
-    /// fetches one, unless turned off here.
+    /// What friends do: a notification unless turned off here.
     private var friendsSection: some View {
         VStack(alignment: .leading, spacing: 10) {
             SectionEyebrow(text: "FRIENDS")
                 .accessibilityAddTraits(.isHeader)
-            FriendNudgeToggleRow()
-                .padding(.horizontal, layout.value(14, 18))
-                .background(RoundedRectangle(cornerRadius: layout.cardRadius, style: .continuous).fill(DS.surfaceAlt))
-                .opacity(isAllowed ? 1 : 0.55)
+            VStack(spacing: 0) {
+                ForEach(Array(FriendPushKind.allCases.enumerated()), id: \.element) { index, kind in
+                    if index > 0 { Hairline(opacity: 0.06) }
+                    FriendPushToggleRow(kind: kind)
+                }
+            }
+            .padding(.horizontal, layout.value(14, 18))
+            .background(RoundedRectangle(cornerRadius: layout.cardRadius, style: .continuous).fill(DS.surfaceAlt))
+            .opacity(isAllowed ? 1 : 0.55)
+
+            Text("At night they arrive without a sound. Mute one friend from their page on the Friends tab.")
+                .font(.ui(layout.value(11.5, 13)))
+                .cssLineHeight(layout.value(11.5, 13), 1.45)
+                .foregroundStyle(DS.silver.opacity(0.5))
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.horizontal, 4)
         }
     }
 
@@ -189,6 +203,7 @@ struct NotificationSettingsView: View {
             _ = await daily.requestNotifications()
             await readStatus()
             NudgeScheduler.shared.replanSoon()
+            await FriendsPushService.shared.refresh()
         }
     }
 }
@@ -235,26 +250,57 @@ private struct NudgeToggleRow: View {
     }
 }
 
-/// Friend nudges as notifications (FriendsInbox); the in-app banner shows
-/// either way.
-private struct FriendNudgeToggleRow: View {
-    @AppStorage(FriendsInbox.notifyKey) private var isOn = true
+/// One thing friends set off; the app shows it on screen either way.
+private struct FriendPushToggleRow: View {
+    let kind: FriendPushKind
+    @AppStorage private var isOn: Bool
     @Environment(\.dsLayout) private var layout
+
+    init(kind: FriendPushKind) {
+        self.kind = kind
+        _isOn = AppStorage(wrappedValue: true, kind.storageKey)
+    }
+
+    private var symbol: String {
+        switch kind {
+        case .training: return "person.2"
+        case .cheer: return "hands.clap"
+        case .nudge: return "hand.wave"
+        }
+    }
+
+    private var title: String {
+        switch kind {
+        case .training: return String(localized: "Friends training", comment: "Notification settings: a friend started a workout")
+        case .cheer: return String(localized: "Cheers", comment: "Notification settings: a friend cheered the member on")
+        case .nudge: return String(localized: "Friend nudges", comment: "Notification settings: a friend sent a nudge")
+        }
+    }
+
+    private var detail: String {
+        switch kind {
+        case .training: return String(localized: "When a friend starts a workout. At most 3 a day, never at night.",
+                                      comment: "Notification settings: what the Friends training switch does")
+        case .cheer: return String(localized: "When a friend cheers you on.", comment: "Notification settings: what the Cheers switch does")
+        case .nudge: return String(localized: "When a friend nudges you to train, drink water or log a meal.",
+                                   comment: "Notification settings: what the Friend nudges switch does")
+        }
+    }
 
     var body: some View {
         Toggle(isOn: $isOn) {
             HStack(alignment: .top, spacing: 12) {
-                Image(systemName: "hand.wave")
+                Image(systemName: symbol)
                     .font(.system(size: layout.value(15, 17), weight: .regular))
                     .foregroundStyle(DS.silver.opacity(0.7))
                     .frame(width: 24)
                     .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 3) {
-                    Text("Friend nudges")
+                    Text(title)
                         .font(.ui(layout.value(14.5, 16), .semibold))
                         .foregroundStyle(DS.silver)
                         .fixedSize(horizontal: false, vertical: true)
-                    Text("When a friend nudges you. Mute one friend from their page on the Friends tab.")
+                    Text(detail)
                         .font(.ui(layout.value(12, 13.5)))
                         .foregroundStyle(DS.silver.opacity(0.5))
                         .fixedSize(horizontal: false, vertical: true)
@@ -264,6 +310,7 @@ private struct FriendNudgeToggleRow: View {
         }
         .tint(DS.silver)
         .padding(.vertical, layout.value(13, 16))
+        .onChange(of: isOn) { _, _ in Task { await FriendsPushService.shared.refresh() } }
     }
 }
 

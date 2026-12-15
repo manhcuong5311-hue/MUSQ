@@ -12,7 +12,8 @@
 //  {exercise, kg}, the day's water target hit, the day's meal count, a
 //  streak milestone {days} (days in a row with a completed workout), and the
 //  week's line for the board. What went out is remembered per day and kind
-//  (UserDefaults), so a sync never posts the same thing twice.
+//  (UserDefaults), so a sync never posts the same thing twice. A day with
+//  "Hide today" on (FriendsTrainingService) keeps its workout to itself.
 //
 //  Runs after each friends sync, when the app comes to the foreground and
 //  when it goes to the background (`postSoon()`).
@@ -83,10 +84,15 @@ final class FriendsActivity {
             forget()
             defaults.set(uid, forKey: Self.postedUIDKey)
         }
+        let hidden = FriendsTrainingService.shared.hiddenDays
         var posted = defaults.dictionary(forKey: Self.postedKey) as? [String: String] ?? [:]
+        // The server took a hidden day's workout out of the feed: shown
+        // again, it goes out again.
+        posted = posted.filter { !Self.isWorkout($0.key, of: hidden) }
         let candidates = Self.events(inputs, share: me.share, now: now, calendar: calendar)
+            .filter { !Self.isWorkout($0.key, of: hidden) }
         let fresh = candidates.filter { force || posted[$0.key] != $0.signature }
-        let week = Self.week(inputs, share: me.share, now: now, calendar: calendar)
+        let week = Self.week(inputs, share: me.share, hidden: hidden, now: now, calendar: calendar)
         let weekSignature = Self.signature(week)
         let weekChanged = force || defaults.string(forKey: Self.postedWeekKey) != weekSignature
         guard !fresh.isEmpty || weekChanged else { return }
@@ -114,7 +120,7 @@ final class FriendsActivity {
 
     /// This week's line for the board, worked out on the device.
     func currentWeek(share: FriendShare, now: Date = Date(), calendar: Calendar = .current) -> FriendPostWeek? {
-        inputs().map { Self.week($0, share: share, now: now, calendar: calendar) }
+        inputs().map { Self.week($0, share: share, hidden: FriendsTrainingService.shared.hiddenDays, now: now, calendar: calendar) }
     }
 
     private func inputs() -> NudgeInputs? {
@@ -129,6 +135,14 @@ final class FriendsActivity {
         var key: String
         var event: FriendPostEvent
         var signature: String
+    }
+
+    /// Whether a candidate's key is about the workout of one of these days
+    /// (its card, a record or a streak).
+    private static func isWorkout(_ key: String, of days: Set<String>) -> Bool {
+        let parts = key.split(separator: "|", maxSplits: 2)
+        guard parts.count >= 2, days.contains(String(parts[0])) else { return false }
+        return [FriendEventKind.workout, .pr, .streak].map(\.rawValue).contains(String(parts[1]))
     }
 
     static func events(_ inputs: NudgeInputs, share: FriendShare, now: Date, calendar: Calendar) -> [Candidate] {
@@ -240,15 +254,18 @@ final class FriendsActivity {
         return (NudgePlanner.streak(endingOn: end, in: active, calendar: calendar), end)
     }
 
-    /// The member's week (Monday to Sunday, in their own time zone).
-    static func week(_ inputs: NudgeInputs, share: FriendShare, now: Date, calendar: Calendar) -> FriendPostWeek {
+    /// The member's week (Monday to Sunday, in their own time zone). While
+    /// today is hidden its workout isn't counted yet; from tomorrow it is.
+    static func week(_ inputs: NudgeInputs, share: FriendShare, hidden: Set<String>, now: Date, calendar: Calendar) -> FriendPostWeek {
         var monday = calendar
         monday.firstWeekday = 2
         let start = monday.dateInterval(of: .weekOfYear, for: now)?.start ?? calendar.startOfDay(for: now)
         let end = calendar.date(byAdding: .day, value: 7, to: start) ?? now
-        let trained = Set(inputs.sessions.filter(\.hasCompletedSets).map { calendar.startOfDay(for: $0.day) })
+        let hidesToday = hidden.contains(DayKey.make(now, calendar: calendar))
+        let sessions = inputs.sessions.filter { !hidesToday || !calendar.isDate($0.day, inSameDayAs: now) }
+        let trained = Set(sessions.filter(\.hasCompletedSets).map { calendar.startOfDay(for: $0.day) })
         let workouts = share.workouts ? trained.filter { $0 >= start && $0 < end }.count : 0
-        let run = share.workouts ? streak(inputs.sessions, now: now, calendar: calendar).days : 0
+        let run = share.workouts ? streak(sessions, now: now, calendar: calendar).days : 0
         return FriendPostWeek(weekStart: DayKey.make(start, calendar: calendar), workouts: workouts, streak: run,
                               goalPct: share.goal ? goalPercent(inputs, trained: trained) : nil)
     }

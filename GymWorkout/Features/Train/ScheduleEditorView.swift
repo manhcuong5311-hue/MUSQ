@@ -76,11 +76,13 @@ struct ScheduleEditorView: View {
                         modePicker
                         if mode == .weekly {
                             weekdaysSection
+                            friendsWeek(weeklySchedule)
                             splitSection
                             if draft.split == .custom { customDaysSection }
                         } else {
                             monthSection
                             dateSection
+                            friendsWeek(byDateSchedule)
                         }
                     }
                 }
@@ -195,8 +197,24 @@ struct ScheduleEditorView: View {
             .filter { !$0.groups.isEmpty }
     }
 
+    private var weeklySchedule: TrainingSchedule {
+        var schedule = result
+        schedule.mode = .weekly
+        return schedule
+    }
+
+    /// Who trains the same on the days ahead, as this schedule stands: it
+    /// follows every day and split picked above.
+    private func friendsWeek(_ schedule: TrainingSchedule) -> some View {
+        let days = templateDays
+        return FriendsWeekList { date in
+            guard case .train(let day) = ProgramAdvisor.plan(on: date, schedule: schedule, days: days, calendar: calendar) else { return [] }
+            return day.groups
+        }
+    }
+
     private var weekdaysSection: some View {
-        let weekly = { () -> TrainingSchedule in var s = result; s.mode = .weekly; return s }()
+        let weekly = weeklySchedule
         let days = templateDays
         return VStack(alignment: .leading, spacing: 12) {
             SectionEyebrow(text: String(localized: "TRAINING DAYS"))

@@ -241,6 +241,9 @@ struct RootView: View {
         // the Friends tab shows its own.
         .overlay(alignment: .top) { friendNudgeBanner }
         .animation(.spring(duration: 0.35), value: FriendsInbox.shared.banner?.id)
+        // A friend's cheer, at the moment they send it, over every tab.
+        .overlay(alignment: .top) { friendCheer }
+        .animation(.spring(duration: 0.5, bounce: 0.35), value: FriendsTrainingService.shared.cheer?.id)
         // The sheet sits outside the `.environment` calls above, so it
         // doesn't inherit them; it gets the window's layout too, so it sizes
         // itself for the window it opens over (always compact on iPhone).
@@ -263,6 +266,11 @@ struct RootView: View {
         // it with the other defaults).
         .task {
             if PillarDemo.requested != nil { tab = .today }
+        }
+        // `-app.tab train` (2026-12-14): opens on that tab, for screenshots.
+        .task {
+            if let name = UserDefaults.standard.string(forKey: "app.tab"),
+               let picked = AppTab.allCases.first(where: { "\($0)" == name }) { tab = picked }
         }
         // `-meal.selftest` (2026-11-29): the meal times checked against the
         // owner's approved windows, focus rule and nudge times once a launch
@@ -349,10 +357,15 @@ struct RootView: View {
                 // Friends: nudges waiting on the server, the board, the feed,
                 // and this member's new activity posted.
                 if AccountService.shared.isSignedIn {
+                    FriendsPushService.shared.clearSeen()
+                    // Live again at once; the first time the sync starts it.
+                    FriendsTrainingService.shared.startListening()
                     Task { await FriendsService.shared.refresh() }
                 }
             } else if phase == .background {
                 FriendsActivity.shared.postSoon()
+                FriendsTrainingService.shared.postSoon()
+                FriendsTrainingService.shared.stopListening()
             }
         }
         .onChange(of: daily.stepEntries) { _, _ in health.manualStepsChanged() }
@@ -423,6 +436,12 @@ struct RootView: View {
         if store.profile != nil, tab != .friends, !primaryAction.showsMyMeals, let nudge = inbox.banner {
             NudgeBanner(nudge: nudge, onNudgeBack: nil, nudgedBack: false,
                         onDismiss: { inbox.dismissBanner() })
+                // Over another page it needs a ground of its own (without
+                // one its words ran into the page's title, 2026-12-07 to
+                // 12-14); on Friends it's a hairline box on the page.
+                .background(RoundedRectangle(cornerRadius: 16, style: .continuous)
+                    .fill(DS.surface)
+                    .shadow(color: .black.opacity(0.22), radius: 18, y: 6))
                 .contentShape(Rectangle())
                 .onTapGesture {
                     inbox.clearDelivered()
@@ -440,6 +459,16 @@ struct RootView: View {
                 try? await Task.sleep(for: .seconds(5))
                 if inbox.banner?.id == nudge.id { inbox.dismissBanner() }
             }
+        }
+    }
+
+    /// A nudge banner first, then the cheers one by one.
+    @ViewBuilder
+    private var friendCheer: some View {
+        let service = FriendsTrainingService.shared
+        if store.profile != nil, FriendsInbox.shared.banner == nil || tab == .friends, let cheer = service.cheer {
+            FriendCheerPopup(cheer: cheer, onDone: { service.cheerShown() })
+                .id(cheer.id)
         }
     }
 

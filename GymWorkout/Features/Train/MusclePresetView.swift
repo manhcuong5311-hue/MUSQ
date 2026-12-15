@@ -759,6 +759,7 @@ struct MusclePresetView: View {
 
     private func rowHeader(_ exercise: WorkoutExercise) -> some View {
         let regular = layout.isRegular
+        let friends = isToday ? FriendsTrainingService.shared.presence(for: exercise.exerciseName) : []
         return HStack(spacing: 8) {
             // The page a tap pushes opens out of the row and shrinks back
             // into it (2026-11-29, `MotionKit`).
@@ -768,7 +769,8 @@ struct MusclePresetView: View {
                 let safetyNote = safetyCaution(for: exercise)
                 PresetExerciseRow(exercise: exercise, caution: safetyNote ?? caution(for: exercise),
                                   cautionSymbol: safetyNote == nil ? MuscleCardState.recovering.symbol
-                                                                   : "exclamationmark.triangle")
+                                                                   : "exclamationmark.triangle",
+                                  friends: friends)
                     .dsSelected(selectedID == exercise.id, radius: 16)
                     .overlay(
                         RoundedRectangle(cornerRadius: 16, style: .continuous)
@@ -779,6 +781,7 @@ struct MusclePresetView: View {
             .buttonStyle(.borderless)
             .disabled(editMode.isEditing)
             .accessibilityHint("Shows it in 3D, with how to do it.")
+            .friendPresence(friends, size: 20)
 
             if canSwap(exercise) {
                 Button {
@@ -1367,6 +1370,8 @@ struct PresetExerciseRow: View {
     /// or a health one, "NOT ADVISED WITH KNEE PAIN".
     var caution: String? = nil
     var cautionSymbol: String = MuscleCardState.recovering.symbol
+    /// Friends with this exercise in today's workout.
+    var friends: [FriendPresence] = []
 
     @Environment(\.dsLayout) private var layout
 
@@ -1411,6 +1416,12 @@ struct PresetExerciseRow: View {
                             .trackingEm(0.06, size: tag)
                             .foregroundStyle(DS.silver.opacity(0.5))
                     }
+                    if !friends.isEmpty {
+                        // On this line, so the name keeps the row's width;
+                        // a little low, clear of a long one.
+                        Spacer(minLength: 4)
+                        FriendPresenceSlot(people: friends, size: 20).padding(.vertical, -7).offset(x: 12, y: 3)
+                    }
                 }
                 if let caution {
                     HStack(spacing: 4) {
@@ -1423,6 +1434,8 @@ struct PresetExerciseRow: View {
                     .foregroundStyle(DS.silver.opacity(0.5))
                 }
             }
+            // The whole width first: friends stand at the end of their line.
+            .layoutPriority(1)
 
             Spacer(minLength: 4)
 

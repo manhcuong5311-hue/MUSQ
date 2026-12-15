@@ -57,6 +57,9 @@ enum MovementPattern: String {
         else if has("pushdown", "triceps extension", "skull crusher") { self = .tricepsExtension }
         else if has("dip") { self = .dip }
         else if has("leg extension", "sissy squat") { self = .quadIsolation }
+        // "Belt Squat Romanian Deadlift" hinges at the hips, the belt-squat
+        // machine only holds the cable: read before "squat" (2026-12-14).
+        else if has("romanian deadlift") { self = .hinge }
         else if has("lunge", "split squat", "step-up") { self = .lunge }
         else if has("squat", "leg press") { self = .squat }
         // The pull-through, reverse hyper, 45-degree hip extension and swing

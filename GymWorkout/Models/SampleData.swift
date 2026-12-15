@@ -488,6 +488,10 @@ enum SampleData {
         Exercise(name: "Wide-Grip Barbell Row", category: .back,
                  primaryMuscle: "MID-BACK", equipment: "BARBELL",
                  difficulty: .intermediate),
+        // Desktop "New" folder (2026-12-14), from the owner's Instagram photos.
+        Exercise(name: "Smith Machine Row", category: .back,
+                 primaryMuscle: "MID-BACK", equipment: "MACHINE",
+                 difficulty: .intermediate),
         Exercise(name: "Dumbbell Row", category: .back,
                  primaryMuscle: "MID-BACK", equipment: "DUMBBELL",
                  difficulty: .beginner),
@@ -575,6 +579,13 @@ enum SampleData {
         Exercise(name: "Iso-Lateral Lat Pulldown", category: .back,
                  primaryMuscle: "LATISSIMUS DORSI", equipment: "MACHINE",
                  difficulty: .beginner),
+        // Desktop "New" folder (2026-12-14), from the owner's Instagram photos.
+        Exercise(name: "Plate-Loaded Lat Pulldown", category: .back,
+                 primaryMuscle: "LATISSIMUS DORSI", equipment: "MACHINE",
+                 difficulty: .beginner),
+        Exercise(name: "Single-Arm Plate-Loaded Pulldown", category: .back,
+                 primaryMuscle: "LATISSIMUS DORSI", equipment: "MACHINE",
+                 difficulty: .intermediate),
         Exercise(name: "Close-Grip Lat Pulldown", category: .back,
                  primaryMuscle: "LATISSIMUS DORSI", equipment: "CABLE",
                  difficulty: .beginner),
@@ -630,6 +641,13 @@ enum SampleData {
                  primaryMuscle: "MID-BACK", equipment: "LANDMINE",
                  difficulty: .advanced),
         Exercise(name: "Chest-Supported Row Machine", category: .back,
+                 primaryMuscle: "MID-BACK", equipment: "MACHINE",
+                 difficulty: .beginner),
+        // Desktop "New" folder (2026-12-14), from the owner's Instagram photos.
+        Exercise(name: "Kneeling Chest-Supported Row", category: .back,
+                 primaryMuscle: "MID-BACK", equipment: "MACHINE",
+                 difficulty: .beginner),
+        Exercise(name: "Chest-Supported T-Bar Row", category: .back,
                  primaryMuscle: "MID-BACK", equipment: "MACHINE",
                  difficulty: .beginner),
         Exercise(name: "Machine Seated Row", category: .back,
@@ -985,6 +1003,10 @@ enum SampleData {
         Exercise(name: "Skull Crusher", category: .arms,
                  primaryMuscle: "TRICEPS BRACHII", equipment: "EZ BAR",
                  difficulty: .intermediate),
+        // Desktop "New" folder (2026-12-14), from the owner's Instagram photos.
+        Exercise(name: "Decline Cable Triceps Extension", category: .arms,
+                 primaryMuscle: "TRICEPS BRACHII", equipment: "CABLE",
+                 difficulty: .intermediate),
         // Exercises 1-50 redone (2026-09-29)
         Exercise(name: "Close-Grip Bench Press", category: .arms,
                  primaryMuscle: "TRICEPS BRACHII", equipment: "BARBELL",
@@ -1106,6 +1128,10 @@ enum SampleData {
         Exercise(name: "Kettlebell Romanian Deadlift", category: .legs,
                  primaryMuscle: "HAMSTRINGS", equipment: "KETTLEBELL",
                  difficulty: .beginner),
+        // Desktop "New" folder (2026-12-14), from the owner's Instagram photos.
+        Exercise(name: "Belt Squat Romanian Deadlift", category: .legs,
+                 primaryMuscle: "HAMSTRINGS", equipment: "MACHINE",
+                 difficulty: .intermediate),
         Exercise(name: "Good Morning", category: .legs,
                  primaryMuscle: "HAMSTRINGS", equipment: "BARBELL",
                  difficulty: .intermediate),
@@ -1979,6 +2005,16 @@ enum SampleData {
         "Medicine Ball Chest Pass": medicineBallChestPassContent,
         "Medicine Ball Slam": medicineBallSlamContent,
         // END Model-only exercises (2026-10-29)
+        // Desktop "New" folder (2026-12-14): seven new lifts, and the Feet on
+        // Floor stance of the Chest-Supported Lateral Raise.
+        "Smith Machine Row": smithMachineRowContent,
+        "Kneeling Chest-Supported Row": kneelingChestSupportedRowContent,
+        "Plate-Loaded Lat Pulldown": plateLoadedLatPulldownContent,
+        "Single-Arm Plate-Loaded Pulldown": singleArmPlateLoadedPulldownContent,
+        "Chest-Supported T-Bar Row": chestSupportedTBarRowContent,
+        "Chest-Supported Lateral Raise (Feet on Floor)": chestSupportedLateralRaiseFeetFloorContent,
+        "Belt Squat Romanian Deadlift": beltSquatRomanianDeadliftContent,
+        "Decline Cable Triceps Extension": declineCableTricepsExtensionContent,
     ]
 
     static func content(for exercise: Exercise) -> ExerciseContent? {
@@ -3123,6 +3159,24 @@ enum SampleData {
         // the working (left) arm turned toward the camera.
         "Concentration Curl":                 ExerciseModel(resource: "ConcentrationCurl",
                                         framing: ModelFraming(yaw: -1.2, zoom: 1.03, offset: [0.031, 0.278, -0.081])),
+        // Desktop "New" folder (2026-12-14): the owner's eight Instagram lifts
+        // (the eighth is the Feet on Floor stance of the Chest-Supported Lateral
+        // Raise), solved at 382x655 and picked on stills, left side to the
+        // camera where the machine leaves it open.
+        "Smith Machine Row":                   ExerciseModel(resource: "SmithMachineRow",
+                                        framing: ModelFraming(yaw: -2.6, zoom: 1.0, offset: [0.010, 0.105, 0.006])),
+        "Kneeling Chest-Supported Row":        ExerciseModel(resource: "KneelingChestSupportedRow",
+                                        framing: ModelFraming(yaw: -2.2, zoom: 0.869, offset: [0.060, 0.197, 0.082])),
+        "Plate-Loaded Lat Pulldown":           ExerciseModel(resource: "PlateLoadedLatPulldown",
+                                        framing: ModelFraming(yaw: -1.05, zoom: 0.811, offset: [0.074, 0.061, -0.130])),
+        "Single-Arm Plate-Loaded Pulldown":    ExerciseModel(resource: "SingleArmPlateLoadedPulldown",
+                                        framing: ModelFraming(yaw: -2.2, zoom: 0.837, offset: [-0.019, -0.010, -0.026])),
+        "Chest-Supported T-Bar Row":           ExerciseModel(resource: "ChestSupportedTBarRow",
+                                        framing: ModelFraming(yaw: -2.2, zoom: 0.721, offset: [0.045, 0.057, 0.062])),
+        "Belt Squat Romanian Deadlift":        ExerciseModel(resource: "BeltSquatRomanianDeadlift",
+                                        framing: ModelFraming(yaw: -1.8, zoom: 0.862, offset: [0.009, -0.047, 0.038])),
+        "Decline Cable Triceps Extension":     ExerciseModel(resource: "DeclineCableTricepsExtension",
+                                        framing: ModelFraming(yaw: -2.1, zoom: 0.601, offset: [0.012, -0.060, 0.020])),
     ]
 
     static func model(for exercise: Exercise) -> ExerciseModel? {
@@ -4196,6 +4250,23 @@ enum SampleData {
                 "Put one knee and the same-side hand on a flat bench, that arm straight under your shoulder.",
                 "Plant the other foot on the floor behind your hip, heel up.",
                 "Hold the dumbbell palm in, the arm angled back toward your hip, back flat."
+                           ]),
+        ],
+        // Desktop "New" folder (2026-12-14): the owner's Instagram lift 05, the
+        // same raise standing astride the seat of a steeper bench (55°, the
+        // trunk 35° forward; 52° kneeling). Both models light the same muscles,
+        // bright and dim, so the stance keeps the exercise's list.
+        "Chest-Supported Lateral Raise": [
+            ExerciseStance(label: "Kneeling", model: ExerciseModel(resource: "ChestSupportedLateralRaise", framing: ModelFraming(yaw: -2.8, zoom: 0.664, offset: [-0.072, 0.111, -0.025])),
+                           note: "Kneel on the seat of a low incline bench, chest on the pad"),
+            ExerciseStance(label: "Feet on Floor", model: ExerciseModel(resource: "ChestSupportedLateralRaiseFeetFloor", framing: ModelFraming(yaw: -2.8, zoom: 0.732, offset: [-0.063, 0.102, -0.022])),
+                           note: "Stand astride a steeper bench, chest on the pad",
+                           coaching: "Chest-Supported Lateral Raise (Feet on Floor)",
+                           setup: [
+                "Set an incline bench to about 55°.",
+                "Stand astride the seat, feet flat and wide, and lay your chest on the pad.",
+                "Let the dumbbells hang straight down, palms facing in.",
+                "Keep your chin just over the top of the pad."
                            ]),
         ],
     ]
@@ -21518,7 +21589,7 @@ enum SampleData {
                           labelPoint: CGPoint(x: 0.450, y: 0.16),
                           leaderLength: 40, joint: "attachment_TrapeziusUpper_R"),
             CueAnnotation(cueID: "elbow", label: "Soft, fixed elbows",
-                          labelPoint: CGPoint(x: 0.638, y: 0.16),
+                          labelPoint: CGPoint(x: 0.681, y: 0.195),
                           labelSide: .trailing,
                           leaderLength: 40, joint: "forearm_R"),
             CueAnnotation(cueID: "path", label: "Arms out to the sides",
@@ -44431,4 +44502,656 @@ enum SampleData {
         ]
     )
     // END Model-only exercises (2026-10-29) content
+
+    // MARK: - Desktop "New" folder (2026-12-14)
+    //
+    // Eight lifts built from the owner's Instagram reference photos on the
+    // male master rig in HIKSEMI `BLENDER/Bai_moi_IG_20261128` (each lift's
+    // sources in its own `nguon_tham_khao.txt`) and exported by the owner.
+    // The muscle lists follow the models' paint, read with `tiers.py`; the
+    // motion numbers below are measured from the app models.
+
+    // The trunk opens from 74° to 45° forward as the bar comes up, so the
+    // mistake is standing almost upright, not the trunk rising. Elbows 171°
+    // to 89°, about 41° out from the trunk; wrists 65 cm apart; the bar runs
+    // over mid-foot from just below the knee to the lower belly.
+    static let smithMachineRowContent = ExerciseContent(
+        annotations: [
+            CueAnnotation(cueID: "scapula", label: "Squeeze the blades",
+                          labelPoint: CGPoint(x: 0.492, y: 0.113),
+                          labelSide: .trailing,
+                          leaderLength: 40, joint: "scapula_L"),
+            CueAnnotation(cueID: "elbow", label: "Elbows drive back",
+                          labelPoint: CGPoint(x: 0.021, y: 0.668),
+                          labelSide: .trailing,
+                          leaderLength: 40, joint: "forearm_L"),
+            CueAnnotation(cueID: "barpath", label: "Bar to the lower belly",
+                          labelPoint: CGPoint(x: 0.021, y: 0.745),
+                          labelSide: .trailing,
+                          leaderLength: 40, joint: "hand_L"),
+            CueAnnotation(cueID: "hips", label: "Hips back",
+                          labelPoint: CGPoint(x: 0.775, y: 0.456),
+                          labelSide: .trailing,
+                          leaderLength: 40, joint: "pelvis"),
+            CueAnnotation(cueID: "feet", label: "Bar over mid-foot",
+                          labelPoint: CGPoint(x: 0.429, y: 0.869),
+                          leaderLength: 40, joint: "foot_L")
+        ],
+        cues: [
+            TechniqueCue(
+                id: "scapula",
+                title: "Scapular Position",
+                mistake: "The shoulders staying protracted throughout, so the lats and traps never fully engage."
+            ),
+            TechniqueCue(
+                id: "elbow",
+                title: "Elbow Path",
+                mistake: "Elbows flaring out wide to the sides, up toward shoulder height."
+            ),
+            TechniqueCue(
+                id: "barpath",
+                title: "Bar Path",
+                mistake: "Only pulling the bar a few inches, well short of the torso."
+            ),
+            TechniqueCue(
+                id: "hips",
+                title: "Hip Hinge",
+                mistake: "Standing almost upright at the top, which turns the row into a shrug."
+            ),
+            TechniqueCue(
+                id: "feet",
+                title: "Foot Position",
+                mistake: "Standing too far back, so the bar hangs out over the toes and the arms reach forward to it."
+            )
+        ],
+        activation: [
+            // Paint: rear delts, rotator cuff, teres major, rhomboids and the
+            // whole trapezius bright; lats, biceps, brachialis, forearms and
+            // erector spinae dim. The rows the Barbell Bent-Over Row has keep
+            // its ranks and fractions (the same overhand bent-over pull; the
+            // dim brachialis counts with the biceps row, as there). In seated
+            // rows the middle and upper trapezius and the posterior deltoid
+            // out-work the lats with an overhand grip and climb further as the
+            // elbows move out (Vasconcelos et al. 2023, Int J Strength Cond
+            // 3(1)).
+            MuscleActivation(name: "Middle Trapezius", rank: .primary, fraction: 0.76),
+            MuscleActivation(name: "Posterior Deltoid", rank: .primary, fraction: 0.72),
+            MuscleActivation(name: "Rhomboids", rank: .primary, fraction: 0.72),
+            // Rotator Cuff: estimate, the rows' value for a bright cuff
+            // (Escamilla et al. 2009, Sports Med 39:663-685).
+            MuscleActivation(name: "Rotator Cuff", rank: .primary, fraction: 0.60),
+            // Teres Major: bright here, dim on the Chest-Supported Row Machine,
+            // whose 0.45 it keeps. No normalised EMG of it in a row was found;
+            // estimate.
+            MuscleActivation(name: "Teres Major", rank: .primary, fraction: 0.45),
+            MuscleActivation(name: "Latissimus Dorsi", rank: .secondary, fraction: 0.60),
+            MuscleActivation(name: "Biceps Brachii", rank: .secondary, fraction: 0.45),
+            // Erector Spinae: it holds the hinge. The standing bent-over row
+            // worked the back muscles of both sides and loaded the lower back
+            // most of the rows Fenwick et al. 2009 tested (J Strength Cond Res
+            // 23:350-358), charted only, so 0.45 is an estimate.
+            MuscleActivation(name: "Erector Spinae", rank: .secondary, fraction: 0.45),
+            // Forearms: the overhand grip; estimate, the rows' 0.30.
+            MuscleActivation(name: "Forearms", rank: .secondary, fraction: 0.30)
+        ],
+        stabilisers: ["hamstrings", "core"],
+        setup: [
+            "Set the bar just below knee height, with the safety stops under it.",
+            "Stand with the bar over the middle of your feet, feet hip-width.",
+            "Push your hips back, knees soft, back flat, and take the bar overhand, wider than your shoulders.",
+            "Brace and twist the bar off the hooks."
+        ],
+        comparison: FormComparisonCopy(
+            correctBadge: "CORRECT FORM",
+            mistakeBadge: "STANDING TOO FAR BACK",
+            correctCue: "Bar over mid-foot",
+            mistakeCue: "Bar out over the toes",
+            correctNote: "With the bar over the middle of the feet, the rails bring it straight up to the lower belly.",
+            mistakeNote: "Standing back from a bar the rails hold in place puts it out over the toes, so the arms reach forward and the lower back holds the load on a longer lever."
+        ),
+        glows: [
+            .init(DS.activation.opacity(0.55), rx: 0.14, ry: 0.08, cx: 0.45, cy: 0.25),
+            .init(DS.activationSoft.opacity(0.30), rx: 0.10, ry: 0.06, cx: 0.50, cy: 0.33)
+        ]
+    )
+
+    // Chest pad and knee pad, calves under two rollers, two independent
+    // levers with low handles held palms in. Trunk 60-62° forward and still;
+    // elbows 152° to 89°, about 23° out; the hands finish at hip height.
+    static let kneelingChestSupportedRowContent = ExerciseContent(
+        annotations: [
+            CueAnnotation(cueID: "scapula", label: "Squeeze the blades",
+                          labelPoint: CGPoint(x: 0.461, y: 0.223),
+                          labelSide: .trailing,
+                          leaderLength: 40, joint: "scapula_L"),
+            CueAnnotation(cueID: "elbow", label: "Elbows drive back",
+                          labelPoint: CGPoint(x: 0.461, y: 0.278),
+                          labelSide: .trailing,
+                          leaderLength: 40, joint: "forearm_L"),
+            CueAnnotation(cueID: "barpath", label: "Handles to the hips",
+                          labelPoint: CGPoint(x: 0.021, y: 0.676),
+                          labelSide: .trailing,
+                          leaderLength: 40, joint: "hand_L"),
+            CueAnnotation(cueID: "pad", label: "Chest stays on the pad",
+                          labelPoint: CGPoint(x: 0.43, y: 0.745),
+                          leaderLength: 40, joint: "support_PectoralisMajor_Abdominal_L"),
+            CueAnnotation(cueID: "stretch", label: "Arms long",
+                          labelPoint: CGPoint(x: 0.147, y: 0.608),
+                          labelSide: .trailing,
+                          leaderLength: 40, joint: "forearm_L.mid")
+        ],
+        cues: [
+            TechniqueCue(
+                id: "scapula",
+                title: "Scapular Position",
+                mistake: "Stopping short and never fully retracting the shoulder blades."
+            ),
+            TechniqueCue(
+                id: "elbow",
+                title: "Elbow Path",
+                mistake: "Curling the handles in while the elbows stay in front of the body."
+            ),
+            TechniqueCue(
+                id: "barpath",
+                title: "Handle Path",
+                mistake: "Pulling too high, toward the neck, which shrugs the shoulders up."
+            ),
+            TechniqueCue(
+                id: "pad",
+                title: "Chest Contact",
+                mistake: "The chest lifting off the pad to help move the weight."
+            ),
+            TechniqueCue(
+                id: "stretch",
+                title: "Range of Motion",
+                mistake: "Cutting the bottom of the rep short instead of letting the arms fully extend."
+            )
+        ],
+        activation: [
+            // Paint: as on the Smith Machine Row but no erector spinae: the pad
+            // holds the trunk. The rows the Chest-Supported Row Machine has
+            // keep its fractions; Teres Major is bright here, so primary at the
+            // same 0.45 (estimate). With the elbows close to the body the lats
+            // peak and the middle trapezius still works hard (Vasconcelos et
+            // al. 2023, Int J Strength Cond 3(1)), so the paint's dim lats keep
+            // the highest secondary value.
+            MuscleActivation(name: "Middle Trapezius", rank: .primary, fraction: 0.78),
+            MuscleActivation(name: "Posterior Deltoid", rank: .primary, fraction: 0.72),
+            MuscleActivation(name: "Rhomboids", rank: .primary, fraction: 0.72),
+            MuscleActivation(name: "Rotator Cuff", rank: .primary, fraction: 0.60),
+            MuscleActivation(name: "Teres Major", rank: .primary, fraction: 0.45),
+            MuscleActivation(name: "Latissimus Dorsi", rank: .secondary, fraction: 0.62),
+            MuscleActivation(name: "Biceps Brachii", rank: .secondary, fraction: 0.45),
+            MuscleActivation(name: "Forearms", rank: .secondary, fraction: 0.30)
+        ],
+        stabilisers: [],
+        setup: [
+            "Load the same plates on both sides.",
+            "Kneel on the knee pad and tuck your calves under the rollers.",
+            "Lay your chest on the pad, chin just past its top edge.",
+            "Take the low handles, palms facing each other, and let your arms hang long."
+        ],
+        comparison: FormComparisonCopy(
+            correctBadge: "CORRECT FORM",
+            mistakeBadge: "SHRUGGING THE PULL",
+            correctCue: "Elbows drive back, blades squeeze",
+            mistakeCue: "Shoulders shrug instead of blades squeezing",
+            correctNote: "Driving the elbows back while the shoulder blades squeeze keeps the tension on the mid-back and rear delts.",
+            mistakeNote: "Shrugging the shoulders up toward the ears lifts the shoulder blades instead of drawing them back, taking tension off the mid-back and rear delts the exercise is meant to train."
+        ),
+        glows: [
+            .init(DS.activation.opacity(0.55), rx: 0.14, ry: 0.08, cx: 0.45, cy: 0.35),
+            .init(DS.activationSoft.opacity(0.30), rx: 0.10, ry: 0.06, cx: 0.48, cy: 0.42)
+        ]
+    )
+
+    // A lever machine with one bar, gripped overhand where its ends bend
+    // down. Leans back from 16° to 30°; elbows 167° to 37°; the hands come
+    // from 51 cm above the shoulders to level with them, 60 cm apart.
+    static let plateLoadedLatPulldownContent = ExerciseContent(
+        annotations: [
+            CueAnnotation(cueID: "spine", label: "Lean back to ~30°",
+                          labelPoint: CGPoint(x: 0.429, y: 0.47),
+                          leaderLength: 40, joint: "spine"),
+            CueAnnotation(cueID: "elbow", label: "Elbows to the ribs",
+                          labelPoint: CGPoint(x: 0.429, y: 0.385),
+                          leaderLength: 40, joint: "forearm_L"),
+            CueAnnotation(cueID: "grip", label: "Just outside shoulders",
+                          labelPoint: CGPoint(x: 0.021, y: 0.099),
+                          leaderLength: 40, joint: "hand_L"),
+            CueAnnotation(cueID: "barpath", label: "Bar to upper chest",
+                          labelPoint: CGPoint(x: 0.429, y: 0.292),
+                          leaderLength: 40, joint: "hand_R"),
+            CueAnnotation(cueID: "feet", label: "Thighs locked under pads",
+                          labelPoint: CGPoint(x: 0.429, y: 0.676),
+                          labelSide: .trailing,
+                          leaderLength: 40, joint: "patella_L")
+        ],
+        cues: [
+            TechniqueCue(
+                id: "spine",
+                title: "Torso Position",
+                mistake: "Throwing the torso far back past 30° to swing the weight down."
+            ),
+            TechniqueCue(
+                id: "elbow",
+                title: "Elbow Path",
+                mistake: "Letting the elbows flare out wide instead of driving them down to the ribs."
+            ),
+            TechniqueCue(
+                id: "grip",
+                title: "Grip",
+                mistake: "Gripping at the very ends of the bar, which cuts the range short."
+            ),
+            TechniqueCue(
+                id: "barpath",
+                title: "Bar Path",
+                mistake: "Stopping at the chin, well short of the chest."
+            ),
+            TechniqueCue(
+                id: "feet",
+                title: "Base Position",
+                mistake: "Thighs lifting off the seat as the weight gets heavy."
+            )
+        ],
+        activation: [
+            // Paint: the lats alone bright; trapezius (all three parts),
+            // rhomboids, teres major, rear delts, rotator cuff, biceps,
+            // brachialis and forearms dim. The Wide-Grip Lat Pulldown, the same
+            // overhand pull with the same 15-30° lean, gives the ranks and
+            // fractions: one Trapezius row for the whole dim upper back, and
+            // the posterior deltoid at 0.38 for the lean (Buonsenso et al.
+            // 2025, J Funct Morphol Kinesiol 10(3):345). The lats stayed the
+            // primary muscle in all seven pulldown grips tested there, and read
+            // above the middle trapezius/rhomboid site in Lehman et al. 2004
+            // (Dyn Med 3:4).
+            MuscleActivation(name: "Latissimus Dorsi", rank: .primary, fraction: 0.88),
+            MuscleActivation(name: "Trapezius", rank: .secondary, fraction: 0.46),
+            // Teres Major: it draws the arm down with the lats (Neumann 2017,
+            // Kinesiology of the Musculoskeletal System, 3rd ed.). No
+            // normalised EMG found; estimate, the rows' 0.45.
+            MuscleActivation(name: "Teres Major", rank: .secondary, fraction: 0.45),
+            MuscleActivation(name: "Biceps Brachii", rank: .secondary, fraction: 0.44),
+            MuscleActivation(name: "Posterior Deltoid", rank: .secondary, fraction: 0.38),
+            MuscleActivation(name: "Rotator Cuff", rank: .secondary, fraction: 0.34),
+            MuscleActivation(name: "Forearms", rank: .secondary, fraction: 0.30)
+        ],
+        stabilisers: [],
+        setup: [
+            "Load the same plates on both sides.",
+            "Adjust the thigh pads so your legs are locked in.",
+            "Grip the bar overhand where it starts to bend.",
+            "Sit down tall with your arms overhead, elbows slightly bent."
+        ],
+        comparison: FormComparisonCopy(
+            correctBadge: "CORRECT FORM",
+            mistakeBadge: "PARTIAL RANGE",
+            correctCue: "Bar to the upper chest",
+            mistakeCue: "Stopping short",
+            correctNote: "A full pull brings the elbows to the ribs and finishes the lats.",
+            mistakeNote: "Stopping short keeps the lats in their easiest range."
+        ),
+        glows: [
+            .init(DS.activation.opacity(0.58), rx: 0.14, ry: 0.09, cx: 0.55, cy: 0.55),
+            .init(DS.activationSoft.opacity(0.32), rx: 0.09, ry: 0.07, cx: 0.55, cy: 0.43)
+        ]
+    )
+
+    // A D-handle on a chain from a plate-loaded lever, the free hand on the
+    // machine's fixed upright handle. The left arm works: elbow 160° to 35°,
+    // the hand from 52 cm above the shoulder to level with it; the trunk
+    // leans back from 16° to 30° without twisting or tilting.
+    static let singleArmPlateLoadedPulldownContent = ExerciseContent(
+        annotations: [
+            CueAnnotation(cueID: "core", label: "Torso square",
+                          labelPoint: CGPoint(x: 0.649, y: 0.731),
+                          labelSide: .trailing,
+                          leaderLength: 40, joint: "spine"),
+            CueAnnotation(cueID: "shoulder", label: "Shoulder down",
+                          labelPoint: CGPoint(x: 0.618, y: 0.182),
+                          labelSide: .trailing,
+                          leaderLength: 40, joint: "upper_arm_L"),
+            CueAnnotation(cueID: "elbow", label: "Elbow to the ribs",
+                          labelPoint: CGPoint(x: 0.347, y: 0.50),
+                          leaderLength: 40, joint: "forearm_L"),
+            CueAnnotation(cueID: "barpath", label: "Handle to the shoulder",
+                          labelPoint: CGPoint(x: 0.429, y: 0.264),
+                          leaderLength: 40, joint: "hand_L"),
+            CueAnnotation(cueID: "feet", label: "Thighs locked under pads",
+                          labelPoint: CGPoint(x: 0.461, y: 0.786),
+                          labelSide: .trailing,
+                          leaderLength: 40, joint: "patella_L")
+        ],
+        cues: [
+            TechniqueCue(
+                id: "core",
+                title: "Anti-Rotation",
+                mistake: "Twisting the torso open to heave the handle down."
+            ),
+            TechniqueCue(
+                id: "shoulder",
+                title: "Shoulder Position",
+                mistake: "Shrugging the shoulder up toward the ear as the pull starts."
+            ),
+            TechniqueCue(
+                id: "elbow",
+                title: "Elbow Path",
+                mistake: "Letting the elbow flare out and forward."
+            ),
+            TechniqueCue(
+                id: "barpath",
+                title: "Range of Motion",
+                mistake: "Stopping short with the hand above the head."
+            ),
+            TechniqueCue(
+                id: "feet",
+                title: "Base Position",
+                mistake: "Thighs lifting off the seat as the weight gets heavy."
+            )
+        ],
+        activation: [
+            // Paint: as on the Plate-Loaded Lat Pulldown, the working (left)
+            // side only. The rows the Single-Arm Lat Pulldown has keep its
+            // fractions, the rear delt at 0.38 for the 30° lean as above; Teres
+            // Major is dim here, unlit there: estimate, the rows' 0.45.
+            MuscleActivation(name: "Latissimus Dorsi", rank: .primary, fraction: 0.88),
+            MuscleActivation(name: "Biceps Brachii", rank: .secondary, fraction: 0.46),
+            MuscleActivation(name: "Trapezius", rank: .secondary, fraction: 0.46),
+            MuscleActivation(name: "Teres Major", rank: .secondary, fraction: 0.45),
+            MuscleActivation(name: "Rotator Cuff", rank: .secondary, fraction: 0.40),
+            MuscleActivation(name: "Posterior Deltoid", rank: .secondary, fraction: 0.38),
+            MuscleActivation(name: "Forearms", rank: .secondary, fraction: 0.30)
+        ],
+        stabilisers: ["core"],
+        setup: [
+            "Adjust the thigh pads so your legs are locked in.",
+            "Take the hanging handle in one hand and hold the fixed handle in front of you with the other.",
+            "Sit tall with your working arm long overhead, shoulders level.",
+            "Do all your reps, then switch sides."
+        ],
+        comparison: FormComparisonCopy(
+            correctBadge: "CORRECT FORM",
+            mistakeBadge: "TORSO TWISTING",
+            correctCue: "Square torso, elbow to ribs",
+            mistakeCue: "Torso twists to pull",
+            correctNote: "With the torso square, one lat pulls the handle through its full range.",
+            mistakeNote: "Twisting toward the handle swaps lat work for a rotation of the trunk."
+        ),
+        glows: [
+            .init(DS.activation.opacity(0.58), rx: 0.12, ry: 0.10, cx: 0.62, cy: 0.58),
+            .init(DS.activationSoft.opacity(0.32), rx: 0.09, ry: 0.07, cx: 0.58, cy: 0.46)
+        ]
+    )
+
+    // Lying on the pad over a landmine lever with wide overhand handles,
+    // standing on a sloped foot plate. Trunk 40° forward and still, knees
+    // 166°; elbows 155° to 79°, about 41° out; the handles finish at the
+    // lower ribs.
+    static let chestSupportedTBarRowContent = ExerciseContent(
+        annotations: [
+            CueAnnotation(cueID: "scapula", label: "Squeeze the blades",
+                          labelPoint: CGPoint(x: 0.335, y: 0.209),
+                          labelSide: .trailing,
+                          leaderLength: 40, joint: "scapula_L"),
+            CueAnnotation(cueID: "elbow", label: "Elbows drive back",
+                          labelPoint: CGPoint(x: 0.524, y: 0.305),
+                          labelSide: .trailing,
+                          leaderLength: 40, joint: "forearm_L"),
+            CueAnnotation(cueID: "barpath", label: "Handles to the ribs",
+                          labelPoint: CGPoint(x: 0.084, y: 0.553),
+                          labelSide: .trailing,
+                          leaderLength: 40, joint: "hand_L"),
+            CueAnnotation(cueID: "pad", label: "Chest stays on the pad",
+                          labelPoint: CGPoint(x: 0.586, y: 0.415),
+                          labelSide: .trailing,
+                          leaderLength: 40, joint: "support_PectoralisMajor_Abdominal_L"),
+            CueAnnotation(cueID: "feet", label: "Whole foot on the plate",
+                          labelPoint: CGPoint(x: 0.712, y: 0.704),
+                          leaderLength: 40, joint: "foot_L")
+        ],
+        cues: [
+            TechniqueCue(
+                id: "scapula",
+                title: "Scapular Position",
+                mistake: "Short reps that stop before the shoulder blades squeeze."
+            ),
+            TechniqueCue(
+                id: "elbow",
+                title: "Elbow Path",
+                mistake: "Elbows flaring out wide to the sides, up toward shoulder height."
+            ),
+            TechniqueCue(
+                id: "barpath",
+                title: "Handle Path",
+                mistake: "Pulling too high, toward the neck, which shrugs the shoulders up."
+            ),
+            TechniqueCue(
+                id: "pad",
+                title: "Chest Contact",
+                mistake: "The chest lifting off the pad to help move the weight."
+            ),
+            TechniqueCue(
+                id: "feet",
+                title: "Foot Position",
+                mistake: "Pushing up onto the toes to help the weight up."
+            )
+        ],
+        activation: [
+            // Paint: rear delts, rotator cuff, rhomboids and the whole
+            // trapezius bright; lats, teres major, biceps, brachialis and
+            // forearms dim, the same as the Chest-Supported Row Machine
+            // without its serratus, so its rows and fractions. The wide grip
+            // works all three trapezius parts harder and the lats less
+            // (Padovan et al. 2025, J Hum Kinet).
+            MuscleActivation(name: "Middle Trapezius", rank: .primary, fraction: 0.78),
+            MuscleActivation(name: "Posterior Deltoid", rank: .primary, fraction: 0.74),
+            MuscleActivation(name: "Rhomboids", rank: .primary, fraction: 0.72),
+            MuscleActivation(name: "Rotator Cuff", rank: .primary, fraction: 0.60),
+            MuscleActivation(name: "Latissimus Dorsi", rank: .secondary, fraction: 0.62),
+            MuscleActivation(name: "Teres Major", rank: .secondary, fraction: 0.45),
+            MuscleActivation(name: "Biceps Brachii", rank: .secondary, fraction: 0.38),
+            MuscleActivation(name: "Forearms", rank: .secondary, fraction: 0.30)
+        ],
+        stabilisers: [],
+        setup: [
+            "Stand on the foot plate and lay your chest on the pad, its top edge at your upper chest.",
+            "Take the wide handles with an overhand grip.",
+            "Press your chest into the pad and let your arms hang long."
+        ],
+        comparison: FormComparisonCopy(
+            correctBadge: "CORRECT FORM",
+            mistakeBadge: "SHRUGGING THE PULL",
+            correctCue: "Elbows drive back, blades squeeze",
+            mistakeCue: "Shoulders shrug instead of blades squeezing",
+            correctNote: "Driving the elbows back while the shoulder blades squeeze keeps the tension on the mid-back and rear delts.",
+            mistakeNote: "Shrugging the shoulders up toward the ears lifts the shoulder blades instead of drawing them back, taking tension off the mid-back and rear delts the exercise is meant to train."
+        ),
+        glows: [
+            .init(DS.activation.opacity(0.55), rx: 0.15, ry: 0.08, cx: 0.45, cy: 0.28),
+            .init(DS.activationSoft.opacity(0.30), rx: 0.10, ry: 0.06, cx: 0.48, cy: 0.38)
+        ]
+    )
+
+    // The raise standing astride a 55° bench (the "Feet on Floor" stance):
+    // trunk 35° forward, where the kneeling one lies at 52°, so the coaching
+    // is the kneeling raise's with its own label spots.
+    static let chestSupportedLateralRaiseFeetFloorContent = chestSupportedLateralRaiseContent
+        .moving("pad", to: CGPoint(x: 0.60, y: 0.70), side: .trailing)
+        // On the left shoulder: from here a leader to the right trap crosses
+        // the head, which stands higher than in the kneeling raise.
+        .replacing(
+            TechniqueCue(
+                id: "traps",
+                title: "Shoulder Position",
+                mistake: "Shrugging the shoulders up toward the ears as the dumbbells rise."
+            ),
+            label: "Shoulders down, no shrug", at: CGPoint(x: 0.42, y: 0.092), joint: "upper_arm_L")
+        .moving("elbow", to: CGPoint(x: 0.858, y: 0.036), side: .leading)
+
+    // A straight bar on the chain of a belt-squat lever, no belt worn. Trunk
+    // 4° to 68° forward, knees 160° to 138°, the bar from the upper thighs to
+    // just below the knees, 1-2 cm from the legs; feet 24 cm apart on the two
+    // platforms, shins near vertical.
+    static let beltSquatRomanianDeadliftContent = ExerciseContent(
+        annotations: [
+            CueAnnotation(cueID: "back", label: "Flat back",
+                          labelPoint: CGPoint(x: 0.712, y: 0.22),
+                          labelSide: .trailing,
+                          leaderLength: 40, joint: "chest"),
+            CueAnnotation(cueID: "hinge", label: "Hips back",
+                          labelPoint: CGPoint(x: 0.75, y: 0.33),
+                          labelSide: .trailing,
+                          leaderLength: 40, joint: "pelvis"),
+            CueAnnotation(cueID: "barpath", label: "Bar close to the legs",
+                          labelPoint: CGPoint(x: 0.398, y: 0.608),
+                          leaderLength: 40, joint: "hand_L"),
+            CueAnnotation(cueID: "knee", label: "Soft knees",
+                          labelPoint: CGPoint(x: 0.649, y: 0.676),
+                          labelSide: .trailing,
+                          leaderLength: 40, joint: "patella_L"),
+            CueAnnotation(cueID: "lockout", label: "Stand tall",
+                          labelPoint: CGPoint(x: 0.712, y: 0.275),
+                          labelSide: .trailing,
+                          leaderLength: 40, joint: "spine")
+        ],
+        cues: [
+            TechniqueCue(
+                id: "back",
+                title: "Spine Position",
+                mistake: "Rounding the upper back and dropping the head to get the weight lower."
+            ),
+            TechniqueCue(
+                id: "hinge",
+                title: "Hip Hinge",
+                mistake: "Bending the knees and sinking the hips, which turns the rep into a squat and slackens the stretch."
+            ),
+            TechniqueCue(
+                id: "barpath",
+                title: "Bar Path",
+                mistake: "Letting the bar hang away from the shins at the bottom."
+            ),
+            TechniqueCue(
+                id: "knee",
+                title: "Knee Angle",
+                mistake: "Locking the knees straight at the bottom of the rep."
+            ),
+            TechniqueCue(
+                id: "lockout",
+                title: "Lockout",
+                mistake: "Leaning back past upright at the top, the hips pushed forward ahead of the shoulders."
+            )
+        ],
+        activation: [
+            // Paint: hamstrings, the three glutes and the erector spinae
+            // bright, the adductors and gracilis dim, the same as the Smith
+            // Machine and Cable Romanian Deadlifts, whose ranks and fractions
+            // it takes. The biceps femoris led the Romanian deadlift over the
+            // gluteus maximus (56.7 to 46.9 %peak at 70% 1RM, Lee et al. 2018,
+            // J Exerc Sci Fit 16:87-93). No study of the lift on this machine
+            // was found, so the values are estimates.
+            MuscleActivation(name: "Hamstrings", rank: .primary, fraction: 0.82),
+            MuscleActivation(name: "Gluteus Maximus", rank: .primary, fraction: 0.66),
+            MuscleActivation(name: "Erector Spinae", rank: .primary, fraction: 0.36),
+            MuscleActivation(name: "Adductors", rank: .secondary, fraction: 0.36)
+        ],
+        stabilisers: ["lats", "forearms", "core"],
+        setup: [
+            "Clip a straight bar to the belt squat machine's chain in place of the belt.",
+            "Stand on the platforms, feet hip-width, the chain between your feet.",
+            "Grip the bar overhand just outside your legs and stand up with it.",
+            "Brace and pull the shoulders back before the first rep."
+        ],
+        comparison: FormComparisonCopy(
+            correctBadge: "CORRECT FORM",
+            mistakeBadge: "TURNS INTO A SQUAT",
+            correctCue: "Hips hinge back, knees bend",
+            mistakeCue: "Hips sink, knees take over",
+            correctNote: "Sending your hips back while your knees bend keeps your hamstrings loaded through a full stretch, which is the point of the lift.",
+            mistakeNote: "Sinking your hips down instead of sending them back turns the RDL into a shallow squat, moving the load off your hamstrings and onto your quads."
+        ),
+        glows: [
+            .init(DS.activation.opacity(0.55), rx: 0.13, ry: 0.10, cx: 0.60, cy: 0.58),
+            .init(DS.activationSoft.opacity(0.30), rx: 0.08, ry: 0.06, cx: 0.60, cy: 0.45)
+        ]
+    )
+
+    // Head-down on a 25° decline bench, the low pulley behind the head, a
+    // straight bar held overhand. Elbows 171° (lockout) to 68°, the upper
+    // arms still and tilted toward the head, so the bar comes down past the
+    // crown; wrists 27 cm apart.
+    static let declineCableTricepsExtensionContent = ExerciseContent(
+        annotations: [
+            CueAnnotation(cueID: "elbow", label: "Elbows in",
+                          labelPoint: CGPoint(x: 0.461, y: 0.36),
+                          leaderLength: 40, joint: "forearm_L"),
+            CueAnnotation(cueID: "upperarm", label: "Upper arms still",
+                          labelPoint: CGPoint(x: 0.586, y: 0.621),
+                          leaderLength: 40, joint: "upper_arm_L.mid"),
+            CueAnnotation(cueID: "bar", label: "Stretch behind the head",
+                          labelPoint: CGPoint(x: 0.681, y: 0.305),
+                          leaderLength: 40, joint: "hand_L"),
+            CueAnnotation(cueID: "wrist", label: "Wrists straight",
+                          labelPoint: CGPoint(x: 0.76, y: 0.26),
+                          labelSide: .trailing,
+                          leaderLength: 40, joint: "hand_R"),
+            CueAnnotation(cueID: "legs", label: "Legs hooked in",
+                          labelPoint: CGPoint(x: 0.366, y: 0.525),
+                          leaderLength: 40, joint: "shin_L")
+        ],
+        cues: [
+            TechniqueCue(
+                id: "elbow",
+                title: "Elbow Position",
+                mistake: "Elbows splaying out to the sides as the weight lowers."
+            ),
+            TechniqueCue(
+                id: "upperarm",
+                title: "Upper Arm Position",
+                mistake: "Upper arms dropping forward as the weight comes up."
+            ),
+            TechniqueCue(
+                id: "bar",
+                title: "Stretch Position",
+                mistake: "Shortening the range so the hands never drop behind the head."
+            ),
+            TechniqueCue(
+                id: "wrist",
+                title: "Wrist Position",
+                mistake: "Wrists bending back so the weight tips behind the forearms."
+            ),
+            TechniqueCue(
+                id: "legs",
+                title: "Base Position",
+                mistake: "Feet slipping out from under the roller mid-set, so the body slides toward the head."
+            )
+        ],
+        activation: [
+            // Paint: the three triceps heads bright, the posterior deltoid dim,
+            // the same as the Skull Crusher, so its rows. The arms stay raised
+            // past the shoulders, which stretches the long head: training the
+            // triceps with the arms overhead grew it more than with the arms
+            // down (Maeo et al. 2023, Eur J Sport Sci 23:1240-1250).
+            MuscleActivation(name: "Triceps Brachii", rank: .primary, fraction: 0.86),
+            MuscleActivation(name: "Posterior Deltoid", rank: .secondary, fraction: 0.20)
+        ],
+        stabilisers: ["latissimus dorsi", "forearms", "rotator cuff"],
+        setup: [
+            "Set a decline bench with its head end toward a low pulley.",
+            "Attach a straight bar to a low pulley.",
+            "Hook your legs under the ankle roller and lie back.",
+            "Take the bar overhand and start with straight arms, tilted slightly back toward your head."
+        ],
+        comparison: FormComparisonCopy(
+            correctBadge: "CORRECT FORM",
+            mistakeBadge: "ELBOWS FLARING OUT",
+            correctCue: "Elbows narrow and fixed",
+            mistakeCue: "Elbows splay wide as the bar lowers",
+            correctNote: "Narrow, fixed elbows keep the triceps extending the elbow in a clean arc.",
+            mistakeNote: "Flared elbows turn the lift into a press, shifting the load onto the chest and shoulders."
+        ),
+        glows: [
+            .init(DS.activation.opacity(0.55), rx: 0.10, ry: 0.08, cx: 0.40, cy: 0.35)
+        ]
+    )
+    // END Desktop "New" folder (2026-12-14) content
 }

@@ -604,6 +604,17 @@
         }
       }
     },
+    "%@ and %lld more cheered you on" : {
+      "comment" : "Several friends' cheers: Alex and 3 more cheered you on",
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ và %2$lld người nữa đã cổ vũ bạn"
+          }
+        }
+      }
+    },
     "%@ are auto-renewing subscriptions." : {
       "comment" : "Subscription terms: two plans and their prices, e.g. Monthly ($4.99 a month) and Yearly ($29.99 a year)",
       "localizations" : {
@@ -615,6 +626,28 @@
         }
       }
     },
+    "%@ are training now" : {
+      "comment" : "Several friends are working out right now: Alex and Minh are…",
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ đang tập"
+          }
+        }
+      }
+    },
+    "%@ are training with you" : {
+      "comment" : "Several friends are working out right now, as the member is: Alex and Minh are…",
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ đang tập cùng bạn"
+          }
+        }
+      }
+    },
     "%@ chart, %@" : {
       "comment" : "Pillar chart, VoiceOver: the pillar and the tab shown, Sleep chart, Hours",
       "localizations" : {
@@ -622,6 +655,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Biểu đồ %@, %@"
+          }
+        }
+      }
+    },
+    "%@ cheered you on" : {
+      "comment" : "Two friends' cheers: Alex and Minh cheered you on",
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ đã cổ vũ bạn"
           }
         }
       }
@@ -677,6 +721,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Đã xoá %@"
+          }
+        }
+      }
+    },
+    "%@ do this today too" : {
+      "comment" : "Several friends have this exercise in today's workout",
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hôm nay %@ cũng tập bài này"
+          }
+        }
+      }
+    },
+    "%@ does this today too" : {
+      "comment" : "One friend has this exercise in today's workout",
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hôm nay %@ cũng tập bài này"
           }
         }
       }
@@ -1036,6 +1102,17 @@
         }
       }
     },
+    "%@ is cheering you on" : {
+      "comment" : "A friend's cheer pops up: Alex is cheering you on",
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ đang cổ vũ bạn"
+          }
+        }
+      }
+    },
     "%@ is now your default bottle" : {
       "comment" : "VoiceOver after Make default on a water bottle: Gym bottle is now your default bottle",
       "localizations" : {
@@ -1047,6 +1124,17 @@
         }
       }
     },
+    "%@ is on this exercise now" : {
+      "comment" : "One friend is doing this exercise right now",
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ đang tập bài này"
+          }
+        }
+      }
+    },
     "%@ is the one behind." : {
       "comment" : "Train page coach line: the muscle group furthest behind",
       "localizations" : {
@@ -1054,6 +1142,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ đang thiếu nhiều nhất."
+          }
+        }
+      }
+    },
+    "%@ is training now" : {
+      "comment" : "One friend is working out right now",
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ đang tập"
+          }
+        }
+      }
+    },
+    "%@ is training with you" : {
+      "comment" : "One friend is working out right now, as the member is",
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ đang tập cùng bạn"
           }
         }
       }
@@ -1723,6 +1833,28 @@
         }
       }
     },
+    "%@ train %@ today too" : {
+      "comment" : "Several friends, then the body part the member trains today as well: Alex and Minh train legs today too",
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hôm nay %1$@ cũng tập %2$@"
+          }
+        }
+      }
+    },
+    "%@ train today too" : {
+      "comment" : "Several friends who train today, as the member does",
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hôm nay %@ cũng tập"
+          }
+        }
+      }
+    },
     "%@ trained %@" : {
       "comment" : "A muscle, then when it was trained: “Lower back trained yesterday”",
       "localizations" : {
@@ -1730,6 +1862,50 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ được tập %@"
+          }
+        }
+      }
+    },
+    "%@ trained %@ today" : {
+      "comment" : "Friends who finished the same body part today: Alex and Minh trained legs today",
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hôm nay %1$@ đã tập %2$@"
+          }
+        }
+      }
+    },
+    "%@ trained today" : {
+      "comment" : "Friends who finished a workout today: Alex and Minh trained today",
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hôm nay %@ đã tập"
+          }
+        }
+      }
+    },
+    "%@ trains %@ today too" : {
+      "comment" : "One friend, then the body part the member trains today as well: Alex trains legs today too",
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hôm nay %1$@ cũng tập %2$@"
+          }
+        }
+      }
+    },
+    "%@ trains today too" : {
+      "comment" : "One friend who trains today, as the member does",
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hôm nay %@ cũng tập"
           }
         }
       }
@@ -1843,6 +2019,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@, %@"
+          }
+        }
+      }
+    },
+    "%@, %@ and %lld more" : {
+      "comment" : "Friends who train the same: Alex, Minh and 3 more",
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$@ và %3$lld người nữa"
           }
         }
       }
@@ -2117,6 +2304,50 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@: đã lên lịch %@."
+          }
+        }
+      }
+    },
+    "%@: %@ train %@ too" : {
+      "comment" : "A day ahead, several friends, the body part they all train: Friday: Alex and Minh train legs too",
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@: %2$@ cũng tập %3$@"
+          }
+        }
+      }
+    },
+    "%@: %@ train too" : {
+      "comment" : "A day ahead, several friends who train then as well: Friday: Alex and Minh train too",
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@: %2$@ cũng tập"
+          }
+        }
+      }
+    },
+    "%@: %@ trains %@ too" : {
+      "comment" : "A day ahead, one friend, the body part both train: Friday: Alex trains legs too",
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@: %2$@ cũng tập %3$@"
+          }
+        }
+      }
+    },
+    "%@: %@ trains too" : {
+      "comment" : "A day ahead, one friend who trains then as well: Friday: Alex trains too",
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@: %2$@ cũng tập"
           }
         }
       }
@@ -2882,7 +3113,7 @@
       }
     },
     "%lld min" : {
-      "comment" : "Balance: spread of sleep midpoints\nFeed, workout length\nPillar chart: minutes\nSleep length under an hour",
+      "comment" : "Balance: spread of sleep midpoints\nFeed, workout length\nHow long a friend has been training: 24 min\nPillar chart: minutes\nSleep length under an hour",
       "localizations" : {
         "vi" : {
           "stringUnit" : {
@@ -5901,6 +6132,37 @@
         }
       }
     },
+    "Ab coaster" : {
+      "comment" : "Equipment: the machine",
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Máy ab coaster"
+          }
+        }
+      }
+    },
+    "Ab crunch machine" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Máy gập bụng"
+          }
+        }
+      }
+    },
+    "Ab wheel" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Con lăn bụng"
+          }
+        }
+      }
+    },
     "ABC234" : {
       "localizations" : {
         "vi" : {
@@ -8153,6 +8415,16 @@
         }
       }
     },
+    "At night they arrive without a sound. Mute one friend from their page on the Friends tab." : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ban đêm thông báo đến không có tiếng. Muốn tắt riêng một người, mở trang của họ ở tab Bạn bè."
+          }
+        }
+      }
+    },
     "At rest (BMR)" : {
       "comment" : "The name of the BMR calculation.",
       "isCommentAutoGenerated" : true,
@@ -8363,6 +8635,17 @@
         }
       }
     },
+    "Back & arm machines" : {
+      "comment" : "Equipment picker: group header",
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Máy lưng & tay"
+          }
+        }
+      }
+    },
     "Back camera" : {
       "comment" : "Camera sheet: VoiceOver value of the switch camera button",
       "localizations" : {
@@ -8374,12 +8657,12 @@
         }
       }
     },
-    "Back extension / GHD" : {
+    "Back extension bench" : {
       "localizations" : {
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ghế duỗi lưng / GHD"
+            "value" : "Ghế duỗi lưng"
           }
         }
       }
@@ -8681,16 +8964,6 @@
         }
       }
     },
-    "Bands & small gear" : {
-      "localizations" : {
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dây kháng lực & dụng cụ nhỏ"
-          }
-        }
-      }
-    },
     "Banner" : {
       "comment" : "Goal card style on Today: the numbers over the photo",
       "localizations" : {
@@ -8773,6 +9046,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cơ bản, Nâng cao và Preset 1"
+          }
+        }
+      }
+    },
+    "Battle ropes" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dây thừng"
           }
         }
       }
@@ -8987,22 +9270,22 @@
         }
       }
     },
+    "Belt squat machine" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Máy belt squat"
+          }
+        }
+      }
+    },
     "Bench" : {
       "localizations" : {
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ghế tập"
-          }
-        }
-      }
-    },
-    "Benches & bars" : {
-      "localizations" : {
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ghế & thanh"
           }
         }
       }
@@ -9059,6 +9342,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cơ nhị đầu"
+          }
+        }
+      }
+    },
+    "Biceps curl machine" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Máy cuốn tay"
           }
         }
       }
@@ -9283,6 +9576,132 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "CÂN NẶNG"
+          }
+        }
+      }
+    },
+    "bodyPart.abs" : {
+      "comment" : "Lower case, in a sentence about a friend's workout: Alex trains abs too",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "abs"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "bụng"
+          }
+        }
+      }
+    },
+    "bodyPart.all" : {
+      "comment" : "Lower case, in a sentence about a friend's workout: Alex trains full body too",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "full body"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "toàn thân"
+          }
+        }
+      }
+    },
+    "bodyPart.arms" : {
+      "comment" : "Lower case, in a sentence about a friend's workout: Alex trains arms too",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "arms"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "tay"
+          }
+        }
+      }
+    },
+    "bodyPart.back" : {
+      "comment" : "Lower case, in a sentence about a friend's workout: Alex trains back too",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "back"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "lưng"
+          }
+        }
+      }
+    },
+    "bodyPart.chest" : {
+      "comment" : "Lower case, in a sentence about a friend's workout: Alex trains chest too",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "chest"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ngực"
+          }
+        }
+      }
+    },
+    "bodyPart.legs" : {
+      "comment" : "Lower case, in a sentence about a friend's workout: Alex trains legs too",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "legs"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "chân"
+          }
+        }
+      }
+    },
+    "bodyPart.shoulders" : {
+      "comment" : "Lower case, in a sentence about a friend's workout: Alex trains shoulders too",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "shoulders"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "vai"
           }
         }
       }
@@ -9618,12 +10037,13 @@
         }
       }
     },
-    "Calf machine" : {
+    "Cables & Smith machine" : {
+      "comment" : "Equipment picker: group header",
       "localizations" : {
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Máy bắp chân"
+            "value" : "Máy cáp & máy Smith"
           }
         }
       }
@@ -9997,6 +10417,17 @@
         }
       }
     },
+    "Cardio & conditioning" : {
+      "comment" : "Equipment picker: group header",
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cardio & thể lực"
+          }
+        }
+      }
+    },
     "Change %@" : {
       "comment" : "VoiceOver: the choices for a food read from the words, quick log; the food's name",
       "localizations" : {
@@ -10254,6 +10685,38 @@
         }
       }
     },
+    "Cheer %@" : {
+      "comment" : "VoiceOver: sends this cheer to a friend",
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cổ vũ %@"
+          }
+        }
+      }
+    },
+    "Cheer them on" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cổ vũ bạn bè"
+          }
+        }
+      }
+    },
+    "Cheers" : {
+      "comment" : "Notification settings: a friend cheered the member on",
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lời cổ vũ"
+          }
+        }
+      }
+    },
     "Chest" : {
       "comment" : "Muscle group",
       "localizations" : {
@@ -10271,6 +10734,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ngực & vai trước"
+          }
+        }
+      }
+    },
+    "Chest & shoulder machines" : {
+      "comment" : "Equipment picker: group header",
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Máy ngực & vai"
           }
         }
       }
@@ -10394,6 +10868,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Xoá"
+          }
+        }
+      }
+    },
+    "Clear all" : {
+      "comment" : "Equipment picker: unticks a whole group",
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bỏ chọn tất cả"
           }
         }
       }
@@ -10975,6 +11460,17 @@
         }
       }
     },
+    "Core & lower back" : {
+      "comment" : "Equipment picker: group header",
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cơ lõi & lưng dưới"
+          }
+        }
+      }
+    },
     "CORRECT FORM" : {
       "localizations" : {
         "vi" : {
@@ -11269,6 +11765,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Từ chối"
+          }
+        }
+      }
+    },
+    "Decline chest press" : {
+      "comment" : "Equipment: the machine",
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Máy đẩy ngực dốc xuống"
           }
         }
       }
@@ -11872,6 +12379,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Đã tập tuần này"
+          }
+        }
+      }
+    },
+    "done today" : {
+      "comment" : "A friend's state, after their name: Alex · done today",
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "đã tập xong"
           }
         }
       }
@@ -14046,6 +14564,7 @@
       }
     },
     "Friend nudges" : {
+      "comment" : "Notification settings: a friend sent a nudge",
       "localizations" : {
         "vi" : {
           "stringUnit" : {
@@ -14096,12 +14615,43 @@
         }
       }
     },
+    "Friends don't see today's workout." : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bạn bè không thấy buổi tập hôm nay."
+          }
+        }
+      }
+    },
+    "Friends see today's workout, without weights." : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bạn bè thấy buổi tập hôm nay, không thấy mức tạ."
+          }
+        }
+      }
+    },
     "Friends since %@" : {
       "localizations" : {
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bạn bè từ %@"
+          }
+        }
+      }
+    },
+    "Friends training" : {
+      "comment" : "Notification settings: a friend started a workout",
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bạn bè đang tập"
           }
         }
       }
@@ -14750,12 +15300,22 @@
         }
       }
     },
-    "Glute machine" : {
+    "Glute kickback machine" : {
       "localizations" : {
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Máy cơ mông"
+            "value" : "Máy đá mông"
+          }
+        }
+      }
+    },
+    "Glute-ham bench (GHD)" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ghế GHD"
           }
         }
       }
@@ -15911,6 +16471,16 @@
         }
       }
     },
+    "Hide today" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ẩn hôm nay"
+          }
+        }
+      }
+    },
     "Hides the answer" : {
       "localizations" : {
         "vi" : {
@@ -15997,6 +16567,16 @@
         }
       }
     },
+    "High row machine" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Máy high row"
+          }
+        }
+      }
+    },
     "Hip abduction / adduction" : {
       "localizations" : {
         "vi" : {
@@ -16023,6 +16603,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cơ gập hông & đùi trước"
+          }
+        }
+      }
+    },
+    "Hip thrust machine" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Máy hip thrust"
           }
         }
       }
@@ -16878,6 +17468,17 @@
         }
       }
     },
+    "Incline chest press" : {
+      "comment" : "Equipment: the machine",
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Máy đẩy ngực dốc lên"
+          }
+        }
+      }
+    },
     "Include my sleep (Apple Health)" : {
       "comment" : "A toggle that lets the user opt-in to share their sleep data with MUSQ.",
       "isCommentAutoGenerated" : true,
@@ -17165,6 +17766,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Khớp cũng cần nước"
+          }
+        }
+      }
+    },
+    "Jump rope" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dây nhảy"
           }
         }
       }
@@ -17532,6 +18143,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Gối đi theo hướng mũi chân"
+          }
+        }
+      }
+    },
+    "Kneeling row machine" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Máy kéo lưng quỳ"
           }
         }
       }
@@ -18026,6 +18647,27 @@
         }
       }
     },
+    "later today" : {
+      "comment" : "A friend's state, after their name: Alex · later today",
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "tập hôm nay"
+          }
+        }
+      }
+    },
+    "Lateral raise machine" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Máy nâng vai ngang"
+          }
+        }
+      }
+    },
     "Latest %@, %@" : {
       "comment" : "Pillar chart, VoiceOver: the last value and its day, Latest 35%, 28 November",
       "localizations" : {
@@ -18221,12 +18863,13 @@
         }
       }
     },
-    "Leg curl" : {
+    "Leg & glute machines" : {
+      "comment" : "Equipment picker: group header",
       "localizations" : {
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Máy móc đùi"
+            "value" : "Máy chân & mông"
           }
         }
       }
@@ -18488,6 +19131,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Lọc cấp độ, %@"
+          }
+        }
+      }
+    },
+    "Lever pulldown machine" : {
+      "comment" : "Equipment: a pulldown with lever arms, not a cable",
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Máy kéo xô tay đòn"
           }
         }
       }
@@ -19790,22 +20444,23 @@
         }
       }
     },
+    "Lying leg curl" : {
+      "comment" : "Equipment: the machine",
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Máy móc đùi nằm"
+          }
+        }
+      }
+    },
     "M" : {
       "localizations" : {
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "M"
-          }
-        }
-      }
-    },
-    "Machines" : {
-      "localizations" : {
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Máy tập"
           }
         }
       }
@@ -20267,6 +20922,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Đo bằng thước dây"
+          }
+        }
+      }
+    },
+    "Medicine ball" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bóng tạ"
           }
         }
       }
@@ -23615,13 +24280,13 @@
         }
       }
     },
-    "Nudges, on your phone" : {
-      "comment" : "Profile: what the Notifications row holds",
+    "Nudges and friends" : {
+      "comment" : "Notification settings header: the two groups of switches below",
       "localizations" : {
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lời nhắc, ngay trên điện thoại"
+            "value" : "Lời nhắc và bạn bè"
           }
         }
       }
@@ -23980,17 +24645,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Trên %@ của bạn. MUSQ không tải các buổi tập của bạn lên mạng và không lưu chúng trên máy chủ. Các tính năng AI không bắt buộc (ảnh mục tiêu, huấn luyện viên AI và quét bữa ăn) là ngoại lệ: khi bạn dùng một tính năng, những gì tính năng đó cần sẽ được gửi đến máy chủ của MUSQ và OpenAI, và MUSQ hỏi bạn trước. Chỉ những tính năng này mới cần Đăng nhập bằng Apple. Xoá ứng dụng sẽ xoá luôn các buổi tập, vì vậy hãy giữ ứng dụng (hoặc sao lưu %@) để giữ lại lịch sử tập."
-          }
-        }
-      }
-    },
-    "On your phone · 3 a day max" : {
-      "comment" : "Notification settings header: nudges are local, at most three a day",
-      "localizations" : {
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Trên điện thoại · tối đa 3 lần/ngày"
           }
         }
       }
@@ -24811,16 +25465,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Chân kia nằm yên trên thảm"
-          }
-        }
-      }
-    },
-    "Other machines" : {
-      "localizations" : {
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Máy khác"
           }
         }
       }
@@ -25880,6 +26524,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tốc độ phát"
+          }
+        }
+      }
+    },
+    "Plyo box" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hộp nhảy"
           }
         }
       }
@@ -27015,6 +27669,16 @@
         }
       }
     },
+    "Pullover machine" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Máy pullover"
+          }
+        }
+      }
+    },
     "Push" : {
       "comment" : "Split day: the pressing muscles",
       "localizations" : {
@@ -27108,6 +27772,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Vài câu hỏi nhanh · khoảng hai phút"
+          }
+        }
+      }
+    },
+    "Racks, benches & bars" : {
+      "comment" : "Equipment picker: group header",
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Khung, ghế & xà"
           }
         }
       }
@@ -28166,6 +28841,16 @@
         }
       }
     },
+    "Resistance bands" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dây kháng lực"
+          }
+        }
+      }
+    },
     "Rest" : {
       "comment" : "A day without training in the week strip\nSet a date as a rest day",
       "localizations" : {
@@ -28408,6 +29093,17 @@
         }
       }
     },
+    "Reverse hyper" : {
+      "comment" : "Equipment: the machine",
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Máy reverse hyper"
+          }
+        }
+      }
+    },
     "Ribs down, neck relaxed" : {
       "localizations" : {
         "vi" : {
@@ -28502,12 +29198,13 @@
         }
       }
     },
-    "Row machine" : {
+    "Rowing machine" : {
+      "comment" : "Equipment: the cardio rower",
       "localizations" : {
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Máy chèo kéo"
+            "value" : "Máy chèo"
           }
         }
       }
@@ -29119,6 +29816,48 @@
         }
       }
     },
+    "Seated cable row" : {
+      "comment" : "Equipment: the cable row station",
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Máy kéo cáp ngồi"
+          }
+        }
+      }
+    },
+    "Seated calf machine" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Máy bắp chân ngồi"
+          }
+        }
+      }
+    },
+    "Seated leg curl" : {
+      "comment" : "Equipment: the machine",
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Máy móc đùi ngồi"
+          }
+        }
+      }
+    },
+    "Seated row machine" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Máy kéo lưng ngồi"
+          }
+        }
+      }
+    },
     "SEC" : {
       "localizations" : {
         "vi" : {
@@ -29417,6 +30156,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Xem số bước và giấc ngủ tại đây, và để số bước quyết định mức vận động mà kế hoạch calo giả định cho bạn. Chỉ đọc; dữ liệu chỉ ở trên thiết bị này, trừ khi bạn đưa giấc ngủ vào một câu hỏi cho huấn luyện viên AI."
+          }
+        }
+      }
+    },
+    "Select all" : {
+      "comment" : "Equipment picker: ticks a whole group",
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chọn tất cả"
           }
         }
       }
@@ -29948,6 +30698,16 @@
         }
       }
     },
+    "Share" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chia sẻ"
+          }
+        }
+      }
+    },
     "Share a gym photo. Your friends' photos and workouts show up here." : {
       "localizations" : {
         "vi" : {
@@ -30293,6 +31053,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Hiện ở tab Hôm nay"
+          }
+        }
+      }
+    },
+    "Show today" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hiện lại hôm nay"
           }
         }
       }
@@ -30757,6 +31527,16 @@
         }
       }
     },
+    "Sissy squat bench" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ghế sissy squat"
+          }
+        }
+      }
+    },
     "Sit the hips to the heels" : {
       "localizations" : {
         "vi" : {
@@ -30803,16 +31583,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bỏ qua bên này"
-          }
-        }
-      }
-    },
-    "Sled, rower, box & ropes" : {
-      "localizations" : {
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Xe đẩy, máy chèo, hộp nhảy & dây"
           }
         }
       }
@@ -31001,6 +31771,16 @@
         }
       }
     },
+    "Sliders" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đĩa trượt"
+          }
+        }
+      }
+    },
     "Slower than plan" : {
       "comment" : "Balance result",
       "localizations" : {
@@ -31012,12 +31792,13 @@
         }
       }
     },
-    "Small gear & cardio" : {
+    "Small gear" : {
+      "comment" : "Equipment picker: group header",
       "localizations" : {
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dụng cụ nhỏ & cardio"
+            "value" : "Dụng cụ nhỏ"
           }
         }
       }
@@ -31432,6 +32213,16 @@
         }
       }
     },
+    "Squat rack" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Khung squat"
+          }
+        }
+      }
+    },
     "Squeeze the back glute" : {
       "localizations" : {
         "vi" : {
@@ -31458,6 +32249,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Các cơ ổn định — %@ — đóng góp dưới 20%% nên không hiển thị."
+          }
+        }
+      }
+    },
+    "Stability ball" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bóng tập"
           }
         }
       }
@@ -31522,6 +32323,27 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tiêu chuẩn · 0,5% mỗi tuần"
+          }
+        }
+      }
+    },
+    "Standing calf machine" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Máy bắp chân đứng"
+          }
+        }
+      }
+    },
+    "Standing leg curl" : {
+      "comment" : "Equipment: the machine",
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Máy móc đùi đứng"
           }
         }
       }
@@ -32730,6 +33552,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Đổi đơn vị chỉ thay đổi cách hiển thị mức tạ."
+          }
+        }
+      }
+    },
+    "T-bar row machine" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Máy T-bar row"
           }
         }
       }
@@ -34333,6 +35165,16 @@
         }
       }
     },
+    "They'll see your plan, today's exercises and when you're training, with a notification when you start. Never your weights." : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bạn bè thấy lịch tập, bài tập hôm nay và lúc bạn đang tập, kèm thông báo khi bạn bắt đầu. Không bao giờ thấy mức tạ."
+          }
+        }
+      }
+    },
     "They're removed and can't send you requests or nudges again." : {
       "localizations" : {
         "vi" : {
@@ -34782,6 +35624,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ba vòng Tập, Ăn và Ngủ: chạm vào một vòng để mở trang của mảng đó."
+          }
+        }
+      }
+    },
+    "Tibialis machine" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Máy cơ chày trước"
           }
         }
       }
@@ -35477,6 +36329,16 @@
         }
       }
     },
+    "Train alongside your friends?" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tập cùng bạn bè?"
+          }
+        }
+      }
+    },
     "Train anyway" : {
       "comment" : "Text for the button on the Today tab when the user is resting.",
       "isCommentAutoGenerated" : true,
@@ -35890,6 +36752,17 @@
         }
       }
     },
+    "training now" : {
+      "comment" : "A friend's state, after their name: Alex · training now",
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "đang tập"
+          }
+        }
+      }
+    },
     "Training that fits you" : {
       "localizations" : {
         "vi" : {
@@ -35907,6 +36780,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Giờ tập"
+          }
+        }
+      }
+    },
+    "Training together" : {
+      "comment" : "Friends profile switch: friends see the plan and workouts as they happen",
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tập cùng nhau"
           }
         }
       }
@@ -36953,6 +37837,17 @@
         }
       }
     },
+    "V-squat" : {
+      "comment" : "Equipment: the machine",
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Máy V-squat"
+          }
+        }
+      }
+    },
     "Vegetables, fruit, whole grains and beans." : {
       "comment" : "The text for the fibre content of the diet.",
       "isCommentAutoGenerated" : true,
@@ -36961,6 +37856,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Rau, trái cây, ngũ cốc nguyên hạt và các loại đậu."
+          }
+        }
+      }
+    },
+    "Vertical hack squat" : {
+      "comment" : "Equipment: the machine",
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Máy hack squat đứng"
+          }
+        }
+      }
+    },
+    "Vertical leg press" : {
+      "comment" : "Equipment: the machine",
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Máy đạp đùi thẳng đứng"
           }
         }
       }
@@ -38457,6 +39374,16 @@
         }
       }
     },
+    "Weight sled" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Xe đẩy tạ"
+          }
+        }
+      }
+    },
     "Weight trend: 7-day average from %@ to %@." : {
       "comment" : "Weight chart for VoiceOver",
       "localizations" : {
@@ -38615,6 +39542,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bạn bè thấy gì"
+          }
+        }
+      }
+    },
+    "What friends see today" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bạn bè thấy gì hôm nay"
           }
         }
       }
@@ -38914,12 +39851,35 @@
         }
       }
     },
-    "When a friend nudges you. Mute one friend from their page on the Friends tab." : {
+    "When a friend cheers you on." : {
+      "comment" : "Notification settings: what the Cheers switch does",
       "localizations" : {
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Khi một người bạn nhắc bạn. Tắt nhắc của từng người trong trang của họ ở tab Bạn bè."
+            "value" : "Khi một người bạn cổ vũ bạn."
+          }
+        }
+      }
+    },
+    "When a friend nudges you to train, drink water or log a meal." : {
+      "comment" : "Notification settings: what the Friend nudges switch does",
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Khi một người bạn nhắc bạn tập, uống nước hoặc ghi bữa ăn."
+          }
+        }
+      }
+    },
+    "When a friend starts a workout. At most 3 a day, never at night." : {
+      "comment" : "Notification settings: what the Friends training switch does",
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Khi một người bạn bắt đầu tập. Tối đa 3 lần mỗi ngày, không báo ban đêm."
           }
         }
       }
@@ -39059,6 +40019,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nếu có bệnh tim hoặc bệnh thận, hãy hỏi ý kiến bác sĩ về lượng nước nên uống: một số người cần hạn chế chất lỏng."
+          }
+        }
+      }
+    },
+    "WITH FRIENDS" : {
+      "comment" : "Schedule editor: the days ahead a friend trains the same",
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "CÙNG BẠN BÈ"
           }
         }
       }
@@ -39457,6 +40428,16 @@
         }
       }
     },
+    "Wrist roller" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Con lăn cổ tay"
+          }
+        }
+      }
+    },
     "Write something first." : {
       "comment" : "Friends photo error: empty comment",
       "localizations" : {
@@ -39800,6 +40781,28 @@
         }
       }
     },
+    "You and %@ trained %@ today" : {
+      "comment" : "After a workout, one friend, then the body part both trained: You and Alex trained chest today",
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hôm nay bạn và %1$@ cùng tập %2$@"
+          }
+        }
+      }
+    },
+    "You and %@ trained today" : {
+      "comment" : "After a workout: one friend who trained today as well",
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hôm nay bạn và %@ cùng tập"
+          }
+        }
+      }
+    },
     "You at the goal you pick, with your own face." : {
       "comment" : "Profile's plan card selling MUSQ Pro: under 'Make 5 goal photos a year' (an AI photo of the member at their goal)",
       "localizations" : {
@@ -40039,6 +41042,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bạn sẽ không thấy ảnh này nữa. MUSQ xem xét mọi báo cáo trong vòng 24 giờ."
+          }
+        }
+      }
+    },
+    "You, %@ trained %@ today" : {
+      "comment" : "After a workout, several friends as a list with its own “and”, then the body part they all trained: You, Alex and Minh trained chest today",
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hôm nay bạn, %1$@ cùng tập %2$@"
+          }
+        }
+      }
+    },
+    "You, %@ trained today" : {
+      "comment" : "After a workout: several friends who trained today as well, as a list with its own “and”: You, Alex and Minh trained today",
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hôm nay bạn, %@ cùng tập"
           }
         }
       }
@@ -41162,6 +42187,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Kế hoạch của bạn, trang %lld trên %lld"
+          }
+        }
+      }
+    },
+    "Your plan, today's exercises and when you're training, with a notification when you start — never your weights" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lịch tập, bài tập hôm nay và lúc bạn đang tập, kèm thông báo khi bạn bắt đầu — không bao giờ có mức tạ"
           }
         }
       }

@@ -24,4 +24,10 @@ final class AppDelegate: NSObject, UIApplicationDelegate {
         AppStores.shared.health.watchSteps()
         return true
     }
+
+    // Friends' notifications (2026-12-14). Firebase doesn't swizzle here
+    // (FirebaseAppDelegateProxyEnabled is off), so Apple's token is passed on.
+    func application(_ application: UIApplication, didRegisterForRemoteNotificationsWithDeviceToken deviceToken: Data) {
+        FriendsPushService.shared.received(deviceToken)
+    }
 }

@@ -117,7 +117,11 @@ final class AccountService {
     #endif
 
     func signOut() {
-        try? Auth.auth().signOut()
+        Task {
+            // Friends' notifications stop coming to this phone.
+            await FriendsPushService.shared.leave()
+            try? Auth.auth().signOut()
+        }
     }
 
     /// Revokes the Apple token, deletes the server's records and the account,

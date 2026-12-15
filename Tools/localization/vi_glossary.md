@@ -102,6 +102,13 @@ bóng tạ (medicine ball), bóng tập (Swiss ball), hộp nhảy (plyo box),
 máy chèo (rower), xe đẩy tạ (sled), đĩa trượt (sliders), con lăn bụng
 (ab wheel), con lăn cổ tay (wrist roller), khăn (towel), landmine.
 
+Machines in the equipment picker: "Máy" + what it does when the movement has
+a Vietnamese word (máy đẩy ngực, máy kéo xô, máy kéo lưng, máy đạp đùi, máy đá
+đùi, máy móc đùi nằm / ngồi / đứng, máy bắp chân đứng / ngồi, máy đá mông, máy
+gập bụng), else "Máy" + the English name (máy hack squat, máy pullover, máy
+high row, máy T-bar row, máy belt squat, máy hip thrust, máy reverse hyper).
+"Row" is kéo, never chèo: máy chèo is the cardio rower only.
+
 ## Training terms
 
 | English | Tiếng Việt |

@@ -61,6 +61,11 @@ struct MuscleGroupCard<Accessory: View>: View {
     var edgeColor: Color? = nil
     /// The phone's metrics unless an iPad grid asks for more.
     var size: Size = .standard
+    /// Friends who train the group that day.
+    var friends: [FriendPresence] = []
+    /// Some card of the grid has friends: every card keeps their line, so
+    /// the rows stay level.
+    var hasFriendsRow = false
     var action: () -> Void
     /// A control in the bottom-right corner, kept out of the card's own
     /// button: the presets menu on the Train tab.
@@ -108,6 +113,10 @@ struct MuscleGroupCard<Accessory: View>: View {
                     .frame(width: m.figureWidth,
                            height: hasAccessory ? m.figureHeightWithAccessory : m.figureHeight)
             }
+            .padding(.bottom, hasFriendsRow ? m.friend + 8 : 0)
+            .overlay(alignment: .bottomLeading) {
+                FriendPresenceSlot(people: friends, size: m.friend).offset(x: -3, y: 3)
+            }
             .padding(m.padding)
             .frame(maxWidth: .infinity, minHeight: m.minHeight, alignment: .topLeading)
             .background(
@@ -138,6 +147,7 @@ struct MuscleGroupCard<Accessory: View>: View {
                             + (tone == .due
                                ? ", " + String(localized: "due", comment: "VoiceOver, last on a muscle card: not trained yet this round")
                                : ""))
+        .friendPresence(friends, size: m.friend)
         .overlay(alignment: .bottomTrailing) {
             // Centred under the figure: the 44pt control's middle on the
             // figure's, whatever the figure's width.
@@ -189,6 +199,8 @@ enum MuscleCardSize: Hashable {
         var radius: CGFloat
         var halo: CGFloat
         var accessoryBottom: CGFloat
+        /// A friend's face.
+        var friend: CGFloat
     }
 
     var metrics: Metrics {
@@ -197,17 +209,17 @@ enum MuscleCardSize: Hashable {
             return Metrics(padding: 12, minHeight: 112, spacing: 8, title: 15, titleTracking: -0.2,
                            state: 8.5, stateGap: 6, detail: 11.5,
                            figureWidth: 30, figureHeight: 74, figureHeightWithAccessory: 60,
-                           lineWidth: 0.5, radius: 16, halo: 6, accessoryBottom: 2)
+                           lineWidth: 0.5, radius: 16, halo: 6, accessoryBottom: 2, friend: 22)
         case .regular:
             return Metrics(padding: 16, minHeight: 136, spacing: 8, title: 17, titleTracking: -0.25,
                            state: 9.5, stateGap: 7, detail: 13,
                            figureWidth: 40, figureHeight: 96, figureHeightWithAccessory: 80,
-                           lineWidth: 0.5, radius: 20, halo: 10, accessoryBottom: 4)
+                           lineWidth: 0.5, radius: 20, halo: 10, accessoryBottom: 4, friend: 26)
         case .hero:
             return Metrics(padding: 18, minHeight: 176, spacing: 12, title: 20, titleTracking: -0.4,
                            state: 10, stateGap: 8, detail: 13.5,
                            figureWidth: 56, figureHeight: 132, figureHeightWithAccessory: 116,
-                           lineWidth: 0.75, radius: 20, halo: 10, accessoryBottom: 5)
+                           lineWidth: 0.75, radius: 20, halo: 10, accessoryBottom: 5, friend: 28)
         }
     }
 }

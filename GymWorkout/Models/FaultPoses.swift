@@ -1230,6 +1230,31 @@ enum FaultPoses {
         strength: .withBend("shin_L")
     )
 
+    /// Smith row (2026-12-14): the bar stopping part-way up its rails, so the
+    /// hands stay well short of the stomach.
+    private static let smithRowShort = FaultPose(
+        chains: [armsToGrip, bar],
+        moves: [.shift(["hand_*", "hand_*.tip"], rise: -0.3), .resolve(["forearm_*"])],
+        strength: pullFinish
+    )
+
+    /// Smith row: the trunk standing almost upright at the finish, the hands
+    /// still on the bar, which the rails hold in place.
+    private static let smithRowUpright = FaultPose(
+        chains: [spine, armsToGrip, bar],
+        moves: [.turn(pivot: "pelvis", points: torso + ["upper_arm_*"], axis: .lateral, degrees: 22), .resolve(["forearm_*"])],
+        strength: pullFinish
+    )
+
+    /// Smith row: the feet, legs and trunk further back from the bar on its
+    /// rails, the arms reaching forward to it.
+    private static let smithRowStoodBack = FaultPose(
+        chains: [spine, legs, hips, armsToGrip, bar],
+        moves: [.shift(["pelvis", "thigh_*", "shin_*", "foot_*", "foot_*.tip", "upper_arm_*"] + torso, ahead: -0.25),
+                .resolve(["forearm_*"])],
+        strength: pullFinish
+    )
+
     /// Smith lifts: the chest folding forward under the fixed bar. The hips
     /// and all they carry slide back by as much as the lean brings the
     /// shoulders forward, so the bar stays over its vertical track while the
@@ -2085,6 +2110,30 @@ enum FaultPoses {
     private static func pullShrugged(_ up: Float) -> FaultPose {
         FaultPose(chains: [shoulders, arms], moves: [.shift(["upper_arm_*"], up: up), .resolve(["forearm_*"])])
     }
+
+    /// Decline cable extension: the feet out of the rollers and the whole body
+    /// slid ~17 cm down the bench toward the head. Seen from the side.
+    private static let declineBodySliding = FaultPose(
+        chains: [legs, hips, spine],
+        moves: [.shift(["foot_*", "foot_*.tip", "shin_*", "thigh_*", "pelvis"] + torso, up: 0.28)],
+        view: 0.6
+    )
+
+    /// Chest-supported T-bar row: up on the toes on the foot plate, the legs,
+    /// hips and trunk pushed up along the pad with the heels.
+    private static let rowUpOnToes = FaultPose(
+        chains: [["thigh_*", "shin_*", "foot_*", "foot_*.heel", "toe_*"], hips, spine],
+        moves: [.turn(pivot: "toe_*", points: ["foot_*", "foot_*.heel"], axis: .lateral, degrees: -42),
+                .shift(["shin_*", "thigh_*", "pelvis"] + torso, up: 0.14)],
+        strength: pullFinish
+    )
+
+    /// The same on the working (left) shoulder as a one-arm pulldown starts,
+    /// the hand left on its handle overhead.
+    private static let leftShruggedAtStart = FaultPose(
+        chains: [shoulders, leftArm], moves: [.shift(["upper_arm_L"], up: 0.24), .resolve(["forearm_L"])],
+        strength: pullStart
+    )
 
     /// The same on the working (left) shoulder alone, at the finish.
     private static let leftPullShrugged = FaultPose(
@@ -14478,6 +14527,72 @@ enum FaultPoses {
             // Seat too low: the body sinks ~12 cm while the forearms stay
             // on the pad, so the shoulders ride up toward the ears.
             "seat": preacherSatLow,
+        ],
+
+        // MARK: Desktop "New" folder (2026-12-14)
+        "Smith Machine Row": [
+            "scapula": rowHunched,
+            "elbow": pressFlared(49),
+            "barpath": smithRowShort,
+            "hips": smithRowUpright,
+            "feet": smithRowStoodBack
+        ],
+        "Kneeling Chest-Supported Row": [
+            "scapula": pullStopsShort(0.25),
+            "elbow": pullCurledIn,
+            "barpath": pressedHigh(0.3, withBar: false),
+            "pad": liftedOffPad(hips: 8, ribs: 14),
+            "stretch": stretchCut(0.32, withBar: false)
+        ],
+        "Plate-Loaded Lat Pulldown": [
+            "spine": trunkHeaved(26),
+            "elbow": pressFlared(55).growing(elbowsDown),
+            "grip": pullGripWide(0.26, withBar: true, back: 0.05, up: -0.06),
+            // The bar stopping at the chin.
+            "barpath": FaultPose(chains: [armsToGrip, bar],
+                                 moves: [.shift(["hand_*", "hand_*.tip"], forward: 0.15, up: 0.32), .resolve(["forearm_*"])],
+                                 strength: .between("upper_arm_L", "hand_L", from: 0.46, to: 0.32)),
+            "feet": risenOffSeat
+        ],
+        "Single-Arm Plate-Loaded Pulldown": [
+            "core": leftTwistedWide(30),
+            "shoulder": leftShruggedAtStart,
+            "elbow": pressFlaredLeft(55).growing(elbowsDown),
+            // The handle left above the head while the model's comes down.
+            "barpath": leftPullShort.growing(.between("upper_arm_L", "hand_L", from: 0.7, to: 0.32)),
+            "feet": risenOffSeat
+        ],
+        "Chest-Supported T-Bar Row": [
+            "scapula": pullStopsShort(0.27),
+            "elbow": pressFlared(58),
+            "barpath": pressedHigh(0.3, withBar: false),
+            "pad": liftedOffPad(hips: 8, ribs: 14),
+            "feet": rowUpOnToes
+        ],
+        // The Feet on Floor stance of the Chest-Supported Lateral Raise.
+        "Chest-Supported Lateral Raise (Feet on Floor)": [
+            "pad": leanedBack(15).seen(1.2),
+            "traps": FaultPose(chains: [["head", "neck"], shoulders, arms],
+                               moves: [.shift(["upper_arm_*", "forearm_*", "hand_*"], up: 0.3)]).seen(1.2),
+            "elbow": elbowsFolded(.up, 60, strength: .between("hand_L", "pelvis", from: 1.1, to: 1.4)),
+            "path": armsTurned(.up, -25, strength: .between("hand_L", "pelvis", from: 1.1, to: 1.4)).seen(0.9),
+            "height": armsTurned(.forward, 40, strength: .between("hand_L", "pelvis", from: 1.3, to: 1.55))
+        ],
+        "Belt Squat Romanian Deadlift": [
+            "back": upperBackRounded(.withBend("thigh_L")),
+            "hinge": hingeSquatted(withBar: true),
+            "barpath": armsSwungForward(22, withBar: true, strength: .withBend("thigh_L")),
+            "knee": rdl4KneesLocked,
+            "lockout": leanedBackAtLockout(withBar: true)
+        ],
+        "Decline Cable Triceps Extension": [
+            // Seen from nearer the head, where the elbows spread across the screen.
+            "elbow": FaultPose(chains: [armsToGrip, bar], moves: [.shift(["forearm_*"], outward: 0.34), .resolve(["forearm_*"])],
+                               strength: .withBend("forearm_L"), view: -0.7),
+            "upperarm": armsTurned(.lateral, -28, withBar: true, strength: .whenStraight("forearm_L")),
+            "bar": elbowsFolded(.lateral, -45, strength: .withBend("forearm_L")),
+            "wrist": wristBentBack(withBar: true).drawn(1.45),
+            "legs": declineBodySliding
         ],
     ]
 

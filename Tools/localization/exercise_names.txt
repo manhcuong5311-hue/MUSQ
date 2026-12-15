@@ -53,6 +53,7 @@ Behind-the-Back Barbell Shrug
 Behind-the-Back Wrist Curl
 Behind-the-Neck Press
 Belt Squat
+Belt Squat Romanian Deadlift
 Bench Dip
 Bent-Knee Calf Raise
 Biceps Curl
@@ -106,6 +107,7 @@ Chest Press Machine
 Chest-Supported Dumbbell Row
 Chest-Supported Lateral Raise
 Chest-Supported Row Machine
+Chest-Supported T-Bar Row
 Chin-Up
 Clamshell
 Clean and Press
@@ -125,6 +127,7 @@ Deadlift
 Decline Barbell Bench Press
 Decline Cable Fly
 Decline Cable Press
+Decline Cable Triceps Extension
 Decline Chest Press Machine
 Decline Crunch
 Decline Push-Up
@@ -234,6 +237,7 @@ Kettlebell Snatch
 Kettlebell Swing
 Kettlebell Thruster
 Kettlebell Windmill
+Kneeling Chest-Supported Row
 Kneeling Lat Pulldown
 Kneeling Leg Curl
 Landmine 180
@@ -304,6 +308,7 @@ Plank Shoulder Tap
 Plate Front Raise
 Plate Pinch Hold
 Plate-Loaded Chest Press
+Plate-Loaded Lat Pulldown
 Plyometric Push-Up
 Powell Raise
 Power Snatch
@@ -363,6 +368,7 @@ Single-Arm Landmine Row
 Single-Arm Lat Pulldown
 Single-Arm Machine Curl
 Single-Arm Machine Row
+Single-Arm Plate-Loaded Pulldown
 Single-Leg Back Extension
 Single-Leg Calf Raise
 Single-Leg Curl
@@ -392,6 +398,7 @@ Smith Machine Hip Thrust
 Smith Machine Incline Press
 Smith Machine Reverse Lunge
 Smith Machine Romanian Deadlift
+Smith Machine Row
 Smith Machine Seated Calf Raise
 Smith Machine Shoulder Press
 Smith Machine Shrug

@@ -153,7 +153,8 @@ final class NudgeRouter {
 }
 
 /// Foreground banners for nudges (the app's other reminders go quietly to
-/// Notification Center, as before when nothing presented them), and taps
+/// Notification Center, as before when nothing presented them; friends'
+/// notifications not even there, the app shows those itself), and taps
 /// routed through `NudgeRouter`.
 final class NudgeNotificationDelegate: NSObject, UNUserNotificationCenterDelegate {
     static let shared = NudgeNotificationDelegate()
@@ -161,6 +162,11 @@ final class NudgeNotificationDelegate: NSObject, UNUserNotificationCenterDelegat
     nonisolated func userNotificationCenter(_ center: UNUserNotificationCenter,
                                             willPresent notification: UNNotification,
                                             withCompletionHandler completionHandler: @escaping (UNNotificationPresentationOptions) -> Void) {
+        if let kind = FriendPushKind(notification.request.content) {
+            Task { @MainActor in FriendsPushService.shared.arrivedWhileOpen(kind) }
+            completionHandler([])
+            return
+        }
         let isNudge = notification.request.identifier.hasPrefix("nudge.")
         completionHandler(isNudge ? [.banner, .list, .sound] : [.list])
     }

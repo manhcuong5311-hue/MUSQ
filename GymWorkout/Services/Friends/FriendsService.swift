@@ -212,6 +212,7 @@ final class FriendsService {
         #if DEBUG
         if usesSampleData {
             state = .ready
+            FriendsTrainingService.shared.startListening()
             if !sampleBannerShown, let first = inbox.first {
                 sampleBannerShown = true
                 FriendsInbox.shared.showSample(first)
@@ -234,6 +235,9 @@ final class FriendsService {
             }
             if me != nil {
                 await FriendsActivity.shared.postIfNeeded()
+                // A new day since the last one, with nothing else changed.
+                await FriendsTrainingService.shared.postIfNeeded()
+                Task { await FriendsPushService.shared.refresh() }
                 await loadFeed(reset: true)
             }
         } catch {
@@ -250,6 +254,7 @@ final class FriendsService {
         incoming = response.incoming
         outgoing = response.outgoing
         state = response.me == nil ? .needsProfile : .ready
+        FriendsTrainingService.shared.startListening()
     }
 
     /// Clears everything (signed out, or the account deleted). Call it from
@@ -269,6 +274,8 @@ final class FriendsService {
         feedGeneration += 1
         state = .signedOut
         FriendsActivity.shared.forget()
+        FriendsTrainingService.shared.clear()
+        FriendsPushService.shared.signedOut()
         FriendsInbox.shared.clearDelivered()
         // Friends' photos (memory and Caches/friend-photos) go with the
         // account, whether or not the tab was opened in this launch.
@@ -512,6 +519,7 @@ final class FriendsService {
         // Their profile photo leaves memory and disk now, not with the
         // next snapshot.
         FriendsAvatarService.shared.forget(authorId: id, path: photo)
+        FriendsTrainingService.shared.forget(id)
     }
 
     // MARK: Nudges
@@ -589,6 +597,26 @@ final class FriendsService {
     /// member's.
     func toggle(_ item: FriendFeedItem, emoji: String) async throws {
         try await react(item, emoji: item.myReaction == emoji ? nil : emoji)
+    }
+
+    // MARK: Training together (FriendsTrainingService)
+
+    func postTraining(_ snapshot: FriendsTrainingSnapshot) async throws {
+        if usesSampleData { return }
+        _ = try await call("friendsTrainingSet", snapshot, as: FriendsEmpty.self)
+    }
+
+    /// One of the feed's reactions, popping up on the friend's screen.
+    func cheer(_ friend: Friend, emoji: String) async throws {
+        if usesSampleData { return }
+        _ = try await call("friendsCheer", FriendsCheerRequest(friendId: friend.id, emoji: emoji), as: FriendsEmpty.self)
+    }
+
+    // MARK: Notifications (FriendsPushService)
+
+    func setPush(_ request: FriendsPushRequest, timeout: TimeInterval = 30) async throws {
+        if usesSampleData { return }
+        _ = try await rawCall("friendsPushSet", request, as: FriendsEmpty.self, timeout: timeout)
     }
 
     // MARK: Posting (FriendsActivity)
