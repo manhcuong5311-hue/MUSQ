@@ -31,8 +31,8 @@ enum ModelLook: String, CaseIterable, Identifiable {
     var detail: String {
         switch self {
         case .black: return String(localized: "The deep black of the web guide, with a soft sheen.")
-        case .charcoal: return String(localized: "A dark grey with lit edges, easy to read on a phone.")
-        case .light: return String(localized: "A lighter grey, for bright rooms and low screen brightness.")
+        case .charcoal: return String(localized: "A dark gray with lit edges, easy to read on a phone.")
+        case .light: return String(localized: "A lighter gray, for bright rooms and low screen brightness.")
         case .highContrast: return String(localized: "A black lifter on a pale ground.")
         }
     }

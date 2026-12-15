@@ -111,10 +111,9 @@ struct RecoveryInfoSheet: View {
             fact(String(localized: "LAST TRAINED"),
                  "\(RecoveryText.day(record.lastTrainedAt)) · \(RecoveryText.trainedAgo(record.lastTrainedAt))")
             fact(String(localized: "ESTIMATED RECOVERY TARGET"), RecoveryText.hours(record.recoveryTargetHours))
-            fact(String(localized: "APPROXIMATELY", comment: "Recovery sheet: label over the time left"),
+            fact(String(localized: "ESTIMATED TIME LEFT", comment: "Recovery sheet: label over the hours left until a muscle is recovered, e.g. 35 hours"),
                  record.hoursRemaining > 0
-                 ? String(localized: "\(RecoveryText.hours(record.hoursRemaining)) remaining",
-                          comment: "Time left to recover, e.g. \"12 hours remaining\"")
+                 ? RecoveryText.hours(record.hoursRemaining)
                  : String(localized: "Ready", comment: "Recovery status"))
         }
     }

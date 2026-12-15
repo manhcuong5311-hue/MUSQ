@@ -67,7 +67,7 @@ struct EquipmentSetupView: View {
                 .tracking(-0.6)
                 .foregroundStyle(DS.silver)
                 .fixedSize(horizontal: false, vertical: true)
-            Text("Lifts you can't do move to the bottom. Change it anytime in Exercises.")
+            Text("Lifts you can't do move to the bottom or are hidden, as you choose. Change it anytime in Exercises.")
                 .font(.ui(14))
                 .foregroundStyle(DS.silver.opacity(0.55))
                 .fixedSize(horizontal: false, vertical: true)

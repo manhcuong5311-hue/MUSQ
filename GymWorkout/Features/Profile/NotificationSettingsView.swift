@@ -133,8 +133,8 @@ struct NotificationSettingsView: View {
         let quiet = NudgePlanner.quietHours(MealSchedule.shared.pattern, after: Date(), calendar: .current)
         let start = TodayView.time(quiet.start / 60, quiet.start % 60)
         let end = TodayView.time(quiet.end / 60, quiet.end % 60)
-        return String(localized: "At most 3 a day, never between \(start) and \(end). Worked out on your phone from what you log; nothing is sent anywhere.",
-                      comment: "Notification settings footnote; the quiet hours' start and end: never between 10:30 PM and 7:30 AM")
+        return String(localized: "At most 3 a day, never between \(start) and \(end). Worked out on your \(DS.deviceNoun) from what you log; nothing is sent anywhere.",
+                      comment: "Notification settings footnote; the quiet hours' start and end: never between 10:30 PM and 7:30 AM; the last value is iPhone or iPad")
     }
 
     /// What friends do: a notification unless turned off here.

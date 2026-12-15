@@ -239,7 +239,7 @@ struct AccountSection: View {
                     deleteLink
                 } else {
                     row(title: String(localized: "Sign in with Apple"),
-                        detail: String(localized: "Needed only for the AI features: Ask MUSQ, meal scans and your goal photo.")) {
+                        detail: String(localized: "Needed only for Friends and the AI features: Ask MUSQ, meal scans and your goal photo.")) {
                         pill(String(localized: "SIGN IN", comment: "Profile › Account: small pill button that opens Sign in with Apple; upper case, keep short"), prominent: true) { showsSignIn = true }
                     }
                 }

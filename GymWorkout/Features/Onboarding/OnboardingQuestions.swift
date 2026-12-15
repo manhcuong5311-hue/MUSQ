@@ -402,10 +402,16 @@ struct OnboardingQuestion: View {
     private var goalPage: some View {
         let options = draft.goalOptions
         let limited = !options.contains(.loseWeight)
+        // An adult at a healthy weight with no lower healthy target left:
+        // Recomp stays on the list, Lose fat doesn't.
+        let nearLowest = limited && options.contains(.recomp)
         return OnboardingQuestionPage(
             eyebrow: String(localized: "GOAL", comment: "The fitness goal"),
             title: String(localized: "What's your main goal?"),
-            caption: limited
+            caption: nearLowest
+                ? String(localized: "You're near the lowest healthy weight for your height, so losing weight isn't offered.",
+                         comment: "Caption of the goal question for an adult whose weight is too close to the lowest healthy weight")
+                : limited
                 ? String(localized: "Under 18, or with a BMI under 18.5, the plan doesn't cut calories: build muscle, or eat what you burn.")
                 : String(localized: "Sets your calories: a deficit to lose fat, a small surplus to build muscle, or what you burn to stay where you are.")
         ) {

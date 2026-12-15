@@ -329,10 +329,10 @@ struct MuscleProgressView: View {
 
     private var emptyNote: some View {
         Text(period == .week
-             ? String(localized: "No completed sets this week yet. Sets you mark Done in Train show up here.",
-                      comment: "Done is the set's button, Train the tab")
-             : String(localized: "No completed sets this month yet. Sets you mark Done in Train show up here.",
-                      comment: "Done is the set's button, Train the tab"))
+             ? String(localized: "No completed sets this week yet. Sets you mark done in Train show up here.",
+                      comment: "Sets are ticked with a check mark; Train is the tab")
+             : String(localized: "No completed sets this month yet. Sets you mark done in Train show up here.",
+                      comment: "Sets are ticked with a check mark; Train is the tab"))
             .font(.ui(13))
             .cssLineHeight(13, 1.5)
             .foregroundStyle(DS.silver.opacity(0.5))

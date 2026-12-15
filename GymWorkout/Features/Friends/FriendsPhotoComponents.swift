@@ -284,7 +284,7 @@ struct FriendsPhotoPostMenu: View {
                 .frame(width: 34, height: 28)
                 .contentShape(Rectangle())
         }
-        .accessibilityLabel(String(localized: "More"))
+        .accessibilityLabel(String(localized: "More options"))
         .confirmationDialog(String(localized: "Delete this photo?"), isPresented: $confirmDelete,
                             titleVisibility: .visible) {
             Button(String(localized: "Delete"), role: .destructive) { delete() }

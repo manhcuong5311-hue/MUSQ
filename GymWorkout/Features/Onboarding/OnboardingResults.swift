@@ -55,7 +55,7 @@ struct OnboardingResult: View {
             }
             if plan.limits.contains(.pregnancy) {
                 NoticeCard(symbol: "info.circle", title: String(localized: "Your goal waits until after the birth"),
-                           lines: [String(localized: "During pregnancy the plan doesn't cut calories: it follows Stay fit and adds energy for your trimester.")])
+                           lines: [String(localized: "During pregnancy the plan doesn't cut calories: it follows Stay fit and adds energy from the second trimester.")])
             }
 
             goalCard
@@ -398,7 +398,7 @@ struct OnboardingResult: View {
                                  text: String(localized: "While breastfeeding, losing faster than that can affect your milk."))
             case .targetReached:
                 return LimitNote(title: String(localized: "Target reached"),
-                                 text: String(localized: "Your 7-day average is at your target, so the plan now eats what you burn. Set a new goal when you're ready."))
+                                 text: String(localized: "Your 7-day average is at your target, so the plan now has you eat what you burn. Set a new goal when you're ready."))
             case .pregnancy, .teen, .underweight:
                 return nil
             }
@@ -562,11 +562,11 @@ struct OnboardingResult: View {
                 legendDot(DS.silver.opacity(0.35))
             }
             ResultCard(symbol: "carrot",
-                       title: String(localized: "\(Int(plan.fiber)) g fibre", comment: "29 g fibre"),
+                       title: String(localized: "\(Int(plan.fiber)) g fiber", comment: "29 g fiber"),
                        detail: String(localized: "Vegetables, fruit, whole grains and beans."))
 
             FormulaCard(lines: macroFormulas(proteinKcal: proteinKcal, fatKcal: fatKcal),
-                        sources: String(localized: "Sources: ISSN position stand on protein (Jäger et al. 2017); Morton et al., Br J Sports Med 2018; Helms et al., JISSN 2014; PROT-AGE 2013; KDOQI 2020; IOM 2005 (fat range, fibre)."))
+                        sources: String(localized: "Sources: ISSN position stand on protein (Jäger et al. 2017); Morton et al., Br J Sports Med 2018; Helms et al., JISSN 2014; PROT-AGE 2013; KDOQI 2020; IOM 2005 (fat range, fiber)."))
         }
     }
 
@@ -610,7 +610,7 @@ struct OnboardingResult: View {
             FormulaCard.Line(label: String(localized: "Carbs"),
                              math: String(localized: "(\(calories) − \(kcal(proteinKcal)) − \(kcal(fatKcal))) ÷ 4 = \(Int(plan.carbs)) g",
                                           comment: "Carbs formula: (2,050 kcal − 640 kcal − 513 kcal) ÷ 4 = 224 g")),
-            FormulaCard.Line(label: String(localized: "Fibre"),
+            FormulaCard.Line(label: String(localized: "Fiber"),
                              math: String(localized: "14 g × \(Int(plan.calories).formatted()) ÷ \(1_000.formatted()) = \(Int(plan.fiber)) g",
                                           comment: "Fibre formula, 14 g per 1,000 kcal: 14 g × 2,050 ÷ 1,000 = 29 g")),
         ]

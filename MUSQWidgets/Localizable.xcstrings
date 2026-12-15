@@ -93,6 +93,24 @@
     },
     "%lld sets" : {
       "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld set"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld sets"
+                }
+              }
+            }
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -103,6 +121,24 @@
     },
     "%lld sets done" : {
       "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld set done"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld sets done"
+                }
+              }
+            }
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -405,7 +441,7 @@
         }
       }
     },
-    "Millilitres" : {
+    "Milliliters" : {
       "localizations" : {
         "vi" : {
           "stringUnit" : {
@@ -586,6 +622,7 @@
       }
     },
     "Set" : {
+      "comment" : "Dynamic Island, over 2/4: which set of this exercise (a group of reps, not a verb)",
       "localizations" : {
         "vi" : {
           "stringUnit" : {
@@ -606,11 +643,12 @@
       }
     },
     "Sets" : {
+      "comment" : "Dynamic Island, over 5/16: sets done in the whole workout; keep it short",
       "localizations" : {
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hiệp"
+            "value" : "Tổng hiệp"
           }
         }
       }

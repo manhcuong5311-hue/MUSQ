@@ -35,6 +35,21 @@ goal photo and Goal page) have their own terms in `vi_glossary_features.md`.
    (labels at most ~25% longer). Prose may be as long as natural Vietnamese needs.
 6. Spelling: "khuỷu tay", "xương bả vai", "cẳng tay", "cổ tay", "đầu gối" or
    "gối", "thắt lưng", "hông".
+7. **Reading traps** (wording audit, 2026-12-14): "ra trước khi" and "ra sau khi"
+   read as "before" and "after"; when the English means forward or back, write
+   "ra phía trước khi", "ra phía sau khi". "Vai phải", "tay phải" at the head of a
+   sentence read as "right shoulder", "right arm"; for "the shoulders must",
+   write "hai vai phải".
+8. A label names the spot its dot sits on, at most 25 characters in English and
+   27 in Vietnamese. One English string has one Vietnamese string in the whole
+   app, so check every lift that uses it before changing it.
+9. Wedge is nêm; a block or step to stand on is bục kê; the balls of the feet
+   and the forefoot are phần trước bàn chân. The English source is American
+   ("center", "centimeter"); "bell" alone means a kettlebell, never a dumbbell.
+10. The equipment tag `BODYWEIGHT` (under the title and in the library rows) is
+    KHÔNG DÙNG TẠ, "no weights": pull-ups, dips, hangs and back extensions carry
+    it and still need a bar, a bench or a pad. "Không dụng cụ" is only for
+    "No equipment". Keep the two apart in every new language.
 
 ## Muscles (anatomical)
 

@@ -874,8 +874,8 @@ enum BalanceScore {
                 case .calories:
                     guard !input.settings.hidesCalories else { continue }
                     guard let plan = input.plan else {
-                        return BalanceAction(pillar: .eat, text: String(localized: "Eat close to your plan today."),
-                                             kind: checkInKind)
+                        return BalanceAction(pillar: .eat, text: String(localized: "Finish your plan for a daily calorie target."),
+                                             kind: .none)
                     }
                     let kcal = Int(plan.calories).formatted()
                     return BalanceAction(pillar: .eat,

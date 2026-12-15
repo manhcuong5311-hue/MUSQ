@@ -314,17 +314,17 @@ struct FAQView: View {
             let pro = purchases.proYearly.flatMap(Purchases.freeTrialLength(of:))
             switch (premium, pro) {
             case let (premium?, pro?):
-                return String(localized: "Premium Yearly starts with a \(premium) free trial and Pro Yearly with a \(pro) one. Each Apple Account can have one of them.") + " "
+                return String(localized: "Premium Yearly starts with a free trial of \(premium) and Pro Yearly with one of \(pro). Each Apple Account can have one of them.") + " "
             case let (premium?, nil):
-                return String(localized: "Premium Yearly starts with a \(premium) free trial for Apple Accounts that haven't had one.") + " "
+                return String(localized: "Premium Yearly starts with a free trial of \(premium) for Apple Accounts that haven't had one.") + " "
             case let (nil, pro?):
-                return String(localized: "Pro Yearly starts with a \(pro) free trial for Apple Accounts that haven't had one.") + " "
+                return String(localized: "Pro Yearly starts with a free trial of \(pro) for Apple Accounts that haven't had one.") + " "
             case (nil, nil):
                 return ""
             }
         }
         return purchases.yearlyOffersFreeTrial
-            ? String(localized: "The yearly plan starts with a \(purchases.trialLength) free trial for Apple Accounts that haven't had one.") + " "
+            ? String(localized: "The yearly plan starts with a free trial of \(purchases.trialLength) for Apple Accounts that haven't had one.") + " "
             : ""
     }
 
@@ -382,14 +382,13 @@ struct FAQView: View {
         // Apple Health's answer joins the data section where there's Health.
         let data: [FAQItem] = [
             FAQItem(question: String(localized: "Where is my workout data kept?"),
-                    // The AI features send what they need, with consent,
-                    // so the answer changes in builds where they're live.
-                    answer: AIService.isLive
-                        ? String(localized: "On your \(DS.deviceNoun). MUSQ doesn't upload your workouts or keep them on a server. The optional AI features (the goal photo, the coach and meal scans) are the exception: when you use one, what it needs goes to MUSQ's server and OpenAI, and you're asked first. Signing in with Apple is needed only for them. Deleting the app deletes your workouts, so keep it installed (or back up your \(DS.deviceNoun)) to keep your history.")
-                        : String(localized: "On your \(DS.deviceNoun) only. MUSQ has no account and doesn't upload your workouts. Deleting the app deletes them, so keep it installed (or back up your \(DS.deviceNoun)) to keep your history.")),
+                    // Only the two parts that send something are named: the AI
+                    // features, with consent, and what Friends shares.
+                    answer: String(localized: "On your \(DS.deviceNoun). Your workout log isn't uploaded or kept on a server. Two optional parts are the exception, and both need Sign in with Apple. The AI features (the goal photo, the coach and meal scans) send what they need to MUSQ's server and OpenAI when you use one, and you're asked first. Friends keeps what you share on MUSQ's server for your friends to see: gym photos you post and, as you choose in your Friends profile, things like a workout's name, minutes, sets and records, or your plan while Training together is on. Deleting the app deletes your workouts, so keep it installed (or back up your \(DS.deviceNoun)) to keep your history.",
+                                   comment: "Both values are the device, iPhone or iPad. Training together is the switch's name in the Friends profile")),
         ] + appleHealthItems + [
             FAQItem(question: String(localized: "Why do I see ads, and how do I change my ad choices?"),
-                    answer: String(localized: "Ads keep the free version free; no full-screen ad appears mid-workout. Premium removes them. Where the law requires a choice, you can change it any time from Profile › Privacy Choices, and tracking follows your answer to Apple's tracking prompt (Settings › Privacy & Security › Tracking).")),
+                    answer: String(localized: "Ads keep the free version free; no full-screen ad appears mid-workout. Premium removes them. Where the law requires a choice, you can change it any time from Profile › Privacy choices, and tracking follows your answer to Apple's tracking prompt (Settings › Privacy & Security › Tracking).")),
         ]
         return [
             FAQSection(title: String(localized: "PREMIUM & BILLING"), items: [
@@ -409,13 +408,13 @@ struct FAQView: View {
             ]),
             FAQSection(title: String(localized: "TRAINING", comment: "Help & FAQ section"), items: [
                 FAQItem(question: String(localized: "How is recovery estimated?"),
-                        answer: String(localized: "Each completed set loads the muscles the exercise works, directly or as a helper. How long a muscle needs depends on how many sets it took and your training experience (Profile › Settings). The estimates are a guide, not medical advice: if you're still sore or something hurts, rest longer.")),
+                        answer: String(localized: "Each completed set loads the muscles the exercise works, directly or as a helper. How long a muscle needs depends on how many sets it took and your training experience (Profile › Settings › Preferences). The estimates are a guide, not medical advice: if you're still sore or something hurts, rest longer.")),
                 FAQItem(question: String(localized: "What do the red, yellow and green card edges mean?"),
-                        answer: String(localized: "Red: the group is still recovering. Yellow: trained this round and recovered. Green: not trained yet this round, so it's due. In Profile › Train Card Colors you can choose when green starts over (after your full split or each week), change the colours, or turn the edges off.")),
+                        answer: String(localized: "Red: the group is still recovering. Yellow: trained this round and recovered. Green: not trained yet this round, so it's due. In Profile › Settings › Preferences › Train Card Colors you can choose when green starts over (after your full split or each week), change the colors, or turn the edges off.")),
                 FAQItem(question: String(localized: "Which sets count?"),
                         answer: String(localized: "Only sets you mark done. Planned but unfinished sets never count toward recovery, records or history.")),
                 FAQItem(question: String(localized: "Can I change my split or goal?"),
-                        answer: String(localized: "Yes. Tap Edit next to About You in Profile to change your goal, days a week and split. Your workout history stays as it is.")),
+                        answer: String(localized: "Yes. Tap Edit next to About You in Profile (on iPad, Edit Profile at the top) to change your goal, days a week and split. Your workout history stays as it is.")),
             ]),
             FAQSection(title: String(localized: "BALANCE & LOGGING", comment: "Help & FAQ section"), items: balanceItems),
             FAQSection(title: String(localized: "DATA, ADS & PRIVACY"), items: data),

@@ -92,7 +92,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "MUSQ listens only while the mic is on, to log water, a walk or a meal by voice. The words are recognised on your device and the audio is never saved or sent."
+            "value" : "MUSQ listens only while the mic is on, to log water, a walk or a meal by voice. The words are recognized on your device and the audio is never saved or sent."
           }
         },
         "vi" : {

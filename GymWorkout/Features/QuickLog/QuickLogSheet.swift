@@ -1521,7 +1521,7 @@ private struct QuickLogContent: View {
                  : drafts.contains(where: { $0.entry != nil })
                  ? String(localized: "Worked out from MUSQ's food table at the amounts you said. Tap a food to change it; you can adjust the amounts next.",
                           comment: "Quick log food: under the foods read, all ready to add")
-                 : String(localized: "Logged with the numbers you gave. Tap the arrows to pick a food from MUSQ's food table instead.",
+                 : String(localized: "These will be logged with the numbers you gave. Tap the arrows to pick a food from MUSQ's food table instead.",
                           comment: "Quick log food: under foods typed in by hand or said with their calories, all ready to add"))
                 .font(.ui(12.5))
                 .foregroundStyle(DS.silver.opacity(0.55))

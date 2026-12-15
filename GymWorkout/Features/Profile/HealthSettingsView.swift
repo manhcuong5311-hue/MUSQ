@@ -522,8 +522,8 @@ struct HealthSettingsView: View {
             let steps = HealthFormat.steps(measured.averageSteps)
             var text = String(localized: "Last \(window) days: \(steps) steps a day → \(level)",
                               comment: "Apple Health settings: Last 14 days: 9,240 steps a day → On my feet a lot")
-            var spoken = String(localized: "Last \(window) days: \(steps) steps a day, so your plan uses \(level).",
-                                comment: "VoiceOver: the steps average and the daily activity it sets")
+            var spoken = String(localized: "Last \(window) days: \(steps) steps a day, so your plan uses this daily activity: \(level).",
+                                comment: "VoiceOver: the steps average and the daily activity it sets; the last value is one of the three daily-activity answers, e.g. On my feet a lot, used unchanged")
             if measured.days < MeasuredActivity.windowDays {
                 let counted = String(localized: "Based on \(measured.days.formatted()) of those days.",
                                      comment: "Days with enough steps to count, e.g. Based on 11 of those days.")

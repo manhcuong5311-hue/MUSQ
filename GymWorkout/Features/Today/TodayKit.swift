@@ -526,7 +526,7 @@ struct TodayNotices: View {
         if showsTargetReached && metrics.targetReached {
             // Tinted: on a training day the session's button is the filled one.
             TodayNote(symbol: "flag.checkered", title: String(localized: "You reached your target"),
-                      lines: [String(localized: "Your plan now eats what you burn. Set a new goal when you're ready.")],
+                      lines: [String(localized: "Your plan now matches your calories to what you burn. Set a new goal when you're ready.")],
                       button: String(localized: "Set a new goal"), prominent: false, action: actions.editProfile)
         }
         if Self.showsGoalInvite(metrics, dismissed: goalInviteDismissed) {

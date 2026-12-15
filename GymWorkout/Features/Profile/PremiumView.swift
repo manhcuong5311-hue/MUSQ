@@ -266,8 +266,8 @@ struct PremiumView: View {
         case .stretch:
             return (String(localized: "Stretches and warm-ups come with Pro",
                            comment: "Paywall headline, opened from the locked Stretch filter in the exercise library: the stretches and warm-ups are MUSQ Pro only"),
-                    String(localized: "The guided stretches and warm-ups come with MUSQ Pro, which isn't on sale right now. Premium adds the coach, the common mistakes, more presets and no ads.",
-                           comment: "Premium sheet, opened from the locked Stretch filter while MUSQ Pro can't be bought: the stretches need Pro, then what Premium adds instead"))
+                    String(localized: "The guided stretches and warm-ups come with MUSQ Pro, which isn't on sale right now. Premium adds more coach questions, the common mistakes, more presets and no ads.",
+                           comment: "Premium sheet, opened from the locked Stretch filter while MUSQ Pro can't be bought: the stretches need Pro, then what Premium adds instead; “coach questions” are questions the member asks the AI coach (Ask MUSQ)"))
         // The AI features open the sheet for these, and it shows the tiers;
         // this headline is for when Pro isn't on sale.
         case .coach:
@@ -276,11 +276,12 @@ struct PremiumView: View {
                            comment: "Premium sheet, opened from Ask MUSQ: free questions a day, then Premium's"))
         case .mealScan:
             return (String(localized: "Log a meal with a photo"),
-                    String(localized: "Meal scans come with MUSQ Pro, which isn't on sale right now. Premium adds the coach, the common mistakes, more presets and no ads."))
+                    String(localized: "Meal scans come with MUSQ Pro, which isn't on sale right now. Premium adds more coach questions, the common mistakes, more presets and no ads.",
+                           comment: "Premium sheet, opened from the meal scan while MUSQ Pro can't be bought: the scan needs Pro, then what Premium adds instead; “coach questions” are questions the member asks the AI coach (Ask MUSQ)"))
         case .goalPhoto:
             return (String(localized: "See your goal"),
-                    String(localized: "Premium includes \(Purchases.Tier.premium.ai?.goalPhotosPerYear ?? 0) goal photos a year, plus the coach, the common mistakes, more presets and no ads.",
-                           comment: "Premium sheet, opened from the goal photo: Premium's goal photos a year"))
+                    String(localized: "Premium includes \(Purchases.Tier.premium.ai?.goalPhotosPerYear ?? 0) goal photos a year, plus more coach questions, the common mistakes, more presets and no ads.",
+                           comment: "Premium sheet, opened from the goal photo: Premium's goal photos a year; “coach questions” are questions the member asks the AI coach (Ask MUSQ)"))
         case .onboarding, .profile:
             return (String(localized: "Train with MUSQ Premium"),
                     String(localized: "Everything in MUSQ stays free to train with. Premium adds the common mistakes, more presets and no ads."))

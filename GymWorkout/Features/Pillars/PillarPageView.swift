@@ -595,7 +595,7 @@ private struct PillarPageStatCard: View {
         .foregroundStyle(PillarPalette.deep(stat.tone))
     }
 
-    /// "Protein, 77 out of 149 g, down 72 g, today".
+    /// "Protein, 77 out of 149 g, 72 g still to eat, today".
     private var spoken: String {
         var parts = [stat.label]
         if stat.value != "—" {
@@ -606,16 +606,7 @@ private struct PillarPageStatCard: View {
                 parts.append([stat.value, stat.unit].compactMap { $0 }.joined(separator: " "))
             }
         }
-        switch stat.trend {
-        case .down:
-            parts.append(String(localized: "down \(stat.status)",
-                                comment: "Pillar page card, VoiceOver: a status after its falling mark, down 58 min"))
-        case .up:
-            parts.append(String(localized: "up \(stat.status)",
-                                comment: "Pillar page card, VoiceOver: a status after its rising mark, up 24 min"))
-        case .steady:
-            parts.append(stat.status)
-        }
+        parts.append(stat.spokenStatus ?? stat.status)
         parts.append(stat.note)
         return parts.joined(separator: ", ")
     }
@@ -878,7 +869,7 @@ private struct PillarPageInfoSheet: View {
     /// track", grey "Not tracked".
     private func bands(scale s: CGFloat) -> some View {
         VStack(alignment: .leading, spacing: 10) {
-            TodayEyebrow(text: String(localized: "What the colours mean", comment: "Pillar page info sheet: the score bands' title"),
+            TodayEyebrow(text: String(localized: "What the colors mean", comment: "Pillar page info sheet: the score bands' title"),
                          size: 10.5 * s)
                 .accessibilityAddTraits(.isHeader)
             ForEach([PillarBand.good, .warning, .low, .untracked], id: \.self) { band in

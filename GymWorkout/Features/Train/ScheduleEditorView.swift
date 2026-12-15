@@ -552,7 +552,8 @@ struct ScheduleEditorView: View {
                 // (its groups changed since): shown as set, under its name.
                 if let current, !current.isRest, !current.groups.isEmpty,
                    !templateDays.contains(where: { $0.name == current.name && $0.groups == current.groups }) {
-                    BigChip(title: current.name ?? String(localized: "Set", comment: "A date set by hand, no name"),
+                    BigChip(title: current.name ?? String(localized: "schedule.date.setByHand", defaultValue: "Custom",
+                                                                comment: "Schedule: the chip of a date whose muscles were picked by hand and have no name"),
                             isOn: true) {}
                         .accessibilityHint(String(localized: "Set before the split's days changed",
                                                   comment: "VoiceOver hint on a stale date chip"))

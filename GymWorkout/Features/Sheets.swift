@@ -124,8 +124,8 @@ struct MuscleActivationContent: View {
     private var stabiliserNote: String {
         let names = notedStabilisers.map { L10n.content($0) }.joined(separator: ", ")
         return notedStabilisers.count == 1
-            ? String(localized: "Stabiliser — \(names) — contributes below 20% and is hidden.")
-            : String(localized: "Stabilisers — \(names) — contribute below 20% and are hidden.")
+            ? String(localized: "Stabilizer — \(names) — contributes below 20% and is hidden.")
+            : String(localized: "Stabilizers — \(names) — contribute below 20% and are hidden.")
     }
 
     /// Front and back side by side on the studio ground, both always shown so

@@ -565,7 +565,7 @@ struct JourneyDayPanel: View {
         switch item {
         case .water: return String(localized: "+\(glass) ml", comment: "Adds a glass of water: +250 ml")
         case .meals: return String(localized: "Log", comment: "Journey row button: log a meal")
-        case .workout: return String(localized: "Go", comment: "Journey row button: open Train")
+        case .workout: return String(localized: "Go", comment: "Journey row button, short: opens the Train tab. It does not mean walk")
         case .weighIn: return String(localized: "Log", comment: "Weigh-in row chip: logs today's weight")
         case .steps: return String(localized: "Add", comment: "Journey row button: add a walk")
         }

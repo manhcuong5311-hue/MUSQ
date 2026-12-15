@@ -126,7 +126,7 @@ struct AddWaterIntent: LiveActivityIntent {
     static let title: LocalizedStringResource = "Add water"
     static let description = IntentDescription("Logs a glass of water in MUSQ.")
 
-    @Parameter(title: "Millilitres")
+    @Parameter(title: "Milliliters")
     var ml: Int
 
     init() { ml = 250 }

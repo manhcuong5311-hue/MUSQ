@@ -939,7 +939,7 @@ struct TodayView: View {
                     Image(systemName: "flag.checkered")
                 }
                 .foregroundStyle(DS.silver)
-                Text("Your plan now eats what you burn. Set a new goal when you're ready.")
+                Text("Your plan now matches your calories to what you burn. Set a new goal when you're ready.")
                     .font(.ui(layout.value(13, 14)))
                     .foregroundStyle(DS.silver.opacity(0.6))
                     .fixedSize(horizontal: false, vertical: true)

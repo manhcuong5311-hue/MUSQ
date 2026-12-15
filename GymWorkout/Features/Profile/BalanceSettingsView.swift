@@ -269,7 +269,7 @@ struct BalanceSettingsView: View {
         @Bindable var balance = BalanceSettings.shared
         return section("EAT COLOR") {
             toneRow(title: BalancePillar.eat.title,
-                    detail: String(localized: "Eat in Balance, wherever it shows. Sleep uses your sleep colour from Apple Health's settings."),
+                    detail: String(localized: "Eat in Balance, wherever it shows. Sleep uses your sleep color from Apple Health's settings."),
                     symbol: "fork.knife", options: EatTone.allCases, selection: $balance.eatTone)
                 .settingsCard(layout)
         }
@@ -520,7 +520,7 @@ struct BalanceSettingsView: View {
                 }
                 .settingsCard(layout)
 
-                footnote(String(localized: "Sick, travelling or on a deload week? A paused week is left out of your score and out of the comparison of your weeks, and the card shows “Paused”. It ends with the week."))
+                footnote(String(localized: "Sick, traveling or on a deload week? A paused week is left out of your score and out of the comparison of your weeks, and the card shows “Paused”. It ends with the week."))
             }
         }
     }

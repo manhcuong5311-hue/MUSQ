@@ -754,8 +754,8 @@ enum WaterShelfText {
                           comment: "VoiceOver: today's water with no target shown (the amount is the doctor's): Water today: 1.25 L")
         }
         let litres = { (ml: Int) in (Double(ml) / 1_000).formatted(.number.precision(.fractionLength(0...2))) }
-        return String(localized: "\(litres(drunk)) of \(litres(target)) litres",
-                      comment: "VoiceOver: today's water against the day's target, in litres: 1.25 of 2.5 litres")
+        return String(localized: "\(litres(drunk)) of \(litres(target)) liters",
+                      comment: "VoiceOver: today's water against the day's target, in liters: 1.25 of 2.5 liters")
     }
 
     /// "Gym bottle is now your default", for VoiceOver.

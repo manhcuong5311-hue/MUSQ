@@ -471,7 +471,7 @@ struct ProfileView: View {
                     }
                 }
                 Hairline(opacity: 0.06)
-                settingRow("Units", detail: "Switching only changes how weights are shown.") {
+                settingRow("Units", detail: "Switching only changes how weights and body measurements are shown.") {
                     MonoSegmentedControl(
                         options: WeightUnit.allCases.map { ($0, $0.symbol.uppercased()) },
                         selection: $store.unit,
@@ -1158,7 +1158,7 @@ extension IslandStyle {
         switch self {
         case .bold: String(localized: "Black with a vivid orange ring and big numbers.",
                            comment: "Island style Bold, described")
-        case .glass: String(localized: "Frosted glass with a colour per metric: blue water, orange calories.",
+        case .glass: String(localized: "Frosted glass with a color per metric: blue water, orange calories.",
                             comment: "Island style Glass, described")
         case .minimal: String(localized: "Monochrome, thin rings, just the type.",
                               comment: "Island style Minimal, described")

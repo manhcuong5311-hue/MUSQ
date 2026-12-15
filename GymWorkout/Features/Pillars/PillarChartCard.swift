@@ -292,10 +292,10 @@ struct PillarChartCard: View {
             if series.kind == .score {
                 switch pillar {
                 case .eat:
-                    return String(localized: "Your score shows once a week has 4 days logged.",
+                    return String(localized: "Your score appears when a week has at least 4 logged days.",
                                   comment: "Eat page chart: logged, but no week with the 4 days the score needs yet")
                 case .sleep:
-                    return String(localized: "Your score shows once a week has 4 nights.",
+                    return String(localized: "Your score appears when a week has at least 4 logged nights.",
                                   comment: "Sleep page chart: nights logged, but no week with the 4 the score needs yet")
                 case .train:
                     break

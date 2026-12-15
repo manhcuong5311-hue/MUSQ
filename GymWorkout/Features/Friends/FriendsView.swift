@@ -198,7 +198,7 @@ struct FriendsView: View {
                     .font(.ui(13, .semibold))
                 }
                 #endif
-                Text(signInError ?? String(localized: "Only Friends needs an account. The rest of MUSQ works without one."))
+                Text(signInError ?? String(localized: "Only Friends and the AI features need an account. The rest of MUSQ works without one."))
                     .font(.ui(12.5))
                     .foregroundStyle(FriendsInk.fg2)
                     .multilineTextAlignment(.center)
@@ -516,7 +516,7 @@ struct FriendsView: View {
                             .frame(width: 34, height: 28)
                             .contentShape(Rectangle())
                     }
-                    .accessibilityLabel(String(localized: "More"))
+                    .accessibilityLabel(String(localized: "More options"))
                 }
                 HStack(spacing: 8) {
                     Button(String(localized: "Accept")) { respond(r, accept: true) }

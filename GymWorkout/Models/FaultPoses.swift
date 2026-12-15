@@ -7186,6 +7186,17 @@ enum FaultPoses {
             "feet": declineFeetSlipping,
             "scapula": benchShouldersRolled(pressBottom)
         ],
+        // Its Straight Up stance (2026-12-14): a copy of the table above, but
+        // this model presses over the waist and stops with the elbows ~141°
+        // bent, so the same turn never reached the head. Change the two
+        // together.
+        "Decline Cable Press (Straight Up)": [
+            "wrist": wristBentBack(withBar: false),
+            "elbow": pressFlared(70),
+            "barpath": pressedOverFace(126),
+            "feet": declineFeetSlipping,
+            "scapula": benchShouldersRolled(pressBottom)
+        ],
         "High-to-Low Cable Fly": [
             // Hands pulled right down to the hips: a fault of the finish, so it
             // shows as the hands come together rather than drooping the arms
@@ -7860,7 +7871,12 @@ enum FaultPoses {
                               moves: [.shift(["hand_*", "hand_*.tip"], ahead: 0.15), .shift(["forearm_*"], ahead: 0.08)],
                               strength: .withBend("shin_L")).drawn(1.5),
             "spine": lowBackRounded(.withBend("shin_L")),
-            "lats": latsLoose
+            "lats": latsLoose,
+            // The grip opening near the top, the bar slipping ~7 cm down the
+            // hands toward the fingertips, drawn as a bar of its own.
+            "grip": FaultPose(chains: [["forearm_*", "hand_*"], bar],
+                              moves: [.shift(["hand_*.tip"], rise: -0.12)],
+                              strength: .whenStraight("shin_L"))
         ],
         "Barbell Bent-Over Row": [
             "elbow": pressFlared(55).seen(-1),
@@ -7931,7 +7947,7 @@ enum FaultPoses {
             "elbow": pressFlared(55).growing(elbowsDown),
             "barpath": pulledBehindNeckFar(0.36).seen(0.2),
             "grip": pullGripWide(0.26, withBar: true, back: 0.05, up: -0.06),
-            "feet": hipsSlidForward.seen(0.2),
+            "feet": risenOffSeat.seen(0.2),
             // 0.2: the lifter sits off the machine's middle, and turned further the
             // lean runs off the card.
             "spine": trunkHeaved(26).seen(0.2)
@@ -7977,13 +7993,13 @@ enum FaultPoses {
             "scapula": pullStopsShort(0.2)
         ],
         // Its Double-D Handle stance (2026-12-12): a copy of the table above,
-        // whose grip ghost is the rounded reach its mistake now names. Change
-        // the two together.
+        // whose grip ghost is the bent wrists its mistake names (as on the
+        // Landmine Row). Change the two together.
         "T-Bar Row (Double-D Handle)": [
             "elbow": pressFlared(50).seen(-0.4),
             "barpath": pullStopsShort(0.3),
-            // Reaching for the handle with rounded shoulders.
-            "grip": rowHunched.growing(pullStart).seen(0.9),
+            // Side-on: from behind, the back hides the hands.
+            "grip": leftWristBentFar(60).seen(0.9),
             "feet": backHumped.seen(0.9),
             "scapula": pullStopsShort(0.2)
         ],
@@ -8128,11 +8144,14 @@ enum FaultPoses {
         ],
         "Bulgarian Split Squat (Lean)": [
             "lean": lowBackRounded(.always).seen(sideOn),
-            // Dropping straight down, the lean only in the shoulders.
-            "hips": FaultPose(chains: [spine],
-                              moves: [.turn(pivot: "pelvis", points: torso, axis: .lateral, degrees: 20),
-                                      .turn(pivot: "chest", points: ["neck", "head"], axis: .lateral, degrees: -40)],
-                              view: sideOn).drawn(1.3),
+            // The trunk kept upright, only the head and shoulders reaching
+            // forward: the bend sits at the base of the neck, so it isn't
+            // the rounded back of "lean".
+            "hips": FaultPose(chains: [spine, shoulders],
+                              moves: [.turn(pivot: "pelvis", points: torso + ["upper_arm_*"], axis: .lateral, degrees: 20),
+                                      .shift(["neck", "head", "upper_arm_*"], forward: 0.07),
+                                      .turn(pivot: "neck", points: ["head"], axis: .lateral, degrees: -45)],
+                              view: sideOn),
             "knee": kneesIn("R"),
             "rear": rearLegPushing("L").seen(-0.6),
             "front": heelsUp("R").seen(sideOn).drawn(1.3)
@@ -8183,10 +8202,9 @@ enum FaultPoses {
                               moves: [.turn(pivot: "pelvis", points: trunk, axis: .lateral, degrees: -8),
                                       .shift(["hand_*", "hand_*.tip"], forward: 0.1, up: -0.18), .resolve(["forearm_*"])],
                               strength: .withBend("shin_L"), view: sideOn),
-            // Feet and knees too close for the elbows to fit between.
-            "elbow": FaultPose(chains: [legs, hips],
-                               moves: [.shift(["foot_*", "foot_*.tip"], outward: -0.08), .shift(["shin_*"], outward: -0.15)],
-                               strength: .withBend("shin_L")).drawn(1.3),
+            // The elbows winged out to the sides, the hands still on the
+            // dumbbell.
+            "elbow": chest500ElbowsFlared(60),
             "torso": chestDropped(15).seen(sideOn),
             "knee": kneesIn(),
             "depth": shallow(0.35)
@@ -8295,21 +8313,21 @@ enum FaultPoses {
             // Feet slipping forward out of the anchor.
             "anchor": FaultPose(chains: [legs], moves: [.shift(["foot_*", "foot_*.tip"], ahead: 0.1), .resolve(["shin_*"])],
                                 view: sideOn).drawn(2),
-            // Folding at the hips like a squat.
-            "line": FaultPose(chains: [spine, arms],
+            // The knees pushed forward over the toes, the hips staying above
+            // the feet instead of going back.
+            "line": FaultPose(chains: [spine, legs, hips],
+                              moves: [.shift(carried, ahead: 0.42, rise: 0.02), .resolve(["shin_*"])],
+                              strength: .withBend("shin_L"), view: sideOn),
+            // The chest leaning forward over the thighs.
+            "lean": FaultPose(chains: [spine, arms],
                               moves: [.turn(pivot: "pelvis", points: trunk, axis: .lateral, degrees: -35)],
                               strength: .withBend("shin_L"), view: sideOn),
-            // Too upright: the hips stay over the knees.
-            "lean": FaultPose(chains: [spine, arms, legs, hips],
-                              moves: [.shift(carried, ahead: 0.15, rise: 0.08), .resolve(["shin_*"])],
-                              strength: .withBend("shin_L"), view: sideOn).drawn(1.25),
             "core": FaultPose(chains: [spine],
                               moves: [.shift(["pelvis"], up: 0.05), .shift(["spine"], forward: 0.22), .shift(["chest"], forward: 0.11)],
                               strength: .withBend("shin_L"), view: sideOn),
-            // The hips breaking the line to sink lower.
+            // Dropped below the depth of the rep, the hips under the knees.
             "depth": FaultPose(chains: [spine, legs, hips],
-                               moves: [.shift(["pelvis", "thigh_*"], ahead: -0.2, rise: -0.06), .shift(["spine"], ahead: -0.11, rise: -0.03),
-                                       .shift(["chest"], ahead: -0.04), .resolve(["shin_*"])],
+                               moves: [.shift(carried, rise: -0.24), .resolve(["shin_*"])],
                                strength: .withBend("shin_L"), view: sideOn)
         ],
         "Romanian Deadlift": [
@@ -8487,11 +8505,12 @@ enum FaultPoses {
             "grip": barRolledBack.seen(-0.6),
             // Pressed out around the face: locked out in front of the head.
             "barpath": armsTurned(.lateral, -18, withBar: true, strength: .whenStraight("forearm_L")).seen(-0.6),
-            // The head left back, the bar parked in front of it.
-            "head": FaultPose(chains: [["chest", "neck", "head", "head.tip"], armsToGrip, bar],
-                              moves: [.turn(pivot: "neck", points: ["head", "head.tip"], axis: .lateral, degrees: 32),
-                                      .turn(pivot: "upper_arm_*", points: ["forearm_*", "hand_*", "hand_*.tip"], axis: .lateral, degrees: -15)],
-                              strength: pressTop, view: -0.6),
+            // Stopping short of the top, the elbows still bent.
+            "head": FaultPose(chains: [arm("*"), bar],
+                              moves: [.shift(["forearm_*"], outward: 0.12),
+                                      .shift(["hand_*", "hand_*.tip"], up: -0.2),
+                                      .resolve(["forearm_*"])],
+                              strength: .whenStraight("forearm_L")),
             "brace": leanedBack(14, arch: 0.08, withBar: true).seen(-0.6),
             "feet": kneesDipped(withBar: true, strength: pressBottom).seen(-0.6)
         ],
@@ -8519,7 +8538,11 @@ enum FaultPoses {
                               moves: [.shift(["pelvis", "thigh_*"] + torso + ["upper_arm_L"], rise: -0.2),
                                       .resolve(["forearm_L"])],
                               strength: pressBottom, view: -1.0),
-            "elbow": pressElbowsDraggedBack("L"),
+            // The elbows flared straight out to the sides and behind the body.
+            "elbow": FaultPose(chains: [["forearm_L", "upper_arm_L", "upper_arm_R", "forearm_R"], armsToGrip],
+                               moves: [.shift(["forearm_*"], forward: -0.42, outward: 0.3),
+                                       .shift(["hand_*", "hand_*.tip"], forward: -0.14), .resolve(["forearm_*"])],
+                               strength: pressBottom, view: -0.25),
             // Stopping short of the top.
             "lockout": pressLockoutBent("*"),
             "back": ribsBowedOut.seen(-1.0),
@@ -8539,15 +8562,15 @@ enum FaultPoses {
             // Only the left arm raises in this model.
             "traps": leftRaiseShrugged(),
             "elbow": elbowsFolded(.forward, -60, side: "L", strength: raiseTop),
-            "height": armsTurned(.forward, 30, side: "L"),
+            "height": armsTurned(.forward, 30, side: "L", strength: raiseTop),
             // Leaning away from the stack to swing the arm up.
             "torso": FaultPose(chains: [spine, shoulders, arm("L")],
                                moves: [.turn(pivot: "pelvis", points: torso + ["upper_arm_*"] + arm("L").dropFirst(), axis: .forward, degrees: -14)]),
-            // The cable pulling the arm across the body toward the stack, at the
-            // bottom of the rep.
-            "setup": FaultPose(chains: [leftArmToGrip],
-                               moves: [.turn(pivot: "upper_arm_L", points: ["forearm_L", "hand_L", "hand_L.tip"], axis: .forward, degrees: -34),
-                                       .turn(pivot: "upper_arm_L", points: ["forearm_L", "hand_L", "hand_L.tip"], axis: .lateral, degrees: 16)],
+            // The whole body turned to face the stack, the cable pulling the
+            // arm forward, at the bottom of the rep.
+            "setup": FaultPose(chains: [spine, shoulders, hips, legs, leftArmToGrip],
+                               moves: [.turn(pivot: "upper_arm_L", points: ["forearm_L", "hand_L", "hand_L.tip"], axis: .lateral, degrees: 38),
+                                       .turn(pivot: "pelvis", points: trunk + ["thigh_*", "shin_*", "foot_*", "foot_*.tip"], axis: .up, degrees: 80)],
                                strength: .between("hand_L", "pelvis", from: 1.0, to: 0.6))
         ],
         "Machine Lateral Raise": [
@@ -9043,12 +9066,12 @@ enum FaultPoses {
         // and Viking turn toward face-on (about -0.4); the behind-the-neck
         // depth fault is seen from behind-left (-2.3).
         "Seated Barbell Overhead Press": [
-            // Leaning back from the hips, the lower back arching.
-            "torso": leanedBack(12, arch: 0.08, withBar: true).seen(-0.6),
+            // The lower back arching off the pad, the ribs pushed out.
+            "torso": ribsBowedOut.seen(-0.6),
             // Pressed out around the face: locked out in front of the head.
             "barpath": armsTurned(.lateral, -18, withBar: true, strength: .whenStraight("forearm_L")).seen(-0.6),
             "grip": barRolledBack.seen(-0.6),
-            // Short reps: the bar stops at the nose instead of the chin
+            // Short reps: the bar stops at the chin instead of the collarbones
             // (0.16 torso lengths is ~9 cm on this model).
             "depth": barHeldHigh(withBar: true),
             "feet": pressFeetTucked.seen(-0.6)
@@ -10008,13 +10031,13 @@ enum FaultPoses {
         // Framed from behind-left (yaw -2.6): +0.6 turns the left side
         // toward the camera (total -2.0) for faults along the line of pull.
         "Cable Rear Delt Row": [
-            // Hands about shoulder-width (~42 cm apart instead of 66), the
-            // elbows re-seated. Shown with the arms reaching forward: none by
+            // Hands close together (~30 cm apart instead of 66), the elbows
+            // re-seated. Shown with the arms reaching forward: none by
             // the time the elbows reach 90° (hand to shoulder 0.6 torso
             // lengths; 0.89 at full reach), where re-seating the short span
             // would fold the elbows.
             "grip": FaultPose(chains: [armsToGrip, bar],
-                              moves: [.shift(["hand_*", "hand_*.tip"], outward: -0.2), .resolve(["forearm_*"])],
+                              moves: [.shift(["hand_*", "hand_*.tip"], outward: -0.3), .resolve(["forearm_*"])],
                               strength: .between("hand_L", "upper_arm_L", from: 0.6, to: 0.8)),
             "traps": raiseShrugged(back: 0.06, strength: pullFinish),
             // Elbows dropping and tucking: at the finish ~22 cm below the
@@ -11507,8 +11530,15 @@ enum FaultPoses {
             "knees": antiExt500HipsPiked(0.25),
             // The lower back sagging toward the mat, side-on.
             "back": lowerBackArched(0.28).seen(-0.6),
-            // The hip on the stepping side dipping, from behind.
-            "hips": antiExt500HipsRocked(-42, lift: 0.03).seen(-2.3),
+            // The hip on the stepping side dipping, from behind. The knee
+            // bent further is the stepping one for only half of two of the
+            // four steps, so the fault shows while that side's hand and foot
+            // are apart (1.15-1.22 torso lengths in the wrong halves) and its
+            // knee bends past the resting ~68° (hip to ankle 0.79).
+            "hips": antiExt500HipsRocked(-42, lift: 0.03)
+                .growing(.both(.between("hand_bent", "foot_bent", from: 1.22, to: 1.3),
+                               .between("thigh_bent", "foot_bent", from: 0.79, to: 0.75)))
+                .seen(-2.3),
             // Same-side step: the left hand lifted ~9 cm and ~9 cm forward
             // with the left foot as it steps, the elbow bending to ~105° and
             // ~6 cm out, shown from the first forward step to the second and
@@ -11726,8 +11756,18 @@ enum FaultPoses {
             // (its knee 132° -> ~112°); seen from the front. (Lab round 1's
             // ~6 cm read faintly; review: a tilt replaced the drawn-down hip,
             // which stretched each half of the pelvis by ~0.8 cm.)
-            "hips": calfMore500HipDropped(24).drawn(1.6)
-            // "steps" has no ghost: the size and pace of the steps.
+            "hips": calfMore500HipDropped(24).drawn(1.6),
+            // A long step while a foot is in the air: it lands on the heel
+            // ~28 cm ahead, the knee almost straight; the hips ~7 cm lower,
+            // the standing heel down too; turned toward a side view.
+            "steps": FaultPose(chains: [hips, leg("bent"), leg("straight")],
+                               moves: [.turn(pivot: "toe_straight", points: ["foot_straight", "foot_straight.tip"], axis: .lateral, degrees: 28),
+                                       .shift(["pelvis", "thigh_*", "shin_straight"], ahead: 0.02, rise: -0.12),
+                                       .shift(["foot_bent", "foot_bent.tip"], ahead: 0.4, rise: -0.2),
+                                       .turn(pivot: "foot_bent", points: ["foot_bent.tip"], axis: .lateral, degrees: 25),
+                                       .shift(["shin_bent"], ahead: 0.2),
+                                       .resolve(["shin_*"])],
+                               strength: .between("thigh_bent", "foot_bent", from: 1.4, to: 1.32), view: -0.5)
         ],
         "Banded Plantar Flexion": [
             // Stopping short of fully pointed: the feet 20° back toward the
@@ -14246,8 +14286,10 @@ enum FaultPoses {
                             moves: [.turn(pivot: "foot_*.tip", points: ["foot_*"], axis: .lateral, degrees: -32),
                                     .shift(["shin_*"], outward: -0.2), .resolve(["shin_*"])],
                             strength: .both(.between("hand_L", "foot_L", from: 1.1, to: 0.85), .between("neck", "shin_L", from: 0.9, to: 0.6)), view: -0.3),
+            // Folded in the air: the arms left down, the hips and knees bent.
             "jump": FaultPose(chains: [spine, hips, legs, armsToGrip],
                               moves: [.turn(pivot: "pelvis", points: trunk, axis: .lateral, degrees: -30),
+                                      .turn(pivot: "upper_arm_*", points: ["forearm_*", "hand_*", "hand_*.tip"], axis: .lateral, degrees: -135),
                                       .shift(feetPoints, ahead: -0.05, rise: 0.26), .shift(["shin_*"], ahead: 0.2), .resolve(["shin_*"])],
                               strength: .between("hand_L", "foot_L", from: 2.6, to: 3.0), view: -0.4)
         ],

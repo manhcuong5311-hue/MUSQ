@@ -454,8 +454,8 @@ enum NudgePlanner {
             title = String(localized: "\(group.title) day is ready",
                            comment: "Nudge title on a training day; a muscle group, e.g. Chest day is ready")
             body = recovered
-                ? String(localized: "Your \(group.title.lowercased()) is recovered 💪 Tap to start.",
-                         comment: "Nudge body on a training day; a muscle group in lower case")
+                ? String(localized: "\(group.title): recovered 💪 Tap to start.",
+                         comment: "Nudge body on a training day; a muscle group, e.g. Chest: recovered")
                 : String(localized: "Your plan is set. Tap to start.", comment: "Nudge body on a training day")
         } else {
             title = String(localized: "Training day", comment: "Nudge title on a training day without a plan yet")
@@ -564,7 +564,7 @@ enum NudgePlanner {
         return PlannedNudge(kind: .proud, fire: fire,
                             title: String(localized: "New PR! \(best.name) \(figure) 🏆",
                                           comment: "Nudge title: exercise name (English), then the record weight, reps or time"),
-                            body: String(localized: "Yesterday's best yet. See what changed →",
+                            body: String(localized: "Yesterday was your best yet. See what changed →",
                                          comment: "Nudge body after a record set"),
                             route: .progress, priority: 2)
     }

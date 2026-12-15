@@ -41,8 +41,8 @@ struct TrainerUnavailableView: View {
                            size: 9.5, em: 0.12)
 
             Text(model == nil
-                 ? "\(exercise.name) doesn't have its cues, muscle activation or step-by-step authored."
-                 : "The \(exercise.name.lowercased()) model is loaded and playing. Its cues, muscle activation and step-by-step aren't authored yet.")
+                 ? "There are no technique cues, muscle activation or step-by-step guide for \(exercise.name) yet."
+                 : "You can watch the \(exercise.name) model now. Its cues, muscle activation and step-by-step guide are not ready yet.")
                 .font(.ui(13.5))
                 .cssLineHeight(13.5, 1.5)
                 .multilineTextAlignment(.center)
@@ -252,8 +252,8 @@ struct TrainerUnavailableView: View {
                                    : "MODEL ONLY · NO COACHING YET",
                                    size: 10, em: 0.12)
                     Text(model == nil
-                         ? "\(exercise.name) doesn't have its cues, muscle activation or step-by-step authored."
-                         : "The \(exercise.name.lowercased()) model is loaded and playing. Its cues, muscle activation and step-by-step aren't authored yet.")
+                         ? "There are no technique cues, muscle activation or step-by-step guide for \(exercise.name) yet."
+                         : "You can watch the \(exercise.name) model now. Its cues, muscle activation and step-by-step guide are not ready yet.")
                         .font(.ui(15))
                         .cssLineHeight(15, 1.5)
                         .foregroundStyle(DS.silver.opacity(0.6))

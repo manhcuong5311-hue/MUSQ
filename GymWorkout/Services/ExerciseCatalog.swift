@@ -125,9 +125,10 @@ enum ExerciseCatalog {
     /// towel hang is a hang from a bar, so it counts too, as do the ball,
     /// slider and band lifts of the 351-400 set (nothing to log in kilos), and
     /// the box jumps, jump rope, battle ropes and rower of the 401-500 set.
+    /// So does the push-up on a medicine ball: the ball isn't lifted.
     static func isBodyweight(_ name: String) -> Bool {
         guard let exercise = exercise(named: name) else { return false }
-        return ["BODYWEIGHT", "BENCH", "TOWEL", "SWISS BALL", "SLIDERS", "BAND",
+        return name == "Medicine Ball Push-Up" || ["BODYWEIGHT", "BENCH", "TOWEL", "SWISS BALL", "SLIDERS", "BAND",
                 "PLYO BOX", "JUMP ROPE", "BATTLE ROPE", "ROWER"].contains(exercise.equipment)
     }
 

@@ -116,7 +116,8 @@ struct FeedCard: View {
         switch item.eventKind {
         case .workout:
             if let title = workoutTitle {
-                return String(localized: "Finished \(title)", comment: "Feed, under the friend's name: Finished Push Day")
+                return String(localized: "Finished a workout · \(title)",
+                              comment: "Feed, under the friend's name: the muscle groups trained, e.g. Chest and Triceps, or the workout's own title")
             }
             return String(localized: "Finished a workout", comment: "Feed, under the friend's name: a workout with no title")
         case .water:

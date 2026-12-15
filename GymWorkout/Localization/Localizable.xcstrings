@@ -239,7 +239,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ · ước tính %@"
+            "value" : "%@ · %@ (ước tính)"
           }
         }
       }
@@ -747,16 +747,6 @@
         }
       }
     },
-    "%@ doesn't have its cues, muscle activation or step-by-step authored." : {
-      "localizations" : {
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ chưa có lưu ý kỹ thuật, mức kích hoạt cơ hay hướng dẫn từng bước."
-          }
-        }
-      }
-    },
     "%@ done today." : {
       "comment" : "A finished workout; the value is a count of sets: 18 sets done today.",
       "localizations" : {
@@ -985,50 +975,6 @@
         }
       }
     },
-    "%@ has %@ of %lld sets this week: %lld more next session gets it there." : {
-      "comment" : "Train page insight: the muscle group furthest behind, its sets, the target and the sets it still needs",
-      "localizations" : {
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ mới có %@/%lld hiệp tuần này: thêm %lld hiệp ở buổi tới là đạt."
-          }
-        }
-      }
-    },
-    "%@ has %@ of %lld sets this week: 3 or 4 in each of your next sessions gets it there." : {
-      "comment" : "Train page insight: the muscle group furthest behind, its sets and the target",
-      "localizations" : {
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ mới có %@/%lld hiệp tuần này: thêm 3 hoặc 4 hiệp ở mỗi buổi tới là đạt."
-          }
-        }
-      }
-    },
-    "%@ has %@ of %lld sets: add a few next session." : {
-      "comment" : "Today, Overview card, after the bold part: the muscle group furthest behind",
-      "localizations" : {
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ mới có %@/%lld hiệp: thêm vài hiệp ở buổi tới."
-          }
-        }
-      }
-    },
-    "%@ has %@ sets:" : {
-      "comment" : "Train tip, bold part: a muscle group past 20 sets this week",
-      "localizations" : {
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ đã có %@ hiệp:"
-          }
-        }
-      }
-    },
     "%@ helped %@" : {
       "comment" : "A muscle worked by another group's exercises, then when: “Front delts helped yesterday”",
       "localizations" : {
@@ -1079,8 +1025,30 @@
       "localizations" : {
         "en" : {
           "stringUnit" : {
-            "state" : "new",
-            "value" : "%1$@ in about %2$lld weeks"
+            "state" : "translated",
+            "value" : "%1$@ in about %#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 2,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg week"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg weeks"
+                    }
+                  }
+                }
+              }
+            }
           }
         },
         "vi" : {
@@ -1131,17 +1099,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ đang tập bài này"
-          }
-        }
-      }
-    },
-    "%@ is the one behind." : {
-      "comment" : "Train page coach line: the muscle group furthest behind",
-      "localizations" : {
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ đang thiếu nhiều nhất."
           }
         }
       }
@@ -1245,6 +1202,17 @@
         }
       }
     },
+    "%@ kcal over plan" : {
+      "comment" : "Eat page card, VoiceOver: kcal over the plan today",
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "vượt kế hoạch %@ kcal"
+          }
+        }
+      }
+    },
     "%@ kcal over today's plan" : {
       "comment" : "Meals: 120 kcal over today's plan",
       "localizations" : {
@@ -1294,8 +1262,30 @@
       "localizations" : {
         "en" : {
           "stringUnit" : {
-            "state" : "new",
-            "value" : "%1$@ kg × (1 %2$@ %3$@) each week → %4$@ kg in %5$lld weeks"
+            "state" : "translated",
+            "value" : "%1$@ kg × (1 %2$@ %3$@) each week → %4$@ kg in %#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 5,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg week"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg weeks"
+                    }
+                  }
+                }
+              }
+            }
           }
         },
         "vi" : {
@@ -1339,6 +1329,17 @@
         }
       }
     },
+    "%@ less than the night before" : {
+      "comment" : "Sleep page card, VoiceOver: 58 min less than the night before",
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ít hơn đêm trước %@"
+          }
+        }
+      }
+    },
     "%@ looks right." : {
       "comment" : "A split's day: “Push day looks right.”",
       "localizations" : {
@@ -1346,6 +1347,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Hợp lý nhất là %@."
+          }
+        }
+      }
+    },
+    "%@ more than the night before" : {
+      "comment" : "Sleep page card, VoiceOver: 24 min more than the night before",
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "nhiều hơn đêm trước %@"
           }
         }
       }
@@ -1367,8 +1379,8 @@
         }
       }
     },
-    "%@ of %@ litres" : {
-      "comment" : "VoiceOver: today's water against the day's target, in litres: 1.25 of 2.5 litres",
+    "%@ of %@ liters" : {
+      "comment" : "VoiceOver: today's water against the day's target, in liters: 1.25 of 2.5 liters",
       "localizations" : {
         "vi" : {
           "stringUnit" : {
@@ -1381,6 +1393,34 @@
     "%@ of %@ today, and the target was reached %lld of %lld days. A glass with each meal and one in the afternoon usually covers it." : {
       "comment" : "Eat page insight: water today, its target, then days reached",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ of %2$@ today, and the target was reached %3$lld of %#@count@. A glass with each meal and one in the afternoon usually covers it."
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 4,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg day"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg days"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1591,17 +1631,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ đang phục hồi"
-          }
-        }
-      }
-    },
-    "%@ remaining" : {
-      "comment" : "Time left to recover, e.g. \"12 hours remaining\"",
-      "localizations" : {
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Còn %@"
           }
         }
       }
@@ -2056,9 +2085,48 @@
         }
       }
     },
+    "%@, %@ sets:" : {
+      "comment" : "Train tip, bold part: a muscle group past 20 sets this week",
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, %@ hiệp:"
+          }
+        }
+      }
+    },
     "%@, %lld days a week" : {
       "comment" : "Plan summary: the split, e.g. Front / Back, 3 days a week",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %#@count@ a week"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 2,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg day"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg days"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2119,6 +2187,34 @@
     "%@, %lld sets of %@ reps, %lld done" : {
       "comment" : "VoiceOver: exercise name, sets, a range such as 8–12, sets done",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %#@count@ of %3$@ reps, %4$lld done"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 2,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg set"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg sets"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2130,6 +2226,34 @@
     "%@, %lld sets of %@ seconds, %lld done" : {
       "comment" : "VoiceOver: exercise name, sets, a range such as 30–45, sets done",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %#@count@ of %3$@ seconds, %4$lld done"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 2,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg set"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg sets"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2286,6 +2410,39 @@
         }
       }
     },
+    "%@: %@ of %lld sets this week. %lld more next session gets it there." : {
+      "comment" : "Train page insight: the muscle group furthest behind, its sets, the target and the sets it still needs",
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: mới %@/%lld hiệp tuần này. Thêm %lld hiệp ở buổi tới là đạt."
+          }
+        }
+      }
+    },
+    "%@: %@ of %lld sets this week. 3 or 4 in each of your next sessions gets it there." : {
+      "comment" : "Train page insight: the muscle group furthest behind, its sets and the target",
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: mới %@/%lld hiệp tuần này. Thêm 3 hoặc 4 hiệp ở mỗi buổi tới là đạt."
+          }
+        }
+      }
+    },
+    "%@: %@ of %lld sets. Add a few next session." : {
+      "comment" : "Today, Overview card, after the bold part: the muscle group furthest behind",
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: mới %@/%lld hiệp. Thêm vài hiệp ở buổi tới."
+          }
+        }
+      }
+    },
     "%@: %@ of the way. Tap for your goal page." : {
       "comment" : "Progress tab goal card; the look picked, then the share reached, e.g. Muscular · Athletic: 34% of the way",
       "localizations" : {
@@ -2385,6 +2542,17 @@
         }
       }
     },
+    "%@: recovered 💪 Tap to start." : {
+      "comment" : "Nudge body on a training day; a muscle group, e.g. Chest: recovered",
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: đã phục hồi 💪 Chạm để bắt đầu nhé."
+          }
+        }
+      }
+    },
     "%@: use %@ to fit ~%@ kcal" : {
       "comment" : "My meals editor: one change that brings a saved meal near the plan's share for its meal; the food, its new amount (220 g, 1½ eggs) and the share: Steamed white rice: use 220 g to fit ~700 kcal",
       "localizations" : {
@@ -2442,17 +2610,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ có lịch tập %@."
-          }
-        }
-      }
-    },
-    "%@'S WORKOUT" : {
-      "comment" : "The day: YESTERDAY, or a date such as MON 21 SEP",
-      "localizations" : {
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "BUỔI TẬP %@"
           }
         }
       }
@@ -2551,7 +2708,6 @@
       }
     },
     "%lld / %lld" : {
-      "extractionState" : "stale",
       "localizations" : {
         "vi" : {
           "stringUnit" : {
@@ -2668,6 +2824,24 @@
     "%lld DAYS · TAP TO SWITCH TRAIN / REST" : {
       "comment" : "Under the weekday toggles: 3 DAYS · TAP TO SWITCH TRAIN / REST",
       "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld DAY · TAP TO SWITCH TRAIN / REST"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld DAYS · TAP TO SWITCH TRAIN / REST"
+                }
+              }
+            }
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2752,6 +2926,34 @@
     },
     "%lld exercises · %lld of %lld sets done" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld exercises · %2$lld of %#@count@ done"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 3,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg set"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg sets"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2879,8 +3081,8 @@
         }
       }
     },
-    "%lld g fibre" : {
-      "comment" : "29 g fibre",
+    "%lld g fiber" : {
+      "comment" : "29 g fiber",
       "localizations" : {
         "vi" : {
           "stringUnit" : {
@@ -2908,6 +3110,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%lld g nước sốt"
+          }
+        }
+      }
+    },
+    "%lld g still to eat" : {
+      "comment" : "Eat page card, VoiceOver: protein still to eat today",
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "còn thiếu %lld g"
           }
         }
       }
@@ -2958,6 +3171,24 @@
     "%lld grams" : {
       "comment" : "VoiceOver: a food's grams",
       "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld gram"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld grams"
+                }
+              }
+            }
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3050,6 +3281,24 @@
     },
     "%lld items" : {
       "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld item"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld items"
+                }
+              }
+            }
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3060,6 +3309,24 @@
     },
     "%lld items selected" : {
       "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld item selected"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld items selected"
+                }
+              }
+            }
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3093,6 +3360,24 @@
     "%lld matching foods" : {
       "comment" : "VoiceOver: the food table's matches for the name typed: 6 matching foods",
       "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld matching food"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld matching foods"
+                }
+              }
+            }
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3326,8 +3611,30 @@
       "localizations" : {
         "en" : {
           "stringUnit" : {
-            "state" : "new",
-            "value" : "%1$lld of %2$lld days"
+            "state" : "translated",
+            "value" : "%1$lld of %#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 2,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg day"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg days"
+                    }
+                  }
+                }
+              }
+            }
           }
         },
         "vi" : {
@@ -3341,6 +3648,34 @@
     "%lld of %lld days logged." : {
       "comment" : "Eat page coach line: days logged of the 4 the score needs",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld of %#@count@ logged."
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 2,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg day"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg days"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3419,8 +3754,30 @@
       "localizations" : {
         "en" : {
           "stringUnit" : {
-            "state" : "new",
-            "value" : "%1$lld of %2$lld nights %3$@+"
+            "state" : "translated",
+            "value" : "%1$lld of %#@count@ %3$@+"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 2,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg night"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg nights"
+                    }
+                  }
+                }
+              }
+            }
           }
         },
         "vi" : {
@@ -3434,6 +3791,34 @@
     "%lld of %lld nights reached %@ or more." : {
       "comment" : "Sleep page insight",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld of %#@count@ reached %3$@ or more."
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 2,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg night"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg nights"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3445,6 +3830,34 @@
     "%lld of %lld nights so far." : {
       "comment" : "Sleep page coach line: nights of the 4 the score needs",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld of %#@count@ so far."
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 2,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg night"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg nights"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3483,6 +3896,34 @@
     "%lld of %lld sessions" : {
       "comment" : "Goal: sessions done this week of the week's goal, e.g. 2 of 4 sessions",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld of %#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 2,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg session"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg sessions"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3494,6 +3935,34 @@
     "%lld of %lld sessions in your goal's first week. Keep it going." : {
       "comment" : "Weekly goal reminder in the first week; sessions done of planned",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld of %#@count@ in your goal's first week. Keep it going."
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 2,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg session"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg sessions"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3505,6 +3974,34 @@
     "%lld of %lld sessions this week: %@ to your goal at this pace. Every session brings it closer." : {
       "comment" : "Weekly goal reminder; sessions done of planned, then time left, e.g. about 5 months",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld of %#@count@ this week: %3$@ to your goal at this pace. Every session brings it closer."
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 2,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg session"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg sessions"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3516,6 +4013,34 @@
     "%lld of %lld sessions this week. At this rate your goal will be hard to reach: plan your next workout now." : {
       "comment" : "Weekly goal reminder when training is irregular; sessions done of planned",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld of %#@count@ this week. At this rate your goal will be hard to reach: plan your next workout now."
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 2,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg session"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg sessions"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3527,6 +4052,34 @@
     "%lld of %lld sessions this week. Every session brings your goal closer." : {
       "comment" : "Weekly goal reminder when behind and no date can be said; sessions done of planned",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld of %#@count@ this week. Every session brings your goal closer."
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 2,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg session"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg sessions"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3538,6 +4091,34 @@
     "%lld of %lld sessions this week. You're on course to your goal." : {
       "comment" : "Weekly goal reminder when on course and no date can be said; sessions done of planned",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld of %#@count@ this week. You're on course to your goal."
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 2,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg session"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg sessions"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3549,6 +4130,34 @@
     "%lld of %lld sessions this week. You're on course: %@ to your goal." : {
       "comment" : "Weekly goal reminder; sessions done of planned, then time left, e.g. about 14 weeks",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld of %#@count@ this week. You're on course: %3$@ to your goal."
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 2,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg session"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg sessions"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3562,8 +4171,30 @@
       "localizations" : {
         "en" : {
           "stringUnit" : {
-            "state" : "new",
-            "value" : "%1$lld of %2$lld sets"
+            "state" : "translated",
+            "value" : "%1$lld of %#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 2,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg set"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg sets"
+                    }
+                  }
+                }
+              }
+            }
           }
         },
         "vi" : {
@@ -3576,6 +4207,34 @@
     },
     "%lld OF %lld SETS" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld OF %#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 2,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg SET"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg SETS"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3587,6 +4246,34 @@
     "%lld of %lld sets done" : {
       "comment" : "Sets done today",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld of %#@count@ done"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 2,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg set"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg sets"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3617,8 +4304,30 @@
       "localizations" : {
         "en" : {
           "stringUnit" : {
-            "state" : "new",
-            "value" : "%1$lld of %2$lld workouts"
+            "state" : "translated",
+            "value" : "%1$lld of %#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 2,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg workout"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg workouts"
+                    }
+                  }
+                }
+              }
+            }
           }
         },
         "vi" : {
@@ -3634,8 +4343,30 @@
       "localizations" : {
         "en" : {
           "stringUnit" : {
-            "state" : "new",
-            "value" : "%1$lld of %2$lld workouts this week"
+            "state" : "translated",
+            "value" : "%1$lld of %#@count@ this week"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 2,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg workout"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg workouts"
+                    }
+                  }
+                }
+              }
+            }
           }
         },
         "vi" : {
@@ -3649,6 +4380,34 @@
     "%lld of %lld workouts this week: %lld more to go." : {
       "comment" : "Today, Overview card, after the bold part: workouts this week",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld of %#@count@ this week: %3$lld more to go."
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 2,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg workout"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg workouts"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3660,6 +4419,34 @@
     "%lld of %lld workouts this week." : {
       "comment" : "Train page coach line, first sentence",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld of %#@count@ this week."
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 2,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg workout"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg workouts"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3769,6 +4556,24 @@
     "%lld reps" : {
       "comment" : "Live Activity: next set target without weight\nRecord nudge: reps without a load",
       "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld rep"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld reps"
+                }
+              }
+            }
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3825,6 +4630,24 @@
     "%lld seconds left" : {
       "comment" : "Stretch player: VoiceOver for the countdown",
       "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld second left"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld seconds left"
+                }
+              }
+            }
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3847,6 +4670,24 @@
     "%lld sessions a week" : {
       "comment" : "Your weeks: what the better weeks had",
       "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld session a week"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld sessions a week"
+                }
+              }
+            }
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4173,8 +5014,30 @@
       "localizations" : {
         "en" : {
           "stringUnit" : {
-            "state" : "new",
-            "value" : "%1$lld/%2$lld sets"
+            "state" : "translated",
+            "value" : "%1$lld/%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 2,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg set"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg sets"
+                    }
+                  }
+                }
+              }
+            }
           }
         },
         "vi" : {
@@ -4601,6 +5464,34 @@
     },
     "1 exercise · %lld of %lld sets done" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 exercise · %1$lld of %#@count@ done"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 2,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg set"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg sets"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5433,7 +6324,7 @@
         }
       }
     },
-    "A dark grey with lit edges, easy to read on a phone." : {
+    "A dark gray with lit edges, easy to read on a phone." : {
       "localizations" : {
         "vi" : {
           "stringUnit" : {
@@ -5732,7 +6623,7 @@
         }
       }
     },
-    "A lighter grey, for bright rooms and low screen brightness." : {
+    "A lighter gray, for bright rooms and low screen brightness." : {
       "localizations" : {
         "vi" : {
           "stringUnit" : {
@@ -6178,8 +7069,30 @@
       "localizations" : {
         "en" : {
           "stringUnit" : {
-            "state" : "new",
-            "value" : "About %1$@ %2$@ a week, so around %3$@ (%4$lld weeks)."
+            "state" : "translated",
+            "value" : "About %1$@ %2$@ a week, so around %3$@ (%#@count@)."
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 4,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg week"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg weeks"
+                    }
+                  }
+                }
+              }
+            }
           }
         },
         "vi" : {
@@ -6395,8 +7308,30 @@
       "localizations" : {
         "en" : {
           "stringUnit" : {
-            "state" : "new",
-            "value" : "About right %1$lld of %2$lld days"
+            "state" : "translated",
+            "value" : "About right %1$lld of %#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 2,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg day"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg days"
+                    }
+                  }
+                }
+              }
+            }
           }
         },
         "vi" : {
@@ -6966,17 +7901,6 @@
         }
       }
     },
-    "Add to %@'s Workout" : {
-      "comment" : "The day: Yesterday, or a date such as Mon 21 Sep",
-      "localizations" : {
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Thêm vào buổi tập %@"
-          }
-        }
-      }
-    },
     "Add to meal" : {
       "comment" : "Adding a food by hand: adds it to the meal",
       "localizations" : {
@@ -6984,6 +7908,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Thêm vào bữa ăn"
+          }
+        }
+      }
+    },
+    "Add to the Workout on %@" : {
+      "comment" : "A date such as Mon 21 Sep",
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thêm vào buổi tập ngày %@"
           }
         }
       }
@@ -7014,6 +7949,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Thêm vào buổi tập hôm nay"
+          }
+        }
+      }
+    },
+    "Add to Yesterday's Workout" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thêm vào buổi tập hôm qua"
           }
         }
       }
@@ -7312,7 +8257,7 @@
         }
       }
     },
-    "Ads keep the free version free; no full-screen ad appears mid-workout. Premium removes them. Where the law requires a choice, you can change it any time from Profile › Privacy Choices, and tracking follows your answer to Apple's tracking prompt (Settings › Privacy & Security › Tracking)." : {
+    "Ads keep the free version free; no full-screen ad appears mid-workout. Premium removes them. Where the law requires a choice, you can change it any time from Profile › Privacy choices, and tracking follows your answer to Apple's tracking prompt (Settings › Privacy & Security › Tracking)." : {
       "localizations" : {
         "vi" : {
           "stringUnit" : {
@@ -8070,17 +9015,6 @@
         }
       }
     },
-    "APPROXIMATELY" : {
-      "comment" : "Recovery sheet: label over the time left",
-      "localizations" : {
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "KHOẢNG"
-          }
-        }
-      }
-    },
     "Aqua" : {
       "comment" : "Steps colour option",
       "localizations" : {
@@ -8404,13 +9338,13 @@
         }
       }
     },
-    "At most 3 a day, never between %@ and %@. Worked out on your phone from what you log; nothing is sent anywhere." : {
-      "comment" : "Notification settings footnote; the quiet hours' start and end: never between 10:30 PM and 7:30 AM",
+    "At most 3 a day, never between %@ and %@. Worked out on your %@ from what you log; nothing is sent anywhere." : {
+      "comment" : "Notification settings footnote; the quiet hours' start and end: never between 10:30 PM and 7:30 AM; the last value is iPhone or iPad",
       "localizations" : {
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tối đa 3 lần mỗi ngày, không bao giờ trong khoảng %@ đến %@. Được tính ngay trên điện thoại từ những gì bạn ghi; không gửi đi đâu cả."
+            "value" : "Tối đa 3 lần mỗi ngày, không bao giờ trong khoảng %1$@ đến %2$@. Được tính ngay trên %3$@ từ những gì bạn ghi; không gửi đi đâu cả."
           }
         }
       }
@@ -8556,6 +9490,34 @@
     "Average %@ a night; %lld of %lld nights %@+." : {
       "comment" : "AI question line, Sleep page",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Average %1$@ a night; %2$lld of %#@count@ %4$@+."
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 3,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg night"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg nights"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8569,8 +9531,30 @@
       "localizations" : {
         "en" : {
           "stringUnit" : {
-            "state" : "new",
-            "value" : "Average of %1$lld earlier weeks: %2$lld."
+            "state" : "translated",
+            "value" : "Average of %#@count@: %2$lld."
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg earlier week"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg earlier weeks"
+                    }
+                  }
+                }
+              }
+            }
           }
         },
         "vi" : {
@@ -9211,6 +10195,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Chậm tiến độ"
+          }
+        }
+      }
+    },
+    "behind for this time of day" : {
+      "comment" : "Eat page card, VoiceOver: well under the calories expected by now",
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ăn ít hơn mức cần vào giờ này"
           }
         }
       }
@@ -10119,6 +11114,34 @@
     "calories about right %lld of %lld days" : {
       "comment" : "AI question, Eat page",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "calories about right %1$lld of %#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 2,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg day"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg days"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -10209,6 +11232,34 @@
     "Calories off %lld of %lld days: aim for about %@ kcal." : {
       "comment" : "Today, Overview card, after the bold part",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Calories off %1$lld of %#@count@: aim for about %3$@ kcal."
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 2,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg day"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg days"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -10220,6 +11271,34 @@
     "Calories off %lld of %lld days: finish your plan for a daily target." : {
       "comment" : "Today, Overview card, after the bold part; no nutrition plan yet (Today's 'Finish your plan')",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Calories off %1$lld of %#@count@: finish your plan for a daily target."
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 2,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg day"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg days"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -10231,6 +11310,34 @@
     "Calories were about right %lld of %lld days." : {
       "comment" : "Eat page insight",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Calories were about right %1$lld of %#@count@."
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 2,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg day"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg days"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -10242,6 +11349,34 @@
     "Calories were off %lld of %lld days." : {
       "comment" : "Eat page coach line, first sentence",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Calories were off %1$lld of %#@count@."
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 2,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg day"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg days"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -11749,7 +12884,6 @@
       }
     },
     "DEBUG · SENT / OPENED" : {
-      "extractionState" : "stale",
       "localizations" : {
         "vi" : {
           "stringUnit" : {
@@ -12447,17 +13581,6 @@
         }
       }
     },
-    "down %@" : {
-      "comment" : "Pillar page card, VoiceOver: a status after its falling mark, down 58 min",
-      "localizations" : {
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "giảm %@"
-          }
-        }
-      }
-    },
     "down %@ in %lld weeks" : {
       "comment" : "Key lifts, VoiceOver: the estimated max fell by this much, e.g. down 5 kg in 8 weeks",
       "isCommentAutoGenerated" : true,
@@ -12575,16 +13698,6 @@
         }
       }
     },
-    "Drive each knee to hip height" : {
-      "localizations" : {
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nâng từng gối lên ngang hông"
-          }
-        }
-      }
-    },
     "Drop the chest between the arms" : {
       "localizations" : {
         "vi" : {
@@ -12637,24 +13750,24 @@
         }
       }
     },
-    "During pregnancy the plan doesn't cut calories: it follows Stay fit and adds energy for your trimester." : {
+    "During pregnancy the plan doesn't cut calories: it follows Stay fit and adds energy from the second trimester." : {
       "comment" : "Body fat and BMI information for pregnant users.",
       "isCommentAutoGenerated" : true,
       "localizations" : {
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Trong thai kỳ, kế hoạch không cắt giảm calo mà theo mục tiêu Giữ dáng và cộng thêm năng lượng theo giai đoạn thai kỳ của bạn."
+            "value" : "Trong thai kỳ, kế hoạch không cắt giảm calo mà theo mục tiêu Giữ dáng và cộng thêm năng lượng từ 3 tháng giữa thai kỳ."
           }
         }
       }
     },
-    "Each completed set loads the muscles the exercise works, directly or as a helper. How long a muscle needs depends on how many sets it took and your training experience (Profile › Settings). The estimates are a guide, not medical advice: if you're still sore or something hurts, rest longer." : {
+    "Each completed set loads the muscles the exercise works, directly or as a helper. How long a muscle needs depends on how many sets it took and your training experience (Profile › Settings › Preferences). The estimates are a guide, not medical advice: if you're still sore or something hurts, rest longer." : {
       "localizations" : {
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mỗi hiệp hoàn thành đều tạo tải lên các cơ mà bài tập tác động, dù là cơ chính hay cơ hỗ trợ. Thời gian một cơ cần để phục hồi phụ thuộc vào số hiệp đã tập cho cơ đó và kinh nghiệm tập luyện của bạn (Cá nhân › Cài đặt). Các ước tính chỉ mang tính tham khảo, không phải lời khuyên y tế: nếu bạn vẫn còn đau mỏi hoặc thấy đau ở đâu đó, hãy nghỉ lâu hơn."
+            "value" : "Mỗi hiệp hoàn thành đều tạo tải lên các cơ mà bài tập tác động, dù là cơ chính hay cơ hỗ trợ. Thời gian một cơ cần để phục hồi phụ thuộc vào số hiệp đã tập cho cơ đó và kinh nghiệm tập luyện của bạn (Cá nhân › Cài đặt › Tùy chỉnh). Các ước tính chỉ mang tính tham khảo, không phải lời khuyên y tế: nếu bạn vẫn còn đau mỏi hoặc thấy đau ở đâu đó, hãy nghỉ lâu hơn."
           }
         }
       }
@@ -12791,18 +13904,6 @@
         }
       }
     },
-    "Eat close to your plan today." : {
-      "comment" : "Balance action text for the eat pillar.",
-      "isCommentAutoGenerated" : true,
-      "localizations" : {
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hôm nay hãy ăn sát kế hoạch."
-          }
-        }
-      }
-    },
     "EAT COLOR" : {
       "comment" : "Section title for the Eat colour settings.",
       "isCommentAutoGenerated" : true,
@@ -12815,7 +13916,7 @@
         }
       }
     },
-    "Eat in Balance, wherever it shows. Sleep uses your sleep colour from Apple Health's settings." : {
+    "Eat in Balance, wherever it shows. Sleep uses your sleep color from Apple Health's settings." : {
       "comment" : "The description of the EAT colour setting.",
       "isCommentAutoGenerated" : true,
       "localizations" : {
@@ -12884,6 +13985,34 @@
     "Eat: %lld of %lld days." : {
       "comment" : "Today, Overview card: days logged of the 4 needed",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eat: %1$lld of %#@count@."
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 2,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg day"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg days"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -13149,16 +14278,6 @@
         }
       }
     },
-    "Elbows on the bench, sit the hips back" : {
-      "localizations" : {
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Đặt khuỷu lên ghế, ngồi hông về sau"
-          }
-        }
-      }
-    },
     "Empty" : {
       "comment" : "A preset slot with nothing saved in it",
       "localizations" : {
@@ -13375,6 +14494,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "THỜI GIAN PHỤC HỒI ƯỚC TÍNH"
+          }
+        }
+      }
+    },
+    "ESTIMATED TIME LEFT" : {
+      "comment" : "Recovery sheet: label over the hours left until a muscle is recovered, e.g. 35 hours",
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "THỜI GIAN CÒN LẠI (ƯỚC TÍNH)"
           }
         }
       }
@@ -13888,18 +15018,6 @@
         }
       }
     },
-    "Fibre" : {
-      "comment" : "The name of the dietary fibre.",
-      "isCommentAutoGenerated" : true,
-      "localizations" : {
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Chất xơ"
-          }
-        }
-      }
-    },
     "Fill in %@ steps" : {
       "comment" : "Quick log Food tab: steps typed; moves them to the Walk tab",
       "localizations" : {
@@ -13998,6 +15116,18 @@
         }
       }
     },
+    "Finish your plan for a daily calorie target." : {
+      "comment" : "Balance action text for the eat pillar.",
+      "isCommentAutoGenerated" : true,
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hoàn tất kế hoạch để có mục tiêu calo mỗi ngày."
+          }
+        }
+      }
+    },
     "Finish your plan for a daily target." : {
       "comment" : "Eat page coach line, second sentence: no nutrition plan yet (Today's 'Finish your plan')",
       "localizations" : {
@@ -14041,17 +15171,6 @@
         }
       }
     },
-    "Finished %@" : {
-      "comment" : "Feed, under the friend's name: Finished Push Day",
-      "localizations" : {
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Đã tập xong %@"
-          }
-        }
-      }
-    },
     "Finished a workout" : {
       "comment" : "Feed, under the friend's name: a workout with no title",
       "localizations" : {
@@ -14059,6 +15178,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Đã tập xong một buổi"
+          }
+        }
+      }
+    },
+    "Finished a workout · %@" : {
+      "comment" : "Feed, under the friend's name: the muscle groups trained, e.g. Chest and Triceps, or the workout's own title",
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đã tập xong một buổi · %@"
           }
         }
       }
@@ -14896,6 +16026,16 @@
         }
       }
     },
+    "Front heel stays down" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gót chân trước luôn chạm sàn"
+          }
+        }
+      }
+    },
     "Front of body" : {
       "localizations" : {
         "vi" : {
@@ -14906,7 +16046,7 @@
         }
       }
     },
-    "Frosted glass with a colour per metric: blue water, orange calories." : {
+    "Frosted glass with a color per metric: blue water, orange calories." : {
       "comment" : "Island style Glass, described",
       "localizations" : {
         "vi" : {
@@ -15011,6 +16151,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Thiếu nhiều nhất"
+          }
+        }
+      }
+    },
+    "Furthest behind: %@." : {
+      "comment" : "Train page coach line: the muscle group furthest behind",
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thiếu nhiều nhất: %@."
           }
         }
       }
@@ -15342,12 +16493,12 @@
       }
     },
     "Go" : {
-      "comment" : "Journey row button: open Train",
+      "comment" : "Journey row button, short: opens the Train tab. It does not mean walk",
       "localizations" : {
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Đi"
+            "value" : "Mở"
           }
         }
       }
@@ -15641,6 +16792,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Vóc dáng mục tiêu: %@"
+          }
+        }
+      }
+    },
+    "goal progress" : {
+      "comment" : "Friend detail: small label under a big percentage: how much of the friend's goal is already reached (62% done, not 62% left)",
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "tiến độ mục tiêu"
           }
         }
       }
@@ -16023,7 +17185,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Gân kheo & cơ gập hông"
+            "value" : "Gân kheo & cơ gấp hông"
           }
         }
       }
@@ -16044,6 +17206,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Đặt tay lên thanh đòn, đẩy hông ra sau"
+          }
+        }
+      }
+    },
+    "Hands on the bench, sit the hips back" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đặt hai bàn tay lên ghế, ngồi hông về sau"
           }
         }
       }
@@ -16218,16 +17390,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Lao động nặng"
-          }
-        }
-      }
-    },
-    "Heel stays down" : {
-      "localizations" : {
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Gót chân luôn chạm sàn"
           }
         }
       }
@@ -16592,7 +17754,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cơ gập hông & cơ xô"
+            "value" : "Cơ gấp hông & cơ xô"
           }
         }
       }
@@ -16602,7 +17764,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cơ gập hông & đùi trước"
+            "value" : "Cơ gấp hông & đùi trước"
           }
         }
       }
@@ -16700,8 +17862,30 @@
       "localizations" : {
         "en" : {
           "stringUnit" : {
-            "state" : "new",
-            "value" : "Hit %1$lld of %2$lld days"
+            "state" : "translated",
+            "value" : "Hit %1$lld of %#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 2,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg day"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg days"
+                    }
+                  }
+                }
+              }
+            }
           }
         },
         "vi" : {
@@ -16798,12 +17982,22 @@
         }
       }
     },
+    "Hold the upper arm, pull it across the chest" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Giữ cánh tay trên, kéo tay ngang qua ngực"
+          }
+        }
+      }
+    },
     "Hold the upright, sit back" : {
       "localizations" : {
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nắm trụ, ngả người ra sau"
+            "value" : "Nắm trụ, đẩy hông ra sau"
           }
         }
       }
@@ -17292,7 +18486,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Icons: Solar by 480 Design (CC BY 4.0)"
+            "value" : "Biểu tượng: Solar của 480 Design (CC BY 4.0)"
           }
         }
       }
@@ -17327,7 +18521,7 @@
         }
       }
     },
-    "Ill, travelling or on a deload? A paused week is left out of Balance and of Your weeks in Progress." : {
+    "Ill, traveling or on a deload? A paused week is left out of Balance and of Your weeks in Progress." : {
       "comment" : "A description of the pause option.",
       "isCommentAutoGenerated" : true,
       "localizations" : {
@@ -18236,13 +19430,13 @@
         }
       }
     },
-    "Last %@ days: %@ steps a day, so your plan uses %@." : {
-      "comment" : "VoiceOver: the steps average and the daily activity it sets",
+    "Last %@ days: %@ steps a day, so your plan uses this daily activity: %@." : {
+      "comment" : "VoiceOver: the steps average and the daily activity it sets; the last value is one of the three daily-activity answers, e.g. On my feet a lot, used unchanged",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "Last %1$@ days: %2$@ steps a day, so your plan uses %3$@."
+            "value" : "Last %1$@ days: %2$@ steps a day, so your plan uses this daily activity: %3$@."
           }
         },
         "vi" : {
@@ -18745,7 +19939,7 @@
         }
       }
     },
-    "Lean in until the calf pulls" : {
+    "Lean in until you feel the calf stretch" : {
       "localizations" : {
         "vi" : {
           "stringUnit" : {
@@ -19178,6 +20372,16 @@
         }
       }
     },
+    "Lift each knee almost to hip height" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nâng từng gối lên gần ngang hông"
+          }
+        }
+      }
+    },
     "Lift the chest, not the chin" : {
       "localizations" : {
         "vi" : {
@@ -19198,12 +20402,12 @@
         }
       }
     },
-    "Lifts you can't do move to the bottom. Change it anytime in Exercises." : {
+    "Lifts you can't do move to the bottom or are hidden, as you choose. Change it anytime in Exercises." : {
       "localizations" : {
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Các bài bạn không tập được sẽ chuyển xuống cuối. Đổi bất cứ lúc nào trong tab Bài tập."
+            "value" : "Các bài bạn không tập được sẽ chuyển xuống cuối hoặc được ẩn, tùy bạn chọn. Đổi bất cứ lúc nào trong tab Bài tập."
           }
         }
       }
@@ -19227,16 +20431,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Xám nhạt"
-          }
-        }
-      }
-    },
-    "Light pull, shoulder relaxed down" : {
-      "localizations" : {
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kéo nhẹ, vai thả lỏng xuống"
           }
         }
       }
@@ -19286,7 +20480,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tắt đèn trước %@ để ngủ đủ %@."
+            "value" : "Lên giường trước %1$@ để ngủ đủ %2$@."
           }
         }
       }
@@ -19977,17 +21171,6 @@
         }
       }
     },
-    "Logged with the numbers you gave. Tap the arrows to pick a food from MUSQ's food table instead." : {
-      "comment" : "Quick log food: under foods typed in by hand or said with their calories, all ready to add",
-      "localizations" : {
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sẽ ghi theo số bạn đưa ra. Hoặc chạm vào mũi tên để chọn món trong bảng món ăn của MUSQ."
-          }
-        }
-      }
-    },
     "Logs a glass of water in MUSQ." : {
       "localizations" : {
         "vi" : {
@@ -20555,8 +21738,30 @@
       "localizations" : {
         "en" : {
           "stringUnit" : {
-            "state" : "new",
-            "value" : "Macros from %1$lld of %2$lld meals"
+            "state" : "translated",
+            "value" : "Macros from %1$lld of %#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 2,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg meal"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg meals"
+                    }
+                  }
+                }
+              }
+            }
           }
         },
         "vi" : {
@@ -20812,14 +22017,13 @@
         }
       }
     },
-    "Meal scans come with MUSQ Pro, which isn't on sale right now. Premium adds the coach, the common mistakes, more presets and no ads." : {
-      "comment" : "The description of the meal scan premium.",
-      "isCommentAutoGenerated" : true,
+    "Meal scans come with MUSQ Pro, which isn't on sale right now. Premium adds more coach questions, the common mistakes, more presets and no ads." : {
+      "comment" : "Premium sheet, opened from the meal scan while MUSQ Pro can't be bought: the scan needs Pro, then what Premium adds instead; “coach questions” are questions the member asks the AI coach (Ask MUSQ)",
       "localizations" : {
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Quét bữa ăn có trong MUSQ Pro, gói này hiện chưa mở bán. Premium thêm huấn luyện viên AI, phần lỗi thường gặp, nhiều Preset hơn và không quảng cáo."
+            "value" : "Quét bữa ăn có trong MUSQ Pro, gói này hiện chưa mở bán. Premium thêm câu hỏi cho huấn luyện viên AI, phần lỗi thường gặp, nhiều Preset hơn và không quảng cáo."
           }
         }
       }
@@ -20971,7 +22175,7 @@
         }
       }
     },
-    "Millilitres" : {
+    "Milliliters" : {
       "localizations" : {
         "vi" : {
           "stringUnit" : {
@@ -21173,16 +22377,6 @@
         }
       }
     },
-    "More" : {
-      "localizations" : {
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Thêm"
-          }
-        }
-      }
-    },
     "More foods" : {
       "comment" : "Quick log food: opens the food search with the words typed",
       "localizations" : {
@@ -21190,16 +22384,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Xem thêm món"
-          }
-        }
-      }
-    },
-    "More for %@" : {
-      "localizations" : {
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Thêm cho %@"
           }
         }
       }
@@ -21227,12 +22411,22 @@
       }
     },
     "More options" : {
-      "extractionState" : "stale",
       "localizations" : {
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tùy chọn khác"
+          }
+        }
+      }
+    },
+    "More options for %@" : {
+      "comment" : "VoiceOver: the ⋯ menu of a muscle group; the value is the group's name",
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tùy chọn khác cho %@"
           }
         }
       }
@@ -22256,14 +23450,14 @@
         }
       }
     },
-    "Needed only for the AI features: Ask MUSQ, meal scans and your goal photo." : {
+    "Needed only for Friends and the AI features: Ask MUSQ, meal scans and your goal photo." : {
       "comment" : "A description of the benefits of signing in with Apple.",
       "isCommentAutoGenerated" : true,
       "localizations" : {
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Chỉ cần cho các tính năng AI: Hỏi MUSQ, quét bữa ăn và ảnh mục tiêu."
+            "value" : "Chỉ cần cho tab Bạn bè và các tính năng AI: Hỏi MUSQ, quét bữa ăn và ảnh mục tiêu."
           }
         }
       }
@@ -22828,24 +24022,24 @@
         }
       }
     },
-    "No completed sets this month yet. Sets you mark Done in Train show up here." : {
-      "comment" : "Done is the set's button, Train the tab",
+    "No completed sets this month yet. Sets you mark done in Train show up here." : {
+      "comment" : "Sets are ticked with a check mark; Train is the tab",
       "localizations" : {
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tháng này chưa có hiệp nào hoàn thành. Các hiệp bạn đánh dấu Xong ở tab Tập sẽ hiện ở đây."
+            "value" : "Tháng này chưa có hiệp nào hoàn thành. Các hiệp bạn đánh dấu xong ở tab Tập sẽ hiện ở đây."
           }
         }
       }
     },
-    "No completed sets this week yet. Sets you mark Done in Train show up here." : {
-      "comment" : "Done is the set's button, Train the tab",
+    "No completed sets this week yet. Sets you mark done in Train show up here." : {
+      "comment" : "Sets are ticked with a check mark; Train is the tab",
       "localizations" : {
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tuần này chưa có hiệp nào hoàn thành. Các hiệp bạn đánh dấu Xong ở tab Tập sẽ hiện ở đây."
+            "value" : "Tuần này chưa có hiệp nào hoàn thành. Các hiệp bạn đánh dấu xong ở tab Tập sẽ hiện ở đây."
           }
         }
       }
@@ -23179,17 +24373,6 @@
         }
       }
     },
-    "No nights in the last 7 days." : {
-      "comment" : "Sleep page coach line, first sentence: a returning user",
-      "localizations" : {
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Không có đêm nào trong 7 ngày qua."
-          }
-        }
-      }
-    },
     "No Olympic or maximal lifts, weighted pull-ups or dips, or head-down positions; every set 10 reps or more. Planks and wall sits stay: steady holds help lower blood pressure." : {
       "localizations" : {
         "vi" : {
@@ -23315,6 +24498,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Gần đây chưa có buổi tập nào được ghi. Lên lịch buổi tập tiếp theo để quay lại đúng lộ trình nhé."
+          }
+        }
+      }
+    },
+    "No sleep data in the last 7 days." : {
+      "comment" : "Sleep page coach line, first sentence: a returning user",
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Không có dữ liệu giấc ngủ trong 7 ngày qua."
           }
         }
       }
@@ -24223,7 +25417,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nhắc lại"
+            "value" : "Nhắc bạn ấy"
           }
         }
       }
@@ -24629,22 +25823,13 @@
         }
       }
     },
-    "On your %@ only. MUSQ has no account and doesn't upload your workouts. Deleting the app deletes them, so keep it installed (or back up your %@) to keep your history." : {
+    "On your %@. Your workout log isn't uploaded or kept on a server. Two optional parts are the exception, and both need Sign in with Apple. The AI features (the goal photo, the coach and meal scans) send what they need to MUSQ's server and OpenAI when you use one, and you're asked first. Friends keeps what you share on MUSQ's server for your friends to see: gym photos you post and, as you choose in your Friends profile, things like a workout's name, minutes, sets and records, or your plan while Training together is on. Deleting the app deletes your workouts, so keep it installed (or back up your %@) to keep your history." : {
+      "comment" : "Both values are the device, iPhone or iPad. Training together is the switch's name in the Friends profile",
       "localizations" : {
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Chỉ trên %@ của bạn. MUSQ không có tài khoản và không tải các buổi tập của bạn lên mạng. Xoá ứng dụng sẽ xoá luôn dữ liệu này, vì vậy hãy giữ ứng dụng (hoặc sao lưu %@) để giữ lại lịch sử tập."
-          }
-        }
-      }
-    },
-    "On your %@. MUSQ doesn't upload your workouts or keep them on a server. The optional AI features (the goal photo, the coach and meal scans) are the exception: when you use one, what it needs goes to MUSQ's server and OpenAI, and you're asked first. Signing in with Apple is needed only for them. Deleting the app deletes your workouts, so keep it installed (or back up your %@) to keep your history." : {
-      "localizations" : {
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Trên %@ của bạn. MUSQ không tải các buổi tập của bạn lên mạng và không lưu chúng trên máy chủ. Các tính năng AI không bắt buộc (ảnh mục tiêu, huấn luyện viên AI và quét bữa ăn) là ngoại lệ: khi bạn dùng một tính năng, những gì tính năng đó cần sẽ được gửi đến máy chủ của MUSQ và OpenAI, và MUSQ hỏi bạn trước. Chỉ những tính năng này mới cần Đăng nhập bằng Apple. Xoá ứng dụng sẽ xoá luôn các buổi tập, vì vậy hãy giữ ứng dụng (hoặc sao lưu %@) để giữ lại lịch sử tập."
+            "value" : "Trên %@ của bạn. Nhật ký tập của bạn không được tải lên mạng hay lưu trên máy chủ. Có hai phần không bắt buộc là ngoại lệ, và cả hai đều cần Đăng nhập bằng Apple. Các tính năng AI (ảnh mục tiêu, huấn luyện viên AI và quét bữa ăn) gửi những gì chúng cần đến máy chủ của MUSQ và OpenAI khi bạn dùng, và MUSQ hỏi bạn trước. Mục Bạn bè lưu những gì bạn chia sẻ trên máy chủ của MUSQ để bạn bè xem: ảnh phòng tập bạn đăng và, tùy bạn chọn trong hồ sơ Bạn bè, những thứ như tên buổi tập, số phút, số hiệp và kỷ lục, hoặc kế hoạch tập của bạn khi Tập cùng nhau đang bật. Xoá ứng dụng sẽ xoá luôn các buổi tập, vì vậy hãy giữ ứng dụng (hoặc sao lưu %@) để giữ lại lịch sử tập."
           }
         }
       }
@@ -24842,6 +26027,16 @@
         }
       }
     },
+    "Only Friends and the AI features need an account. The rest of MUSQ works without one." : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chỉ tab Bạn bè và các tính năng AI cần tài khoản. Phần còn lại của MUSQ dùng được mà không cần tài khoản."
+          }
+        }
+      }
+    },
     "Only friends can do that." : {
       "comment" : "Friends photo error",
       "localizations" : {
@@ -24849,16 +26044,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Chỉ bạn bè mới làm được việc này."
-          }
-        }
-      }
-    },
-    "Only Friends needs an account. The rest of MUSQ works without one." : {
-      "localizations" : {
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Chỉ Bạn bè cần tài khoản. Phần còn lại của MUSQ dùng được mà không cần tài khoản."
           }
         }
       }
@@ -26586,7 +27771,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tuỳ chỉnh"
+            "value" : "Tùy chỉnh"
           }
         }
       }
@@ -26705,13 +27890,13 @@
         }
       }
     },
-    "Premium includes %lld goal photos a year, plus the coach, the common mistakes, more presets and no ads." : {
-      "comment" : "Premium sheet, opened from the goal photo: Premium's goal photos a year",
+    "Premium includes %lld goal photos a year, plus more coach questions, the common mistakes, more presets and no ads." : {
+      "comment" : "Premium sheet, opened from the goal photo: Premium's goal photos a year; “coach questions” are questions the member asks the AI coach (Ask MUSQ)",
       "localizations" : {
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Premium có %lld ảnh mục tiêu mỗi năm, cùng huấn luyện viên AI, phần lỗi thường gặp, nhiều Preset hơn và không quảng cáo."
+            "value" : "Premium có %lld ảnh mục tiêu mỗi năm, cùng nhiều câu hỏi hơn cho huấn luyện viên AI, phần lỗi thường gặp, nhiều Preset hơn và không quảng cáo."
           }
         }
       }
@@ -26779,14 +27964,14 @@
         }
       }
     },
-    "Premium Yearly starts with a %@ free trial and Pro Yearly with a %@ one. Each Apple Account can have one of them." : {
+    "Premium Yearly starts with a free trial of %@ and Pro Yearly with one of %@. Each Apple Account can have one of them." : {
       "comment" : "The text for the \"trial\" section of the FAQ. The first argument is the free trial length for Premium Yearly. The second argument is the free trial length for Pro Yearly.",
       "isCommentAutoGenerated" : true,
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "Premium Yearly starts with a %1$@ free trial and Pro Yearly with a %2$@ one. Each Apple Account can have one of them."
+            "value" : "Premium Yearly starts with a free trial of %1$@ and Pro Yearly with one of %2$@. Each Apple Account can have one of them."
           }
         },
         "vi" : {
@@ -26797,7 +27982,7 @@
         }
       }
     },
-    "Premium Yearly starts with a %@ free trial for Apple Accounts that haven't had one." : {
+    "Premium Yearly starts with a free trial of %@ for Apple Accounts that haven't had one." : {
       "comment" : "Text for the \"Premium Yearly starts with a free trial\" line in the FAQ. The argument is the free trial length.",
       "isCommentAutoGenerated" : true,
       "localizations" : {
@@ -26903,7 +28088,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nhấn giữ để chọn lượng khác"
+            "value" : "Chạm và giữ để chọn lượng khác"
           }
         }
       }
@@ -26914,7 +28099,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nhấn giữ để chọn bình khác"
+            "value" : "Chạm và giữ để chọn bình khác"
           }
         }
       }
@@ -27202,7 +28387,7 @@
         }
       }
     },
-    "Pro Yearly starts with a %@ free trial for Apple Accounts that haven't had one." : {
+    "Pro Yearly starts with a free trial of %@ for Apple Accounts that haven't had one." : {
       "comment" : "The text for the Pro Yearly free trial.",
       "isCommentAutoGenerated" : true,
       "localizations" : {
@@ -27403,8 +28588,30 @@
       "localizations" : {
         "en" : {
           "stringUnit" : {
-            "state" : "new",
-            "value" : "Protein %1$lld of %2$lld days"
+            "state" : "translated",
+            "value" : "Protein %1$lld of %#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 2,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg day"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg days"
+                    }
+                  }
+                }
+              }
+            }
           }
         },
         "vi" : {
@@ -27452,6 +28659,34 @@
     "protein hit %lld of %lld days" : {
       "comment" : "AI question, Eat page",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "protein hit %1$lld of %#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 2,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg day"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg days"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -27463,6 +28698,34 @@
     "Protein hit %lld of %lld days this week." : {
       "comment" : "Eat page insight",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Protein hit %1$lld of %#@count@ this week."
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 2,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg day"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg days"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -27474,6 +28737,34 @@
     "Protein hit %lld of %lld days: a protein source at each meal helps most." : {
       "comment" : "Today, Overview card, after the bold part; no nutrition plan yet",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Protein hit %1$lld of %#@count@: a protein source at each meal helps most."
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 2,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg day"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg days"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -27485,6 +28776,34 @@
     "Protein hit %lld of %lld days: aim for %lld g today." : {
       "comment" : "Today, Overview card, after the bold part",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Protein hit %1$lld of %#@count@: aim for %3$lld g today."
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 2,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg day"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg days"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -27496,6 +28815,34 @@
     "Protein hit %lld of %lld days." : {
       "comment" : "Eat page coach line, first sentence",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Protein hit %1$lld of %#@count@."
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 2,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg day"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg days"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -27507,6 +28854,34 @@
     "protein hit only %lld of %lld days." : {
       "comment" : "Eat page coach line, after 'Calories are fine, but'",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "protein hit only %1$lld of %#@count@."
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 2,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg day"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg days"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -27639,22 +29014,22 @@
         }
       }
     },
-    "Pull the arm across at the upper arm" : {
+    "Pull the head gently, both shoulders relaxed down" : {
       "localizations" : {
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kéo tay ngang ngực ở bắp tay trên"
+            "value" : "Kéo nhẹ đầu, thả lỏng hai vai xuống"
           }
         }
       }
     },
-    "Pull the thigh toward the chest" : {
+    "Pull the other thigh toward the chest" : {
       "localizations" : {
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kéo đùi về phía ngực"
+            "value" : "Kéo đùi chân kia về phía ngực"
           }
         }
       }
@@ -27787,22 +29162,22 @@
         }
       }
     },
-    "Reach the arms long, breathe into the back" : {
+    "Reach one arm up, lean to the opposite side" : {
       "localizations" : {
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Duỗi dài hai tay, hít thở vào lưng"
+            "value" : "Vươn một tay lên cao, nghiêng người sang bên đối diện"
           }
         }
       }
     },
-    "Reach up and over" : {
+    "Reach the arms forward, breathe into the back" : {
       "localizations" : {
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vươn tay lên và nghiêng qua"
+            "value" : "Vươn hai tay về trước, hít thở vào lưng"
           }
         }
       }
@@ -28335,12 +29710,12 @@
         }
       }
     },
-    "Red: the group is still recovering. Yellow: trained this round and recovered. Green: not trained yet this round, so it's due. In Profile › Train Card Colors you can choose when green starts over (after your full split or each week), change the colours, or turn the edges off." : {
+    "Red: the group is still recovering. Yellow: trained this round and recovered. Green: not trained yet this round, so it's due. In Profile › Settings › Preferences › Train Card Colors you can choose when green starts over (after your full split or each week), change the colors, or turn the edges off." : {
       "localizations" : {
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Đỏ: nhóm cơ vẫn đang phục hồi. Vàng: đã tập trong vòng này và đã phục hồi. Xanh lá: chưa tập trong vòng này, nên đã đến lượt tập. Trong Cá nhân › Màu thẻ Tập, bạn có thể chọn khi nào màu xanh lá bắt đầu lại (sau khi tập hết một vòng lịch chia nhóm cơ hoặc mỗi tuần), đổi màu hoặc tắt viền."
+            "value" : "Đỏ: nhóm cơ vẫn đang phục hồi. Vàng: đã tập trong vòng này và đã phục hồi. Xanh lá: chưa tập trong vòng này, nên đã đến lượt tập. Trong Cá nhân › Cài đặt › Tùy chỉnh › Màu thẻ Tập, bạn có thể chọn khi nào màu xanh lá bắt đầu lại (sau khi tập hết một vòng lịch chia nhóm cơ hoặc mỗi tuần), đổi màu hoặc tắt viền."
           }
         }
       }
@@ -28458,13 +29833,13 @@
         }
       }
     },
-    "Remove %@ from %@'s workout?" : {
-      "comment" : "A muscle group, then the day in lower case: yesterday, or a date such as mon 21 sep",
+    "Remove %@ from the workout on %@?" : {
+      "comment" : "A muscle group, then a date such as Mon 21 Sep",
       "localizations" : {
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Xoá %@ khỏi buổi tập %@?"
+            "value" : "Xoá %@ khỏi buổi tập ngày %@?"
           }
         }
       }
@@ -28485,6 +29860,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Xoá %@ khỏi buổi tập hôm nay?"
+          }
+        }
+      }
+    },
+    "Remove %@ from yesterday's workout?" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Xoá %@ khỏi buổi tập hôm qua?"
           }
         }
       }
@@ -29024,6 +30409,24 @@
     },
     "Rest, %lld seconds left" : {
       "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Rest, %lld second left"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Rest, %lld seconds left"
+                }
+              }
+            }
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -29633,7 +31036,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nói điều cần sửa, ví dụ “2 quả trứng, không phải 3”. Đọc lại sẽ tốn một lượt quét."
+            "value" : "Nói điều cần sửa, ví dụ “2 quả trứng, không phải 3”. Nhận diện lại sẽ tốn một lượt quét."
           }
         }
       }
@@ -29678,6 +31081,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "LỊCH TẬP"
+          }
+        }
+      }
+    },
+    "schedule.date.setByHand" : {
+      "comment" : "Schedule: the chip of a date whose muscles were picked by hand and have no name",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Custom"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tự đặt"
           }
         }
       }
@@ -30280,7 +31701,7 @@
       }
     },
     "Set" : {
-      "comment" : "A date set by hand, no name\nButton: adds one more set to the exercise",
+      "comment" : "Button: adds one more set to the exercise",
       "localizations" : {
         "vi" : {
           "stringUnit" : {
@@ -30769,12 +32190,12 @@
         }
       }
     },
-    "Shift forward, no arching" : {
+    "Shift forward, then pull the back foot up" : {
       "localizations" : {
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dồn người ra trước, không ưỡn lưng"
+            "value" : "Dồn người ra trước, rồi kéo bàn chân sau lên"
           }
         }
       }
@@ -31335,7 +32756,7 @@
         }
       }
     },
-    "Sick, travelling or on a deload week? A paused week is left out of your score and out of the comparison of your weeks, and the card shows “Paused”. It ends with the week." : {
+    "Sick, traveling or on a deload week? A paused week is left out of your score and out of the comparison of your weeks, and the card shows “Paused”. It ends with the week." : {
       "localizations" : {
         "vi" : {
           "stringUnit" : {
@@ -31380,7 +32801,6 @@
       }
     },
     "Sign in for testing (emulator)" : {
-      "extractionState" : "stale",
       "localizations" : {
         "vi" : {
           "stringUnit" : {
@@ -31741,6 +33161,34 @@
     "Sleep: %lld of %lld nights." : {
       "comment" : "Today, Overview card: nights logged of the 4 needed",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sleep: %1$lld of %#@count@."
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 2,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg night"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg nights"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -32037,7 +33485,7 @@
         }
       }
     },
-    "Sources: ISSN position stand on protein (Jäger et al. 2017); Morton et al., Br J Sports Med 2018; Helms et al., JISSN 2014; PROT-AGE 2013; KDOQI 2020; IOM 2005 (fat range, fibre)." : {
+    "Sources: ISSN position stand on protein (Jäger et al. 2017); Morton et al., Br J Sports Med 2018; Helms et al., JISSN 2014; PROT-AGE 2013; KDOQI 2020; IOM 2005 (fat range, fiber)." : {
       "comment" : "Sources for the macronutrient formulas.",
       "isCommentAutoGenerated" : true,
       "localizations" : {
@@ -32233,7 +33681,17 @@
         }
       }
     },
-    "Stabiliser — %@ — contributes below 20%% and is hidden." : {
+    "Stability ball" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bóng tập"
+          }
+        }
+      }
+    },
+    "Stabilizer — %@ — contributes below 20%% and is hidden." : {
       "localizations" : {
         "vi" : {
           "stringUnit" : {
@@ -32243,22 +33701,12 @@
         }
       }
     },
-    "Stabilisers — %@ — contribute below 20%% and are hidden." : {
+    "Stabilizers — %@ — contribute below 20%% and are hidden." : {
       "localizations" : {
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Các cơ ổn định — %@ — đóng góp dưới 20%% nên không hiển thị."
-          }
-        }
-      }
-    },
-    "Stability ball" : {
-      "localizations" : {
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bóng tập"
           }
         }
       }
@@ -33498,7 +34946,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Đưa chân chéo vào rồi ra ngoài, hông giữ thẳng"
+            "value" : "Đưa chân chéo vào rồi ra ngoài, hông hướng thẳng"
           }
         }
       }
@@ -33546,12 +34994,12 @@
         }
       }
     },
-    "Switching only changes how weights are shown." : {
+    "Switching only changes how weights and body measurements are shown." : {
       "localizations" : {
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Đổi đơn vị chỉ thay đổi cách hiển thị mức tạ."
+            "value" : "Đổi đơn vị chỉ thay đổi cách hiển thị mức tạ, cân nặng và số đo cơ thể."
           }
         }
       }
@@ -33890,8 +35338,30 @@
       "localizations" : {
         "en" : {
           "stringUnit" : {
-            "state" : "new",
-            "value" : "Target %1$lld of %2$lld days"
+            "state" : "translated",
+            "value" : "Target %1$lld of %#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 2,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg day"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg days"
+                    }
+                  }
+                }
+              }
+            }
           }
         },
         "vi" : {
@@ -33985,8 +35455,30 @@
       "localizations" : {
         "en" : {
           "stringUnit" : {
-            "state" : "new",
-            "value" : "TDEE · %1$@: %2$lld training days, %3$@"
+            "state" : "translated",
+            "value" : "TDEE · %1$@: %#@count@, %3$@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 2,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg training day"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg training days"
+                    }
+                  }
+                }
+              }
+            }
           }
         },
         "vi" : {
@@ -34002,8 +35494,30 @@
       "localizations" : {
         "en" : {
           "stringUnit" : {
-            "state" : "new",
-            "value" : "TDEE · %1$@: %2$lld training days, %3$@ from your steps"
+            "state" : "translated",
+            "value" : "TDEE · %1$@: %#@count@, %3$@ from your steps"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 2,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg training day"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg training days"
+                    }
+                  }
+                }
+              }
+            }
           }
         },
         "vi" : {
@@ -34496,16 +36010,6 @@
         }
       }
     },
-    "The %@ model is loaded and playing. Its cues, muscle activation and step-by-step aren't authored yet." : {
-      "localizations" : {
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mô hình %@ đã tải xong và đang chạy. Lưu ý kỹ thuật, mức kích hoạt cơ và hướng dẫn từng bước của bài này chưa được soạn."
-          }
-        }
-      }
-    },
     "The %lld guided stretches and warm-ups are part of Pro. Pro keeps everything in your plan and adds them." : {
       "comment" : "Pro upgrade for a Premium member, opened from the locked Stretch filter: how many guided stretches and warm-ups Pro adds",
       "localizations" : {
@@ -34822,13 +36326,13 @@
         }
       }
     },
-    "The guided stretches and warm-ups come with MUSQ Pro, which isn't on sale right now. Premium adds the coach, the common mistakes, more presets and no ads." : {
-      "comment" : "Premium sheet, opened from the locked Stretch filter while MUSQ Pro can't be bought: the stretches need Pro, then what Premium adds instead",
+    "The guided stretches and warm-ups come with MUSQ Pro, which isn't on sale right now. Premium adds more coach questions, the common mistakes, more presets and no ads." : {
+      "comment" : "Premium sheet, opened from the locked Stretch filter while MUSQ Pro can't be bought: the stretches need Pro, then what Premium adds instead; “coach questions” are questions the member asks the AI coach (Ask MUSQ)",
       "localizations" : {
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Các bài giãn cơ và khởi động có hướng dẫn nằm trong MUSQ Pro, gói này hiện chưa mở bán. Premium thêm huấn luyện viên AI, phần lỗi thường gặp, nhiều Preset hơn và không quảng cáo."
+            "value" : "Các bài giãn cơ và khởi động có hướng dẫn nằm trong MUSQ Pro, gói này hiện chưa mở bán. Premium thêm câu hỏi cho huấn luyện viên AI, phần lỗi thường gặp, nhiều Preset hơn và không quảng cáo."
           }
         }
       }
@@ -35100,7 +36604,7 @@
         }
       }
     },
-    "The yearly plan starts with a %@ free trial for Apple Accounts that haven't had one." : {
+    "The yearly plan starts with a free trial of %@ for Apple Accounts that haven't had one." : {
       "localizations" : {
         "vi" : {
           "stringUnit" : {
@@ -35121,12 +36625,22 @@
         }
       }
     },
-    "Then fold the hand down" : {
+    "Then bend the wrist, palm toward you" : {
       "localizations" : {
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Rồi gập bàn tay xuống"
+            "value" : "Rồi gập cổ tay, lòng bàn tay hướng vào người"
+          }
+        }
+      }
+    },
+    "There are no technique cues, muscle activation or step-by-step guide for %@ yet." : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ chưa có lưu ý kỹ thuật, mức kích hoạt cơ hay hướng dẫn từng bước."
           }
         }
       }
@@ -35149,6 +36663,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Với lượng calo này, bạn sẽ không đạt mục tiêu đó trong thời gian hợp lý; chúng tôi sẽ hiện ngày dự kiến khi lượng calo cho phép."
+          }
+        }
+      }
+    },
+    "These will be logged with the numbers you gave. Tap the arrows to pick a food from MUSQ's food table instead." : {
+      "comment" : "Quick log food: under foods typed in by hand or said with their calories, all ready to add",
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sẽ ghi theo số bạn đưa ra. Hoặc chạm vào mũi tên để chọn món trong bảng món ăn của MUSQ."
           }
         }
       }
@@ -35531,6 +37056,34 @@
     "This week, %lld of %lld sessions done" : {
       "comment" : "VoiceOver: goal sessions this week, done of the week's goal",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This week, %1$lld of %#@count@ done"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 2,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg session"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg sessions"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -35638,12 +37191,12 @@
         }
       }
     },
-    "Tilt the ear toward the shoulder" : {
+    "Tilt the head toward the opposite shoulder" : {
       "localizations" : {
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nghiêng tai về phía vai"
+            "value" : "Nghiêng đầu về phía vai đối diện"
           }
         }
       }
@@ -35864,16 +37417,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Để tăng %@ %@ mỗi tuần"
-          }
-        }
-      }
-    },
-    "to goal" : {
-      "localizations" : {
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "đến mục tiêu"
           }
         }
       }
@@ -36285,12 +37828,12 @@
         }
       }
     },
-    "Top of the foot on the floor behind" : {
+    "Top of the toes on the floor behind" : {
       "localizations" : {
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mu bàn chân chạm sàn phía sau"
+            "value" : "Mặt trên các ngón chân chạm sàn phía sau"
           }
         }
       }
@@ -37400,17 +38943,6 @@
         }
       }
     },
-    "up %@" : {
-      "comment" : "Pillar page card, VoiceOver: a status after its rising mark, up 24 min",
-      "localizations" : {
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "tăng %@"
-          }
-        }
-      }
-    },
     "up %@ in %lld weeks" : {
       "comment" : "Key lifts, VoiceOver: the estimated max rose by this much, e.g. up 5 kg in 8 weeks",
       "isCommentAutoGenerated" : true,
@@ -37904,7 +39436,6 @@
       }
     },
     "Viewport Guides" : {
-      "extractionState" : "stale",
       "localizations" : {
         "vi" : {
           "stringUnit" : {
@@ -38329,6 +39860,34 @@
     "Water reached the target %lld of %lld days." : {
       "comment" : "Eat page coach line, second sentence",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Water reached the target %1$lld of %#@count@."
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 2,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg day"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg days"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -38374,6 +39933,34 @@
     "water target %lld of %lld days" : {
       "comment" : "AI question, Eat page",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "water target %1$lld of %#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 2,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg day"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg days"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -39476,7 +41063,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hôm nay mình tập gì?"
+            "value" : "Hôm nay bạn tập gì?"
           }
         }
       }
@@ -39678,7 +41265,7 @@
         }
       }
     },
-    "What the colours mean" : {
+    "What the colors mean" : {
       "comment" : "Pillar page info sheet: the score bands' title",
       "localizations" : {
         "vi" : {
@@ -40071,7 +41658,6 @@
       }
     },
     "With the sidebar the bar draws only the rest and the ad." : {
-      "extractionState" : "stale",
       "localizations" : {
         "vi" : {
           "stringUnit" : {
@@ -40309,6 +41895,28 @@
         }
       }
     },
+    "WORKOUT ON %@" : {
+      "comment" : "A date such as MON 21 SEP",
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BUỔI TẬP NGÀY %@"
+          }
+        }
+      }
+    },
+    "workout this week" : {
+      "comment" : "Friend detail: small label under the number 1, one workout this week",
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "buổi tập tuần này"
+          }
+        }
+      }
+    },
     "Workout today?" : {
       "comment" : "Water reminder title, evening",
       "localizations" : {
@@ -40343,6 +41951,7 @@
       }
     },
     "workouts this week" : {
+      "comment" : "Friend detail: small label under a big number: how many workouts this friend did this week",
       "localizations" : {
         "vi" : {
           "stringUnit" : {
@@ -40376,6 +41985,34 @@
     "Workouts: %lld of %lld planned days." : {
       "comment" : "AI question line, Train page",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Workouts: %1$lld of %#@count@."
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 2,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg planned day"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg planned days"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -40673,12 +42310,12 @@
         }
       }
     },
-    "Yes. Tap Edit next to About You in Profile to change your goal, days a week and split. Your workout history stays as it is." : {
+    "Yes. Tap Edit next to About You in Profile (on iPad, Edit Profile at the top) to change your goal, days a week and split. Your workout history stays as it is." : {
       "localizations" : {
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Có. Chạm Sửa bên cạnh Về bạn trong mục Cá nhân để đổi mục tiêu, số ngày tập mỗi tuần và lịch chia nhóm cơ. Lịch sử tập luyện của bạn vẫn được giữ nguyên."
+            "value" : "Có. Chạm Sửa bên cạnh Về bạn trong mục Cá nhân (trên iPad là Sửa hồ sơ ở đầu trang) để đổi mục tiêu, số ngày tập mỗi tuần và lịch chia nhóm cơ. Lịch sử tập luyện của bạn vẫn được giữ nguyên."
           }
         }
       }
@@ -40701,6 +42338,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Hôm qua"
+          }
+        }
+      }
+    },
+    "Yesterday was your best yet. See what changed →" : {
+      "comment" : "Nudge body after a record set",
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hôm qua là lần tốt nhất từ trước tới nay. Xem điều gì đã thay đổi →"
           }
         }
       }
@@ -40738,13 +42386,12 @@
         }
       }
     },
-    "Yesterday's best yet. See what changed →" : {
-      "comment" : "Nudge body after a record set",
+    "YESTERDAY'S WORKOUT" : {
       "localizations" : {
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hôm qua là lần tốt nhất từ trước tới nay. Xem điều gì đã thay đổi →"
+            "value" : "BUỔI TẬP HÔM QUA"
           }
         }
       }
@@ -40843,6 +42490,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bạn có thể tập bất kỳ ngày nào."
+          }
+        }
+      }
+    },
+    "You can watch the %@ model now. Its cues, muscle activation and step-by-step guide are not ready yet." : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bạn có thể xem mô hình %@ ngay bây giờ. Lưu ý kỹ thuật, mức kích hoạt cơ và hướng dẫn từng bước của bài này chưa có."
           }
         }
       }
@@ -41141,6 +42798,17 @@
         }
       }
     },
+    "You're near the lowest healthy weight for your height, so losing weight isn't offered." : {
+      "comment" : "Caption of the goal question for an adult whose weight is too close to the lowest healthy weight",
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bạn đang gần mức thấp nhất của khoảng cân nặng hợp lý theo chiều cao, nên mục tiêu giảm mỡ không được đưa ra."
+          }
+        }
+      }
+    },
     "You're not signed in." : {
       "comment" : "Error message when trying to access a feature that requires being signed in.",
       "isCommentAutoGenerated" : true,
@@ -41274,17 +42942,6 @@
         }
       }
     },
-    "Your %@ is recovered 💪 Tap to start." : {
-      "comment" : "Nudge body on a training day; a muscle group in lower case",
-      "localizations" : {
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nhóm %@ đã phục hồi 💪 Chạm để bắt đầu nhé."
-          }
-        }
-      }
-    },
     "Your %@ kcal a day, split three ways." : {
       "comment" : "The day's calories: Your 2,050 kcal a day, split three ways.",
       "localizations" : {
@@ -41296,7 +42953,7 @@
         }
       }
     },
-    "Your 7-day average is at your target, so the plan now eats what you burn. Set a new goal when you're ready." : {
+    "Your 7-day average is at your target, so the plan now has you eat what you burn. Set a new goal when you're ready." : {
       "localizations" : {
         "vi" : {
           "stringUnit" : {
@@ -41429,6 +43086,34 @@
     "Your check-ins said eating was about right %lld of %lld days. Finish your plan for a daily calorie target, and logged meals count too." : {
       "comment" : "Eat page insight, no nutrition plan yet (Today's 'Finish your plan'): days the check-in said About right",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your check-ins said eating was about right %1$lld of %#@count@. Finish your plan for a daily calorie target, and logged meals count too."
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 2,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg day"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg days"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -41440,6 +43125,24 @@
     "Your check-ins, %lld days" : {
       "comment" : "Balance: check-in days",
       "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Your check-ins, %lld day"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Your check-ins, %lld days"
+                }
+              }
+            }
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -41527,6 +43230,24 @@
     "Your estimates, %lld nights" : {
       "comment" : "Balance: estimated nights",
       "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Your estimates, %lld night"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Your estimates, %lld nights"
+                }
+              }
+            }
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -41895,6 +43616,17 @@
         }
       }
     },
+    "Your next session, %@, is the chance to catch up." : {
+      "comment" : "Train page insight: the only planned training day left",
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Buổi tới, %@, là cơ hội để bắt kịp."
+          }
+        }
+      }
+    },
     "Your next sessions, %@, are the chance to catch up." : {
       "comment" : "Train page insight: the next planned training days",
       "localizations" : {
@@ -42097,6 +43829,34 @@
     "Your plan is about %@ kcal a day, and a day within about 10%% of it counts in full: %lld of %lld days were." : {
       "comment" : "Eat page insight: the plan's calories, then days about right",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your plan is about %1$@ kcal a day, and a day within about 10%% of it counts in full: %2$lld of %#@count@."
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 3,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg day was"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg days were"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
@@ -42138,7 +43898,7 @@
         }
       }
     },
-    "Your plan now eats what you burn. Set a new goal when you're ready." : {
+    "Your plan now matches your calories to what you burn. Set a new goal when you're ready." : {
       "comment" : "A description of the plan's daily target.",
       "isCommentAutoGenerated" : true,
       "localizations" : {
@@ -42355,7 +44115,7 @@
         }
       }
     },
-    "Your score shows once a week has 4 days logged." : {
+    "Your score appears when a week has at least 4 logged days." : {
       "comment" : "Eat page chart: logged, but no week with the 4 days the score needs yet",
       "localizations" : {
         "vi" : {
@@ -42366,7 +44126,7 @@
         }
       }
     },
-    "Your score shows once a week has 4 nights." : {
+    "Your score appears when a week has at least 4 logged nights." : {
       "comment" : "Sleep page chart: nights logged, but no week with the 4 the score needs yet",
       "localizations" : {
         "vi" : {

@@ -487,7 +487,7 @@ struct BalanceSheet: View {
                         Text("Pause this week")
                             .font(.ui(15, .semibold))
                             .foregroundStyle(DS.silver)
-                        Text("Ill, travelling or on a deload? A paused week is left out of Balance and of Your weeks in Progress.")
+                        Text("Ill, traveling or on a deload? A paused week is left out of Balance and of Your weeks in Progress.")
                             .font(.ui(12.5))
                             .foregroundStyle(DS.silver.opacity(0.6))
                             .fixedSize(horizontal: false, vertical: true)

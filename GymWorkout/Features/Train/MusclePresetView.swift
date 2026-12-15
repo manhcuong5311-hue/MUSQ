@@ -122,19 +122,22 @@ struct MusclePresetView: View {
     private var isPlanned: Bool { !planned.isEmpty }
     private var rows: [WorkoutExercise] { isPlanned ? planned : preview }
     private var isToday: Bool { Calendar.current.isDateInToday(day) }
-    // Phrases with the day in them are written out whole, for today and for
-    // another day ("Yesterday", "Mon 21 Sep"), so a language can put the
-    // day where it goes rather than where English's "Mon 21 Sep's" does.
+    private var isYesterday: Bool { Calendar.current.isDateInYesterday(day) }
+    // Phrases with the day in them are written out whole, for today, for
+    // yesterday and for a date ("Mon 21 Sep"), so a language can put the
+    // day where it goes.
     private var addToDayTitle: String {
         isToday ? String(localized: "Add to Today's Workout")
-            : String(localized: "Add to \(RecoveryText.day(day))'s Workout",
-                     comment: "The day: Yesterday, or a date such as Mon 21 Sep")
+            : isYesterday ? String(localized: "Add to Yesterday's Workout")
+            : String(localized: "Add to the Workout on \(RecoveryText.day(day))",
+                     comment: "A date such as Mon 21 Sep")
     }
     /// "TODAY'S WORKOUT · 5 EXERCISES".
     private var headerMeta: String {
         let workout = isToday ? String(localized: "TODAY'S WORKOUT")
-            : String(localized: "\(RecoveryText.day(day).uppercased())'S WORKOUT",
-                     comment: "The day: YESTERDAY, or a date such as MON 21 SEP")
+            : isYesterday ? String(localized: "YESTERDAY'S WORKOUT")
+            : String(localized: "WORKOUT ON \(RecoveryText.day(day).uppercased())",
+                     comment: "A date such as MON 21 SEP")
         let count = rows.count == 1 ? String(localized: "1 EXERCISE") : String(localized: "\(rows.count) EXERCISES")
         return "\(workout) · \(count)"
     }
@@ -252,8 +255,9 @@ struct MusclePresetView: View {
     private var groupRemovalDialog: PresetConfirmation<Bool> {
         PresetConfirmation(
             title: isToday ? String(localized: "Remove \(group.title) from today's workout?")
-                : String(localized: "Remove \(group.title) from \(RecoveryText.day(day).lowercased())'s workout?",
-                         comment: "A muscle group, then the day in lower case: yesterday, or a date such as mon 21 sep"),
+                : isYesterday ? String(localized: "Remove \(group.title) from yesterday's workout?")
+                : String(localized: "Remove \(group.title) from the workout on \(RecoveryText.day(day))?",
+                         comment: "A muscle group, then a date such as Mon 21 Sep"),
             isPresented: $confirmsRemoval,
             presenting: true,
             action: String(localized: "Remove"),
@@ -940,7 +944,8 @@ struct MusclePresetView: View {
         }
         .buttonStyle(.borderless)
         .padding(.trailing, -10)
-        .accessibilityLabel("More for \(group.title)")
+        .accessibilityLabel(String(localized: "More options for \(group.title)",
+                                   comment: "VoiceOver: the ⋯ menu of a muscle group; the value is the group's name"))
         .accessibilityHint(purchases.isPremium
                            ? "Reorder, save this list as Preset 1, 2 or 3, or remove \(group.title) from the workout."
                            : "Reorder, save this list as Preset 1, or remove \(group.title) from the workout. Preset 2 and 3 come with Premium.")

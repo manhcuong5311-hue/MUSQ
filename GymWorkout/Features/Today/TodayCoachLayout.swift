@@ -1529,7 +1529,7 @@ struct PlanOpenSection: View {
                 Text("You reached your target.")
                     .font(.system(size: 17, weight: .medium, design: .serif))
                     .foregroundStyle(DS.silver)
-                Text("Your plan now eats what you burn. Set a new goal when you're ready.")
+                Text("Your plan now matches your calories to what you burn. Set a new goal when you're ready.")
                     .font(.ui(13.5))
                     .foregroundStyle(DS.silver.opacity(0.7))
                     .fixedSize(horizontal: false, vertical: true)

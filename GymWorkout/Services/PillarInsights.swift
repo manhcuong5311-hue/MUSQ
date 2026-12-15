@@ -84,6 +84,9 @@ struct PillarStat: Identifiable, Hashable {
     /// The short coloured status: "58 min", "steady", "on plan".
     let status: String
     let trend: Trend
+    /// The status as VoiceOver says it, where the short one leans on
+    /// `trend`'s mark: "72 g still to eat" for "▼ 72 g".
+    var spokenStatus: String? = nil
 }
 
 /// The insight card: a tile icon, a title and a few plain sentences.
@@ -1067,7 +1070,7 @@ private extension PillarPages {
             }
             if f.band == .good {
                 return [String(localized: "A good week so far.", comment: "Train page coach line, first sentence"),
-                        String(localized: "\(lagging.title) is the one behind.", comment: "Train page coach line: the muscle group furthest behind")]
+                        String(localized: "Furthest behind: \(lagging.title).", comment: "Train page coach line: the muscle group furthest behind")]
             }
             if f.band == .low {
                 return [String(localized: "Most muscles are under target.", comment: "Train page coach line, first sentence"),
@@ -1186,6 +1189,9 @@ private extension PillarPages {
                               comment: "Train page insight: the weekly set target, muscle groups at it, then the furthest behind with their sets")
             text += " " + (f.next.isEmpty
                 ? String(localized: "A few sets for each in your next sessions catches them up.", comment: "Train page insight")
+                : f.next.count == 1
+                ? String(localized: "Your next session, \(dayList(f.next, c)), is the chance to catch up.",
+                         comment: "Train page insight: the only planned training day left")
                 : String(localized: "Your next sessions, \(dayList(f.next, c)), are the chance to catch up.",
                          comment: "Train page insight: the next planned training days"))
             return PillarInsight(symbol: "checklist",
@@ -1200,9 +1206,9 @@ private extension PillarPages {
         if let lagging = f.lagging {
             let need = Int((f.target - f.setsOf(lagging)).rounded(.up))
             text += " " + (need <= 6
-                ? String(localized: "\(lagging.title) has \(setsText(f.setsOf(lagging))) of \(target) sets this week: \(need) more next session gets it there.",
+                ? String(localized: "\(lagging.title): \(setsText(f.setsOf(lagging))) of \(target) sets this week. \(need) more next session gets it there.",
                          comment: "Train page insight: the muscle group furthest behind, its sets, the target and the sets it still needs")
-                : String(localized: "\(lagging.title) has \(setsText(f.setsOf(lagging))) of \(target) sets this week: 3 or 4 in each of your next sessions gets it there.",
+                : String(localized: "\(lagging.title): \(setsText(f.setsOf(lagging))) of \(target) sets this week. 3 or 4 in each of your next sessions gets it there.",
                          comment: "Train page insight: the muscle group furthest behind, its sets and the target"))
         } else {
             text += " " + String(localized: "Every muscle in your split has \(target)+ sets this week. Past about 20, more doesn't add more.",
@@ -1255,7 +1261,7 @@ private extension PillarPages {
         var tips = (f.weak == .coverage ? [lagging, sessions] : [sessions, lagging]).compactMap { $0 }
         if let heavy = f.heaviest {
             tips.append(PillarTip(id: "volume", tone: .warning,
-                                  lead: String(localized: "\(heavy.title) has \(setsText(f.setsOf(heavy))) sets:",
+                                  lead: String(localized: "\(heavy.title), \(setsText(f.setsOf(heavy))) sets:",
                                                comment: "Train tip, bold part: a muscle group past 20 sets this week"),
                                   rest: String(localized: "past about 20 a week, more doesn't add more.", comment: "Train tip, after the bold part")))
         } else if f.band == .good || tips.count < 2 {
@@ -1359,7 +1365,7 @@ private extension PillarPages {
 
     static func trainTodayLine(_ f: TrainFacts) -> String {
         if f.weak == .coverage, let lagging = f.lagging {
-            return String(localized: "\(lagging.title) has \(setsText(f.setsOf(lagging))) of \(Int(f.target)) sets: add a few next session.",
+            return String(localized: "\(lagging.title): \(setsText(f.setsOf(lagging))) of \(Int(f.target)) sets. Add a few next session.",
                           comment: "Today, Overview card, after the bold part: the muscle group furthest behind")
         }
         if f.left > 0 {
@@ -1502,7 +1508,9 @@ private extension PillarPages {
                                         status: done ? String(localized: "on target", comment: "Eat page card status: protein reached")
                                             : tone == .good ? String(localized: "on pace", comment: "Eat page card status: protein on pace for the time of day")
                                             : String(localized: "\(max(0, target - eaten)) g", comment: "Eat page card status: protein still to eat today"),
-                                        trend: done || tone == .good ? .steady : .down))
+                                        trend: done || tone == .good ? .steady : .down,
+                                        spokenStatus: done || tone == .good ? nil
+                                            : String(localized: "\(max(0, target - eaten)) g still to eat", comment: "Eat page card, VoiceOver: protein still to eat today")))
             } else {
                 stats.append(PillarStat(id: "protein", symbol: "bolt.fill",
                                         label: String(localized: "Protein", comment: "Eat page card label"),
@@ -1527,7 +1535,8 @@ private extension PillarPages {
                                         note: String(localized: "plan \(target.formatted())", comment: "Eat page card note: the plan's calories"),
                                         tone: Double(eaten) > 1.3 * plan.calories ? .low : .warning,
                                         status: String(localized: "\(over.formatted()) over", comment: "Eat page card status: kcal over the plan"),
-                                        trend: .up))
+                                        trend: .up,
+                                        spokenStatus: String(localized: "\(over.formatted()) kcal over plan", comment: "Eat page card, VoiceOver: kcal over the plan today")))
             } else {
                 // Under the plan: fine while the day is still going, not
                 // once most of it has passed with little logged.
@@ -1543,7 +1552,9 @@ private extension PillarPages {
                                         value: eaten.formatted(), unit: "/ \(target.formatted())",
                                         note: left > 0 ? String(localized: "\(left.formatted()) kcal left", comment: "Eat page card note: calories left today")
                                             : String(localized: "plan reached", comment: "Eat page card note"),
-                                        tone: tone, status: status, trend: tone == .good ? .steady : .down))
+                                        tone: tone, status: status, trend: tone == .good ? .steady : .down,
+                                        spokenStatus: tone == .good ? nil
+                                            : String(localized: "behind for this time of day", comment: "Eat page card, VoiceOver: well under the calories expected by now")))
             }
         }
         if stats.count < 2, f.waterCounts {
@@ -1902,7 +1913,7 @@ private extension PillarPages {
         case .notTracked:
             // "Yet" only for someone new (no night before these 7).
             return [f.returning
-                        ? String(localized: "No nights in the last 7 days.", comment: "Sleep page coach line, first sentence: a returning user")
+                        ? String(localized: "No sleep data in the last 7 days.", comment: "Sleep page coach line, first sentence: a returning user")
                         : String(localized: "No sleep data yet.", comment: "Sleep page coach line, first sentence"),
                     f.healthAvailable && !f.healthConnected
                         ? String(localized: "Connect Apple Health, or log a night.", comment: "Sleep page coach line, second sentence")
@@ -1992,6 +2003,7 @@ private extension PillarPages {
             if case .estimate(let band) = night.source { value = SleepEstimateSheet.title(band) } else { value = length(night.minutes) }
             let status: String
             var trend = PillarStat.Trend.steady
+            var spoken: String?
             // A change in minutes only between two nights known to the
             // minute; an estimate's band says how it stands instead.
             if let before = f.nightBefore, night.isExact, before.isExact {
@@ -2001,6 +2013,9 @@ private extension PillarPages {
                 } else {
                     status = length(abs(change))
                     trend = change < 0 ? .down : .up
+                    spoken = change < 0
+                        ? String(localized: "\(length(abs(change))) less than the night before", comment: "Sleep page card, VoiceOver: 58 min less than the night before")
+                        : String(localized: "\(length(abs(change))) more than the night before", comment: "Sleep page card, VoiceOver: 24 min more than the night before")
                 }
             } else {
                 switch tone {
@@ -2011,7 +2026,8 @@ private extension PillarPages {
             }
             last = PillarStat(id: "lastNight", symbol: "bed.double.fill",
                               label: String(localized: "Last night", comment: "Sleep page card label"),
-                              value: value, unit: nil, note: goal, tone: tone, status: status, trend: trend)
+                              value: value, unit: nil, note: goal, tone: tone, status: status, trend: trend,
+                              spokenStatus: spoken)
         } else {
             last = PillarStat(id: "lastNight", symbol: "bed.double.fill",
                               label: String(localized: "Last night", comment: "Sleep page card label"),
