@@ -1,0 +1,12 @@
+{
+  "images" : [
+    {
+      "filename" : "lib-stretch-ninety-ninety-hip.png",
+      "idiom" : "universal"
+    }
+  ],
+  "info" : {
+    "author" : "xcode",
+    "version" : 1
+  }
+}

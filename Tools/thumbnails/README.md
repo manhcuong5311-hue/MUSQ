@@ -313,6 +313,12 @@ stretch's own yaw from `StretchCatalog.swift` (framer_still.py with the female r
 for the female body to load), cropped and downsized to `lib-stretch-<id>.png` like the exercise tiles. The tile
 time also goes into the catalog's `tileStill`.
 
+Stretches (2026-12-23): 58 now, all tiles shot again on the new female body, the 30 old ones at their stored framings. `stretch_tiles.py`
+was rewritten: `solve` fits a square framing to the drawn figure (hair and shoes included: by the joints alone a bun touched the edge) at the
+stretch's own yaw, pitch and `tileStill`; `shoot` takes the pictures from the lab app with `Tools/lab/tour/tour.py` (kind "tile", ~4 s each
+instead of 12); `install` puts them into the asset catalog. Charcoal look, white ground, like the tiles before. A tile that comes out blank
+(on a busy Mac the model can arrive after the view has reported itself) is noticed and taken again.
+
 Fix list, 2026-12-05 (JOBS "fixlist-1205", see `Tools/model-pipeline/README.md`): the Belt Squat (knees now
 along the shoe line) and Hip Abduction Machine (Upright: hands lower on the handle ends) tiles were re-shot at
 their stored framings and 1.33 s pose times, which still land on the bottom hold (pelvis 74.04 cm, the minimum
@@ -383,3 +389,52 @@ Desktop "New" folder, 2026-12-15 (JOBS "beltsquat-1215", see `Tools/model-pipeli
 Charcoal at its stored framing and pose time (yaw -1.5, zoom 0.857, 1.33 s). `posetime.py` and `thumbsolve.py`, run on a
 copy, kept both. At the tile time the shins are upright now and the hips further back (`lib-belt-squat` 52b52a4b ->
 bd5bbfa0, 96,849 B). The old tile is in `SourceExports/_app_before_beltsquat1215/tiles/`.
+
+Desktop "New" folder, 2026-12-18 (JOBS "new-1218", see `Tools/model-pipeline/README.md`): one new tile in Charcoal,
+Dumbbell Around the World, at `posetime.py` 1.50 s (the dumbbells overhead) and `thumbsolve.py` yaw -0.25, zoom 0.770
+(`lib-dumbbell-around-the-world` f452637e, 400 x 400, 55,477 B). Its Palms Forward stance shares the tile, as stances
+do. The arms-out pose (~0.83 s) shows the circle better than the overhead one; the owner's call.
+
+Desktop "New" folder, 2026-12-19 (JOBS "new-1219", see `Tools/model-pipeline/README.md`): one new tile in Charcoal,
+Alternating Step-Up Jump. `posetime.py` picked 0.50 s, the right foot just landing on the step (the mirror of frame 1);
+the tile is held at 0.67 s instead, four frames later, both heels down and the knees bent, which reads as the
+exercise's stance at tile size. `thumbsolve.py` yaw -1.00, zoom 0.920, off [0.042, 0.045, -0.066] (body 0.920, all
+1.001), both written to this folder (`lib-alternating-step-up-jump` 4e0ef562, 400 x 400, 68,661 B). Its Dumbbell
+stance shares the tile, as stances do.
+
+Desktop "NEW" folder, 2026-12-20 (JOBS "shuffle-1220", see `Tools/model-pipeline/README.md`): one new tile in
+Charcoal, Lateral Step Shuffle, at `posetime.py` 0.67 s (the right foot on the step and the left on the floor, the
+mirror of frame 1, hips hinged, the arms swung in turn) and `thumbsolve.py` yaw -0.70, zoom 0.932, off [-0.021,
+0.073, 0.018] (body 0.932, all 1.011), both written to this folder (`lib-lateral-step-shuffle` d834e420, 400 x 400,
+68,828 B). The tile keeps the three-quarter view, which shows the hinge, while the trainer card was turned to -0.15
+afterwards: at 0.67 s the floor foot is the left one, on the camera's side of the step, so nothing hides here.
+
+Desktop "New" folder, 2026-12-22 (JOBS "new-1222", see `Tools/model-pipeline/README.md`): 18 new tiles in Charcoal, all at
+their `posetime.py` second. `thumbsolve.py` framed them at the trainer's yaw; the Smith deficit lifts, the belt squat
+machine's sumo squat and B-stance deadlift and the bench-supported pulldown joined its `BODY_ONLY` list (the machine left the
+lifter a third of the tile). Wall Romanian Deadlift was set by hand afterwards, 55 % of the way from "all of the wall" to "body
+only", so the wall still reads as a wall. Seated Leg Raise (Over Barbell) shares the exercise's tile, as stances do.
+The hip abduction's tile was shot again after `shorts/add_lining.py`: a dot of muscle showed on the shorts at that moment. The
+other lined lifts show none at their tile's own camera and second (measured the way `find_leaks.py` does), so their tiles are
+the pictures from before the lining.
+
+| Exercise | Still (s) | Yaw | Zoom | Tile md5, bytes |
+|---|---|---|---|---|
+| Landmine Kickstand Romanian Deadlift | 1.83 | -1.80 | 1.321 | `lib-landmine-kickstand-romanian-deadlift` 66280291, 82,387 |
+| Wall Romanian Deadlift | 1.83 | -1.30 | 1.043 | `lib-wall-romanian-deadlift` 5d1618df, 98,991 |
+| Landmine Romanian Deadlift | 2.33 | -1.80 | 1.318 | `lib-landmine-romanian-deadlift` 1c5aaef1, 81,278 |
+| Bench-Supported Dumbbell Romanian Deadlift | 2.33 | -1.20 | 1.338 | `lib-bench-supported-dumbbell-romanian-deadlift` aa4deb00, 99,626 |
+| Belt Squat Machine B-Stance Romanian Deadlift | 2.33 | -1.80 | 1.302 | `lib-belt-squat-machine-b-stance-romanian-deadlift` bd852143, 119,314 |
+| Smith Machine Deficit Stiff-Leg Deadlift | 2.33 | -0.60 | 1.155 | `lib-smith-machine-deficit-stiff-leg-deadlift` 08b021ba, 131,183 |
+| Smith Machine Deficit Deadlift | 2.33 | -0.60 | 1.262 | `lib-smith-machine-deficit-deadlift` dcc6814b, 130,825 |
+| Smith Machine Deficit Sumo Deadlift | 2.33 | -0.60 | 1.246 | `lib-smith-machine-deficit-sumo-deadlift` 776c3215, 131,517 |
+| Bench-Supported Dumbbell Hip Abduction | 1.50 | -0.40 | 0.991 | `lib-bench-supported-dumbbell-hip-abduction` ae9b968d, 82,136 |
+| Belt Squat Machine Calf Raise | 1.67 | -1.90 | 0.892 | `lib-belt-squat-machine-calf-raise` a2fe3524, 91,597 |
+| Belt Squat Machine Step-Up | 1.67 | +1.40 | 0.868 | `lib-belt-squat-machine-step-up` cf970f09, 92,815 |
+| Belt Squat Machine Split Squat | 2.17 | -1.20 | 1.119 | `lib-belt-squat-machine-split-squat` 24b8a3c5, 104,018 |
+| Belt Squat Machine Sumo Squat | 2.17 | -1.00 | 1.268 | `lib-belt-squat-machine-sumo-squat` ef0682a0, 114,413 |
+| Landmine Hack Squat | 2.17 | -0.80 | 1.088 | `lib-landmine-hack-squat` 27917144, 69,863 |
+| Seated Leg Raise | 1.83 | -0.80 | 1.464 | `lib-seated-leg-raise` 24c98585, 131,193 |
+| Bench-Supported Single-Arm Cable Pulldown | 1.67 | -2.50 | 1.076 | `lib-bench-supported-single-arm-cable-pulldown` 2c0b00e0, 126,878 |
+| Floor-Seated Rope Lat Pulldown | 1.83 | -2.40 | 1.583 | `lib-floor-seated-rope-lat-pulldown` 5cc26f9a, 156,516 |
+| Floor-Seated Rope High Row | 1.83 | -2.30 | 1.251 | `lib-floor-seated-rope-high-row` 8b255f18, 116,990 |

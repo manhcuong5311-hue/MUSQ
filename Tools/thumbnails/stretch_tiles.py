@@ -1,48 +1,73 @@
-# Library tiles for the stretches (2026-11-28): per stretch, the clip time
-# whose pose is furthest from frame 1 (posetime.py's measure: the hold, or a
-# drill's widest moment), then a square framing fitted to that one pose
-# (framer_still.py with the female rig's bind-pose box), at the stretch's own
-# yaw from StretchCatalog.swift. Writes stretch_tiles.json and a shoot script.
-#   stretch_tiles.py > /tmp/shoot_tiles.sh
-import os, re, json, sys
-os.environ.setdefault("PXR_AR_DEFAULT_SEARCH_PATH", "/Users/sammanhcuong/Developer/GymWorkout/GymWorkout/Resources/Models/Shared")
-from pxr import Usd, UsdSkel, UsdGeom, Gf
-import framer_still as fs
-fs.LONGEST = 1.89065
-fs.CENTER = Gf.Vec3d(0.00003, 0.94576, 0.11019)
-M = "/Users/sammanhcuong/Developer/GymWorkout/GymWorkout/Resources/Models/Stretch/"
-SRC = open("/Users/sammanhcuong/Developer/GymWorkout/GymWorkout/Models/StretchCatalog.swift").read()
-rows = []
-for m in re.finditer(r'Stretch\("([a-z0-9-]+)".*?resource: "(\w+)",\s*framing: ModelFraming\(yaw: ([-\d.]+)', SRC, re.S):
-    rows.append(m.groups())
-rows.append(("standing-quad-stretch", "StandingQuadStretch", "1.3"))
-ONLY = sys.argv[1:]
-out = {}
-for sid, res, yaw in rows:
-    if ONLY and sid not in ONLY: continue
-    st = Usd.Stage.Open(M + res + ".usdc")
-    t0, t1, fps = st.GetStartTimeCode(), st.GetEndTimeCode(), st.GetTimeCodesPerSecond()
-    sk = next(p for p in sorted(st.Traverse(), key=lambda q: "Anatomy_MasterRig" not in q.GetPath().pathString) if p.GetTypeName() == "Skeleton")
-    q = UsdSkel.Cache().GetSkelQuery(UsdSkel.Skeleton(sk))
-    names = [str(j).split("/")[-1] for j in q.GetJointOrder()]
-    js = [names.index(j) for j in ("hand_L","hand_R","foot_L","foot_R","head","pelvis","patella_L","patella_R","forearm_L","forearm_R")]
-    def pose(t):
-        w = q.ComputeJointWorldTransforms(UsdGeom.XformCache(t)); return [w[i].ExtractTranslation() for i in js]
-    base = pose(t0); best = (0, t0); t = t0
-    while t <= t1:
-        d = sum((a - b).GetLength() for a, b in zip(pose(t), base))
-        if d > best[0] + 1e-6: best = (d, t)
-        t += 4
-    still = round((best[1] - t0) / fps, 2)
-    body, equip = fs.gather(M + res + ".usdc", still)
-    z, off = fs.solve(body, float(yaw), 1.0, 0.86, 0.86, 0.86)
-    out[sid] = dict(res=res, still=still, yaw=float(yaw), zoom=round(z, 3), off=[round(v, 3) for v in off])
-    print(f"# {sid:28s} still {still:5.2f}s yaw {float(yaw):5.2f} zoom {z:.3f}", file=sys.stderr, flush=True)
-json.dump(out, open("stretch_tiles.json", "w"), indent=1)
-print("#!/bin/zsh\nU=70FBC593-A9B8-4350-96A8-B23BB0B44A57; D=${D:-$PWD/out_stretch}; mkdir -p $D")
-for sid, t in out.items():
-    fr = ",".join(str(v) for v in [t["yaw"], t["zoom"], *t["off"]])
-    print(f'SIMCTL_CHILD_HARNESS_STRETCH_PHOTO="{sid}" SIMCTL_CHILD_HARNESS_FRAMING="{fr}" SIMCTL_CHILD_HARNESS_STILL="{t["still"]}" '
-          f'xcrun simctl launch --terminate-running-process $U com.SamCorp.GymWorkout >/dev/null; sleep 12; '
-          f'xcrun simctl io $U screenshot --type=png "$D/lib-stretch-{sid}.png" >/dev/null 2>&1; '
-          f'sips -c 1140 1140 "$D/lib-stretch-{sid}.png" >/dev/null; sips -Z 400 "$D/lib-stretch-{sid}.png" >/dev/null')
+# Library tiles for the stretches (2026-11-28; rewritten 2026-12-23): each at its stretch's own yaw, pitch and tileStill from
+# StretchCatalog.swift, in a square framing fitted to the drawn figure in that one pose (stretch_frame.py's `tile`).
+#   B=/Applications/Blender.app/Contents/Resources/5.1/python/bin/python3.13
+#   $B stretch_tiles.py solve [id ...]                         framings into stretch_tiles.json: the named ones, or every
+#                                                              stretch that has none yet (the rows there are left alone)
+#   LAB=.. SIM=.. $B stretch_tiles.py shoot OUT [id ...]       pictures from the lab app (built with TOUR=1), ~4 s each, into
+#                                                              OUT/lib-stretch-<id>.png, 400 px
+#   $B stretch_tiles.py install OUT [id ...]                   copies them into Assets.xcassets (a new image set if needed)
+# A lab build shoots what the app has: put the model and its row into the app and build before shooting.
+import json, os, shutil, subprocess, sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.join(HERE, '..', 'model-pipeline'))
+import stretch_frame as sf
+
+TABLE = os.path.join(HERE, 'stretch_tiles.json')
+ASSETS = sf.ROOT + '/GymWorkout/Assets.xcassets/'
+TOUR = os.path.join(HERE, '..', 'lab', 'tour', 'tour.py')
+
+
+def load():
+    return json.load(open(TABLE)) if os.path.exists(TABLE) else {}
+
+
+def save(rows, order):
+    """The rows in the catalog's order."""
+    json.dump({i: rows[i] for i in order if i in rows}, open(TABLE, 'w'), indent=1)
+
+
+def main():
+    cmd, a = sys.argv[1], sys.argv[2:]
+    all_ = sf.catalog()
+    rows = load()
+    if cmd == 'solve':
+        for s in all_:
+            if s['id'] not in a and (a or s['id'] in rows):
+                continue
+            z, off, e = sf.tile(s['res'], s['yaw'], s['pitch'], s['still'])
+            rows[s['id']] = dict(res=s['res'], still=s['still'], yaw=s['yaw'], pitch=s['pitch'], zoom=round(z, 3),
+                                 off=[round(float(v), 3) for v in off])
+            print('%-28s zoom %.3f  %s' % (s['id'], z, sf.show(e)), flush=True)
+        save(rows, [s['id'] for s in all_])
+        return
+    out, only = os.path.abspath(a[0]), a[1:]
+    ids = [s['id'] for s in all_ if not only or s['id'] in only]
+    if cmd == 'shoot':
+        os.makedirs(out, exist_ok=True)
+        views = []
+        for i in ids:
+            t = rows[i]
+            framing = ','.join('%g' % v for v in (t['yaw'], t['zoom'], *t['off'], t.get('pitch', 0)))
+            views.append(['raw-' + i, i, 0, framing, t['still'], 'tile'])
+        spec = os.path.join(out, 'views.json')
+        json.dump(views, open(spec, 'w'))
+        subprocess.run(['python3', TOUR, spec, out], check=True)
+        for i in ids:  # the middle 380 pt of a 3x screen, then 400 px
+            raw, png = f'{out}/raw-{i}.png', f'{out}/lib-stretch-{i}.png'
+            shutil.copyfile(raw, png)
+            subprocess.run(['sips', '-c', '1140', '1140', png], check=True, capture_output=True)
+            subprocess.run(['sips', '-Z', '400', png], check=True, capture_output=True)
+    elif cmd == 'install':
+        for i in ids:
+            name = 'lib-stretch-' + i
+            folder = ASSETS + name + '.imageset/'
+            os.makedirs(folder, exist_ok=True)
+            shutil.copyfile(f'{out}/{name}.png', folder + name + '.png')
+            if not os.path.exists(folder + 'Contents.json'):
+                info = {'images': [{'filename': name + '.png', 'idiom': 'universal'}], 'info': {'author': 'xcode', 'version': 1}}
+                open(folder + 'Contents.json', 'w').write(json.dumps(info, indent=2, separators=(',', ' : ')) + '\n')
+        print(len(ids), 'tiles installed')
+
+
+main()

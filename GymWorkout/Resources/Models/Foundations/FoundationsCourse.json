@@ -193,7 +193,9 @@
     "Zercher Squat",
     "Overhead Squat",
     "Landmine Squat",
+    "Landmine Hack Squat",
     "Belt Squat",
+    "Belt Squat Machine Sumo Squat",
     "V-Squat",
     "Vertical Leg Press",
     "45-Degree Leg Press",
@@ -541,6 +543,14 @@
     "Cable Romanian Deadlift",
     "Kettlebell Romanian Deadlift",
     "Belt Squat Romanian Deadlift",
+    "Belt Squat Machine B-Stance Romanian Deadlift",
+    "Landmine Romanian Deadlift",
+    "Landmine Kickstand Romanian Deadlift",
+    "Wall Romanian Deadlift",
+    "Bench-Supported Dumbbell Romanian Deadlift",
+    "Smith Machine Deficit Stiff-Leg Deadlift",
+    "Smith Machine Deficit Deadlift",
+    "Smith Machine Deficit Sumo Deadlift",
     "Good Morning",
     "Seated Good Morning",
     "Smith Machine Good Morning",
@@ -593,6 +603,7 @@
     "Rear Delt Row",
     "Reverse Dumbbell Fly",
     "Standing Hinge Kickback",
+    "Bench-Supported Dumbbell Hip Abduction",
     "Donkey Calf Raise",
     "Machine Donkey Calf Raise",
     "Kettlebell Windmill",
@@ -1187,6 +1198,7 @@
     "Single-Arm Cable Row",
     "Low Cable Row",
     "High Cable Row",
+    "Floor-Seated Rope High Row",
     "Standing Cable Row",
     "Half-Kneeling Cable Row",
     "T-Bar Row",
@@ -1292,8 +1304,10 @@
     "Reverse-Grip Lat Pulldown",
     "Neutral-Grip Lat Pulldown",
     "Single-Arm Lat Pulldown",
+    "Bench-Supported Single-Arm Cable Pulldown",
     "Kneeling Lat Pulldown",
     "Rope Lat Pulldown",
+    "Floor-Seated Rope Lat Pulldown",
     "Machine Lat Pulldown",
     "Iso-Lateral Lat Pulldown",
     "Plate-Loaded Lat Pulldown",
@@ -1389,6 +1403,7 @@
     "Smith Machine Reverse Lunge",
     "Curtsy Lunge",
     "Split Squat",
+    "Belt Squat Machine Split Squat",
     "Front-Foot-Elevated Split Squat",
     "Rear-Foot-Elevated Split Squat",
     "Barbell Bulgarian Split Squat",
@@ -1398,6 +1413,7 @@
     "Dumbbell Lateral Step-Up",
     "Barbell Step-Up",
     "Step-Up",
+    "Belt Squat Machine Step-Up",
     "Step-Up Jump"
    ],
    "alsoLifts": [
@@ -1620,6 +1636,89 @@
       "Farmer's Carry"
      ]
     }
+   ]
+  },
+  {
+   "id": "vai_khong_nhun",
+   "kind": "tip",
+   "title": "Don't shrug",
+   "subtitle": null,
+   "frames": 1044,
+   "seconds": 43.5,
+   "note": null,
+   "lifts": [
+    "Dumbbell Lateral Raise",
+    "Seated Dumbbell Lateral Raise",
+    "Standing Dumbbell Press",
+    "Seated Dumbbell Press",
+    "Single-Arm Dumbbell Shoulder Press",
+    "Dumbbell Around the World"
+   ],
+   "alsoLifts": [],
+   "parts": [
+    {
+     "start": 1,
+     "end": 131,
+     "type": "wrong",
+     "label": "Shoulders",
+     "line": "Shrugging as you lift",
+     "sub": "Your traps take over from your shoulders"
+    },
+    {
+     "start": 132,
+     "end": 239,
+     "type": "right",
+     "label": "Shoulders",
+     "line": "Lock shoulder blades and lats",
+     "sub": "Shoulders down before you lift"
+    },
+    {
+     "start": 240,
+     "end": 367,
+     "type": "right",
+     "label": "Arm path",
+     "line": "Arms angled slightly forward",
+     "sub": "In line with your shoulder blades, so nothing pinches"
+    },
+    {
+     "start": 368,
+     "end": 627,
+     "type": "right",
+     "label": "Height",
+     "line": "Lateral raise: stop at shoulder height",
+     "sub": "Shoulders stay away from your ears"
+    },
+    {
+     "start": 628,
+     "end": 759,
+     "type": "wrong",
+     "label": "Shoulders",
+     "line": "Shrugging as the press starts",
+     "sub": "Shoulders by your ears, neck squeezed"
+    },
+    {
+     "start": 760,
+     "end": 905,
+     "type": "right",
+     "label": "Shoulders",
+     "line": "Lock blades and lats, then press",
+     "sub": "Shoulders away from your ears before the weights move"
+    },
+    {
+     "start": 906,
+     "end": 1044,
+     "type": "right",
+     "label": "Shoulder blades",
+     "line": "At the top, blades turn up with the arms",
+     "sub": "But don't shrug up to your ears"
+    }
+   ],
+   "tipFor": null,
+   "hook": "Shrugging as the weights go up?",
+   "tagline": "Shoulders down, then lift",
+   "preview": [
+    132,
+    252
    ]
   }
  ]

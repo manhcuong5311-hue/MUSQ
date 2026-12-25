@@ -1,0 +1,12 @@
+{
+  "images" : [
+    {
+      "filename" : "lib-stretch-happy-baby.png",
+      "idiom" : "universal"
+    }
+  ],
+  "info" : {
+    "author" : "xcode",
+    "version" : 1
+  }
+}

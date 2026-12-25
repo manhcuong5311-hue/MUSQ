@@ -1914,6 +1914,7 @@ all, plus the 31 MB body). `both_sides_lit.py` lights both legs on the two alter
 glutes, hamstrings; Reverse Lunge with Overhead Reach: hip flexors, quads, glutes), which `one_side_tiers.py` had
 left one-sided. The logo-free `Shared/FemaleStretch{Shorts,Bra}_basecolor.jpg` were deleted (no model uses them);
 the garments use `Shared/Female{Shorts,Bra}_basecolor.jpg` (2048 px).
+(Replaced on 2026-12-23 by a new body, new models and a new chain: "The 58 stretches", at the end of this file.)
 Framing (`stretch_frame.py`): framer.py's replica with the female rig's bind-pose box (the union of the rig's
 meshes, the same in every model: 1.89065 tall, centre (0.00003, 0.94576, 0.11019)); every model faces +z, so the
 yaw is the view itself (0 front, +pi/2 her right side). Per stretch a yaw was picked for what the stretch shows
@@ -2577,3 +2578,404 @@ its stance, a patch in the mirror only):
 - The new tile next to the old one.
 
 Pills, ghosts and mistake banners are clear of each other.
+
+Desktop "New" folder, 2026-12-18 (JOBS "new-1218"): the owner's exports of the IG round's lift E10 and its
+variant E10B (HIKSEMI `BLENDER/Bai_moi_IG_20261128/bai/10`, `10B`), exported 12-18 09:18 and 09:33. One new
+exercise with two stances, nothing replaced.
+
+| Export | In the app | App model md5, bytes |
+|---|---|---|
+| dumbbell_around_the_world | Dumbbell Around the World, stance "Standard", `Shoulder/DumbbellAroundTheWorld` | 14f79023, 1,533,570 |
+| dumbbell_around_the_world_palms_forward | stance "Palms Forward", `Shoulder/DumbbellAroundTheWorldPalmsForward` | 26d4d042, 1,532,368 |
+
+Copied to `SourceExports/new-1218/` (`_names.tsv`, `textures/`; a symlink to the HIKSEMI SSD, like every
+batch). The usual chain: convert, one_side (nothing unlit, the paint is symmetric), capped diffuse (0 lifted),
+rebase_shorts, pad, slim against `AnatomyBodyV2.usdc` (0 missing, 0 extra, 0 different). The dumbbells are
+`APP_DBL_ROOT` / `APP_DBR_ROOT`, which the `HELD` names in `framer.py`, `solve_pick.py` and `thumbsolve.py`
+don't match, so the solvers frame them as big equipment (the looser "all" margins).
+
+Both models: knees 172°, elbows fixed at 160°, trunk upright; the dumbbells start end to end in front of the
+thighs, palms forward, and circle out about 10° in front of the side plane to 169° overhead (1.5-2.25 s of each
+4 s rep). The shoulders stay level until past shoulder height and rise about 20 mm overhead. Standard turns the
+palms up at shoulder height and has them face each other overhead; Palms Forward keeps them forward all the way,
+the dumbbell ends touching overhead (wrists 0.34 m apart against 0.25). The paint is the same on both, so the
+stance has no coaching key or setup of its own: one content, one ghost table, one muscle list.
+
+App changes (`SampleData.swift`, all under `Desktop "New" folder (2026-12-18)`):
+- **Catalog** after the Lu Raise: shoulders, "ANT. + LAT. DELTOID", dumbbell, intermediate.
+- **Rows follow the paint**: both delts bright (Lateral Deltoid 0.82, Anterior Deltoid 0.55, primary), the
+  trapezius and rhomboids dim (one Upper Trapezius row, 0.54, as on the Lu Raise). Fractions are estimates.
+- **Copy** is the Lu Raise's, with the Dumbbell Lateral Raise's "Arms slightly forward" path pill and "Arms
+  overhead" for height (see Pills). New: the shrug
+  mistake ("...before the arms pass shoulder height", where this model's shoulders start to rise), the setup
+  grip line and the two stance notes, plus the "Palms Forward" label; in vi, es, pt-BR and ko.
+- **Pills** laid out for the stance card (382 x 581): the hands sweep the whole card from the thighs to overhead,
+  so "Shoulders down to start" and "Arms overhead" share the strip above the dumbbells and the other three
+  stack below the hips on the left. `check_layout.py` clean on both models, also with each language's pill
+  sizes; `pills.py` es/pt-BR/ko 0 errors, vi today = its 60-error baseline. The height pill was first the Lu
+  Raise's "All the way overhead" at x 0.874: on the 355 pt phones (mini, SE) it ran 9 pt into the traps pill
+  and ended 0.7 pt from the round buttons, which the tools don't flag (as on the Lu Raise). "Arms overhead" at
+  x 0.86 keeps the pair 19 pt apart there, 5.7 pt clear of the buttons, in every language.
+- **Framing**: `solve_pick.py` at aspect 382/581 (the stance card): body 0.734 [0.002, -0.037, -0.001], all
+  0.739, so body; Palms Forward solves to the same, so both stances share it (382 x 655 would give 0.657).
+
+Ghosts (`FaultPoses.swift`, same heading): the Lu Raise's five, re-gated on hand-to-head for this circle: the
+shrug fades out by 150° (before the model's own shoulder rise), elbow and height show from shoulder height up,
+the front-raise swing is off at the start (`raiseTop`). The elbow ghost flares the elbows 20° out at the
+shoulders, then folds the forearms 40° in (elbow 160° -> 121°, hands 6 cm lower): the hands already meet
+overhead, and a plain inward fold crossed them (28° crossed the hand tips by 11.6 cm on Standard; flared,
+the tips stay at least 15 cm apart on both models). Still times in `Tools/fault-review/bottoms.json`.
+
+Rule files: "around the world" is a lateral raise (`ExerciseRotation`) and goes overhead in the shoulder list
+beside the Lu Raise (`ExerciseSafety`). Name added to `Tools/localization/exercise_names.txt`.
+
+Tile: `posetime.py` 1.50 s (disp 3.26), `thumbsolve.py` yaw -0.25 zoom 0.770 off [0.003, -0.038, -0.001]
+(body 0.770, all 0.829), both written to `Tools/thumbnails/`.
+
+The tile was shot on the simulator with that pose and framing: `lib-dumbbell-around-the-world.imageset`, 400 x 400,
+md5 f452637e86f6a4c76df3330930ae0f87 (also in `Tools/thumbnails/README.md`). The arms-out pose (~0.83 s) shows the
+circle better than the overhead one; the owner's call.
+
+Simulator check (iPhone 17 Pro, English and Vietnamese): both stances with their pills, the five ghosts, the
+picker label and the two-line notes, the Muscles Worked panel, the Exercises tab, and the Setup row of the
+shoulder x-ray tip "Don't shrug" (Foundations, outside the course: `vai_khong_nhun`). Checked again after the review
+fixes: "Arms overhead" clear of the traps pill, and the tip on its six lifts.
+
+Desktop "New" folder, 2026-12-19 (JOBS "new-1219"): the owner's exports of the Step Switch round (HIKSEMI
+`BLENDER/Bai_moi_BucDoiChan_20261218/bai/01`, `02`; README_VI.md there), exported 12-19 09:27 and 09:29 and added on
+his word ("tôi xuất xong 2 file rồi cho vào app đi"). One new exercise with two stances, nothing replaced. Before
+converting: both exports sample frames 1-192 with the pelvis on a 16-frame period (the medium tempo he picked on
+12-19, not the fast one he first saw) on the 20 cm step, and his 09:27/09:28 saves differ from the round's builds
+only in the frame on screen.
+
+| Export | In the app | App model md5, bytes |
+|---|---|---|
+| step_switch | Alternating Step-Up Jump, stance "Bodyweight", `Legs/AlternatingStepUpJump` | d0c78fcd, 783,651 |
+| dumbbell_step_switch | stance "Dumbbell", `Legs/AlternatingStepUpJumpDumbbell` | 29d5447c, 951,424 |
+
+Copied to `SourceExports/new-1219/` (`_names.tsv`, `textures/`; a symlink to the HIKSEMI SSD, like every batch).
+The usual chain: convert, one_side (nothing unlit), capped diffuse (0 lifted), rebase_shorts, pad (the dumbbells'
+15 ends padded, 0 attributes differ), slim against `AnatomyBodyV2.usdc` (0 missing, 0 extra, 0 different).
+
+Name: the round called it "Step Switch"; in the app it is "Alternating Step-Up Jump", the name the JMU and
+Beachbody pages use, next to the Step-Up Jump (one leg, landing on the same foot). "jump" in the name files it
+with the other jumps in `ExerciseRotation` (`.other`) and `ExerciseSafety` (knee, lower back, impact, postpartum),
+and "step-up" adds the plyo box in `EquipmentCatalog`, so no rule file changed.
+
+Both models: a 20 cm step (the Step-Up's, 70 x 48 cm), one whole foot on it and the other on the floor behind it.
+Each switch is 0.375 s on the feet (forefeet first, both heels down, the hips 7 cm lower) and 0.29 s in the air
+(the hips 9.4 cm up): 12 switches in the 8 s clip. Hands on the hips (Bodyweight) or a dumbbell hanging at each
+side (Dumbbell). Paint: quadriceps and glutes bright; calves, hamstrings and hip flexors dim; the same on both.
+
+App changes (`SampleData.swift`, all under `Desktop "New" folder (2026-12-19)`):
+- **Catalog** after the Step-Up Jump: legs, "QUADS + GLUTES", plyo box, intermediate. The library is 467.
+- **Rows follow the paint**: Quadriceps 0.80 and Gluteus Maximus 0.62 primary; Gastrocnemius 0.35, Soleus 0.32,
+  Hip Flexors 0.30 and Hamstrings 0.25 secondary. Fractions are estimates from the Step-Up Jump.
+- **Stances** "Bodyweight" and "Dumbbell", one framing (yaw -1.0, zoom 0.810, [0.022, 0.003, -0.034]; `solve_pick.py`
+  at 382/581, body; both models solve the same). The Dumbbell stance has its own setup (the hands line).
+- **Copy**: five pills, four of them existing strings ("Chest up", "Knee over toes", "Whole foot flat", "Soft
+  knees") plus "Land on the forefoot"; five new mistakes, the setup, two stance notes and the comparison notes.
+  The 15 new strings are in vi, es, pt-BR, ko, ja and zh-Hant (`content.py check`: 7521/7521 in each).
+- **Pills** follow `_front` / `_back` (the step foot and knee are the front ones). Laid out with a copy of
+  `label_space_1023/check_layout.py`, fed by a `proj_at.py` variant that resolves `_front` / `_back` the way
+  `BodyFrame.leadingSide` does. Checked every 0.25 s and every frame of the first two switches, on both models,
+  with the en, vi, es and pt-BR widths: no pill on the face, a hand or the lifter. One transient is left: for
+  ~0.1 s in the air, as the feet pass, the step-foot leader runs through the landing dot. `pills.py`: es, pt-BR,
+  ko, ja and zh-Hant 0 errors and no warning on this lift; vi today = its 60-error baseline.
+
+Ghosts (`FaultPoses.swift`, same heading): the ankles are 0.94 torso lengths apart on the feet and 0.48 as they
+pass in the air, so each ghost shows on the feet (`kicking(0.8, 0.93)`):
+- foot: the step foot set ~15 cm back, the heel off the edge;
+- knee: the step knee caving in (`kneesIn("front")`, 1.2x), turned face-on (`faceOn`);
+- chest: the trunk folded 30° forward;
+- soft: the hips held ~6 cm higher (stiff legs);
+- land: the floor foot's toes up 25° (heel first).
+Still times are in `Tools/fault-review/bottoms.json`.
+
+Tile: `posetime.py` picked 0.50 s; it is held at 0.67 s instead (both heels down). `thumbsolve.py` yaw -1.00,
+zoom 0.920, off [0.042, 0.045, -0.066]: `lib-alternating-step-up-jump` 4e0ef562, 400 x 400, 68,661 B.
+Name added to `Tools/localization/exercise_names.txt`.
+
+Simulator check (the harness sim, a lab build = repo + harness; the mirror's Exercise3DView reads
+`HARNESS_STANCE`):
+- both stances at 0, 0.33, 0.5 and 0.67 s, in English and Vietnamese;
+- the five ghosts, in both languages (the knee again after turning it face-on);
+- the Muscles Worked panel of both stances;
+- the Exercises tab: 467 exercises, the new row with its tile.
+Pills, leaders, notes and mistake banners fit in both languages.
+
+Desktop "New" folder, 2026-12-19 12:11 (JOBS "cossack-1219"): the owner's export of the round's lift 03 (HIKSEMI
+`BLENDER/Bai_moi_BucDoiChan_20261218/bai/03`; README_VI.md there, section "Bài 03"), added on his word ("NEW ở desktop
+đã có cho vào app đi"). One new stance of an existing exercise, nothing replaced; the folder's other four exports were
+already in (new-1218, new-1219). Before converting: his 12:11 save differs from the round's 11:42 build only in the
+frame on screen (`fingerprint_lite.py`: the rig's per-frame keyed props and `frame_current` 1 -> 45; f-curves, poses,
+objects and materials the same), and the export samples frames 1-192.
+
+| Export | In the app | App model md5, bytes |
+|---|---|---|
+| cossack_squat_dumbbell | Cossack Squat, stance "Dumbbell", `Legs/CossackSquatDumbbell` | cb1ff982, 2,006,717 |
+
+Copied to `SourceExports/cossack-1219/` (`_names.tsv`, `textures/`; a symlink to the HIKSEMI SSD, like every batch).
+The usual chain: convert, one_side (nothing unlit), capped diffuse (0 lifted), rebase_shorts, pad (7 ends padded,
+0 attributes differ), slim against `AnatomyBodyV2.usdc` (0 missing, 0 extra, 0 different).
+
+The model: the base model's legs, trunk and head frame by frame (from the approved `1-30/03_cossack_squat.blend`),
+the body up to 14 mm higher where the master's shoe heel would sink. One dumbbell (two Ø150 plates a side, end caps
+hidden, the bar cut back 1.5 mm inside the outer plate, so nothing sticks out) is held upright by its top end, both
+palms flat on the sides of the top plates, the arms hanging in front with the elbows turned 55° out. It hangs between
+the legs, 19-23 cm ahead of the shoulders. Paint: quadriceps and glutes bright, as on the base.
+
+App changes (`SampleData.swift`):
+- **Stances** "Bodyweight" (the base model, note "Hands clasped in front of the chest") and "Dumbbell" (note "One
+  dumbbell held by its top end, arms hanging in front"), both at the base framing (yaw -0.3, zoom 0.659, [0.005,
+  0.04, -0.002]): at 382 x 655 the Dumbbell model solves to 0.674 (body) against the base's 0.659, so it fits. The
+  Dumbbell stance's setup swaps the hands line for the Dumbbell Sumo Squat's two ("Hold one dumbbell upright by its
+  top end with both hands.", "Let it hang at arm's length between your legs."). Cues, ghosts and muscle rows stay the
+  exercise's own: the legs and the paint are the same. The ghosts draw the arms from the pose on screen.
+- **Pill** "Other leg straight" y 0.16 -> 0.18: on the stance card (581 pt) 0.16 ran under the muscles and key-tips
+  buttons. Checked with a copy of `label_space_1023/check_layout.py`, fed by a projector that resolves `_bent` /
+  `_straight` the way `BodyFrame.bentSide` does, on both models with the en, vi, es and pt-BR widths: the Dumbbell
+  model adds no problem. The base layout keeps the problems it has on today's card: leaders cross when the working leg
+  changes side, and in es and pt-BR "Sit deep" sits by the clasped fists at about 5 s.
+- **Copy**: the two stance notes are new, in vi, es, pt-BR, ko, ja and zh-Hant (`content.py check`: 7523/7523 in
+  each). "Bodyweight", "Dumbbell" and the setup lines were already translated.
+
+No tile: the Exercises tab keeps the Cossack Squat's.
+
+Simulator check (the harness sim, a lab build = repo + harness; the mirror's Exercise3DView reads `HARNESS_STANCE`):
+- both stances at 0, 1.67 and 5.67 s (standing, the bottom on each side), in English and Vietnamese: picker labels,
+  one-line notes, the five pills clear of the buttons, the dumbbell between the legs inside the frame, Setup 4 / 5 steps;
+- the five ghosts on the Dumbbell stance at the bottom (the ghost arms follow the hanging arms);
+- the Muscles Worked panel of the Dumbbell stance (the exercise's three rows).
+
+Desktop "NEW" folder, 2026-12-20 16:47 (JOBS "shuffle-1220"): the owner's export of the round's lift 04, version 2
+(HIKSEMI `BLENDER/Bai_moi_BucDoiChan_20261218/bai/04`; README_VI.md there, section "Bài 04"), added on his word
+("Cho vào app đi, thư mục NEW ngoài desktop"). A new exercise, nothing replaced. Before converting: his 16:47 save
+differs from the round's 16:26 build only in the frame on screen (`fingerprint_lite.py`: the rig's per-frame keyed
+props and `frame_current` 1 -> 163; f-curves, poses, objects and materials the same), and the export samples frames
+1-192 (its 20,609,091 B against 20,609,094 B for the round's own check export of the same build).
+
+| Export | In the app | App model md5, bytes |
+|---|---|---|
+| lateral_step_shuffle | Lateral Step Shuffle (new, Legs), `Legs/LateralStepShuffle` | 16a160e7, 808,058 |
+
+Copied to `SourceExports/shuffle-1220/` (`_names.tsv`, `textures/`; a symlink to the HIKSEMI SSD, like every batch).
+The usual chain: convert (1 light off), one_side (nothing unlit), capped diffuse (0 lifted), rebase_shorts, pad
+(1 end padded, 0 attributes differ), slim against `AnatomyBodyV2.usdc` (0 missing, 0 extra, 0 different).
+
+The model: sideways hops across the Step-Up's 20 cm step (48 x 70 cm) set lengthwise, one hop every 0.67 s, 12 in
+the 8 s loop. One foot on the step 7 cm off its centre line, the other on the floor 9 cm out from the other side
+(ankles 0.76 torso lengths apart on the feet, up to 1.06 at the top of the hop); the hips travel 24 cm a hop and rise
+7 cm; 0.42 s on the floor foot, 0.29 s on the step foot, 0.25 s in the air, the leading foot landing a frame first.
+Step knee 85-92°, floor knee 12-36°, trunk hinged 25-33°, arms swinging in turn (right arm forward while the left
+foot is on the step). Paint: quadriceps and glutes bright; hamstrings, calves and adductors dim.
+
+App changes:
+- **Exercise** (`SampleData.swift`): "Lateral Step Shuffle", legs, "QUADS + GLUTES", PLYO BOX, intermediate, after
+  the Alternating Step-Up Jump. Framing yaw -0.15 (nearly face-on), zoom 0.848, offset [0.012, 0.023, -0.002]:
+  `solve_pick.py` at 382/655, body 0.848, all 0.898. The first wiring used -0.7, the three-quarter view of the
+  round's review videos, but the step stands lengthwise between the feet and hid the right foot behind it whenever
+  that foot was on the floor (viewport shots at -0.7, -0.4 and -0.3 all hid it; -0.15 and 0 showed it). Rows: Quadriceps 0.78 and Gluteus Maximus 0.66 primary; Gastrocnemius 0.36, Soleus 0.32,
+  Hamstrings 0.32, Adductors 0.28 secondary (estimates, see the doc comment). Setup 5 steps; the comparison copy is
+  the Alternating Step-Up Jump's.
+- **Pills** "Flat back" (chest), "Knee over toes" (left knee), "Whole foot on the step" (left toes, the one pill
+  below the feet, above the muscle legend), "Soft knees" (right knee), "Light feet" (right foot). Fixed legs rather
+  than `_bent` / `_straight`: the step leg changes sides every hop, and leaders that followed it would jump across
+  the card in the air. The feet sweep most of the card's width, so the right foot's pill is the short "Light feet"
+  (81 pt) beside it: "Land on the forefoot" (146 pt) left no room for a second pill below the feet. Label points are
+  written at the spots the 8 pt margins clamp them to. `label_space_1023/check_layout.py` (a copy fed by a projector
+  of this model) is clean in en, vi, es, pt-BR, de, fr, it and id widths ("Soft knees" at y 0.50: at 0.58 the
+  Vietnamese pill covered its own knee dot); `pills.py check` finds nothing on this lift in any language.
+- **Ghosts** (`FaultPoses.swift`): back rounded (`chestDropped(20)`, turned side-on with `.seen(-1.4)`), both knees
+  caving (the step knee 0.2 torso lengths, the floor knee 0.1), the step foot landing 13 cm short toward its own side
+  (half the shoe over the edge), stiff legs (hips 6 cm higher), heel first (the floor foot's toes up 25°). All gated
+  `kicking(0.95, 0.85)`: on from late in the drop through the push-off, off at the top of the hop. Still times in
+  `Tools/fault-review/bottoms.json` (0 s; soft 0.5 s, land 0.46 s).
+- **Rules**: "step shuffle" joins "jump" in `ExerciseSafety` (impact, knee, lower back, postpartum and postpartum
+  impact) and in `ExerciseRotation` (filed with the jumps, `.other`); PLYO BOX already gives the box gear.
+- **Copy**: 10 new strings (two pills, three mistakes, five setup lines) in vi, es, pt-BR, ko, ja, zh-Hant, de, fr,
+  it and id (`content.py check`: 7533/7533 in each). The name is in `Tools/localization/exercise_names.txt`.
+- **Tile** `lib-lateral-step-shuffle` (see `Tools/thumbnails/README.md`).
+
+Simulator check (the harness sim, a lab build = repo + harness ContentView):
+- the trainer card at 0, 0.25 and 0.46 s (left foot on the step, the push-off, just before landing), in English and
+  Vietnamese: both floor feet in view at -0.15, the five pills clear of the lifter, the buttons and the legend, the
+  bottom pill's leader reaching the left toes on the step and on the floor, Setup 5 steps;
+- the five ghosts with their mistake banners in Vietnamese and English: the back ghost turns side-on, the knees cave
+  face-on, the step foot lands half over the side edge, stiff legs and the heel-first foot show on the landing;
+- before the switch to -0.15, viewport shots at -0.7, -0.4, -0.3, -0.15 and 0 (the right floor foot hidden at the
+  first three).
+
+Desktop "New" folder, 2026-12-22 (JOBS "new-1222"): the owner's exports of the three Instagram rounds of 20-22
+December (HIKSEMI `BLENDER/Bai_moi_IG_20261220`, `…_20261221`, `…_20261221B`; the README_VI.md of each has the sources,
+measured angles and paint), added on his word ("Mục NEW ngoài desktop đã có những bài mới cho vào app cho tôi").
+19 files, nothing replaced: 18 new exercises (the library goes from 468 to 486 names) and one stance, "Over Barbell" of the new Seated Leg
+Raise. All 19 are his current saves (Z-up, frames 1-192 at 24 fps, 231 joints), and none was in the app before.
+
+| Export (saved) | Round · lift | In the app | App model md5, bytes |
+|---|---|---|---|
+| landmine_kickstand_rdl (12-21 16:04) | 20 · 01 | Landmine Kickstand Romanian Deadlift, `Legs/LandmineKickstandRomanianDeadlift` | 0d914abb, 1,686,458 |
+| wall_rdl (12-21 16:06) | 20 · 02 | Wall Romanian Deadlift, `Legs/WallRomanianDeadlift` | 5b33993f, 1,649,011 |
+| seated_leg_raise (12-21 18:46) | 20 · 03 | Seated Leg Raise, `Abs/SeatedLegRaise` | d2c31f5d, 2,505,734 |
+| seated_leg_raise_over_barbell (12-21 18:48) | 20 · 03B | Seated Leg Raise (Over Barbell), `Abs/SeatedLegRaiseOverBarbell` | 41693ae5, 3,973,388 |
+| belt_squat_machine_step_up (12-21 16:09) | 21 · 01 | Belt Squat Machine Step-Up, `Legs/BeltSquatMachineStepUp` | 57ceeb76, 2,495,776 |
+| belt_squat_machine_split_squat (12-21 17:29) | 21 · 02 | Belt Squat Machine Split Squat, `Legs/BeltSquatMachineSplitSquat` | dbb2d6ee, 1,984,993 |
+| belt_squat_machine_b_stance_rdl (12-21 16:13) | 21 · 03 | Belt Squat Machine B-Stance Romanian Deadlift, `Legs/BeltSquatMachineBStanceRomanianDeadlift` | a7b38224, 1,746,343 |
+| belt_squat_machine_calf_raise (12-21 16:14) | 21 · 04 | Belt Squat Machine Calf Raise, `Legs/BeltSquatMachineCalfRaise` | 487a1374, 1,811,288 |
+| belt_squat_machine_sumo_squat (12-21 16:16) | 21 · 05 | Belt Squat Machine Sumo Squat, `Legs/BeltSquatMachineSumoSquat` | 43fb4cb7, 1,750,297 |
+| bench_supported_single_arm_cable_pulldown (12-21 17:30) | 21 · 06 | Bench-Supported Single-Arm Cable Pulldown, `Back/BenchSupportedSingleArmCablePulldown` | 32386e9d, 2,732,275 |
+| landmine_hack_squat (12-21 17:31) | 21 · 07 | Landmine Hack Squat, `Legs/LandmineHackSquat` | 22b653c9, 1,480,672 |
+| landmine_romanian_deadlift (12-21 16:22) | 21 · 08 | Landmine Romanian Deadlift, `Legs/LandmineRomanianDeadlift` | 63ced68a, 1,567,570 |
+| bench_supported_dumbbell_rdl (12-22 15:01) | 21B · 01 | Bench-Supported Dumbbell Romanian Deadlift, `Legs/BenchSupportedDumbbellRomanianDeadlift` | 6295c579, 1,638,423 |
+| bench_supported_dumbbell_hip_abduction (12-22 15:03) | 21B · 02 | Bench-Supported Dumbbell Hip Abduction, `Legs/BenchSupportedDumbbellHipAbduction` | e7088157, 1,556,871 |
+| smith_machine_deficit_stiff_leg_deadlift (12-22 15:04) | 21B · 03 | Smith Machine Deficit Stiff-Leg Deadlift, `Legs/SmithMachineDeficitStiffLegDeadlift` | 20970d8d, 1,411,708 |
+| smith_machine_deficit_deadlift (12-22 15:05) | 21B · 04 | Smith Machine Deficit Deadlift, `Legs/SmithMachineDeficitDeadlift` | d54d277d, 1,418,467 |
+| smith_machine_deficit_sumo_deadlift (12-22 15:06) | 21B · 05 | Smith Machine Deficit Sumo Deadlift, `Legs/SmithMachineDeficitSumoDeadlift` | dea15cab, 1,425,390 |
+| floor_seated_rope_lat_pulldown (12-22 10:17) | 21B · 06 | Floor-Seated Rope Lat Pulldown, `Back/FloorSeatedRopeLatPulldown` | 6df55829, 2,720,038 |
+| floor_seated_rope_high_row (12-22 10:19) | 21B · 07 | Floor-Seated Rope High Row, `Back/FloorSeatedRopeHighRow` | f3dcf9f1, 2,648,758 |
+
+Copied to `SourceExports/new-1222/` (`_names.tsv`, `textures/`; a symlink to the HIKSEMI SSD, like every batch).
+The usual chain plus two steps: convert (1 light off each), one_side (the resting leg or arm unlit on the seven one-sided
+lifts), capped diffuse (0 lifted), rebase_shorts, **`shorts/add_crotch_patch.py`** (new, below), pad, slim against
+`AnatomyBodyV2.usdc` (0 missing, 0 extra, 0 different on all 19). Then **`shorts/add_lining.py`** (new, below) on the
+finished files of 15. `seated_leg_raise_over_barbell` is one 192-frame cycle
+(over the bar and back, 8 s), not two 96-frame reps: never cut it at 96.
+The cable tower of `bench_supported_single_arm_cable_pulldown` has one height stop hanging 3 cm beside its rail
+(`APP_CS_R_HeightStop_09`, a small black disc in the air): it is in `OFF` of `convert_all.py`, and it was taken out of
+the finished model as well. Every other machine part of the 19 touches its neighbour (gaps up to 49 mm between a
+stop and its rod are the machine's own).
+
+**The crotch patch.** Past about 95 degrees of hip bend the shared shorts are drawn up into the belly and the ends of
+the belly muscles show at the groin; the owner saw it on the Smith deficit lifts ("khi xuống sâu quá bị lòi ở háng").
+The round's .blend files got 918 more points of cloth that never move against the pelvis. The shorts of an app model
+are the shared body's, so the patch goes in as a mesh of its own beside them (`Anatomy_ShortsPatch`, about 30 KB), and
+the shared body and every older lift stay as they are. 17 of the 19 carry it; the hip abduction and the rope high row
+do not (nothing shows there, and at ~83 degrees of hip bend the patch's own edge would). Exports of patched
+.blend files carry the patch inside their shorts, 918 points more than the body's: `rebase_shorts.py` now puts the
+body's faces, UVs and contact mask back too, and `add_crotch_patch.py` adds the patch again as its own mesh. Checked:
+bare points at the groin per frame before and after (0-3 left, from up to 172 on the floor-seated pulldown), and close-ups of all 17 in the viewer.
+
+**The lining.** With the patch in, the label pictures still showed a spot beside the groin: in a deep hinge or squat, and with the
+thighs opened, the upper end of the adductor longus comes through the front of the shorts. `shorts/find_leaks.py` (new) measures it on
+the finished models, skinned as the app skins them: 15 of the 19 had spots of up to 291 mm2 from the trainer's own camera, red on the
+sumo lifts. The older `bare_groin.py` looks at the middle 10 cm only and had missed them. `shorts/add_lining.py` adds 1,084 points of navy
+cloth over just those muscle ends (47 KB a model). After it: none from the trainer's camera on any of the 19, and single rays (7 mm2)
+elsewhere; every other prim of the 15 files is unchanged. **The older lifts show the same spots** (the list is in `shorts/README.md`) and
+were left as they are.
+
+App changes:
+- **Exercises** (`SampleData.swift`): 18 catalogue entries, each beside its siblings, and 18 `modelByExercise` rows. Framings are
+  `solve_pick.py` at 382/655 from the side of the working limb, picked on test sheets of three to five yaws at the start and
+  the deepest frame: the hinges from the left and a little behind (-1.2 to -1.8), the Smith deficit lifts between the posts of
+  the rack (-0.6), the Step-Up from the right (+1.4, the right leg works), the two rope pulls and the pulldown from behind.
+  The deck, the wall and the landmine's far end may leave the card, the lifter never does. "Over Barbell" is framed at
+  382/581 (the card is shorter with the stance picker and its note).
+- **Stance**: Seated Leg Raise gets "Standard" and "Over Barbell". The second has its own coaching
+  (`ExerciseStance.coaching`), its own rows (obliques primary) and its own camera; its rep is the whole 8 s clip.
+- **Rules by name**: `EquipmentCatalog` (a floor-seated lat pulldown needs a cable tower, not the pulldown station; the seated leg
+  raise needs the pulldown station), `ExerciseSafety` (every deficit deadlift is a maximal pull; seated leg raise with the hard
+  core lifts and, for the hooked arms, the shoulder rule; the Wall Romanian Deadlift balances on one leg),
+  `ExerciseCatalog.isBodyweight` (the seated leg raise only sits on the pulldown machine, its stack stays down, so an empty weight
+  reads BW). `MovementPattern` sorts all 18 names right as they are. Replaying old and new rules over all 486 names changes no older lift.
+- **Foundations** (`FoundationsCourse.json`, and its source on the SSD: `tools/dem_bai.py`, `chu_cho_app/khoa_nen_tang_chu.json`): 16 lifts
+  joined their base moves: hip_hinge +9 (the bench-supported hip abduction as an `alsoLifts`: it holds a flat-backed 45° hinge, like
+  Standing Hinge Kickback), squat +2, lunge +2, keo_ngang +1, keo_doc +2 (the card counts 286 exercises). `doi_chieu_app.py` on the
+  finished app: 603 models read, 0 open clashes with the lessons' "wrong" figures.
+- **Long names**: five of the new names are longer than any before (up to 45 letters; the longest was 37). The trainer's and the
+  workout's headers, an exercise's history page, the x-ray page's small line and the narrowest iPad library card cut them off, so
+  those titles now shrink to fit (`minimumScaleFactor`; the trainer's and the iPad column's go down to 0.6, the longest name needs 0.64
+  on a 375 pt phone; the iPad header's "Add to Today" button keeps its one line); rows elsewhere already wrap. A debug build has one
+  more button in the trainer's header, so judge a title with that menu taken out of the lab copy.
+- **Coaching** (`SampleData.swift`, 19 blocks, 95 cues of the short kind: pill + mistake). Written from the measured models (leg that works,
+  angles, where the machine stands) and checked by a second reader against them; every number in the muscle rows is an estimate placed among the
+  shipped siblings, and each block's doc comment says from what. Rows follow the paint, so the calf raise lists no shin muscle although the paint
+  dims it (as on the shipped calf raises). The Landmine and the Bench-Supported Romanian Deadlift start and finish leaning 17° / 13° forward,
+  because the load hangs in front: their finish pill says "No backward lean", never "Stand tall".
+- **Ghosts** (`FaultPoses.swift`): 93 of the 95 cues have one; the two "Pause, lower slowly" cues are tempo, which a still pose cannot show. Still
+  times in `Tools/fault-review/bottoms.json` (37 entries). A figure standing on its toes ends at `toe_*` (on the deck): `foot_*.tip` lies
+  under the deck there (calf raise, back foot of the split squat). Turned 0.35 or more toward the front, a hinged body lets the light
+  wall or the orange inside of the trunk show through under the breastbone and at the belly; the sumo deadlift's knees and feet are
+  just as clear at 0.2.
+- **Dots**: a cue's white dot follows a joint INSIDE the body and is drawn over everything, so a dot that sits right at the top lies on
+  the near arm at the bottom of a hinge (`chest`, `pelvis`), or on the bar. All 95 were measured over the whole rep and in their mistake
+  view (the front-most surface at the dot's place, skinned as the app skins it). Seven cues got a joint that stays in sight:
+  `support_LatissimusDorsi_L` for a flat back, `thigh_L` for the hips, `patella_L` for the knees, `support_TeresMinor_L` for the ribs. The
+  three Smith lifts keep `chest` for "Flat back", like every shipped Smith lift: it lies on the yellow spine when the mistake is open.
+- **X-ray**: the three Smith deficit names are in `XRayDemos.deadliftLifts`, so their back and lats cues open the deadlift x-rays.
+- **Pills in the mistake view**: there a pill keeps its place on the screen while the lifter is drawn smaller and about 60 pt higher, and the
+  "COMMON MISTAKE · …" banner covers the card from about y 0.03 to 0.065 between x 0.12 and 0.76. So a pill above y ~0.09 is hidden just when it
+  is needed, and a pill close over the head in the plain view lies on the head there. The first happened on the bench-supported pulldown (its hand
+  starts near the top of the card): its camera went back 8 % and down (zoom 1.006 -> 0.93, y 0.099 -> 0.003), its top pills to y 0.13. The
+  second shows only in the languages with longer words (Vietnamese "Dây thừng về ngực" lay on the forehead, English did not), so it was
+  measured: `USDZViewport` scales the model by 1 - 0.25 x 0.26 about the middle of the card and lifts it by 0.35 x 0.26 of its height; with
+  that, take a circle of 10.5 cm around the point 7 cm above the head joint at the fault's turn and still time, and no pill may reach into it
+  in any language on the three card sizes. Four pills moved for it (high row "Rope to chest", floor pulldown "Shoulders down", the two
+  seated leg raises "Knees straight" and "Torso still"). A pill close over a hand lands on the hand the same way (step-up and split squat
+  "Light grip", hack squat "Sit deep"). Look at both views before a pill is final.
+- **Pills on small phones**: `pills.py` only says where a language is worse than English. Taken by themselves, 12 pairs of the new pills touched
+  each other or the round buttons on a 355 pt phone in some language; seven lifts were laid out again until none did, on the three card sizes
+  and in all eleven languages.
+- **Tiles**: 18, see `Tools/thumbnails/README.md`; "Over Barbell" has none, like every stance.
+- **Words in ten languages**: 142 new strings (names, labels, mistakes, setup steps, rows, comparison). `content.py check`: 7,675 of 7,675, 0
+  missing, 0 stale in each. Translated, then read by a second reader against the pictures. Several languages had read the same English
+  sentence in different ways, so 21 English sentences were reworded to mean one thing only (`Tools/localization/README.md` has the rule),
+  and five more after the last review; the ten tables followed and were read again. Five sentences that older lifts share changed with them
+  (seven table entries, the English untouched): Italian "Grip it overhand just outside your thighs…" (a wrong agreement) and "Grip the bar
+  overhand just outside your legs…", Chinese "Shrugging the shoulders up…" and "Elbows down", and "Turning back down with the legs only halfway
+  up." in German, Korean and Indonesian (plainer words).
+
+Simulator check (the harness sim; `TOUR=1 build.sh` and `Tools/lab/tour/tour.py`, new in this round, walk a list of views in one launch, ~4 s each):
+- 154 views in English (40 plain, 95 mistakes, 19 muscle maps) and again 28, 55 and 35 after each change; 135 in Vietnamese and 135 in German
+  (40 plain, 95 mistakes); all looked at;
+- then seven readers who had not seen the work: the pictures lift by lift, the code, and every text against the models, the lessons and the
+  older lifts. After their corrections (labels, dots, five sentences, turned views, the stray height stop) the 44 changed views in Vietnamese,
+  German and English, and all 135 in Vietnamese once more on the final build;
+- the longest names at 375, 390 and 402 pt in the trainer, the history page, the x-ray page and the workout's exercise page, the Setup drawer
+  with its base-move row, and the iPad header in a column of 660, 744 and 820 pt in German, French and Vietnamese (a
+  frame of that size on the phone simulator);
+- hips of the 15 lined lifts at their worst frame: closed, no edge of the lining or the patch to see. The thin red line in the gap between the two
+  halves of the chest and neck is the back muscles seen through the shared body, the same on the shipped deadlifts;
+- the library's search pages, the equipment each lift asks for (`EquipmentCatalog` compiled with the real
+  list: landmine, belt squat, Smith, dumbbells, bench, cable tower, pulldown station);
+- not looked at: a real iPad and a real small phone (pills there are measured, not photographed).
+
+Known, not changed: the glutes do not light up over the shorts on any lift. `USDZViewport.isNearBlack` was written for the black shorts and says no to
+the navy ones (0.11 / 0.154 / 0.22) since 2026-11-09, so `ShortsGluteZone` never runs. It shows most on the bench-supported hip abduction, whose only
+working muscles are under the cloth. A test that lets navy in (`max < 0.25`, channels within 0.08 of each other) worked in the lab on old and new
+lifts; it would change about 176 models and their tiles, so it waits for the owner.
+
+The 58 stretches, 2026-12-23 (JOBS "stretch-1223/"): on the owner's word ("Đưa vào app"), all of `~/Desktop/Gian co`, the owner's exports
+of that day: the 30 stretches of 11-28 again, on the repaired female body, and 28 new ones. The moves of the 30 are the ones that were there;
+the body is new (shoulder blades and lats with the arm up, back, hips with the knees wide). Sources: HIKSEMI `BLENDER/
+Fix_Model_Nu_Vai_Lung_20261222` (30), `BLENDER/Gian_Co_Moi_20261223` (28) and the female MASTER both come from.
+- **One body, so all or none.** Every stretch model is a thin file over `Shared/AnatomyBodyFemaleStretch.usdc`; a model made for one body does not
+  work on another. The version before is whole in `SourceExports/_app_before_stretch1223/` (30 models, body, textures, tiles, catalog).
+- **Chain** (`female/stretch_chain.sh`, one command from export to app model; it gives today's `PigeonPose.usdc` byte for byte): convert_all →
+  retex → one_side_tiers → `female/prep.py` → pad_one → strip_blendshapes → `female/weld_normals.py` → slim_one. The body itself came from
+  `share_body.py body` on Pigeon Pose. `both_sides_lit.py` after it on the two drills that work the legs in turn (Marching in Place: glutes,
+  hamstrings; Reverse Lunge with Overhead Reach: hip flexors, quads, glutes).
+- **What `prep.py` is for.** The new rig has 319 joints, 143 of them the .blend's own helpers that move nothing in the app: 176 stay. 22 shapes
+  that close the body's seams are fully on in every export: RealityKit draws no shapes, so they are baked in (the corrective shapes that change
+  with the pose were turned into bones in the .blend; the ones left over are stripped).
+- **Glutes on the shorts.** The female shorts are a textured garment, so a lit glute under them never showed. In the owner's texture layout the left and
+  the right side use the same piece of cloth; the shorts and their liner now have a layout of their own (`female/shorts_layout.npz`), his cloth
+  re-laid into it, and six pictures, `Shared/FemaleStretchShorts{,Glutes,GlutesR,GlutesDim,GlutesDimR,GlutesDimL}_basecolor.jpg`: plain, or red
+  where the stretch works (bright) or helps (dim). `prep.py` picks one from the model's own glute paint: 34 plain, the rest red on one or both
+  sides. `female/shorts_bake.py` redraws the six (10 s, the same bytes) and `female/shorts_unwrap.py`
+  made the layout: both again if the garment's mesh ever changes. `FemaleShorts_basecolor.jpg` is no longer used and left the app. The male lifts are untouched (see the known `isNearBlack` case).
+- **Size**: 58 models 39 MB (30 were 72), body 22.9 MB (30.9), shorts pictures 5.7 MB (1.0): 36 MB less than before with 28 more stretches. The
+  gain is the joints, the shapes baked in, and normals written once per point.
+- **Checks**: every app model against its export at seven moments, the drawn figure and every prop: 0.0000 mm (`female/same_as_export.py`); the
+  figure inside the player's picture over the whole clip (`stretch_frame.py measure`); all 58 in the simulator, and the second side of the 33
+  that have one.
+- **Views from above.** `ModelFraming.pitch` (radians, 0 everywhere else) tilts the stage toward the camera: 14 poses on the floor are
+  shown from 0.08-0.8 above, where a level camera sees only a flank. The mat is nearly black and gets its grey from light that grazes it, so from about
+  0.45 up it turns black under a dark figure: Open Book and Lower Trunk Rotation went down to 0.34 and 0.42 for that; Supine Spinal Twist
+  stays at 0.8, since only from there both shoulders, the crossed knee and the lit glute are in sight.
+- **Framing**: `stretch_frame.py` (rewritten for the new body box, the helpers skipped, pitch). The 30 old stretches keep theirs, but for the
+  Butterfly, whose knees are lower and wider now.
+- **Turning.** A drag turns the model about the middle of the stage. A pose on the floor lies beside that axis, and 90/90 or the Supine Spinal
+  Twist slid half out of the picture on half a turn. `solve` now puts the figure's middle on the axis (`on_axis`: the offset's depth moves, the
+  zoom makes up for it, the picture at rest is the same to 1 %); done for the 16 stretches that gained from it. `measure` prints what is left.
+- **The player's header**: a name too long for one line ("Reverse Lunge with Overhead Reach") takes two, and a target line that only just
+  fits shrinks for its speaker instead of losing its end (`StretchPlayerView.swift`).

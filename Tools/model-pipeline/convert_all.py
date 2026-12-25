@@ -6,7 +6,8 @@ from curves2mesh import replace_curves
 from pxr import Usd, UsdGeom, UsdLux, UsdSkel, Sdf, Gf
 
 SRC = "/Users/sammanhcuong/Developer/GymWorkout/SourceExports"
-OUT = "/Users/sammanhcuong/Developer/GymWorkout/GymWorkout/Resources/Models"
+# CONVERT_OUT: a scratch folder instead, to finish a batch before it goes into the app.
+OUT = os.environ.get("CONVERT_OUT") or "/Users/sammanhcuong/Developer/GymWorkout/GymWorkout/Resources/Models"
 JOBS = {
     # Chest redo (2026-09-23) — overwrites the earlier conversion of the same six.
     "USDForapp/01_barbell_bench_press": "Chest/BarbellBenchPress",
@@ -2024,6 +2025,52 @@ JOBS = {
     "beltsquat-1215/13_belt_squat_high":                              "Legs/BeltSquatHigh",
     "beltsquat-1215/13_belt_squat_low":                               "Legs/BeltSquatLow",
     "beltsquat-1215/13_belt_squat_narrow":                            "Legs/BeltSquatNarrow",
+    # Desktop "New" folder, 2026-12-18 (JOBS "new-1218"): the owner's exports of the IG round's E10 and E10B
+    # (HIKSEMI Bai_moi_IG_20261128/bai/10, 10B): Dumbbell Around the World and its Palms Forward stance.
+    # Copied to SourceExports/new-1218/ (`_names.tsv`, textures/).
+    "new-1218/dumbbell_around_the_world":                             "Shoulder/DumbbellAroundTheWorld",
+    "new-1218/dumbbell_around_the_world_palms_forward":               "Shoulder/DumbbellAroundTheWorldPalmsForward",
+    # Desktop "New" folder, 2026-12-19 (JOBS "new-1219"): the owner's exports of the Step Switch round (HIKSEMI
+    # BLENDER/Bai_moi_BucDoiChan_20261218/bai/01, 02), in the app as Alternating Step-Up Jump: hands on hips
+    # (stance Bodyweight) and a dumbbell in each hand (stance Dumbbell), 20 cm step.
+    # Copied to SourceExports/new-1219/ (`_names.tsv`, textures/).
+    "new-1219/step_switch":                                           "Legs/AlternatingStepUpJump",
+    "new-1219/dumbbell_step_switch":                                  "Legs/AlternatingStepUpJumpDumbbell",
+    # Desktop "New" folder, 2026-12-19 12:11 (JOBS "cossack-1219"): the owner's export of the round's lift 03
+    # (HIKSEMI BLENDER/Bai_moi_BucDoiChan_20261218/bai/03), Cossack Squat holding one dumbbell upright by its top
+    # end with both hands, arms hanging in front: the stance "Dumbbell" of Cossack Squat.
+    # Copied to SourceExports/cossack-1219/ (`_names.tsv`, textures/).
+    "cossack-1219/cossack_squat_dumbbell":                            "Legs/CossackSquatDumbbell",
+    # Desktop "NEW" folder, 2026-12-20 16:47 (JOBS "shuffle-1220"): the owner's export of the round's lift 04
+    # (HIKSEMI BLENDER/Bai_moi_BucDoiChan_20261218/bai/04, version 2), Lateral Step Shuffle: sideways hops across a
+    # 20 cm step set lengthwise, hips hinged 30 deg, arms swinging in turn like a run. A new exercise.
+    # Copied to SourceExports/shuffle-1220/ (`_names.tsv`, textures/).
+    "shuffle-1220/lateral_step_shuffle":                              "Legs/LateralStepShuffle",
+    # Desktop "New" folder, 2026-12-21/22 (JOBS "new-1222"): the owner's exports of three rounds built from his
+    # Instagram photos on the male master rig: HIKSEMI BLENDER/Bai_moi_IG_20261220 (landmine kickstand RDL, wall RDL,
+    # seated leg raise and its over-the-barbell variant), Bai_moi_IG_20261221 (five on the belt squat machine, the
+    # bench-supported cable pulldown, two landmine lifts) and Bai_moi_IG_20261221B (two bench-supported dumbbell lifts,
+    # three Smith deficit deadlifts, two floor-seated rope pulls). 18 new exercises and one stance (over a barbell).
+    # Copied to SourceExports/new-1222/ (`_names.tsv`, textures/).
+    "new-1222/landmine_kickstand_rdl":                                "Legs/LandmineKickstandRomanianDeadlift",
+    "new-1222/wall_rdl":                                              "Legs/WallRomanianDeadlift",
+    "new-1222/seated_leg_raise":                                      "Abs/SeatedLegRaise",
+    "new-1222/seated_leg_raise_over_barbell":                         "Abs/SeatedLegRaiseOverBarbell",
+    "new-1222/belt_squat_machine_step_up":                            "Legs/BeltSquatMachineStepUp",
+    "new-1222/belt_squat_machine_split_squat":                        "Legs/BeltSquatMachineSplitSquat",
+    "new-1222/belt_squat_machine_b_stance_rdl":                       "Legs/BeltSquatMachineBStanceRomanianDeadlift",
+    "new-1222/belt_squat_machine_calf_raise":                         "Legs/BeltSquatMachineCalfRaise",
+    "new-1222/belt_squat_machine_sumo_squat":                         "Legs/BeltSquatMachineSumoSquat",
+    "new-1222/bench_supported_single_arm_cable_pulldown":             "Back/BenchSupportedSingleArmCablePulldown",
+    "new-1222/landmine_hack_squat":                                   "Legs/LandmineHackSquat",
+    "new-1222/landmine_romanian_deadlift":                            "Legs/LandmineRomanianDeadlift",
+    "new-1222/bench_supported_dumbbell_rdl":                          "Legs/BenchSupportedDumbbellRomanianDeadlift",
+    "new-1222/bench_supported_dumbbell_hip_abduction":                "Legs/BenchSupportedDumbbellHipAbduction",
+    "new-1222/smith_machine_deficit_stiff_leg_deadlift":              "Legs/SmithMachineDeficitStiffLegDeadlift",
+    "new-1222/smith_machine_deficit_deadlift":                        "Legs/SmithMachineDeficitDeadlift",
+    "new-1222/smith_machine_deficit_sumo_deadlift":                   "Legs/SmithMachineDeficitSumoDeadlift",
+    "new-1222/floor_seated_rope_lat_pulldown":                        "Back/FloorSeatedRopeLatPulldown",
+    "new-1222/floor_seated_rope_high_row":                            "Back/FloorSeatedRopeHighRow",
     # Stretch prototype, 2026-11-28: one of the 30 female stretch exports on ~/Desktop/Gian co (the owner's
     # decision of 2026-11-14: the female model is kept for stretches). Cloned to SourceExports/Stretch/
     # with its textures/. Holds the rack (HG_Rack_Root); CAM_Ngang's name plates are parked off-stage.
@@ -2062,6 +2109,66 @@ JOBS = {
     "Stretch/28_bench_shin": "Stretch/BenchShinStretch",
     "Stretch/29_standing_sleeper": "Stretch/StandingSleeperStretch",
     "Stretch/30_racked_bar_lat": "Stretch/RackedBarLatStretch",
+    # All 58 stretches, 2026-12-23 (the owner's ~/Desktop/Gian co): the 30 above again on the repaired female body
+    # (shoulders, back and hips; same moves), and 28 new ones. One body for all: replace them together.
+    "stretch-1223/01_marching_in_place":            "Stretch/MarchingInPlace",
+    "stretch-1223/02_arm_circles":                  "Stretch/ArmCircles",
+    "stretch-1223/03_standing_trunk_rotation":      "Stretch/StandingTrunkRotation",
+    "stretch-1223/04_hip_hinge":                    "Stretch/HipHingeStretch",
+    "stretch-1223/05_knee_to_wall_ankle":           "Stretch/KneeToWallAnkle",
+    "stretch-1223/06_front_back_leg_swings":        "Stretch/FrontBackLegSwings",
+    "stretch-1223/07_lateral_leg_swings":           "Stretch/LateralLegSwings",
+    "stretch-1223/08_reverse_lunge_reach":          "Stretch/ReverseLungeReach",
+    "stretch-1223/09_rack_chest_stretch":           "Stretch/RackChestStretch",
+    "stretch-1223/10_cross_body_shoulder":          "Stretch/CrossBodyShoulderStretch",
+    "stretch-1223/11_overhead_triceps":             "Stretch/OverheadTricepsStretch",
+    "stretch-1223/12_bench_lat_stretch":            "Stretch/BenchLatStretch",
+    "stretch-1223/13_half_kneeling_hip_flexor":     "Stretch/HalfKneelingHipFlexorStretch",
+    "stretch-1223/14_supine_hamstring":             "Stretch/SupineHamstringStretch",
+    "stretch-1223/15_figure_four_glute":            "Stretch/FigureFourGluteStretch",
+    "stretch-1223/16_wall_calf":                    "Stretch/WallCalfStretch",
+    "stretch-1223/17_neck_side_bend":               "Stretch/NeckSideBendStretch",
+    "stretch-1223/18_rack_biceps":                  "Stretch/RackBicepsStretch",
+    "stretch-1223/19_wrist_flexor_extensor":        "Stretch/WristFlexorExtensorStretch",
+    "stretch-1223/20_clasped_hands_chest":          "Stretch/ClaspedHandsChestOpener",
+    "stretch-1223/21_rack_upper_back":              "Stretch/RackUpperBackStretch",
+    "stretch-1223/22_standing_side_bend":           "Stretch/StandingSideBend",
+    "stretch-1223/23_childs_pose":                  "Stretch/ChildsPose",
+    "stretch-1223/24_cobra":                        "Stretch/CobraStretch",
+    "stretch-1223/25_double_knee_to_chest":         "Stretch/DoubleKneeToChest",
+    "stretch-1223/26_standing_quad_stretch":        "Stretch/StandingQuadStretch",
+    "stretch-1223/27_butterfly":                    "Stretch/ButterflyStretch",
+    "stretch-1223/28_bench_shin":                   "Stretch/BenchShinStretch",
+    "stretch-1223/29_standing_sleeper":             "Stretch/StandingSleeperStretch",
+    "stretch-1223/30_racked_bar_lat":               "Stretch/RackedBarLatStretch",
+    "stretch-1223/31_pigeon_pose":                  "Stretch/PigeonPose",
+    "stretch-1223/32_90_90_hip_stretch":            "Stretch/NinetyNinetyHipStretch",
+    "stretch-1223/33_frog_stretch":                 "Stretch/FrogStretch",
+    "stretch-1223/34_couch_stretch":                "Stretch/CouchStretch",
+    "stretch-1223/35_worlds_greatest_stretch":      "Stretch/WorldsGreatestStretch",
+    "stretch-1223/36_side_lunge_stretch":           "Stretch/SideLungeStretch",
+    "stretch-1223/37_adductor_rock_back":           "Stretch/AdductorRockBack",
+    "stretch-1223/38_deep_squat_hold":              "Stretch/DeepSquatHold",
+    "stretch-1223/39_happy_baby":                   "Stretch/HappyBaby",
+    "stretch-1223/40_supine_spinal_twist":          "Stretch/SupineSpinalTwist",
+    "stretch-1223/41_seated_figure_four":           "Stretch/SeatedFigureFourStretch",
+    "stretch-1223/42_crossed_leg_side_bend":        "Stretch/CrossedLegSideBend",
+    "stretch-1223/43_seated_single_leg_hamstring":  "Stretch/SeatedSingleLegHamstringStretch",
+    "stretch-1223/44_bench_hamstring":              "Stretch/BenchHamstringStretch",
+    "stretch-1223/45_seated_straddle":              "Stretch/SeatedStraddleStretch",
+    "stretch-1223/46_half_split":                   "Stretch/HalfSplit",
+    "stretch-1223/47_downward_dog":                 "Stretch/DownwardDog",
+    "stretch-1223/48_step_calf":                    "Stretch/StepCalfStretch",
+    "stretch-1223/49_standing_forward_fold":        "Stretch/StandingForwardFold",
+    "stretch-1223/50_cat_cow":                      "Stretch/CatCow",
+    "stretch-1223/51_thread_the_needle":            "Stretch/ThreadTheNeedle",
+    "stretch-1223/52_open_book":                    "Stretch/OpenBook",
+    "stretch-1223/53_seated_spinal_twist":          "Stretch/SeatedSpinalTwist",
+    "stretch-1223/54_childs_pose_side_reach":       "Stretch/ChildsPoseSideReach",
+    "stretch-1223/55_lower_trunk_rotation":         "Stretch/LowerTrunkRotation",
+    "stretch-1223/56_dead_hang":                    "Stretch/DeadHang",
+    "stretch-1223/57_wall_angels":                  "Stretch/WallAngels",
+    "stretch-1223/58_neck_flexion":                 "Stretch/NeckFlexionStretch",
 }
 
 # Parts a job switches off by hand. 225 Cable Upright Row (2026-09-30) runs
@@ -2116,6 +2223,11 @@ OFF = {
     "Stretch/28_bench_shin": ["Female_Studio_Floor"],
     "Stretch/29_standing_sleeper": ["Female_Studio_Floor"],
     "Stretch/30_racked_bar_lat": ["Female_Studio_Floor"],
+    # The cable tower of the bench-supported pulldown (2026-12-22): one height stop hangs 3 cm beside its rail,
+    # a small black disc in the air. Every other part of the 19 models touches something.
+    "new-1222/bench_supported_single_arm_cable_pulldown": ["APP_CS_Place/APP_CS_Root/APP_CS_R_HeightStop_09"],
+    # The stretches of 2026-12-23: the same studio floor as before in all 58.
+    **{raw: ["Female_Studio_Floor"] for raw in JOBS if raw.startswith("stretch-1223/")},
 }
 
 ONLY = sys.argv[1:]
@@ -2180,7 +2292,7 @@ for raw, name in JOBS.items():
     # (LBL_* under CAM_Ngang, CAM_3_4, CAM_Sau_3_4...) 2-5 m from the figure,
     # inside the parking test's 5 m; a turned view can swing them into the
     # picture, so every top-level CAM_* group is switched off.
-    if raw.startswith("Stretch/"):
+    if raw.startswith(("Stretch/", "stretch-1223/")):
         off += [c.GetPath() for c in rawStage.GetPrimAtPath("/root").GetChildren() if c.GetName().startswith("CAM_")]
     assert all(rawStage.GetPrimAtPath(p) for p in off), (raw, off)
     for path in lights + cameras + parked + collapsed + off:
@@ -2192,6 +2304,7 @@ for raw, name in JOBS.items():
         if "JumpRope" in n: return 0.004      # skipping rope
         if "Rope" in n: return 0.011          # braided face-pull rope
         if "LoopHandle" in n: return 0.012    # chrome loop grip
+        if "ST_Strap" in n: return 0.0065     # strap of the supine hamstring stretch (2026-12-23), as in its .blend
         return 0.004                          # steel cable, as the scene's cable meshes (8mm)
     for line in replace_curves(stage, radius_for):
         print("      ", line)

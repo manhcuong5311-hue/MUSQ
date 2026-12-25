@@ -1,0 +1,12 @@
+{
+  "images" : [
+    {
+      "filename" : "lib-lateral-step-shuffle.png",
+      "idiom" : "universal"
+    }
+  ],
+  "info" : {
+    "author" : "xcode",
+    "version" : 1
+  }
+}

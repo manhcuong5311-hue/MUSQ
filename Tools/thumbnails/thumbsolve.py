@@ -59,7 +59,14 @@ BODY_ONLY = {"Wide-Grip Lat Pulldown", "Reverse-Grip Lat Pulldown", "Neutral-Gri
              "Cable Lateral Raise", "Cable Rear Delt Fly",
              # Desktop "New" folder (2026-12-14): the Smith rack, as for the
              # squats and lunges above.
-             "Smith Machine Row"}
+             "Smith Machine Row",
+             # Desktop "New" folder (2026-12-22): the Smith rack again, the
+             # belt squat machine's lever and plates in front of the lifter,
+             # and the cable station of the one-arm pulldown.
+             "Smith Machine Deficit Stiff-Leg Deadlift",
+             "Belt Squat Machine Sumo Squat",
+             "Belt Squat Machine B-Stance Romanian Deadlift",
+             "Bench-Supported Single-Arm Cable Pulldown"}
 # Held parts a lift lets crop (401-500, 2026-10-04): the landmine chest press's
 # 1.9 m bar, as in its trainer framing.
 # The battle ropes (2026-10-21) run 3 m to the anchor and left the lifter a
