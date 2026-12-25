@@ -1,0 +1,105 @@
+{
+  "scan": {
+    "title": "Bun bo Hue",
+    "garnish": "Herbes et citron vert",
+    "bowl": "1 bol",
+    "plate": "1 assiette",
+    "note": "Estimation pour un bol standard, bouillon compris."
+  },
+  "chat": [
+    "Je suis en sèche. Comment perdre du gras et garder ma force ?",
+    "Même en sèche, tu as maintenu 100 kg × 7 au Back Squat cette semaine comme la semaine dernière. Pour que ça dure :\n- **Mange tes protéines chaque jour**, réparties sur 3 à 4 repas.\n- **Garde tes séries lourdes** : 6 à 10 répétitions au Back Squat et au Barbell Bench Press. Réduis les séries accessoires avant de baisser la charge.\n- **Respecte ton objectif calorique quotidien.** Sécher plus vite fait perdre de la force.\n- **Dors 7 à 9 h** et garde tes jours de repos.\nSi tu perds en force deux semaines d’affilée, fais une semaine à tes calories de maintien.",
+    "Je mange quoi avant ma prochaine séance ?",
+    "Mange **1 à 2 h avant** ta séance : **30 à 40 g de protéines** et des glucides, comme du poulet avec du riz ou un yaourt grec avec une banane. Limite les lipides et les fibres pour bien digérer, et bois un verre d’eau."
+  ],
+  "pictures": {
+    "today": {
+      "line1": "Valide ta journée",
+      "line2": "étape par étape",
+      "sub": [
+        "Repas, eau, pas, sommeil et séances,",
+        "sans oublier tes propres habitudes."
+      ]
+    },
+    "scan": {
+      "line1": "Tes macros",
+      "line2": "en une photo",
+      "sub": [
+        "L’IA estime les calories, protéines,",
+        "glucides et lipides. Avec MUSQ Pro."
+      ]
+    },
+    "coach": {
+      "line1": "Demande à",
+      "line2": "ton coach IA",
+      "sub": [
+        "Des réponses adaptées à tes séances,",
+        "à ton plan et à ton objectif."
+      ]
+    },
+    "food": {
+      "line1": "Un plan taillé",
+      "line2": "pour ton corps",
+      "sub": [
+        "Calories et macros du jour, calculées",
+        "selon ton objectif, ton corps et ton activité."
+      ]
+    },
+    "lift": {
+      "line1": "Chaque exercice",
+      "line2": "expliqué en 3D",
+      "sub": [
+        "486 exercices avec les conseils clés",
+        "et les muscles sollicités."
+      ]
+    },
+    "progress": {
+      "line1": "Tes progrès",
+      "line2": "en un coup d’œil",
+      "sub": [
+        "Force, muscles, poids, pas et sommeil",
+        "réunis sur une seule page."
+      ]
+    },
+    "xray": {
+      "line1": "La technique",
+      "line2": "aux rayons X",
+      "sub": [
+        "Regarde les os et les muscles bouger,",
+        "étape par étape, avec la bonne exécution."
+      ]
+    },
+    "day": {
+      "line1": "Toute ta journée",
+      "line2": "en une seule app",
+      "sub": [
+        "Repas, eau, pas, sommeil et séances,",
+        "le tout sur un même écran."
+      ]
+    },
+    "stretch": {
+      "line1": "Tes étirements",
+      "line2": "guidés en 3D",
+      "sub": [
+        "58 étirements et échauffements,",
+        "minutés de chaque côté. Avec MUSQ Pro."
+      ]
+    },
+    "lesson": {
+      "line1": "Maîtrise les bases",
+      "line2": "aux rayons X",
+      "sub": [
+        "Dix mouvements à la base de 286 exercices,",
+        "avec les os et les muscles animés en 3D."
+      ]
+    },
+    "player": {
+      "line1": "Un exercice",
+      "line2": "à la fois",
+      "sub": [
+        "Un athlète 3D t’accompagne à chaque série,",
+        "et tes dernières charges sont déjà saisies."
+      ]
+    }
+  }
+}

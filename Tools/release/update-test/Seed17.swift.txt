@@ -1,0 +1,355 @@
+//
+//  Seed17.swift
+//
+//  TEST ONLY, never in the repo: fills MUSQ 1.7 (git HEAD, 5d1c092) with what
+//  a member of eight weeks has saved, through 1.7's own stores and types.
+//
+//  WHERE TO CALL IT: in a copy of the 1.7 sources, add this file to
+//  GymWorkout/ and put one line at the very end of `AppStores.init()`
+//  (GymWorkout/Services/AppStores.swift), after `health.onStepsRead = …`:
+//
+//      Seed17.runIfAsked(workouts: store, daily: daily, health: health)
+//
+//  HOW TO RUN IT:
+//   1. a clean install of 1.7, launched ONCE with the environment SEED17=1
+//      (simctl: SIMCTL_CHILD_SEED17=1 xcrun simctl launch …). It fills the
+//      stores before the first screen; it does nothing in an app that already
+//      has a profile, so a second launch with SEED17=1 is harmless.
+//   2. Leave it open ten seconds (the two pictures are written in the
+//      background), then launch 1.7 once more WITHOUT SEED17 and look at it.
+//   3. Install 1.8 over it (same bundle id, don't delete the app) and compare
+//      with expect.md beside this file.
+//  Library/Caches/seed17-summary.txt in the app's container holds the counts
+//  and, day by day, what 1.7 itself says the plan is.
+//
+//  The reminders are saved as on, so 1.7 asks for notifications at this
+//  launch, as it does for a member; either answer is fine. Add
+//  SEED17_QUIET=1 to leave the four reminders off (no question).
+//
+//  Everything counts back from today, and today is always a training day.
+//  Run it after 01:00, on the day of the test.
+//
+
+import Foundation
+import UIKit
+
+enum Seed17 {
+    /// One pound in kilograms, as `WeightUnit` has it.
+    private static let lb = 0.45359237
+
+    @MainActor static func runIfAsked(workouts: WorkoutStore, daily: DailyStore, health: AppleHealth) {
+        let environment = ProcessInfo.processInfo.environment
+        guard environment["SEED17"] == "1", workouts.profile == nil, workouts.sessions.isEmpty else { return }
+        run(workouts: workouts, daily: daily, health: health, reminders: environment["SEED17_QUIET"] != "1")
+    }
+
+    @MainActor static func run(workouts: WorkoutStore, daily: DailyStore, health: AppleHealth, reminders: Bool = true) {
+        seedProfile(workouts)
+        seedWorkouts(workouts, daily: daily)
+        seedDaily(daily)
+        seedMeals(daily)
+        seedSettings(health)
+        if reminders {
+            daily.waterReminder = WaterReminder(isOn: true, startHour: 9, endHour: 21, everyHours: 3)
+            daily.weighInReminder = WeighInReminder(isOn: true, hour: 6, minute: 45)
+            daily.checkInReminder = CheckInReminder(isOn: true, hour: 21, minute: 0)
+            daily.bedtimeReminder = BedtimeReminder(isOn: true, hour: 22, minute: 30)
+        }
+        writeSummary(workouts, daily: daily, health: health)
+    }
+
+    // MARK: - Days
+
+    private static var calendar: Calendar { .current }
+    private static var today: Date { calendar.startOfDay(for: Date()) }
+
+    /// The start of the day `offset` days from today.
+    private static func day(_ offset: Int) -> Date {
+        calendar.startOfDay(for: calendar.date(byAdding: .day, value: offset, to: today) ?? today)
+    }
+
+    /// A time on that day; today never later than a minute ago.
+    private static func time(_ offset: Int, _ hour: Int, _ minute: Int = 0) -> Date {
+        let start = day(offset)
+        let wanted = calendar.date(bySettingHour: hour, minute: minute, second: 0, of: start) ?? start
+        return offset == 0 ? max(start, min(wanted, Date().addingTimeInterval(-60))) : wanted
+    }
+
+    // MARK: - Profile and plan
+
+    @MainActor private static func seedProfile(_ store: WorkoutStore) {
+        store.experience = .intermediate
+        store.unit = .lb
+        store.rest = .s90
+
+        // A Custom split: the first of the three days renamed, the other two
+        // as the editor made them from Push / Pull / Legs.
+        var days = ScheduleEditorView.seedDays(from: .pushPullLegs, lowerFocus: false)
+        days[0].name = "Chest & arms day"
+        // Training today, in 2, 3 and 5 days, and so every week.
+        let weekdays = [0, 2, 3, 5].map { calendar.component(.weekday, from: day($0)) }.sorted()
+
+        var profile = UserProfile(sex: .male, goal: .buildMuscle, heightCm: 178, weightKg: 172 * lb,
+                                  daysPerWeek: 4, split: .pushPullLegs, name: "Alex", birthYear: 1994,
+                                  activity: .onFeet, targetWeightKg: 180 * lb, pace: .slow,
+                                  weekdays: weekdays, health: HealthAnswers(),
+                                  measurements: BodyMeasurements(bodyFatPercent: 18, waistCm: 84))
+
+        // Saved from the By-date side first, with six dates set by hand …
+        let legs: [MuscleGroup] = [.quads, .hamstrings, .glutes]
+        var schedule = TrainingSchedule(mode: .byDate, split: .custom, weekdays: weekdays, customDays: days)
+        func set(_ offset: Int, _ plan: DatedPlan) { schedule.dated[TrainingSchedule.key(for: day(offset))] = plan }
+        set(-8, DatedPlan(isRest: false, name: "Old legs", groups: legs))  // weekly rest day, trained
+        set(-6, DatedPlan(isRest: false, name: "Old legs", groups: legs))  // weekly rest day, not trained
+        set(-5, .rest)                                                     // weekly training day, not trained
+        set(1, DatedPlan(isRest: false, name: "Old legs", groups: legs))   // weekly rest day
+        set(2, .rest)                                                      // weekly training day
+        set(9, .rest)                                                      // weekly training day
+        profile.apply(schedule)
+        store.profile = profile
+
+        // … then from the Weekly side, which kept the dates and stopped
+        // reading them.
+        schedule.mode = .weekly
+        profile.apply(schedule)
+        store.profile = profile
+    }
+
+    // MARK: - Workouts
+
+    /// Bodyweight and holds take no weight.
+    private static func weight(_ exercise: WorkoutExercise, week: Int) -> Double? {
+        guard !exercise.isTimed, exercise.group != .abs else { return nil }
+        let base: [MuscleGroup: Double] = [.chest: 95, .back: 100, .shoulders: 45, .biceps: 40, .triceps: 45,
+                                           .quads: 160, .hamstrings: 90, .glutes: 110]
+        return ((base[exercise.group] ?? 50) + Double(week) * 5) * lb
+    }
+
+    @MainActor private static func seedWorkouts(_ store: WorkoutStore, daily: DailyStore) {
+        // The week four weeks ago was a holiday: paused, nothing trained.
+        let holiday = calendar.dateInterval(of: .weekOfYear, for: day(-28))
+        daily.setPaused(true, week: day(-28))
+
+        for back in stride(from: 55, through: 1, by: -1) {
+            let date = day(-back)
+            if let holiday, date >= holiday.start, date < holiday.end { continue }
+            if back == 5 { continue }
+            let groups: [MuscleGroup]
+            if back == 8 {
+                groups = [.quads, .hamstrings, .glutes]
+            } else if case .train(let planned) = ProgramAdvisor.plan(on: date, profile: store.profile) {
+                groups = planned.groups
+            } else {
+                continue
+            }
+            let week = (55 - back) / 7
+            var clock = calendar.date(bySettingHour: 18, minute: 10, second: 0, of: date) ?? date
+            for group in groups {
+                var exercises = store.preview(group, level: .basic)
+                for e in exercises.indices {
+                    let kg = weight(exercises[e], week: week)
+                    for s in exercises[e].sets.indices {
+                        clock = clock.addingTimeInterval(150)
+                        exercises[e].sets[s].weight = kg
+                        exercises[e].sets[s].reps = exercises[e].repRange.lower + (s == 0 ? 1 : 0)
+                        exercises[e].sets[s].isCompleted = true
+                        exercises[e].sets[s].completedAt = clock
+                    }
+                }
+                store.ensurePlan(group, on: date, level: .basic, planned: exercises)
+            }
+            store.completeWorkout(on: date)
+        }
+
+        // The member's own chest preset and one more in the second place.
+        var own = store.preview(.chest, level: .advanced)
+            .filter { ["Barbell Bench Press", "Cable Fly"].contains($0.exerciseName) }
+        for i in own.indices where own[i].exerciseName == "Barbell Bench Press" {
+            own[i].repRange = RepRange(5, 8)
+            own[i].sets = (0..<5).map { _ in WorkoutSet(reps: 5) }
+        }
+        store.saveCustomPreset(own, for: .chest, as: .mine)
+        store.saveCustomPreset(Array(store.preview(.chest, level: .basic).prefix(2)), for: .chest, as: .mine2)
+
+        // Today: planned as the app plans it, the first half of the sets done.
+        if case .train(let planned) = ProgramAdvisor.plan(on: Date(), profile: store.profile) {
+            for group in planned.groups {
+                store.ensurePlan(group, on: Date(), level: .basic,
+                                 planned: store.preview(group, level: .basic, on: Date()))
+            }
+        }
+        let sets = store.session(on: Date())?.exercises.flatMap { exercise in
+            exercise.sets.map { (exercise: exercise.id, set: $0.id) }
+        } ?? []
+        for item in sets.prefix(sets.count / 2) { store.toggleSet(exerciseID: item.exercise, setID: item.set) }
+
+        for name in ["Back Squat", "Lat Pulldown", "Barbell Hip Thrust", "Dumbbell Lateral Raise", "Plank"] {
+            store.toggleSaved(name)
+        }
+        store.setRestChoice(.s120, forExerciseNamed: "Chest Press Machine")
+        store.setRestChoice(.off, forExerciseNamed: "Lat Pulldown")
+    }
+
+    // MARK: - Water, weight, sleep, check-ins, walks
+
+    @MainActor private static func seedDaily(_ daily: DailyStore) {
+        daily.addBottle(WaterBottle(name: "Gym flask", ml: 650, style: .shaker, tint: .lilac, isDefault: true))
+        daily.waterTargetOverride = 2_400
+        // Three weeks: 1,300 ml today and on four days further back, else
+        // 2,600, so the last eight days turn on the workouts alone.
+        for back in 0..<21 {
+            let hours = [0, 9, 12, 15, 18].contains(back) ? [8, 13] : [8, 11, 15, 19]
+            for hour in hours { daily.addWater(650, at: time(-back, hour)) }
+        }
+        // Every third morning for eight weeks, the last one yesterday.
+        for back in stride(from: 55, through: 1, by: -3) {
+            daily.logWeight((172 - Double(back) * 0.1) * lb, at: time(-back, 7))
+        }
+        for back in 0..<14 {
+            daily.logSleep(minutes: 420 + (back % 4) * 20, wakeMinutes: back % 2 == 0 ? 390 : nil, on: day(-back))
+        }
+        daily.setSleepEstimate(.sixToSeven, on: day(-15))
+        for back in 11...14 { daily.setCheckIn(back % 2 == 0 ? .hit : .close, .aboutRight, on: day(-back)) }
+        daily.addSteps(3_500, minutes: 30, at: time(-1, 17))
+        daily.addSteps(6_000, minutes: 55, at: time(-4, 17))
+    }
+
+    // MARK: - Meals
+
+    private static func food(_ name: String, _ grams: Int, _ kcal: Int, _ protein: Int, _ fat: Int, _ carbs: Int,
+                             basis: String = "manual") -> MealEntry.Item {
+        MealEntry.Item(name: name, grams: grams, kcal: kcal, proteinG: protein, fatG: fat, carbsG: carbs,
+                       basis: basis, unit: "g")
+    }
+
+    /// A plain square with a letter, easy to know again.
+    @MainActor private static func picture(_ letter: String, _ color: UIColor) -> UIImage {
+        let size = CGSize(width: 600, height: 600)
+        return UIGraphicsImageRenderer(size: size).image { context in
+            color.setFill()
+            context.fill(CGRect(origin: .zero, size: size))
+            (letter as NSString).draw(at: CGPoint(x: 190, y: 120),
+                                      withAttributes: [.font: UIFont.boldSystemFont(ofSize: 300),
+                                                       .foregroundColor: UIColor.white])
+        }
+    }
+
+    @MainActor private static func seedMeals(_ daily: DailyStore) {
+        // 477 kcal from the food table, with a picture; 650 without one.
+        let pho = SavedMeal(name: "Sunday pho",
+                            items: [MealEntry.Item(name: "Beef pho", grams: 674, kcal: 477, proteinG: 31, fatG: 8,
+                                                   carbsG: 72, ref: "vn.pho_bo_tai", basis: "table", unit: "g")],
+                            slot: .breakfast, photoID: SavedMealPhotoStore.save(picture("P", .systemGreen)))
+        let lunch = SavedMeal(name: "Chicken rice",
+                              items: [food("Grilled chicken", 180, 300, 54, 8, 0), food("Rice", 270, 350, 7, 1, 76)],
+                              slot: .lunch)
+        daily.addSavedMeal(pho)
+        daily.addSavedMeal(lunch)
+
+        // Nine days of three meals (480 + 650 + 720 = 1,850 kcal), a snack of
+        // 180 two days ago, and today's breakfast, scanned, with a picture.
+        for back in 1...9 {
+            daily.addMeal(MealEntry(date: time(-back, 7, 30), title: "Oats and eggs",
+                                    items: [food("Oats", 80, 300, 10, 5, 52), food("Boiled eggs", 115, 180, 15, 12, 1)],
+                                    source: .manual, slot: .breakfast))
+            daily.logSavedMeal(lunch, slot: .lunch, at: time(-back, 12, 15))
+            daily.addMeal(MealEntry(date: time(-back, 19), title: "Salmon and potatoes",
+                                    items: [food("Salmon", 180, 370, 37, 24, 0), food("Potatoes", 400, 350, 8, 1, 78)],
+                                    source: .manual, slot: .dinner))
+        }
+        daily.addMeal(MealEntry(date: time(-2, 16), title: "Yogurt", items: [food("Yogurt", 200, 180, 12, 6, 20)],
+                                source: .manual, slot: .snack))
+        let scanned = MealEntry(date: time(0, 7, 40), title: "Banana pancakes",
+                                items: [food("Pancakes", 220, 420, 14, 12, 64, basis: "estimate"),
+                                        food("Banana", 110, 100, 1, 0, 25, basis: "estimate")],
+                                source: .photo, confidence: "high", aiNote: "Assumed a little butter.",
+                                slot: .breakfast)
+        MealPhotoStore.save(picture("B", .systemOrange), for: scanned.id)
+        daily.addMeal(scanned)
+    }
+
+    // MARK: - Settings
+
+    @MainActor private static func seedSettings(_ health: AppleHealth) {
+        let defaults = UserDefaults.standard
+        health.stepsGoal = 9_500
+        health.sleepGoalMinutes = 450
+
+        // Looks: the model colour, the chart, the Lock Screen's style.
+        defaults.set(ModelLook.light.rawValue, forKey: ModelLook.storageKey)
+        defaults.set(ProgressChartStyle.bars.rawValue, forKey: ProgressChartStyle.storageKey)
+        defaults.set(false, forKey: "trainer.showsKeyTips")
+        IslandStyle.current = .glass
+
+        EquipmentStore.shared.setOwned(GearPreset.smallGym.gear)
+        EquipmentStore.shared.mode = .hide
+        EquipmentStore.shared.hasChosen = true
+
+        for lesson in ["mo_dau", "squat", "gong_bung", "hip_hinge"] { FoundationsProgress.shared.markDone(lesson) }
+
+        let balance = BalanceSettings.shared
+        balance.volume = .maintain
+        balance.eatTone = .mint
+        balance.scoresEat = true
+        balance.hidesCalories = false
+        // Gone in 1.8: nothing may come of them.
+        balance.style = .rings
+        balance.showsOnToday = false
+        defaults.set("strength", forKey: "progress.section")
+        defaults.set("redGreen", forKey: "train.cardColors.mode")
+        defaults.set("#FF8800", forKey: "train.cardColors.due")
+        defaults.set(true, forKey: TodayNotices.healthEmptyKey)
+
+        // Cards of Today the member closed.
+        defaults.set(true, forKey: TodayNotices.goalInviteKey)
+        defaults.set(true, forKey: TodayNotices.healthInviteKey)
+        defaults.set(true, forKey: "today.reminderOffer.dismissed")
+        defaults.set(true, forKey: "today.foundations.hidden")
+        defaults.set(true, forKey: LiveActivitySettings.suggestionDismissedKey)
+
+        // Nudges on, all but records and streaks.
+        defaults.set(true, forKey: NudgeKind.optedInKey)
+        defaults.set(false, forKey: NudgeKind.proud.storageKey)
+    }
+
+    // MARK: - What was saved
+
+    @MainActor private static func writeSummary(_ store: WorkoutStore, daily: DailyStore, health: AppleHealth) {
+        var lines: [String] = []
+        lines.append("sessions \(store.sessions.count), completed \(store.completedWorkoutCount), trained days \(store.trainedDays.count)")
+        lines.append("sets done, all \(store.sessions.reduce(0) { $0 + $1.completedSetCount })")
+        lines.append("volume, all, lb \(Int((store.sessions.reduce(0) { $0 + $1.volume } / lb).rounded()))")
+        if let now = store.session(on: Date()) {
+            lines.append("today: \(now.groups.map(\.rawValue).joined(separator: ", ")); \(now.completedSetCount) of \(now.exercises.reduce(0) { $0 + $1.sets.count }) sets; completed \(now.completedAt != nil)")
+        }
+        lines.append("saved \(store.saved.sorted().joined(separator: ", "))")
+        lines.append("presets \(store.customPresets.map { "\($0.key): \($0.value.map { "\($0.exerciseName) \($0.sets) x \($0.reps.label)" }.joined(separator: " + "))" }.sorted().joined(separator: " | "))")
+        lines.append("water entries \(daily.water.count), today \(daily.waterDrunk(on: Date())) of \(daily.waterTarget) ml, bottles \(daily.waterBottles.map { "\($0.displayName) \($0.ml)" }.joined(separator: ", ")), default \(daily.defaultBottle.displayName)")
+        lines.append("weigh-ins \(daily.weights.count), latest lb \(((daily.latestWeight?.kg ?? 0) / lb * 10).rounded() / 10)")
+        lines.append("nights \(daily.sleepLogs.count), estimates \(daily.sleepEstimates.count), check-ins \(daily.checkIns.count), walks \(daily.stepEntries.count), paused weeks \(daily.pausedWeeks.sorted().joined(separator: ", "))")
+        lines.append("meals \(daily.meals.count), today \(daily.eaten(on: Date()).kcal) kcal, yesterday \(daily.eaten(on: day(-1)).kcal) kcal, saved meals \(daily.savedMeals.map(\.name).joined(separator: ", "))")
+        lines.append("water target \(daily.waterTarget), steps goal \(health.stepsGoal), sleep goal \(health.sleepGoalMinutes)")
+        if let plan = store.profile.flatMap({ NutritionPlan(profile: $0) }) {
+            lines.append("plan \(Int(plan.calories)) kcal, protein \(Int(plan.protein)) g (Apple Health not connected)")
+        }
+        lines.append("gear \(EquipmentStore.shared.owned.count), lessons \(FoundationsProgress.shared.done.sorted().joined(separator: ", "))")
+        lines.append("")
+        lines.append("What 1.7 says each day is (saved as Weekly):")
+        for offset in -13...14 {
+            let words: String
+            switch ProgramAdvisor.plan(on: day(offset), profile: store.profile) {
+            case .train(let split): words = "\(split.name) (\(split.groups.map(\.rawValue).joined(separator: ", ")))"
+            case .rest: words = "rest"
+            case .open: words = "open"
+            }
+            let key = TrainingSchedule.key(for: day(offset))
+            let trained = store.session(on: day(offset))?.hasCompletedSets == true ? "  trained" : ""
+            let dated = store.profile?.schedule?.dated[key].map { $0.isRest ? "  [date set: rest]" : "  [date set: \($0.name ?? "")]" } ?? ""
+            lines.append("\(key) \(offset): \(words)\(trained)\(dated)")
+        }
+        let text = lines.joined(separator: "\n") + "\n"
+        let folder = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask)[0]
+        try? text.write(to: folder.appendingPathComponent("seed17-summary.txt"), atomically: true, encoding: .utf8)
+        print(text)
+    }
+}

@@ -1,0 +1,105 @@
+{
+  "scan": {
+    "title": "Bún bò",
+    "garnish": "Giá, rau thơm, chanh",
+    "bowl": "1 tô",
+    "plate": "1 đĩa",
+    "note": "Giả định một tô cỡ thường, có cả nước dùng."
+  },
+  "chat": [
+    "Tôi đang giảm mỡ. Làm sao để vẫn giữ được sức mạnh?",
+    "Dù đang giảm mỡ, bạn vẫn giữ được 100 kg × 7 ở Back Squat cả tuần trước lẫn tuần này. Để giữ đà này:\n- **Ăn đủ đạm mỗi ngày**, chia làm 3–⁠4 bữa.\n- **Giữ các hiệp nặng.** Vẫn tập 6–⁠10 lần mỗi hiệp với Back Squat và Barbell Bench Press, và bớt hiệp ở các bài phụ trước khi giảm tạ.\n- **Bám sát mục tiêu calo mỗi ngày.** Giảm mỡ nhanh hơn mức đó sẽ làm mất sức mạnh.\n- **Ngủ 7–⁠9 giờ** và giữ đủ ngày nghỉ.\nNếu sức mạnh ở các bài chính giảm hai tuần liền, hãy ăn một tuần ở mức calo duy trì.",
+    "Tôi nên ăn gì trước buổi tập tới?",
+    "Ăn **trước khi tập 1–⁠2 giờ**: **30–⁠40 g đạm** cùng một ít tinh bột, như cơm với thịt gà hoặc sữa chua Hy Lạp với chuối. Hạn chế chất béo và chất xơ để dễ tiêu, và uống một ly nước."
+  ],
+  "pictures": {
+    "today": {
+      "line1": "Mỗi ngày,",
+      "line2": "xong từng việc",
+      "sub": [
+        "Bữa ăn, nước, bước chân, giấc ngủ, buổi tập",
+        "và cả những việc bạn tự thêm."
+      ]
+    },
+    "scan": {
+      "line1": "Chụp bữa ăn",
+      "line2": "biết ngay macro",
+      "sub": [
+        "AI đọc calo, đạm, chất béo và tinh bột",
+        "từ một tấm ảnh. Có trong MUSQ Pro."
+      ]
+    },
+    "coach": {
+      "line1": "Huấn luyện viên AI",
+      "line2": "của riêng bạn",
+      "sub": [
+        "Trả lời dựa trên buổi tập, kế hoạch",
+        "và mục tiêu của chính bạn."
+      ]
+    },
+    "food": {
+      "line1": "Kế hoạch riêng",
+      "line2": "cho cơ thể bạn",
+      "sub": [
+        "Calo và macro mỗi ngày theo mục tiêu,",
+        "cơ thể và mức vận động của bạn."
+      ]
+    },
+    "lift": {
+      "line1": "Học động tác",
+      "line2": "qua 3D",
+      "sub": [
+        "486 bài tập với lưu ý chính",
+        "và nhóm cơ được tập."
+      ]
+    },
+    "progress": {
+      "line1": "Tiến độ của bạn",
+      "line2": "nhìn là biết",
+      "sub": [
+        "Sức mạnh, nhóm cơ, cân nặng, giấc ngủ",
+        "và số bước, tất cả trên một trang."
+      ]
+    },
+    "xray": {
+      "line1": "Học kỹ thuật",
+      "line2": "qua X-quang",
+      "sub": [
+        "Xem xương và cơ chuyển động,",
+        "từng bước, đúng tư thế."
+      ]
+    },
+    "day": {
+      "line1": "Cả ngày của bạn",
+      "line2": "trong một app",
+      "sub": [
+        "Đồ ăn, nước, bước chân, giấc ngủ",
+        "và buổi tập, tất cả trên một màn hình."
+      ]
+    },
+    "stretch": {
+      "line1": "Giãn cơ theo",
+      "line2": "mẫu 3D",
+      "sub": [
+        "58 bài khởi động và giãn cơ,",
+        "đếm giờ từng bên. Có trong MUSQ Pro."
+      ]
+    },
+    "lesson": {
+      "line1": "Vững nền tảng",
+      "line2": "qua X-quang 3D",
+      "sub": [
+        "Mười chuyển động làm nền cho 286 bài tập,",
+        "thấy rõ xương và cơ khi chuyển động."
+      ]
+    },
+    "player": {
+      "line1": "Mỗi lần",
+      "line2": "một bài tập",
+      "sub": [
+        "Nút to dễ bấm, mẫu 3D tập cùng bạn,",
+        "mức tạ lần trước điền sẵn."
+      ]
+    }
+  }
+}

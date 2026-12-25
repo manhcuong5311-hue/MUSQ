@@ -1,0 +1,106 @@
+{
+  "scan": {
+    "title": "Bun bo Hue",
+    "garnish": "Brotos, ervas e limão",
+    "bowl": "1 tigela",
+    "plate": "1 prato",
+    "note": "O cálculo considera uma tigela padrão, com o caldo incluído."
+  },
+  "chat": [
+    "Estou em cutting. Como perco gordura sem perder força?",
+    "Mesmo em cutting, você manteve 100 kg × 7 no Back Squat nesta semana e na passada. Para continuar assim:\n- **Coma sua proteína todo dia**, distribuída em 3–⁠4 refeições.\n- **Mantenha as séries pesadas.** Faça 6–⁠10 repetições no Back Squat e no Barbell Bench Press, e corte séries de acessórios antes de baixar a carga.\n- **Siga sua meta diária de calorias.** Emagrecer mais rápido faz perder força.\n- **Durma 7–⁠9 horas** e respeite os dias de descanso.\nSe sua força cair duas semanas seguidas, coma em manutenção por uma semana.",
+    "O que comer antes do próximo treino?",
+    "Coma **1–⁠2 horas antes** do treino: **30–⁠40 g de proteína** e algum carboidrato, como frango com arroz ou iogurte grego com banana. Pegue leve na gordura e nas fibras para não pesar, e beba um copo de água."
+  ],
+  "pictures": {
+    "today": {
+      "line1": "Feche o dia",
+      "line2": "com tudo feito",
+      "sub": [
+        "Refeições, água, passos, sono e treino,",
+        "mais os seus próprios hábitos."
+      ]
+    },
+    "scan": {
+      "line1": "Foto do prato.",
+      "line2": "Macros na tela.",
+      "sub": [
+        "A IA calcula calorias, proteína, carbos",
+        "e gordura pela foto. Com o MUSQ Pro."
+      ]
+    },
+    "coach": {
+      "line1": "Pergunte ao seu",
+      "line2": "treinador com IA",
+      "sub": [
+        "Respostas com base nos seus treinos,",
+        "no seu plano e no seu objetivo."
+      ]
+    },
+    "food": {
+      "line1": "Um plano feito",
+      "line2": "sob medida",
+      "sub": [
+        "Calorias e macros diários, calculados",
+        "conforme seu objetivo, corpo e atividade."
+      ]
+    },
+    "lift": {
+      "line1": "Aprenda cada",
+      "line2": "exercício em 3D",
+      "sub": [
+        "486 exercícios com dicas de execução",
+        "e os músculos que cada um trabalha."
+      ]
+    },
+    "progress": {
+      "line1": "Seu progresso",
+      "line2": "em um só olhar",
+      "lead": 0.06,
+      "sub": [
+        "Força, músculos, peso, sono",
+        "e passos, tudo em uma página."
+      ]
+    },
+    "xray": {
+      "line1": "Domine a técnica",
+      "line2": "com raio X",
+      "sub": [
+        "Veja ossos e músculos em movimento,",
+        "passo a passo, com a execução correta."
+      ]
+    },
+    "day": {
+      "line1": "Seu dia inteiro",
+      "line2": "em um só app",
+      "sub": [
+        "Comida, água, passos, sono",
+        "e treino, tudo na mesma tela."
+      ]
+    },
+    "stretch": {
+      "line1": "Alongue-se",
+      "line2": "com guia em 3D",
+      "sub": [
+        "58 alongamentos e aquecimentos",
+        "com timer para cada lado. Com o MUSQ Pro."
+      ]
+    },
+    "lesson": {
+      "line1": "Domine o básico",
+      "line2": "com raio X 3D",
+      "sub": [
+        "Dez movimentos, a base de 286 exercícios,",
+        "com ossos e músculos em ação."
+      ]
+    },
+    "player": {
+      "line1": "Um exercício",
+      "line2": "de cada vez",
+      "sub": [
+        "Botões grandes, um atleta em 3D como guia",
+        "e as cargas da última vez já preenchidas."
+      ]
+    }
+  }
+}

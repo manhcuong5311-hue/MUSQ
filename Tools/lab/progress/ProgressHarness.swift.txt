@@ -1,0 +1,774 @@
+
+// ===== Lab only: the Progress tab with a seeded history, rendered page by page (2026-12-23). Never part of the app. =====
+
+struct ProgressLabJob: Codable {
+    var file: String
+    var data: String        // "12w" | "w1" | "new", then "+changes": see ProgressLabSeed.stores
+    var section: String     // home | page.<name> | pillar.<name> | exercise.<name>
+    var w: Double
+    var h: Double
+    var tier: String        // compact | regular | wide
+    var dark: Bool
+    var scale: Double?
+    var wait: Double?
+    var scroll: Double?     // points to scroll before the picture
+    var opt: String?        // "lifted" | "month": which half of a page
+    var text: String?       // the text size: "xxxl", "ax1", "ax3" or "ax5"; nil, the normal one
+}
+
+/// What the next quick log opens with (2026-12-24): read as the sheet is made.
+@MainActor enum LabQuick {
+    static var words = "", puts = false
+}
+
+/// The Train tab's pages (2026-12-24): the day they open on, from today ("day-1", "day2"), and a list opened to reorder.
+@MainActor enum LabTrain {
+    static var offset = 0, reorders = false
+    /// The workout player: what is done to its run before it shows, and whether its number keys are up.
+    static var prepare: ((WorkoutRun) -> Void)?, types = false
+    /// The lifter has his picture taken without moving first: the player_lifts lists.
+    static var still = false
+    static var empty = ProcessInfo.processInfo.environment["HARNESS_EMPTY"] == "1"
+
+    /// "player.<group>", opt = words with commas: hide, rest, next (a rest before another exercise), fix (a done set
+    /// opened), hold (its clock running), sets7 (or another number), finish, end1 (one set, then the workout ended),
+    /// keys, "as:<exercise>", still.
+    static func player(_ words: Set<String>) {
+        UserDefaults.standard.set(words.contains("hide") ? "hidden" : "brief", forKey: "workout.lifter")
+        types = words.contains("keys")
+        still = words.contains("still")
+        prepare = { run in
+            run.begin()
+            if let name = words.first(where: { $0.hasPrefix("as:") })?.dropFirst(3) { _ = run.exerciseID.map { run.swap($0, to: String(name)) } }
+            if let many = words.first(where: { $0.hasPrefix("sets") }).flatMap({ Int($0.dropFirst(4)) }) {
+                while (run.current?.sets.count ?? many) < many { run.addSet() }
+            }
+            if words.contains("rest") { run.finishSet() }
+            if words.contains("next") { let id = run.exerciseID; while run.exerciseID == id, run.phase == .sets { run.finishSet() } }
+            if words.contains("fix"), let done = run.current?.completedSets.first { run.pick(done.id) }
+            if words.contains("hold") { run.startHold() }
+            if words.contains("finish") { while run.phase == .sets { run.finishSet() } }
+            if words.contains("end1") { run.finishSet(); run.endWorkout() }
+        }
+    }
+    static var day: Date { Calendar.current.startOfDay(offset, from: Calendar.current.startOfDay(for: Date())) }
+
+    /// Today's leg day on the plan, as "Start" on Today puts it there; `going`: the first exercise done, the second begun.
+    static func plan(_ store: WorkoutStore, going: Bool) {
+        let today = Calendar.current.startOfDay(for: Date())
+        for g in [MuscleGroup.quads, .hamstrings, .glutes, .abs] {
+            let level = store.defaultLevel(for: g)
+            store.ensurePlan(g, on: today, level: level, planned: store.preview(g, level: level, on: today))
+        }
+        guard going else { return }
+        let list = store.exercises(for: .quads, on: today)
+        for s in list[0].sets { store.toggleSet(exerciseID: list[0].id, setID: s.id) }
+        store.completeExercise(id: list[0].id)
+        store.toggleSet(exerciseID: list[1].id, setID: list[1].sets[0].id)
+    }
+
+    /// `group1`: quads all done, the rest untouched; `early`: one of its exercises ended two sets early; `left`: the workout finished like that.
+    static func finish(_ store: WorkoutStore, early: Bool, left: Bool) {
+        let today = Calendar.current.startOfDay(for: Date())
+        for (n, item) in store.exercises(for: .quads, on: today).enumerated() {
+            for s in item.sets.prefix(early && n == 1 ? 1 : item.sets.count) where !s.isCompleted { store.toggleSet(exerciseID: item.id, setID: s.id) }
+            store.completeExercise(id: item.id)
+        }
+        if left { store.completeWorkout(on: today) }
+    }
+}
+
+struct ProgressLabRandom: RandomNumberGenerator {
+    var s: UInt64
+    mutating func next() -> UInt64 {
+        s &+= 0x9E37_79B9_7F4A_7C15
+        var z = s
+        z = (z ^ (z >> 30)) &* 0xBF58_476D_1CE4_E5B9
+        z = (z ^ (z >> 27)) &* 0x94D0_49BB_1331_11EB
+        return z ^ (z >> 31)
+    }
+}
+
+@MainActor
+enum ProgressLabSeed {
+    struct Stores { let store: WorkoutStore; let daily: DailyStore; let health: AppleHealth }
+    struct Lift { let name: String; let group: MuscleGroup; let sets: Int; let reps: Int; let from: Double?; let to: Double? }
+
+    static func l(_ n: String, _ g: MuscleGroup, _ s: Int, _ r: Int, _ a: Double? = nil, _ b: Double? = nil) -> Lift {
+        Lift(name: n, group: g, sets: s, reps: r, from: a, to: b)
+    }
+
+    static let upper1: [Lift] = [
+        l("Barbell Bench Press", .chest, 4, 6, 75, 82.5), l("Barbell Bent-Over Row", .back, 4, 8, 60, 70),
+        l("Barbell Overhead Press", .shoulders, 3, 6, 45, 52.5), l("Lat Pulldown", .back, 3, 10, 55, 62.5),
+        l("Dumbbell Lateral Raise", .shoulders, 3, 12, 8, 10), l("Rope Pushdown", .triceps, 3, 12, 22.5, 27.5),
+        l("Barbell Curl", .biceps, 3, 10, 25, 30)]
+    static let lower1: [Lift] = [
+        l("Back Squat", .quads, 4, 6, 92.5, 102.5), l("Romanian Deadlift", .hamstrings, 4, 8, 77.5, 92.5),
+        l("Leg Press", .quads, 3, 10, 140, 170), l("Seated Leg Curl", .hamstrings, 3, 12, 40, 47.5),
+        l("Standing Calf Raise", .calves, 4, 12, 60, 75), l("Hanging Leg Raise", .abs, 3, 12)]
+    static let upper2: [Lift] = [
+        l("Barbell Overhead Press", .shoulders, 4, 6, 45, 52.5), l("Barbell Bench Press", .chest, 3, 8, 70, 77.5),
+        l("Pull-Up", .back, 3, 8), l("Seated Cable Row", .back, 3, 10, 55, 62.5),
+        l("Face Pull", .shoulders, 3, 15, 17.5, 22.5), l("Skull Crusher", .triceps, 3, 10, 22.5, 27.5),
+        l("Concentration Curl", .biceps, 3, 12, 10, 12)]
+    static let lower2: [Lift] = [
+        l("Romanian Deadlift", .hamstrings, 4, 8, 77.5, 92.5), l("Back Squat", .quads, 3, 8, 85, 95),
+        l("Barbell Hip Thrust", .glutes, 3, 10, 80, 100), l("Hip Adduction Machine", .adductors, 3, 12, 45, 55),
+        l("Seated Calf Raise", .calves, 3, 15, 35, 45), l("Cable Crunch", .abs, 3, 15, 30, 37.5)]
+
+    static func profile() -> UserProfile {
+        var p = UserProfile(sex: .male, goal: .loseWeight, heightCm: 175, weightKg: 77.4)
+        p.daysPerWeek = 4
+        p.split = .upperLower
+        p.birthYear = 1997
+        p.activity = .sitting
+        p.targetWeightKg = 72
+        p.pace = .slow
+        p.weekdays = [2, 3, 5, 6]
+        return p
+    }
+
+    static func temp(_ s: String) -> URL {
+        FileManager.default.temporaryDirectory.appendingPathComponent("progress-lab-\(s)-\(UUID().uuidString).json")
+    }
+
+    /// The history named before the first "+", then changed by what follows:
+    /// goal2 goal3 goal6 nogoal · wk0 wk1 wk2 lost · paused · nohealth hempty nosleep nosteps · bw lb ·
+    /// one stale fast slow backup reached gain maintain · weak full · eatlow eatwell sleepshort sixh steplow ·
+    /// off8 goalup hand walk nights8 weekly holiday belt; the history "fri": one workout, last Friday ·
+    /// for Today (2026-12-24): fed2 = three meals a day for five weeks and today the first two (fed0…fed3),
+    /// whole12 = everything done on each of the last twelve days, sleptbad = five hours last night, own = two actions
+    /// of the member's own, plan / going = today's leg day planned / begun, group1 = its first group all done (early: two sets short, left: and the workout finished), knee = a sore knee, restday / sched = a weekly schedule with today off / on, mypreset = two saved presets for quads, saved = seven saved meals, offer = one to save, walked = a 30-minute walk by hand, water4 = four glasses of 250 ml today, trained = this week's fourth workout (on a Thursday: today's), stepfull = 8,214 steps today
+    static func stores(_ full: String) -> Stores {
+        let words = full.split(separator: "+").map(String.init)
+        let kind = words[0], mods = Set(words.dropFirst())
+        var rng = ProgressLabRandom(s: 20_261_223)
+        func u(_ a: Double, _ b: Double) -> Double { Double.random(in: a...b, using: &rng) }
+        let cal = Calendar.current, now = Date(), today = cal.startOfDay(for: now)
+        let store = WorkoutStore(fileURL: temp("w")), daily = DailyStore(fileURL: temp("d")), health = AppleHealth()
+        store.experience = .intermediate
+        var person = profile()
+        if mods.contains("goal2") { person.daysPerWeek = 2; person.weekdays = [2, 5] }
+        if mods.contains("goal3") { person.daysPerWeek = 3; person.weekdays = [2, 4, 6] }
+        if mods.contains("goal6") { person.daysPerWeek = 6; person.weekdays = [1, 2, 3, 4, 5, 6] }
+        if mods.contains("nogoal") { person.daysPerWeek = nil; person.weekdays = nil; person.split = nil }
+        if mods.contains("gain") { person.goal = .buildMuscle; person.targetWeightKg = 80 }
+        if mods.contains("maintain") { person.goal = .recomp; person.targetWeightKg = nil }
+        if mods.contains("knee") { person.health = HealthAnswers(joints: [.knee]) }
+        if mods.contains("lb") { store.unit = .lb }
+        if mods.contains("goalup") {   // 3 days a week until this week, 4 from now on
+            var before = person
+            before.daysPerWeek = 3; before.weekdays = [2, 4, 6]
+            store.profile = before
+        }
+        store.profile = person
+        daily.profileWaterTarget = DailyStore.waterTarget(for: store.profile)
+        health.access = .notAsked; health.dailySteps = []; health.nights = []; health.loadedDay = nil; health.lastRefresh = nil
+        health.todaySteps = nil
+        health.manualSteps = { daily.manualStepsByDay }   // as AppStores: walks added by hand count with Health's steps
+        if mods.contains("hand") {   // two nights logged by hand, Apple Health never asked
+            daily.logSleep(minutes: 432, on: today)
+            daily.logSleep(minutes: 405, on: cal.startOfDay(-1, from: today))
+        }
+        if mods.contains("walk") {   // walks logged by hand, Apple Health never asked
+            let walks = [today: 3_200.0, cal.startOfDay(-1, from: today): 8_600, cal.startOfDay(-3, from: today): 6_100]
+            health.manualSteps = { walks }
+        }
+        if mods.contains("restday") || mods.contains("sched") {   // a weekly schedule of four days, today off or on
+            let now = cal.component(.weekday, from: today), off = mods.contains("restday")
+            let days = off ? Array([1, 2, 3, 4, 5, 6, 7].filter { $0 != now }.suffix(4)) : [now, now % 7 + 1, (now + 3) % 7 + 1, (now + 4) % 7 + 1].sorted()
+            person.apply(TrainingSchedule(mode: .weekly, split: .upperLower, weekdays: days))
+            store.profile = person
+        }
+        if mods.contains("mypreset") {
+            for (g, level) in [(MuscleGroup.quads, PresetLevel.mine), (.quads, .mine2)] { store.saveCustomPreset(store.preview(g, level: .advanced), for: g, as: level) }
+        }
+        guard kind != "new" else {
+            if mods.contains("plan") || mods.contains("going") { LabTrain.plan(store, going: mods.contains("going")) }
+            return Stores(store: store, daily: daily, health: health)
+        }
+
+        // --- workouts: this Monday-based week and the 11 before it
+        var mon = Calendar(identifier: .gregorian); mon.firstWeekday = 2; mon.timeZone = cal.timeZone
+        let thisMonday = mon.dateInterval(of: .weekOfYear, for: now)!.start
+        var done: [Int: Int] = kind == "w1" ? [0: 1] : [0: 3, 7: 2, 9: 3, 11: 3]   // workouts done; the others 4
+        if kind == "fri" { done = [0: 0, 1: 1] }
+        if mods.contains("goalup") { for back in 1..<12 { done[back] = 3 } }
+        if mods.contains("wk0") { done[0] = 0 }
+        if mods.contains("lost") { done[0] = 0; done[1] = 0 }   // a streak that ended last week
+        if mods.contains("wk1") { done[0] = 1 }
+        if mods.contains("wk2") { done[0] = 2 }
+        if mods.contains("trained") { done[0] = 4 }
+        if mods.contains("irregular") { for back in stride(from: 1, to: 12, by: 2) { done[back] = 2 } }
+        let weeks = kind == "w1" ? 1 : kind == "fri" ? 2 : kind == "3y" ? 156 : 12
+        var sessions: [WorkoutSession] = []
+        for back in 0..<weeks {
+            let monday = cal.startOfDay(-7 * back, from: thisMonday)
+            let days = kind == "fri" ? [4] : back == 0 ? [0, 1, 2, 3] : [0, 1, 3, 4]
+            let plans = [upper1, lower1, upper2, lower2]
+            for i in 0..<min(done[back] ?? 4, days.count) {
+                let day = cal.startOfDay(days[i], from: monday)
+                guard day <= today else { continue }
+                var plan = plans[i]
+                if back == 0, !mods.contains("full") { plan.removeAll { [.calves, .abs].contains($0.group) } }
+                if back <= 1, mods.contains("weak") { plan.removeAll { ![.chest, .quads].contains($0.group) } }
+                if mods.contains("bw") { plan = plan.map { l($0.name, $0.group, $0.sets, $0.reps) } }
+                if mods.contains("belt"), i == 2 { plan = plan.map { $0.name == "Pull-Up" ? l("Weighted Pull-Up", .back, 3, 6, 5, 15) : $0 } }
+                if mods.contains("extra"), i == 2 {   // less help each week, a longer hold, and one exercise done today only
+                    plan += [l("Assisted Dip", .triceps, 3, 8, 50, 30), l("Plank", .abs, 3, 35 + 4 * (weeks - 1 - back))]
+                    if back == 0 { plan += [l("Hammer Curl", .biceps, 2, 10, 12, 12)] }
+                }
+                let p = Double(weeks - 1 - back) / Double(max(weeks - 1, 1))
+                let isToday = cal.isDate(day, inSameDayAs: today)
+                var clock = cal.date(bySettingHour: isToday ? 6 : 18, minute: Int(u(2, 25)), second: 0, of: day)!
+                var items: [WorkoutExercise] = []
+                for lift in plan {
+                    var weight: Double?
+                    var top = lift.reps + (p > 0.5 ? 1 : 0)
+                    if let a = lift.from, let b = lift.to {
+                        let r = Double(lift.reps)
+                        // This week only the squat, the overhead press and the pulldown go up; everything else repeats last week.
+                        let holds = back == 0 && !["Back Squat", "Barbell Overhead Press", "Lat Pulldown"].contains(lift.name)
+                        let noise = u(-0.006, 0.006)
+                        let target = (a + (b - a) * (holds ? Double(weeks - 2) / Double(max(weeks - 1, 1)) : p)) * (1 + r / 30) * (1 + (back <= 1 ? 0 : noise))
+                        let step = b < 15 ? 1.0 : 2.5
+                        let w = (target / (1 + (r + 1) / 30) / step).rounded() * step
+                        weight = w
+                        top = max(1, Int(((target / w - 1) * 30).rounded()))
+                    }
+                    var sets: [WorkoutSet] = []
+                    for s in 0..<lift.sets {
+                        clock = clock.addingTimeInterval(u(140, 190))
+                        sets.append(WorkoutSet(reps: max(1, top - [0, 0, 1, 1, 2][s]), weight: weight, isCompleted: true, completedAt: clock))
+                    }
+                    var item = WorkoutExercise(exerciseName: lift.name, group: lift.group, repRange: RepRange(lift.reps, lift.reps + 2),
+                                               sets: sets, contributions: ExerciseCatalog.contributions(forExerciseNamed: lift.name))
+                    item.chestHeads = ChestPaint.heads(forExerciseNamed: lift.name)
+                    item.isCompleted = true
+                    if lift.name == "Plank" { item.measure = .time }
+                    if item.contributions.isEmpty { print("progress lab: not in the library:", lift.name) }
+                    items.append(item)
+                }
+                var session = WorkoutSession(day: day, exercises: items)
+                session.completedAt = isToday && mods.contains("doing") ? nil : clock.addingTimeInterval(60)
+                if isToday, mods.contains("doing"), let last = session.exercises.indices.last {
+                    for s in session.exercises[last].sets.indices { session.exercises[last].sets[s].isCompleted = false }
+                }
+                for item in items { for c in item.contributions { session.effectiveSets[c.muscle.rawValue, default: 0] += c.weight * Double(item.sets.count) } }
+                sessions.append(session)
+            }
+        }
+        if mods.contains("off8") { sessions.removeAll { $0.day > cal.startOfDay(-8, from: today) } }
+        store.sessions = sessions.sorted { $0.day < $1.day }
+        if mods.contains("plan") || mods.contains("going") { LabTrain.plan(store, going: mods.contains("going")) }
+        if mods.contains("group1") { LabTrain.finish(store, early: mods.contains("early"), left: mods.contains("left")) }
+
+        // --- the scale, water, the evening check-in
+        let span = kind == "w1" || kind == "fri" ? 4 : 96
+        var weights: [WeightEntry] = [], water: [WaterEntry] = [], checks: [EatCheckIn] = []
+        var d = span
+        while d >= 0 {
+            let day = cal.startOfDay(-d, from: today)
+            let trend = 74.55 + 2.75 * pow(Double(d) / 90, 0.92)
+            weights.append(WeightEntry(date: cal.date(bySettingHour: 6, minute: 40, second: 0, of: day)!,
+                                       kg: ((trend + u(-0.34, 0.34)) * 10).rounded() / 10))
+            d -= d <= 3 ? 1 : Int(u(1.6, 3.4))
+        }
+        for back in 0..<(kind == "w1" ? 3 : 84) {
+            let day = cal.startOfDay(-back, from: today)
+            for k in 0..<(back == 0 ? 3 : Int(u(4, 7.4))) {
+                water.append(WaterEntry(date: cal.date(bySettingHour: min(8 + 2 * k, 21), minute: 10, second: 0, of: day)!, ml: [250, 350, 500].randomElement(using: &rng)!))
+            }
+            if back > 0, u(0, 1) < 0.86 {
+                let a = u(0, 1), b = u(0, 1)
+                checks.append(EatCheckIn(day: DayKey.make(day), protein: a < 0.58 ? .hit : a < 0.88 ? .close : .missed,
+                                         plan: b < 0.6 ? .aboutRight : b < 0.9 ? .bitOff : .wayOff))
+            }
+        }
+        if mods.contains("one") { weights = [weights.last!] }
+        if mods.contains("weekly") {   // every Monday, the last one 9 days ago
+            weights = weights.filter { let age = cal.dateComponents([.day], from: $0.date, to: today).day ?? 0; return age >= 9 && (age - 9) % 7 < 2 }
+        }
+        if mods.contains("holiday") {   // none between 13 and 22 days ago
+            weights = weights.filter { let age = cal.dateComponents([.day], from: $0.date, to: today).day ?? 0; return age < 13 || age > 22 }
+        }
+        if mods.contains("noweigh") { weights = [] }
+        if mods.contains("stale") { weights = weights.filter { $0.date < cal.startOfDay(-20, from: today) } }
+        let tilt: Double? = mods.contains("fast") ? 0.17 : mods.contains("slow") ? 0.017 : mods.contains("backup") || mods.contains("gain") ? -0.035
+            : mods.contains("maintain") ? 0 : mods.contains("reached") ? 0.03 : nil
+        if let tilt {
+            let base = mods.contains("reached") ? 71.8 : 74.6
+            weights = weights.map { WeightEntry(date: $0.date, kg: ((base + tilt * today.timeIntervalSince($0.date) / 86_400 + u(-0.2, 0.2)) * 10).rounded() / 10) }
+        }
+        if mods.contains("eatlow") { checks = checks.map { EatCheckIn(day: $0.day, protein: .missed, plan: .wayOff) } }
+        if mods.contains("eatwell") { checks = checks.map { EatCheckIn(day: $0.day, protein: .hit, plan: .aboutRight) } }
+        daily.weights = weights.sorted { $0.date < $1.date }
+        daily.water = water.sorted { $0.date < $1.date }
+        daily.checkIns = checks
+        func number(_ name: String) -> Int? { mods.lazy.compactMap { $0.hasPrefix(name) ? Int($0.dropFirst(name.count)) : nil }.first }
+        if let glasses = number("water") {
+            daily.water.removeAll { $0.date >= today }
+            daily.water += (0..<glasses).map { WaterEntry(date: cal.date(bySettingHour: 7 + $0, minute: 5, second: 0, of: today)!, ml: 250, bottleID: daily.defaultBottle.id) }
+        }
+        if let fed = number("fed") {
+            let menu: [(MealSlot, Int, Int, String, Int, Int, Int, Int)] = [
+                (.breakfast, 7, 10, "Phở bò", 641, 36, 18, 82), (.lunch, 12, 5, "Cơm gà", 752, 48, 22, 88), (.dinner, 19, 5, "Cá hồi, rau", 668, 44, 26, 62)]
+            daily.meals = (0..<35).flatMap { back in
+                menu.prefix(back == 0 ? fed : 3).map { m in
+                    MealEntry(date: cal.date(bySettingHour: m.1, minute: m.2, second: 0, of: cal.startOfDay(-back, from: today))!, title: m.3,
+                              items: [.init(name: m.3, grams: 450, kcal: m.4, proteinG: m.5, fatG: m.6, carbsG: m.7)], source: .manual, slot: m.0)
+                }
+            }
+            daily.meals.sort { $0.date < $1.date }
+        }
+        if mods.contains("walked") { daily.addSteps(3_000, minutes: 30, at: cal.date(bySettingHour: 8, minute: 20, second: 0, of: today)!) }
+        // My meals: seven with pictures, and the offer to save a meal typed three times.
+        if mods.contains("saved") { SavedMealsDemo.seed(daily) }
+        if mods.contains("offer") { SavedMealsDemo.seedOffer(daily) }
+        if mods.contains("own") {
+            daily.routine.add(OwnTask(name: "Đọc sách 10 phút", symbol: "book.fill"), on: DayKey.make(cal.startOfDay(-20, from: today), calendar: cal))
+            daily.routine.add(OwnTask(name: "Thiền", symbol: "figure.mind.and.body"), on: DayKey.make(cal.startOfDay(-20, from: today), calendar: cal))
+        }
+        if let whole = number("whole") {
+            for back in 1...whole {
+                let day = cal.startOfDay(-back, from: today)
+                daily.water.append(WaterEntry(date: cal.date(bySettingHour: 20, minute: 0, second: 0, of: day)!, ml: 2_600))
+                if !daily.weights.contains(where: { cal.isDate($0.date, inSameDayAs: day) }) {
+                    daily.weights.append(WeightEntry(date: cal.date(bySettingHour: 6, minute: 40, second: 0, of: day)!, kg: 74.8))
+                }
+                for own in daily.routine.own { daily.ticks[DayKey.make(day, calendar: cal), default: []].append(DayTask.own(own.id).id) }
+            }
+            daily.weights.sort { $0.date < $1.date }
+        }
+        if mods.contains("paused") { daily.setPaused(true, week: now) }
+        if mods.contains("pausedlast") { daily.setPaused(true, week: cal.date(byAdding: .day, value: -7, to: now)!) }
+
+        // --- Apple Health: 12 weeks of nights, 30 days of steps
+        if kind == "12w" {
+            var nights: [AppleHealth.SleepNight] = [], steps: [AppleHealth.Day] = []
+            for back in 0..<84 {
+                let day = cal.startOfDay(-back, from: today)
+                let weekend = [1, 7].contains(cal.component(.weekday, from: day))
+                // sixh: every night a little under the 7 h line, at a steady hour.
+                let steady = mods.contains("sixh")
+                let asleep = steady ? 368 + Int(u(-14, 14)) : Int(((mods.contains("sleepshort") ? 5.6 : 7.35) * 60 + 5 + u(-58, 52)).rounded())
+                let deep = Int(Double(asleep) * u(0.14, 0.2)), rem = Int(Double(asleep) * u(0.19, 0.26))
+                let start = cal.date(byAdding: .minute, value: steady ? Int(u(-9, 9)) - 48 : Int(u(-22, 24)) + (weekend ? 34 : 0) - 48, to: day)!
+                nights.append(.init(day: day, asleepMinutes: asleep, coreMinutes: asleep - deep - rem, deepMinutes: deep, remMinutes: rem,
+                                    start: start, end: start.addingTimeInterval(Double(asleep + Int(u(12, 34))) * 60)))
+            }
+            for back in 0..<30 {
+                let day = cal.startOfDay(-back, from: today)
+                steps.append(.init(day: day, value: back == 0 ? (mods.contains("stepfull") ? 8_214 : 5_430) : ((mods.contains("steplow") ? 5_100 : 9_050) + u(-2_900, 2_700)).rounded()))
+            }
+            health.access = .asked
+            health.nights = nights.reversed()
+            health.dailySteps = steps.reversed()
+            health.loadedDay = today
+            health.lastRefresh = now
+            health.todaySteps = mods.contains("stepfull") ? 8_214 : 5_430
+            health.stepsAsOf = now
+            if let whole = number("whole") {
+                health.dailySteps = health.dailySteps.map { d in
+                    let back = cal.dateComponents([.day], from: d.day, to: today).day ?? 0
+                    return back > 0 && back <= whole ? .init(day: d.day, value: max(d.value, 8_420)) : d
+                }
+            }
+            if mods.contains("sleptbad"), let last = health.nights.indices.last {
+                let n = health.nights[last]
+                health.nights[last] = .init(day: n.day, asleepMinutes: 310, coreMinutes: 190, deepMinutes: 50, remMinutes: 70,
+                                            start: n.start, end: n.start.addingTimeInterval(325 * 60))
+            }
+            if mods.contains("nohealth") { health.access = .notAsked; health.nights = []; health.dailySteps = []; health.lastRefresh = nil; health.todaySteps = nil }
+            if mods.contains("hempty") { health.nights = []; health.dailySteps = []; health.todaySteps = nil }
+            if mods.contains("nosleep") { health.nights = [] }
+            if mods.contains("nosteps") { health.dailySteps = []; health.todaySteps = nil }
+            if mods.contains("nights2") { health.nights = Array(health.nights.suffix(2)) }
+            if mods.contains("nights8") { health.nights = Array(health.nights.dropLast(8)) }
+        }
+        return Stores(store: store, daily: daily, health: health)
+    }
+}
+
+struct ProgressLabHarness: View {
+    let path: String
+    @State private var purchases = Purchases()
+
+    var body: some View {
+        Color(white: 0.5).ignoresSafeArea().task { await run() }
+    }
+
+    /// How long the front page's numbers take, in milliseconds: the first time and the middle of nine more.
+    @MainActor private static func timing(_ s: ProgressLabSeed.Stores) -> String {
+        func ms(_ work: () -> Void) -> Double { let t = CFAbsoluteTimeGetCurrent(); work(); return (CFAbsoluteTimeGetCurrent() - t) * 1000 }
+        var lines = ["\(s.store.sessions.count) workouts"]
+        func line(_ name: String, _ work: () -> Void) {
+            let first = ms(work), more = (0..<9).map { _ in ms(work) }.sorted()
+            lines.append(String(format: "%@ first %.1f ms, middle %.1f ms", name, first, more[4]))
+        }
+        let plan = BalanceBuilder.plan(store: s.store, health: s.health)
+        let input = BalanceBuilder.inputs(store: s.store, daily: s.daily, health: s.health, plan: plan, keyLifts: false)
+        let week = ProgressWeek(store: s.store, daily: s.daily)
+        line("plan") { _ = BalanceBuilder.plan(store: s.store, health: s.health) }
+        line("input") { _ = BalanceBuilder.inputs(store: s.store, daily: s.daily, health: s.health, plan: plan, keyLifts: false) }
+        line("week") { _ = ProgressWeek(store: s.store, daily: s.daily) }
+        line("strength") { _ = ProgressStrength(insights: week.insights) }
+        line("muscles") { _ = ProgressMuscles(input: input) }
+        line("weight") { _ = ProgressWeight(store: s.store, daily: s.daily, plan: plan, input: input) }
+        line("score") { _ = ProgressScore(input: input) }
+        line("score12") { _ = ProgressScore(input: input, withHistory: true) }
+        line("steps") { _ = ProgressSteps(health: s.health) }
+        return lines.joined(separator: "\n")
+    }
+
+    /// The pages lay themselves out on the run loop's next turns, and six cold ones take seconds: their entrance
+    /// starts when the main thread is free again, so the wait does too.
+    @MainActor private static func settle(_ seconds: Double = 2.2) async {
+        var calm = 0
+        while calm < 4 {
+            let start = CFAbsoluteTimeGetCurrent()
+            try? await Task.sleep(for: .milliseconds(40))
+            calm = CFAbsoluteTimeGetCurrent() - start < 0.09 ? calm + 1 : 0
+        }
+        try? await Task.sleep(for: .seconds(seconds))
+    }
+
+    private func run() async {
+        guard let data = try? Data(contentsOf: URL(fileURLWithPath: path)),
+              let jobs = try? JSONDecoder().decode([ProgressLabJob].self, from: data),
+              let scene = UIApplication.shared.connectedScenes.compactMap({ $0 as? UIWindowScene }).first else {
+            try? "could not read the list".write(toFile: path + ".done", atomically: true, encoding: .utf8); return
+        }
+        var made: [String: ProgressLabSeed.Stores] = [:]
+        let limit = Int(ProcessInfo.processInfo.environment["HARNESS_TOGETHER"] ?? "") ?? 6
+        var open: [(ProgressLabJob, UIWindow)] = []
+        func alone(_ job: ProgressLabJob) -> Bool { job.scroll != nil || job.h > 2400 || job.wait != nil }
+        func same(_ a: ProgressLabJob, _ b: ProgressLabJob) -> Bool { a.opt == b.opt && (a.tier == "compact") == (b.tier == "compact") }
+        /// Waits for the pages that are open together, and takes their pictures.
+        func shootAll() async {
+            guard !open.isEmpty else { return }
+            await Self.settle()
+            for (job, window) in open {
+                let format = UIGraphicsImageRendererFormat(); format.scale = job.scale ?? 2; format.opaque = true
+                let image = UIGraphicsImageRenderer(bounds: window.bounds, format: format).image { _ in
+                    window.drawHierarchy(in: window.bounds, afterScreenUpdates: true)
+                }
+                try? image.pngData()?.write(to: URL(fileURLWithPath: job.file))
+                window.isHidden = true
+                window.rootViewController = nil
+            }
+            open = []
+        }
+        for job in jobs {
+            if let first = open.first?.0, open.count >= limit || !same(first, job) || alone(job) { await shootAll() }
+            // The player logs sets as it is set up: a history of its own each time.
+            let plays = job.section.hasPrefix("player.")
+            let s = plays ? ProgressLabSeed.stores(job.data) : made[job.data] ?? ProgressLabSeed.stores(job.data)
+            if made[job.data] == nil, !plays {
+                made[job.data] = s
+                if ProcessInfo.processInfo.environment["HARNESS_TIMING"] != nil {
+                    try? Self.timing(s).write(toFile: path + "." + job.data + ".timing.txt", atomically: true, encoding: .utf8)
+                }
+            }
+            UserDefaults.standard.set(job.opt ?? "", forKey: "lab.opt")
+            LabTrain.offset = job.opt.flatMap { $0.hasPrefix("day") ? Int($0.dropFirst(3)) : nil } ?? 0
+            LabTrain.reorders = job.opt == "reorder"
+            LabTrain.player(plays ? Set((job.opt ?? "").split(separator: ",").map(String.init)) : [])
+            let rest = RestTimer()
+            if job.section.hasPrefix("preset."), let look = ["line", "bars", "compact"].first(where: { job.opt == $0 }) {
+                UserDefaults.standard.set(look, forKey: "train.progressChart.style")
+            } else { UserDefaults.standard.removeObject(forKey: "train.progressChart.style") }
+            DS.labPad = job.tier != "compact"
+            UserDefaults.standard.set(job.opt == "month" ? 30 : 7, forKey: "progress.healthRange")
+            let rail: CGFloat = job.tier == "compact" ? 0 : DS.Layout.sidebarRail
+            let layout: DSLayout = job.tier == "compact" ? .compact
+                : DSLayout(tier: job.tier == "wide" ? .wide : .regular, containerWidth: job.w - rail, containerHeight: job.h)
+            let inner: AnyView
+            if job.section == "rail" {   // the iPad's side bar alone, 84 pt wide: ask for w = 168
+                inner = AnyView(AppSidebar(selection: .constant(.muscles), style: .rail, onToggle: {})
+                    .frame(maxWidth: .infinity, maxHeight: .infinity).background(DS.ink))
+            } else if job.section.hasPrefix("pillar.") {
+                let name = String(job.section.dropFirst(7))
+                inner = AnyView(PillarPageView(pillar: name == "eat" ? .eat : name == "train" ? .train : .sleep, onAsk: nil))
+            } else if job.section.hasPrefix("page.") {
+                let name = String(job.section.dropFirst(5))
+                let pages: [String: ProgressPage] = ["workouts": .workouts, "strength": .strength, "muscles": .muscles, "weight": .weight,
+                                                     "steps": .steps, "score": .score, "allWorkouts": .allWorkouts, "allRecords": .allRecords]
+                inner = AnyView(ProgressPageView(page: pages[name]!))
+            } else if job.section.hasPrefix("edit.") {
+                // The small sheets behind the quick log: a night, a bottle, a logged meal, a meal saved for later.
+                switch job.section {
+                case "edit.sleep": inner = AnyView(SleepLogSheet())
+                case "edit.bottle": inner = AnyView(WaterBottleEditor(edit: job.opt == "new" ? .new(ml: 750, among: s.daily.waterBottles)
+                                                                      : WaterBottleEdit(bottle: s.daily.waterBottles[0], isNew: false)))
+                case "edit.meal": inner = AnyView(MealEditSheet(meal: s.daily.meals.last!))
+                default: inner = AnyView(SavedMealEditor(edit: .new(contextSlot: .lunch)))
+                }
+            } else if job.section.hasPrefix("quick.") {
+                // The quick log on a tab, with words already typed ("quick.food=2 eggs") or, opt "meal", foods in the meal.
+                let parts = job.section.dropFirst(6).split(separator: "=", maxSplits: 1).map(String.init)
+                LabQuick.words = parts.count > 1 ? parts[1] : ""
+                LabQuick.puts = job.opt == "meal"
+                inner = AnyView(QuickLogSheet(kind: parts[0] == "water" ? .water : parts[0] == "steps" ? .steps : .food,
+                                              slot: job.opt == "slot" ? .dinner : nil))
+            } else if job.section == "food" || job.section.hasPrefix("macro.") || job.section.hasPrefix("balance") || job.section.hasPrefix("checkin") {
+                let plan = BalanceBuilder.plan(store: s.store, health: s.health)
+                if job.section.hasPrefix("balance") {
+                    let input = BalanceBuilder.inputs(store: s.store, daily: s.daily, health: s.health, plan: plan)
+                    let balance = BalanceScore.current(input), goal = plan?.effectiveGoal ?? s.store.profile?.goal
+                    // Its own pages: "balance.ask" (opt "sleep", with the sleep numbers in the question) and "balance.details".
+                    if job.section == "balance.ask" {
+                        inner = AnyView(NavigationStack { BalanceAskPage(balance: balance, goal: goal, includesSleep: .constant(job.opt == "sleep")) { _ in } })
+                    } else if job.section == "balance.details" {
+                        inner = AnyView(NavigationStack { BalanceDetailsPage(asksMUSQ: true) })
+                    } else {
+                        inner = AnyView(BalanceSheet(balance: balance, goal: goal, onAction: { _ in }, onAskAI: { _ in }))
+                    }
+                } else if job.section.hasPrefix("checkin") {
+                    inner = job.section == "checkin.sleep" ? AnyView(SleepEstimateSheet()) : AnyView(EatCheckInSheet())
+                } else if job.section == "food" {
+                    inner = AnyView(NavigationStack {
+                        FoodView(metrics: TodayMetrics(store: s.store, daily: s.daily, plan: plan, now: Date(), health: s.health), plan: plan, onAsk: { _ in })
+                    })
+                } else {
+                    let macro = FoodMacro(rawValue: String(job.section.dropFirst(6))) ?? .protein, eaten = s.daily.eaten(on: Date())
+                    inner = AnyView(FoodMacroSheet(macro: macro, eaten: macro.eaten(eaten), target: macro.target(plan), eatenKcal: eaten.kcal,
+                                                   targetKcal: plan.map { Int($0.calories) }, totals: eaten, plan: plan, canAsk: true, onAsk: { _ in }))
+                }
+            } else if job.section == "train" {
+                inner = AnyView(TrainView(tab: .constant(.train)))
+            } else if job.section.hasPrefix("preset.") {
+                inner = AnyView(NavigationStack { MusclePresetView(group: MuscleGroup(rawValue: String(job.section.dropFirst(7)))!, day: LabTrain.day) })
+            } else if plays {
+                inner = AnyView(WorkoutPlayerCover(opening: .init(day: LabTrain.day, group: MuscleGroup(rawValue: String(job.section.dropFirst(7)))),
+                                                   store: s.store, restTimer: rest))
+            } else if job.section == "detail" {
+                inner = AnyView(NavigationStack { ExerciseDetailView(workoutExerciseID: s.store.exercises(for: .quads, on: LabTrain.day).first?.id ?? UUID()) })
+            } else if job.section == "schedule" {
+                var plan = ProgramAdvisor.editableSchedule(for: s.store.profile, experience: s.store.experience)
+                if job.opt == "custom" { plan.split = .custom; plan.customDays = Array(ScheduleEditorView.seedDays(from: .pushPullLegs, lowerFocus: false).prefix(2)) }
+                inner = AnyView(ScheduleEditorView(initial: plan, lowerFocus: false, experience: s.store.experience,
+                                                   focusDate: job.opt == "date" ? Date() : nil) { _ in })
+            } else if job.section.hasPrefix("recovery.") {
+                let g = MuscleGroup(rawValue: String(job.section.dropFirst(9)))!
+                inner = AnyView(s.store.recoveryRecords(at: Date())[g].map { record in
+                    AnyView(RecoveryInfoSheet(group: g, record: record, onViewExercises: {}, onTrainAnyway: {})
+                        .frame(maxHeight: .infinity, alignment: .top).background(DS.surface))
+                } ?? AnyView(Text("no record")))
+            } else if job.section.hasPrefix("picker.") {
+                let g = MuscleGroup(rawValue: String(job.section.dropFirst(7)))!
+                inner = AnyView(ExercisePickerView(group: g, title: String(localized: "Add Exercise"),
+                                                   alreadyAdded: Set(s.store.preview(g, level: .basic).map(\.exerciseName))) { _ in })
+            } else if job.section.hasPrefix("target.") {
+                let g = MuscleGroup(rawValue: String(job.section.dropFirst(7)))!
+                inner = AnyView(TargetEditorSheet(exercise: s.store.preview(g, level: .basic).last!) { _, _ in }
+                    .frame(maxHeight: .infinity, alignment: .top).background(DS.surface))
+            } else if job.section.hasPrefix("session.") {
+                let latest = s.store.sessions.sorted { $0.day > $1.day }, n = Int(job.section.dropFirst(8)) ?? 0
+                inner = AnyView(SessionHistoryView(sessionID: n < latest.count ? latest[n].id : UUID()))
+            } else if job.section.hasPrefix("exercise.") {
+                inner = AnyView(ExerciseHistoryView(exerciseName: String(job.section.dropFirst(9))))
+            } else {
+                inner = AnyView(MuscleProgressView(tab: .constant(.muscles)))
+            }
+            if job.data.contains("resting") { rest.mascotMove = .squat; rest.duration = 120; rest.endsAt = Date().addingTimeInterval(88) }
+            let page = inner
+                // A window of the harness's own has no scene to tell it so: without this no lifter is drawn.
+                .environment(\.scenePhase, .active)
+                .environment(\.dsLayout, layout)
+                .environment(\.dsChrome, job.tier == "compact" ? .bottomBar : .sidebar(.rail))
+                .environment(s.store).environment(s.daily).environment(s.health)
+                .environment(rest).environment(TrainRouter()).environment(TabPrimaryAction()).environment(ProgressFocus()).environment(GoalLauncher())
+                .environment(purchases).environment(Ads(purchases: purchases)).environment(Paywall())
+            let host = UIHostingController(rootView: AnyView(page))
+            let sizes: [String: UIContentSizeCategory] = ["xxxl": .extraExtraExtraLarge, "ax1": .accessibilityMedium, "ax3": .accessibilityExtraLarge,
+                                                          "ax5": .accessibilityExtraExtraExtraLarge]
+            if let size = sizes[job.text ?? ""] { host.traitOverrides.preferredContentSizeCategory = size }
+            if job.tier != "compact" {
+                host.traitOverrides.horizontalSizeClass = .regular
+                // An iPad's clock and home bar: 32 and 20 pt, not this phone's 62 and 34.
+                host.additionalSafeAreaInsets = UIEdgeInsets(top: -30, left: 0, bottom: -14, right: 0)
+            }
+            // A smaller phone's own clock and home bar, for the pages that fill the screen.
+            if plays, job.w == 375 {
+                host.additionalSafeAreaInsets = job.h < 700 ? UIEdgeInsets(top: -42, left: 0, bottom: 0, right: 0)
+                    : UIEdgeInsets(top: -12, left: 0, bottom: 34, right: 0)
+            }
+            // A small window of an iPad has an iPad's clock and home bar.
+            if plays, job.tier == "compact", job.h < 560 {
+                host.additionalSafeAreaInsets = UIEdgeInsets(top: -30, left: 0, bottom: -14, right: 0)
+            }
+            let window = UIWindow(windowScene: scene)
+            window.frame = CGRect(x: 0, y: 0, width: job.w - Double(rail), height: job.h > 2400 ? 1500 : job.h)
+            window.overrideUserInterfaceStyle = job.dark ? .dark : .light
+            window.rootViewController = host
+            window.isHidden = false
+            guard alone(job) else { open.append((job, window)); continue }
+            await Self.settle(job.wait ?? 2.2)
+            if let by = job.scroll {
+                func find(_ v: UIView) -> UIScrollView? {
+                    if let s = v as? UIScrollView, s.bounds.height > job.h * 0.5, s.bounds.width > 300 { return s }
+                    for x in v.subviews { if let s = find(x) { return s } }
+                    return nil
+                }
+                if let scroll = find(window) {
+                    let most = scroll.contentSize.height + scroll.adjustedContentInset.bottom - scroll.bounds.height
+                    scroll.setContentOffset(CGPoint(x: 0, y: min(by - scroll.adjustedContentInset.top, most)), animated: false)
+                    try? await Task.sleep(for: .seconds(0.8))
+                }
+            }
+            let format = UIGraphicsImageRendererFormat(); format.scale = job.scale ?? 2; format.opaque = true
+            let image: UIImage
+            if job.h > 2400 {
+                image = await Self.longPage(window, format: format)
+            } else {
+                image = UIGraphicsImageRenderer(bounds: window.bounds, format: format).image { _ in
+                    window.drawHierarchy(in: window.bounds, afterScreenUpdates: true)
+                }
+            }
+            try? image.pngData()?.write(to: URL(fileURLWithPath: job.file))
+            window.isHidden = true
+            window.rootViewController = nil
+        }
+        await shootAll()
+        try? "\(jobs.count) pictures".write(toFile: path + ".done", atomically: true, encoding: .utf8)
+    }
+
+    /// The render server refuses windows taller than about 2,700 pt: scroll a 1,500 pt window and stitch the strips.
+    @MainActor private static func longPage(_ window: UIWindow, format: UIGraphicsImageRendererFormat) async -> UIImage {
+        func find(_ v: UIView) -> UIScrollView? {
+            if let s = v as? UIScrollView, s.contentSize.height > s.bounds.height * 0.8, s.bounds.width > 300 { return s }
+            for x in v.subviews { if let s = find(x) { return s } }
+            return nil
+        }
+        let shot = { UIGraphicsImageRenderer(bounds: window.bounds, format: format).image { _ in window.drawHierarchy(in: window.bounds, afterScreenUpdates: true) } }
+        guard let scroll = find(window) else { return shot() }
+        let H = window.bounds.height, W = window.bounds.width, inset = scroll.adjustedContentInset, head: CGFloat = 76, foot: CGFloat = 132
+        let total = scroll.contentSize.height + inset.top + 12
+        var strips: [(UIImage, CGFloat, CGFloat, CGFloat)] = []   // picture, page y it starts at, window y, height
+        var y: CGFloat = 0
+        while y < total - 1 {
+            let first = strips.isEmpty, top = first ? 0 : head
+            let most = scroll.contentSize.height + inset.bottom - H
+            let offset = min(max(y - inset.top - top, -inset.top), max(most, -inset.top))
+            scroll.setContentOffset(CGPoint(x: 0, y: offset), animated: false)
+            try? await Task.sleep(for: .seconds(first ? 0.4 : 1.3))
+            let from = y - inset.top - offset, high = min(H - foot - from, total - y)
+            if high <= 0 { break }
+            strips.append((shot(), y, from, high))
+            y += high
+        }
+        return UIGraphicsImageRenderer(size: CGSize(width: W, height: min(y, total)), format: format).image { c in
+            UIColor.systemBackground.setFill(); c.fill(CGRect(x: 0, y: 0, width: W, height: total))
+            for (im, at, from, high) in strips {
+                c.cgContext.saveGState()
+                c.cgContext.clip(to: CGRect(x: 0, y: at, width: W, height: high))
+                im.draw(at: CGPoint(x: 0, y: at - from))
+                c.cgContext.restoreGState()
+            }
+        }
+    }
+}
+
+
+/// HARNESS_PROGRESS_APP=<history>: the whole app, from its first tab, on a made-up history. To tap through by hand.
+struct ProgressLabApp: View {
+    /// Once per launch: this init runs again with every redraw above it, and would undo what a tap just changed.
+    private static var seeded = false
+    /// HARNESS_PROGRESS_PAD=1194x834: the app in an iPad's window, shrunk onto this phone's screen, to tap through
+    /// where there is no iPad simulator. HARNESS_PROGRESS_PAD=1194x834@84,0: at its real size, the part that starts
+    /// there; the one to trust when a tap misses, as a shrunk window makes the finger three times as large.
+    private static let pad: CGRect? = {
+        let n = (ProcessInfo.processInfo.environment["HARNESS_PROGRESS_PAD"] ?? "")
+            .split(whereSeparator: { "x@,".contains($0) }).compactMap { Double($0) }
+        return n.count == 2 ? CGRect(x: -1, y: -1, width: n[0], height: n[1])
+            : n.count == 4 ? CGRect(x: n[2], y: n[3], width: n[0], height: n[1]) : nil
+    }()
+
+    /// HARNESS_PROGRESS_PHONE=375x812@50,34: the app in a smaller phone's window at its real size, with that phone's
+    /// room for the clock and for the home bar (375x667@20,0 is an iPhone SE).
+    private static let phone: CGRect? = {
+        let n = (ProcessInfo.processInfo.environment["HARNESS_PROGRESS_PHONE"] ?? "")
+            .split(whereSeparator: { "x@,".contains($0) }).compactMap { Double($0) }
+        return n.count == 4 ? CGRect(x: n[2], y: n[3], width: n[0], height: n[1]) : nil
+    }()
+
+    init(seed: String) {
+        guard !Self.seeded else { return }
+        Self.seeded = true
+        if Self.pad != nil { DS.labPad = true }
+        let s = ProgressLabSeed.stores(seed), app = AppStores.shared
+        app.store.experience = s.store.experience
+        app.store.profile = s.store.profile
+        app.store.unit = s.store.unit
+        app.store.sessions = s.store.sessions
+        app.daily.weights = s.daily.weights
+        // The glasses name this store's own default bottle.
+        app.daily.water = s.daily.water.map { var glass = $0; if glass.bottleID != nil { glass.bottleID = app.daily.defaultBottle.id }; return glass }
+        app.daily.checkIns = s.daily.checkIns
+        // Else a night logged by hand on this simulator stays in every history.
+        app.daily.sleepLogs = s.daily.sleepLogs
+        app.daily.sleepEstimates = s.daily.sleepEstimates
+        // Today's meals, list, ticks and results: this history's, unless "+keep" (to see an edit again after a relaunch).
+        if !seed.contains("keep") {
+            app.daily.meals = s.daily.meals
+            app.daily.savedMeals = s.daily.savedMeals
+            app.daily.routine = s.daily.routine
+            app.daily.ticks = s.daily.ticks
+            app.daily.livedDays = [:]
+        }
+        app.daily.setPaused(seed.contains("paused"), week: Date())
+        app.health.access = s.health.access
+        app.health.nights = s.health.nights
+        app.health.dailySteps = s.health.dailySteps
+        app.health.loadedDay = s.health.loadedDay
+        app.health.lastRefresh = s.health.lastRefresh
+        app.health.todaySteps = s.health.todaySteps
+        app.health.stepsAsOf = s.health.stepsAsOf
+    }
+
+    var body: some View {
+        window.task {
+            // HARNESS_PROGRESS_NUDGE=recap: as if that notification had been tapped.
+            // HARNESS_PROGRESS_MIDNIGHT=20: a new day for the Progress tab after that many seconds, to open a sheet before.
+            let env = ProcessInfo.processInfo.environment
+            if let route = env["HARNESS_PROGRESS_NUDGE"].flatMap(NudgeRoute.init(rawValue:)) {
+                try? await Task.sleep(for: .seconds(2))
+                NudgeRouter.shared.pending = route
+            }
+            if let wait = env["HARNESS_PROGRESS_MIDNIGHT"].flatMap(Double.init) {
+                try? await Task.sleep(for: .seconds(wait))
+                NotificationCenter.default.post(name: .NSCalendarDayChanged, object: nil)
+                print("progress lab: midnight")
+            }
+        }
+    }
+
+    @ViewBuilder private var window: some View {
+        if let pad = Self.pad {
+            GeometryReader { screen in
+                let shrunk = pad.minX < 0
+                let scale = shrunk ? min(screen.size.width / pad.width, screen.size.height / pad.height) : 1
+                RootView()
+                    .environment(\.horizontalSizeClass, .regular)
+                    .frame(width: pad.width, height: pad.height)
+                    .scaleEffect(scale, anchor: .topLeading)
+                    .offset(x: shrunk ? (screen.size.width - pad.width * scale) / 2 : -pad.minX,
+                            y: shrunk ? (screen.size.height - pad.height * scale) / 2 : -pad.minY)
+            }
+            .ignoresSafeArea()
+        } else if let phone = Self.phone {
+            RootView()
+                .safeAreaPadding(.top, phone.minX)
+                .safeAreaPadding(.bottom, phone.minY)
+                .frame(width: phone.width, height: phone.height)
+                .clipped()
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .background(Color(white: 0.5))
+                .ignoresSafeArea()
+        } else {
+            RootView()
+        }
+    }
+}

@@ -1,0 +1,105 @@
+{
+  "scan": {
+    "title": "Bun bo Hue",
+    "garnish": "Tauge dan herba",
+    "bowl": "1 mangkuk",
+    "plate": "1 piring",
+    "note": "Diasumsikan satu mangkuk standar, termasuk kuahnya."
+  },
+  "chat": [
+    "Saya lagi cutting. Gimana biar kekuatan nggak ikut turun?",
+    "Meski sedang cutting, minggu lalu dan minggu ini kekuatanmu di Back Squat bertahan di 100 kg × 7. Agar tetap begitu:\n- **Penuhi protein harianmu**, dibagi menjadi 3–⁠4 kali makan.\n- **Pertahankan set berat.** Tetap 6–⁠10 repetisi di Back Squat dan Barbell Bench Press. Kurangi set gerakan pelengkap sebelum menurunkan beban.\n- **Patuhi target kalori harian.** Defisit yang lebih besar menguras kekuatan.\n- **Tidur 7–⁠9 jam** dan ambil hari istirahat.\nJika kekuatanmu turun dua minggu beruntun, makan seminggu di kalori maintenance.",
+    "Makan apa ya sebelum latihan berikutnya?",
+    "Makan **1–⁠2 jam sebelum** latihan: **30–⁠40 g protein** ditambah karbohidrat, misalnya nasi dengan ayam atau yogurt Yunani dengan pisang. Batasi lemak dan serat agar nyaman di perut, dan minum segelas air."
+  ],
+  "pictures": {
+    "today": {
+      "line1": "Centang semua",
+      "line2": "target harianmu",
+      "sub": [
+        "Makanan, air, langkah, tidur, dan latihan,",
+        "plus kebiasaan pilihanmu sendiri."
+      ]
+    },
+    "scan": {
+      "line1": "Foto makananmu.",
+      "line2": "Lihat makronya.",
+      "sub": [
+        "AI menghitung kalori, protein, lemak,",
+        "dan karbo dari satu foto. Ada di MUSQ Pro."
+      ]
+    },
+    "coach": {
+      "line1": "Tanya langsung",
+      "line2": "ke pelatih AI-mu",
+      "sub": [
+        "Jawabannya berdasarkan latihan,",
+        "rencana, dan targetmu sendiri."
+      ]
+    },
+    "food": {
+      "line1": "Rencana khusus",
+      "line2": "untuk tubuhmu",
+      "sub": [
+        "Kalori dan makro harian disesuaikan",
+        "dengan target, tubuh, dan aktivitasmu."
+      ]
+    },
+    "lift": {
+      "line1": "Pelajari gerakan",
+      "line2": "dalam 3D",
+      "sub": [
+        "486 gerakan dengan tips utama",
+        "dan otot yang dilatih."
+      ]
+    },
+    "progress": {
+      "line1": "Cek progresmu",
+      "line2": "dalam sekali lihat",
+      "sub": [
+        "Kekuatan, otot, berat badan, tidur,",
+        "dan langkah, semuanya di satu halaman."
+      ]
+    },
+    "xray": {
+      "line1": "Pelajari teknik",
+      "line2": "lewat sinar-X",
+      "sub": [
+        "Lihat gerak tulang dan otot di tiap tahap,",
+        "dengan teknik yang benar."
+      ]
+    },
+    "day": {
+      "line1": "Pantau harimu",
+      "line2": "di satu aplikasi",
+      "sub": [
+        "Makanan, air, langkah, tidur,",
+        "dan latihan, semuanya di satu layar."
+      ]
+    },
+    "stretch": {
+      "line1": "Regangkan otot,",
+      "line2": "ikuti model 3D",
+      "sub": [
+        "58 gerakan pemanasan dan peregangan",
+        "dengan timer tiap sisi. Ada di MUSQ Pro."
+      ]
+    },
+    "lesson": {
+      "line1": "Kuasai dasarnya",
+      "line2": "lewat sinar-X 3D",
+      "sub": [
+        "Sepuluh gerakan dasar di balik 286 gerakan.",
+        "Lihat tulang dan ototnya bekerja."
+      ]
+    },
+    "player": {
+      "line1": "Satu layar,",
+      "line2": "satu gerakan",
+      "sub": [
+        "Model 3D menemani tiap set,",
+        "beban sesi terakhir terisi otomatis."
+      ]
+    }
+  }
+}

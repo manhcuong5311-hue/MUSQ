@@ -4,6 +4,7 @@
 //  HARNESS_VIEW / HARNESS_PHOTO: the viewport alone (382x655 trainer size, or
 //  the 380x380 white thumbnail), with optional HARNESS_FRAMING
 //  "yaw,zoom,x,y,z" and HARNESS_STILL seconds. HARNESS_EXERCISE: the trainer.
+//  A stretch's HARNESS_FRAMING may end with a sixth number, the pitch.
 //  HARNESS_FAULT + HARNESS_CUE: the trainer opened on that cue's mistake
 //  (launch with DEBUG_PREMIUM=1). Exercise3DView reads Purchases, Ads and
 //  Paywall from the environment, so the harness injects them.
@@ -54,8 +55,9 @@ struct ContentView: View {
             // library tile, at HARNESS_FRAMING if given, else its own framing,
             // held at HARNESS_STILL or the stretch's tile time.
             let f = env["HARNESS_FRAMING"]?.split(separator: ",").compactMap { Float($0) } ?? []
-            let framing = f.count == 5
-                ? ModelFraming(yaw: f[0], zoom: f[1], offset: [f[2], f[3], f[4]]) : stretch.framing
+            let framing = f.count == 5 || f.count == 6
+                ? ModelFraming(yaw: f[0], zoom: f[1], offset: [f[2], f[3], f[4]], pitch: f.count == 6 ? f[5] : 0)
+                : stretch.framing
             ZStack {
                 Color.white.ignoresSafeArea()
                 Viewport(slot: "", model: stretch.resource, framing: framing,
@@ -181,6 +183,19 @@ struct WeekHarness: View {
             DS.ink.ignoresSafeArea()
             BodyMapCanvas(side: .front, fills: fills, lineWidth: 1)
                 .frame(width: 360, height: 700)
+        }
+    }
+}
+
+/// The activation ramp the old Progress map used, for the muscle-map job
+/// above. The app's map colours by goal since 2026-12-23.
+private extension ActivityLevel {
+    var color: Color? {
+        switch self {
+        case .notTrained: return nil
+        case .low: return DS.activationSoft.opacity(0.35)
+        case .trained: return DS.activationSoft.opacity(0.75)
+        case .high: return DS.activation
         }
     }
 }

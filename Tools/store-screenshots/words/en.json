@@ -1,0 +1,105 @@
+{
+  "scan": {
+    "title": "Bun bo Hue",
+    "garnish": "Sprouts, herbs, lime",
+    "bowl": "1 bowl",
+    "plate": "1 plate",
+    "note": "Assumed a standard bowl, broth included."
+  },
+  "chat": [
+    "I'm cutting. How do I keep my strength while I lose fat?",
+    "Your Back Squat held at 100 kg × 7 this week and last, even on this cut. To keep it going:\n- **Eat your protein every day**, spread over 3–⁠4 meals.\n- **Keep the heavy sets.** Stay at 6–⁠10 reps on Back Squat and Barbell Bench Press, and trim accessory sets before you lower the weight.\n- **Stick to your daily calorie target.** Cutting faster costs you strength.\n- **Sleep 7–⁠9 hours** and keep your rest days.\nIf your main lifts drop two weeks in a row, eat at maintenance for a week.",
+    "What should I eat before my next workout?",
+    "Eat **1–⁠2 hours before** you train: **30–⁠40 g of protein** plus some carbs, like chicken with rice or Greek yogurt with a banana. Keep fat and fiber low so it sits well, and drink a glass of water."
+  ],
+  "pictures": {
+    "today": {
+      "line1": "Check Off",
+      "line2": "Your Day",
+      "sub": [
+        "Meals, water, steps, sleep and workouts,",
+        "plus habits of your own."
+      ]
+    },
+    "scan": {
+      "line1": "Snap a Meal.",
+      "line2": "Get the Macros.",
+      "sub": [
+        "AI reads calories, protein, fat and carbs",
+        "from one photo. With MUSQ Pro."
+      ]
+    },
+    "coach": {
+      "line1": "Ask Your",
+      "line2": "AI Coach",
+      "sub": [
+        "Answers built on your own workouts,",
+        "your plan and your goal."
+      ]
+    },
+    "food": {
+      "line1": "A Plan Built",
+      "line2": "for Your Body",
+      "sub": [
+        "Daily calories and macros set by",
+        "your goal, body and activity."
+      ]
+    },
+    "lift": {
+      "line1": "Learn Every Lift",
+      "line2": "in 3D",
+      "sub": [
+        "486 exercises with key tips",
+        "and the muscles they work."
+      ]
+    },
+    "progress": {
+      "line1": "Your Progress",
+      "line2": "at a Glance",
+      "sub": [
+        "Strength, muscles, weight, sleep",
+        "and steps, all on one page."
+      ]
+    },
+    "xray": {
+      "line1": "Learn Technique",
+      "line2": "in X-Ray",
+      "sub": [
+        "See the bones and muscles move,",
+        "step by step, with correct form."
+      ]
+    },
+    "day": {
+      "line1": "Your Whole Day",
+      "line2": "in One App",
+      "sub": [
+        "Food, water, steps, sleep and workouts,",
+        "all on one screen."
+      ]
+    },
+    "stretch": {
+      "line1": "Stretch Along",
+      "line2": "in 3D",
+      "sub": [
+        "58 warm-ups and stretches, timed",
+        "for each side. With MUSQ Pro."
+      ]
+    },
+    "lesson": {
+      "line1": "Master the Basics",
+      "line2": "in 3D X-Ray",
+      "sub": [
+        "The ten base moves behind 286 exercises,",
+        "with bones and muscles in motion."
+      ]
+    },
+    "player": {
+      "line1": "One Exercise",
+      "line2": "at a Time",
+      "sub": [
+        "Big buttons, a 3D lifter to follow,",
+        "last time's weights filled in."
+      ]
+    }
+  }
+}

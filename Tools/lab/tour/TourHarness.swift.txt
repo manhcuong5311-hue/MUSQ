@@ -1,0 +1,158 @@
+
+// Tools/lab/tour: appended to the mirror's ContentView by patch_mirror.py, never part of the app.
+
+/// What the pages read while they are built (their @State defaults are patched to these).
+enum HarnessTour {
+    nonisolated(unsafe) static var stance = Int(ProcessInfo.processInfo.environment["HARNESS_STANCE"] ?? "") ?? 0
+    nonisolated(unsafe) static var setup = false
+    nonisolated(unsafe) static var query = ""
+    /// A stretch's player held at this clip time, and the library opened on the stretches.
+    nonisolated(unsafe) static var still: TimeInterval?
+    nonisolated(unsafe) static var stretches = false
+    nonisolated(unsafe) static var index = -1
+
+    /// The view is on stage: tell the script on the Mac.
+    static func ready() {
+        guard let path = ProcessInfo.processInfo.environment["HARNESS_TOUR"] else { return }
+        try? String(index).write(toFile: path + ".ready", atomically: true, encoding: .utf8)
+    }
+
+    static func ready(after seconds: Double) {
+        DispatchQueue.main.asyncAfter(deadline: .now() + seconds) { ready() }
+    }
+}
+
+/// HARNESS_TOUR=<file>: many views in one launch, one a line: name|stance|cue|still|kind|width (see tour.py). The script
+/// writes the line's number to <file>.step, the app shows that view and answers with the number in <file>.ready.
+struct TourHarness: View {
+    let path: String
+    @State private var index = -1
+    @State private var purchases = Purchases()
+
+    var body: some View {
+        let lines = ((try? String(contentsOfFile: path, encoding: .utf8)) ?? "").split(separator: "\n").map(String.init)
+        ZStack {
+            Color.black.ignoresSafeArea()
+            if index >= 0, index < lines.count {
+                sized(lines[index].split(separator: "|", omittingEmptySubsequences: false).map(String.init))
+                    .modifier(TourStores(purchases: purchases))
+                    .id(index)
+            }
+        }
+        .task {
+            while !Task.isCancelled {
+                if let s = try? String(contentsOfFile: path + ".step", encoding: .utf8),
+                   let i = Int(s.trimmingCharacters(in: .whitespacesAndNewlines)), i != index {
+                    HarnessTour.index = i
+                    index = i
+                }
+                try? await Task.sleep(for: .milliseconds(120))
+            }
+        }
+    }
+
+    /// The width field: empty (this phone), "375" (a narrower phone) or "pad820" (the iPad layout in a column that wide,
+    /// scaled down to the phone's screen).
+    @ViewBuilder private func sized(_ p: [String]) -> some View {
+        if p[5].hasPrefix("pad"), let w = Double(p[5].dropFirst(3)) {
+            let h = w * 1.44
+            item(p)
+                .environment(\.dsLayout, DSLayout(tier: .regular, containerWidth: w, containerHeight: h))
+                .frame(width: w, height: h)
+                .scaleEffect(402 / w)
+                .frame(width: 402, height: h * 402 / w)
+        } else if let w = Double(p[5]) {
+            item(p).frame(width: w)
+        } else {
+            item(p)
+        }
+    }
+
+    @ViewBuilder private func item(_ p: [String]) -> some View {
+        let exercise = SampleData.exercises.first { $0.name == p[0] }
+        switch p[4] {
+        case "hist":
+            ExerciseHistoryView(exerciseName: p[0]).onAppear { HarnessTour.ready(after: 1.2) }
+        case "xray":
+            if let exercise, let demo = XRayDemos.demo(for: exercise, cue: p[2]) {
+                XRayDemoView(demo: demo, exerciseName: exercise.name).onAppear { HarnessTour.ready(after: 3) }
+            }
+        case "log":
+            LogHarness(name: p[0])
+        case "lib":
+            let _ = { HarnessTour.query = p[0] }()
+            ExerciseLibraryView(tab: .constant(.exercises)).onAppear { HarnessTour.ready(after: 1.2) }
+        case "stretch":   // the stretch player: name = the stretch's id, stance 1 = the second side
+            if let stretch = StretchCatalog.stretch(id: p[0]) {
+                let _ = { HarnessTour.still = TimeInterval(p[3]) }()
+                StretchPlayerView(stretch: stretch, startSide: p[1] == "1" ? stretch.order.last : nil)
+            }
+        case "tile":      // a stretch's 380 pt white tile, at the framing in the cue field: yaw,zoom,x,y,z,pitch
+            if let stretch = StretchCatalog.stretch(id: p[0]) {
+                let f = p[2].split(separator: ",").compactMap { Float($0) }
+                ZStack {
+                    Color.white.ignoresSafeArea()
+                    Viewport(slot: "", model: stretch.resource,
+                             framing: f.count == 6 ? ModelFraming(yaw: f[0], zoom: f[1], offset: [f[2], f[3], f[4]], pitch: f[5])
+                                                   : stretch.framing,
+                             still: TimeInterval(p[3]) ?? stretch.tileStill, inner: .white, outer: .white,
+                             cornerRadius: 0) { EmptyView() }
+                        .frame(width: 380, height: 380)
+                }
+            }
+        case "stretches": // the Exercises tab on its stretches, searched for the name
+            let _ = { HarnessTour.query = p[0]; HarnessTour.stretches = true }()
+            ExerciseLibraryView(tab: .constant(.exercises)).onAppear { HarnessTour.ready(after: 1.2) }
+        case "map":
+            MapHarness(spec: p[1].isEmpty ? p[0] : p[0] + "|" + p[1]).onAppear { HarnessTour.ready() }
+        default:   // the trainer; it reports itself once its model is on stage
+            if let exercise {
+                let _ = { HarnessTour.stance = Int(p[1]) ?? 0; HarnessTour.setup = p[4] == "setup" }()
+                NavigationStack {
+                    Exercise3DView(exercise: exercise, cue: p[2].isEmpty ? nil : p[2], showingMistake: !p[2].isEmpty,
+                                   still: TimeInterval(p[3]))
+                }
+            }
+        }
+    }
+}
+
+/// What RootView hands every page. A page that misses one of these closes the app.
+struct TourStores: ViewModifier {
+    let purchases: Purchases
+    func body(content: Content) -> some View {
+        content
+            .environment(WorkoutStore())
+            .environment(AppStores.shared.daily)
+            .environment(AppStores.shared.health)
+            .environment(RestTimer())
+            .environment(TrainRouter())
+            .environment(TabPrimaryAction())
+            .environment(purchases)
+            .environment(Ads(purchases: purchases))
+            .environment(Paywall())
+    }
+}
+
+/// The workout's own page of one exercise (sets, weights), in a store of its own that nothing keeps.
+struct LogHarness: View {
+    let name: String
+    @State private var store = WorkoutStore(fileURL: FileManager.default.temporaryDirectory.appendingPathComponent("harness-\(UUID().uuidString).json"))
+    @State private var id: UUID?
+
+    var body: some View {
+        Group {
+            if let id {
+                NavigationStack { ExerciseDetailView(workoutExerciseID: id) }
+            } else {
+                Color.clear
+            }
+        }
+        .environment(store)
+        .onAppear {
+            store.addToToday(exerciseNamed: name)
+            id = store.session(on: Date())?.exercises.first { $0.exerciseName == name }?.id
+            HarnessTour.ready(after: 5)
+        }
+    }
+}

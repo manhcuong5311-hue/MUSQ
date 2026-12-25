@@ -1,0 +1,105 @@
+{
+  "scan": {
+    "title": "Bun bo Hue",
+    "garnish": "Germogli, erbe e lime",
+    "bowl": "1 ciotola",
+    "plate": "1 piatto",
+    "note": "Il calcolo considera una ciotola standard, brodo incluso."
+  },
+  "chat": [
+    "Sono in definizione. Come perdo grasso senza perdere forza?",
+    "Anche in definizione hai mantenuto 100 kg × 7 nel Back Squat, questa settimana e la scorsa. Per continuare così:\n- **Mangia le proteine ogni giorno**, in 3–⁠4 pasti.\n- **Mantieni le serie pesanti.** Resta su 6–⁠10 ripetizioni di Back Squat e Barbell Bench Press, e riduci le serie dei complementari prima del carico.\n- **Segui l’obiettivo calorico giornaliero.** Dimagrire più in fretta fa perdere forza.\n- **Dormi 7–⁠9 ore** e rispetta i giorni di riposo.\nSe i carichi calano due settimane di fila, mangia in mantenimento per una settimana.",
+    "Cosa mangio prima del prossimo allenamento?",
+    "Mangia **1–⁠2 ore prima** di allenarti: **30–⁠40 g di proteine** e un po’ di carboidrati, come pollo e riso o yogurt greco con una banana. Pochi grassi e poche fibre, così digerisci bene, e bevi un bicchiere d’acqua."
+  ],
+  "pictures": {
+    "today": {
+      "line1": "Spunta le attività",
+      "line2": "della tua giornata",
+      "sub": [
+        "Pasti, acqua, passi, sonno e allenamento,",
+        "più le abitudini che aggiungi tu."
+      ]
+    },
+    "scan": {
+      "line1": "Fotografa il piatto.",
+      "line2": "Ecco i macro.",
+      "sub": [
+        "L’IA calcola calorie, proteine, carboidrati",
+        "e grassi dalla foto. Con MUSQ Pro."
+      ]
+    },
+    "coach": {
+      "line1": "Chiedi al tuo",
+      "line2": "coach IA",
+      "sub": [
+        "Risponde in base ai tuoi allenamenti,",
+        "al tuo piano e al tuo obiettivo."
+      ]
+    },
+    "food": {
+      "line1": "Un piano fatto",
+      "line2": "su misura per te",
+      "sub": [
+        "Calorie e macro giornalieri calcolati",
+        "in base a obiettivo, corpo e attività."
+      ]
+    },
+    "lift": {
+      "line1": "Impara ogni",
+      "line2": "esercizio in 3D",
+      "sub": [
+        "486 esercizi con consigli chiave",
+        "e i muscoli che fanno lavorare."
+      ]
+    },
+    "progress": {
+      "line1": "I tuoi progressi",
+      "line2": "a colpo d’occhio",
+      "sub": [
+        "Forza, muscoli, peso, sonno",
+        "e passi, tutto in un’unica pagina."
+      ]
+    },
+    "xray": {
+      "line1": "Impara la tecnica",
+      "line2": "ai raggi X",
+      "sub": [
+        "Guarda ossa e muscoli in movimento,",
+        "passo passo, con l’esecuzione corretta."
+      ]
+    },
+    "day": {
+      "line1": "La tua giornata",
+      "line2": "in una sola app",
+      "sub": [
+        "Cibo, acqua, passi, sonno e allenamento,",
+        "tutto in un’unica schermata."
+      ]
+    },
+    "stretch": {
+      "line1": "Il tuo stretching",
+      "line2": "guidato in 3D",
+      "sub": [
+        "58 esercizi di riscaldamento e stretching,",
+        "un timer per ogni lato. Con MUSQ Pro."
+      ]
+    },
+    "lesson": {
+      "line1": "Impara le basi",
+      "line2": "ai raggi X in 3D",
+      "sub": [
+        "I dieci movimenti alla base di 286 esercizi,",
+        "con ossa e muscoli in azione."
+      ]
+    },
+    "player": {
+      "line1": "Un esercizio",
+      "line2": "alla volta",
+      "sub": [
+        "Fai le serie con il modello 3D sullo sfondo",
+        "e i pesi dell’ultima volta già inseriti."
+      ]
+    }
+  }
+}

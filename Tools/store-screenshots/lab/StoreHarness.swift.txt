@@ -1,0 +1,163 @@
+
+// ===== Lab only: the screens of the App Store pictures (2026-12-23). Never part of the app. =====
+
+/// HARNESS_STORE=<screen>: one store picture's screen, opened by itself, with no tap: today | food | scan | coach | progress
+/// are the whole app on the made-up 12 weeks (progress/ProgressHarness), lift and xray those pages alone. What a member or
+/// the AI would have written comes from HARNESS_STORE_WORDS, a file for the app's language (words/<tag>.json); the foods'
+/// names come from the app's own food table. shoot.py says which launch arguments go with each screen.
+@MainActor
+enum StoreLab {
+    struct Words: Decodable {
+        struct Scan: Decodable { var title, garnish, bowl, plate, note: String }
+        var scan: Scan
+        /// Question, answer, question, answer.
+        var chat: [String]
+    }
+
+    private static let env = ProcessInfo.processInfo.environment
+    static let screen = env["HARNESS_STORE"] ?? ""
+    static let words: Words? = env["HARNESS_STORE_WORDS"]
+        .flatMap { try? Data(contentsOf: URL(fileURLWithPath: $0)) }.flatMap { try? JSONDecoder().decode(Words.self, from: $0) }
+    /// Today pushes the Food page by itself; the scan's sheet opens over it (`-mealscan.preview`).
+    static let opensFood = ["food", "scan"].contains(screen)
+
+    /// The day so far, as the app's quick log and scan would have saved it: a scanned breakfast and, from noon, lunch.
+    static func meals() -> [MealEntry] {
+        let locale = AppLanguage.tag, table = FoodTable.shared, cal = Calendar.current, now = Date()
+        func at(_ hour: Int, _ minute: Int) -> Date { cal.date(bySettingHour: hour, minute: minute, second: 0, of: now)! }
+        func foods(_ list: [(String, Double)]) -> [MealReviewFood] {
+            list.compactMap { id, count in table.entry(id: id).map { MealReviewFood(entry: $0, count: count, locale: locale) } }
+        }
+        func meal(_ list: [(String, Double)], _ date: Date, _ slot: MealSlot) -> MealEntry {
+            let made = foods(list)
+            return MealEntry(date: date, title: QuickLogText.mealTitle(made), items: made.map(\.logged), source: .manual, slot: slot)
+        }
+        // Breakfast is the scan's own meal, so every picture shows it with the same calories.
+        let scan = MealScanPreview.scan(.phoBowl, locale: locale)
+        let bowl = scan.items.map { MealReviewFood(scanned: $0, table: table, tableVersion: scan.tableVersion, locale: locale).logged }
+        var all = [MealEntry(date: at(7, 10), title: scan.title, items: bowl, source: .photo, confidence: "high", slot: .breakfast)]
+        if now > at(12, 40) {
+            all.append(meal([("chicken_breast_grilled", 1.5), ("rice_brown_cooked", 1.5), ("broccoli_boiled", 1)], at(12, 30), .lunch))
+        }
+        return all
+    }
+
+    static func seed() {
+        let app = AppStores.shared
+        app.daily.meals = meals()
+        if let path = UserDefaults.standard.string(forKey: "mealscan.photo"), let photo = UIImage(contentsOfFile: path),
+           let breakfast = app.daily.meals.first {
+            MealPhotoStore.save(photo, for: breakfast.id)
+        }
+        if let words {
+            let start = Date().addingTimeInterval(-900)
+            let chat = words.chat.enumerated().map { i, text in
+                CoachChatMessage(role: i % 2 == 0 ? .user : .assistant, content: text, date: start.addingTimeInterval(Double(i) * 60))
+            }
+            let url = CoachChatStore.defaultURL
+            try? FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
+            let encoder = JSONEncoder()
+            encoder.dateEncodingStrategy = .iso8601
+            try? encoder.encode(chat).write(to: url)
+        }
+    }
+
+    /// A Foundations lesson held at a frame (HARNESS_FRAME), turned by HARNESS_LESSON_TURN=yaw,pitch,pinch (degrees, times).
+    static func lesson(_ lesson: Foundations.Lesson) -> FoundationsStage {
+        let stage = FoundationsStage(lesson: lesson)
+        guard screen == "lesson", let frame = env["HARNESS_FRAME"].flatMap(Double.init) else { return stage }
+        let turn = (env["HARNESS_LESSON_TURN"] ?? "").split(separator: ",").compactMap { Float($0) }
+        Task { @MainActor in
+            for _ in 0..<300 where stage.status != .ready { try? await Task.sleep(for: .milliseconds(100)) }
+            guard stage.status == .ready else { return }
+            stage.seek(to: frame - 5)
+            if turn.count == 3 { stage.dragYaw = turn[0]; stage.dragPitch = turn[1]; stage.pinch = turn[2] }
+            while stage.frame < frame - 1, !stage.finished { try? await Task.sleep(for: .milliseconds(15)) }
+            stage.pause()
+        }
+        return stage
+    }
+
+    /// The deadlift set-up held on its straight back, just before the pull (time code 134 of 230), the camera level with the
+    /// hips and turned 20° toward the lifter. The clip is stopped while it plays: a clip already stopped draws nothing new here.
+    static func stage(_ demo: XRayDemo) -> XRayStage {
+        let stage = XRayStage(demo: demo)
+        guard screen == "xray" else { return stage }
+        let turn = (env["HARNESS_XRAY_TURN"] ?? "-0.344,-0.118,1.5").split(separator: ",").compactMap { Float($0) }
+        Task { @MainActor in
+            for _ in 0..<200 where stage.status != .ready { try? await Task.sleep(for: .milliseconds(100)) }
+            guard stage.status == .ready, turn.count == 3 else { return }
+            stage.dragYaw = turn[0]; stage.dragPitch = turn[1]; stage.pinch = turn[2]
+            stage.seek(to: 4.8)
+            try? await Task.sleep(for: .seconds(1.4))   // 4.8 s + 1.4 s at half speed = 5.5 s: the hold is 5.46 to 5.63
+            stage.seek(to: 5.47)
+            try? await Task.sleep(for: .milliseconds(160))
+            if !stage.paused { stage.togglePause() }
+        }
+        return stage
+    }
+}
+
+struct StoreLabApp: View {
+    let screen: String
+    @State private var purchases = Purchases()
+    private let env = ProcessInfo.processInfo.environment
+    private static var seeded = false
+    private let whole = ProgressLabApp(seed: ProcessInfo.processInfo.environment["HARNESS_PROGRESS_APP"] ?? "12w")
+
+    init(screen: String) {
+        self.screen = screen
+        guard !Self.seeded else { return }
+        Self.seeded = true
+        StoreLab.seed()
+    }
+
+    var body: some View {
+        switch screen {
+        case "mealedit":   // the scanned breakfast, logged and opened again
+            Color(uiColor: .systemGroupedBackground).ignoresSafeArea()
+                .sheet(isPresented: .constant(true)) { MealEditSheet(meal: AppStores.shared.daily.meals[0]) }
+                .dsLayoutRoot()
+                .modifier(TourStores(purchases: purchases))
+        case "lift":
+            if let exercise = SampleData.exercises.first(where: { $0.name == ProcessInfo.processInfo.environment["HARNESS_STORE_LIFT"] ?? "Back Squat" }) {
+                NavigationStack {
+                    Exercise3DView(exercise: exercise, still: ProcessInfo.processInfo.environment["HARNESS_STILL"].flatMap { TimeInterval($0) } ?? 1.33)
+                }
+                .dsLayoutRoot()
+                .modifier(TourStores(purchases: purchases))
+            }
+        case "stretch":   // HARNESS_STORE_LIFT=<the stretch's id>, HARNESS_STILL=<seconds into its clip>
+            if let stretch = StretchCatalog.stretch(id: env["HARNESS_STORE_LIFT"] ?? "") {
+                let _ = { HarnessTour.still = env["HARNESS_STILL"].flatMap { TimeInterval($0) } }()
+                StretchPlayerView(stretch: stretch, startSide: env["HARNESS_SIDE"] == "2" ? stretch.order.last : nil)
+                    .dsLayoutRoot()
+                    .modifier(TourStores(purchases: purchases))
+            }
+        case "lesson", "course":   // HARNESS_STORE_LIFT=<the lesson's id>, HARNESS_FRAME=<its frame>
+            FoundationsCover(start: screen == "lesson" ? env["HARNESS_STORE_LIFT"] : nil, alone: screen == "lesson")
+                .dsLayoutRoot()
+                .modifier(TourStores(purchases: purchases))
+        case "player":   // the workout, one exercise on the screen: needs a history with "+plan" (HARNESS_PROGRESS_APP)
+            whole.task {
+                try? await Task.sleep(for: .milliseconds(700))
+                // The first set done with last time's numbers, the second next, no rest between; the lifter in the middle
+                // of a rep, held HARNESS_STILL seconds into it.
+                let store = AppStores.shared.store
+                store.rest = .off
+                HarnessTour.still = env["HARNESS_STILL"].flatMap { TimeInterval($0) }
+                LabTrain.player([])
+                UserDefaults.standard.set("always", forKey: "workout.lifter")
+                let begin = LabTrain.prepare
+                LabTrain.prepare = { run in begin?(run); _ = run.finishSet() }
+                WorkoutPlayer.shared.open(group: env["HARNESS_STORE_LIFT"].flatMap(MuscleGroup.init(rawValue:)), store: store)
+            }
+        case "xray":
+            XRayDemoView(demo: XRayDemos.deadliftSetup, exerciseName: "Deadlift")
+                .dsLayoutRoot()
+                .modifier(TourStores(purchases: purchases))
+        default:
+            whole
+        }
+    }
+}

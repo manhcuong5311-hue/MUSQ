@@ -1,0 +1,106 @@
+{
+  "scan": {
+    "title": "Bun bo Hue",
+    "garnish": "Sprossen und Kräuter",
+    "bowl": "1 Schüssel",
+    "plate": "1 Teller",
+    "note": "Geschätzt für eine normale Schüssel inklusive Brühe."
+  },
+  "chat": [
+    "Ich bin in der Diät. Wie verliere ich Fett, aber keine Kraft?",
+    "Trotz Diät hast du im Back Squat letzte und diese Woche 100 kg × 7 gehalten. Damit es so weitergeht:\n- **Iss jeden Tag dein Protein**, auf 3–⁠4 Mahlzeiten verteilt.\n- **Trainiere weiter schwer.** Bleib bei 6–⁠10 Wiederholungen im Back Squat und Barbell Bench Press. Spar lieber an den Nebenübungen als am Gewicht.\n- **Halte dein tägliches Kalorienziel ein.** Wer schneller abnimmt, verliert Kraft.\n- **Schlaf 7–⁠9 Stunden** und mach Ruhetage.\nWirst du in den Hauptübungen zwei Wochen in Folge schwächer, iss eine Woche auf Erhaltungskalorien.",
+    "Was esse ich vorm nächsten Training?",
+    "Iss **1–⁠2 Stunden vor** dem Training **30–⁠40 g Protein** plus Kohlenhydrate, etwa Hähnchen mit Reis oder griechischen Joghurt mit Banane. Wenig Fett und Ballaststoffe, damit du es gut verträgst, dazu ein Glas Wasser."
+  ],
+  "pictures": {
+    "today": {
+      "line1": "Dein Tag,",
+      "line2": "Haken für Haken",
+      "sub": [
+        "Mahlzeiten, Wasser, Schritte, Schlaf, Training",
+        "und deine eigenen Gewohnheiten."
+      ]
+    },
+    "scan": {
+      "line1": "Ein Foto,",
+      "line2": "alle Makros",
+      "sub": [
+        "Die KI schätzt Kalorien, Protein, Fett",
+        "und Kohlenhydrate. Mit MUSQ Pro."
+      ]
+    },
+    "coach": {
+      "line1": "Frag deinen",
+      "line2": "KI-Coach",
+      "sub": [
+        "Antworten, passend zu deinem Training,",
+        "deinem Plan und deinem Ziel."
+      ]
+    },
+    "food": {
+      "line1": "Ein Plan,",
+      "line2": "der zu dir passt",
+      "sub": [
+        "Deine täglichen Kalorien und Makros,",
+        "abgestimmt auf Ziel, Körper und Aktivität."
+      ]
+    },
+    "lift": {
+      "line1": "Jede Übung",
+      "line2": "in 3D erklärt",
+      "sub": [
+        "486 Übungen mit den wichtigsten Tipps",
+        "und den beanspruchten Muskeln."
+      ]
+    },
+    "progress": {
+      "line1": "Dein Fortschritt",
+      "line2": "auf einen Blick",
+      "sub": [
+        "Kraft, Muskeln, Gewicht, Schlaf",
+        "und Schritte auf einer Seite."
+      ]
+    },
+    "xray": {
+      "line1": "Technik lernen",
+      "line2": "in Röntgenansicht",
+      "sub": [
+        "Sieh Knochen und Muskeln in Bewegung,",
+        "Schritt für Schritt bei richtiger Ausführung."
+      ]
+    },
+    "day": {
+      "line1": "Dein ganzer Tag",
+      "line2": "in einer App",
+      "lead": 0.08,
+      "sub": [
+        "Essen, Wasser, Schritte, Schlaf",
+        "und Training auf einem Bildschirm."
+      ]
+    },
+    "stretch": {
+      "line1": "Dehnen in 3D",
+      "line2": "zum Mitmachen",
+      "sub": [
+        "58 Dehn- und Aufwärmübungen mit Timer",
+        "für jede Seite. Mit MUSQ Pro."
+      ]
+    },
+    "lesson": {
+      "line1": "Die Grundlagen",
+      "line2": "im Röntgenblick",
+      "sub": [
+        "Zehn Grundbewegungen für 286 Übungen,",
+        "mit Knochen und Muskeln in 3D animiert."
+      ]
+    },
+    "player": {
+      "line1": "Eine Übung",
+      "line2": "nach der anderen",
+      "sub": [
+        "Bei jedem Satz trainiert ein 3D-Modell mit,",
+        "das Gewicht vom letzten Mal steht schon da."
+      ]
+    }
+  }
+}
