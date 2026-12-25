@@ -3,9 +3,8 @@
 //  GymWorkout
 //
 //  The pieces of the quick log (2026-11-22): reading a phrase into the open
-//  tab, the hold-or-tap mic, the number fields, and the meal row with its
-//  "Typed" badge that Today's meals list shares. The water buttons gave way
-//  to the bottle shelf on 2026-11-29 (`WaterShelf`).
+//  tab, the hold-or-tap mic, the number fields, and the "Typed" badge of a
+//  meal's editor.
 //
 //  Food by words (2026-11-23, owner-approved): what the Food tab makes of
 //  the words in its field (`QuickFoodReading`: the food table's matches for
@@ -23,6 +22,14 @@ enum QuickLogField: Hashable {
     case phrase, walk, mealTitle
     /// A food typed in by hand on the Food tab, by its draft's id.
     case draftName(UUID), draftKcal(UUID), draftGrams(UUID)
+
+    /// Typed on a number pad.
+    var isNumber: Bool {
+        switch self {
+        case .walk, .draftKcal, .draftGrams: return true
+        case .phrase, .mealTitle, .draftName: return false
+        }
+    }
 }
 
 // MARK: - Reading a phrase
@@ -95,19 +102,21 @@ struct QuickLogMicButton: View {
     var body: some View {
         let isOn = state == .listening
         ZStack {
-            Circle().fill(isOn ? DS.silver : DS.silver.opacity(0.08))
+            Circle().fill(DS.silver)
             if state == .preparing {
                 ProgressView()
-                    .tint(DS.silver)
+                    .tint(DS.ink)
             } else {
                 Image(systemName: isOn ? "waveform" : "mic.fill")
-                    .font(.system(size: 19, weight: .semibold))
-                    .foregroundStyle(isOn ? DS.ink : DS.silver)
+                    .font(.system(size: 18, weight: .semibold))
+                    .foregroundStyle(DS.ink)
                     .symbolEffect(.variableColor.iterative, isActive: isOn)
             }
         }
+        .frame(width: 44, height: 44)
+        // Listening: a soft ring round it.
+        .background(Circle().fill(DS.silver.opacity(isOn ? 0.14 : 0)).padding(-5))
         .frame(width: 48, height: 48)
-        .overlay(Circle().strokeBorder(DS.silver.opacity(isOn ? 0 : 0.12), lineWidth: 1))
         .scaleEffect(isPressed ? 0.92 : 1)
         .animation(.easeOut(duration: 0.12), value: isPressed)
         .animation(.easeOut(duration: 0.2), value: isOn)
@@ -157,8 +166,7 @@ struct QuickNumberField: View {
                 }))
                 .keyboardType(.numberPad)
                 .multilineTextAlignment(.trailing)
-                .font(.ui(18, .semibold))
-                .monospacedDigit()
+                .goalFont(18, .semibold, digits: true)
                 .foregroundStyle(DS.silver)
                 .focused(focus, equals: field)
                 .frame(width: fieldWidth)
@@ -168,17 +176,86 @@ struct QuickNumberField: View {
                            comment: "VoiceOver value of a quick log number field: the number typed and its unit (30 min, 3,000 steps, 450 kcal)")
                 } ?? "")
             Text(unit)
-                .font(.ui(13, .semibold))
-                .foregroundStyle(DS.silver.opacity(0.55))
+                .goalFont(14, .medium)
+                .foregroundStyle(ProgressTone.text2)
                 .lineLimit(1)
                 .fixedSize()
                 .accessibilityHidden(true)
         }
         .padding(.horizontal, 12)
         .frame(minHeight: 44)
-        .background(RoundedRectangle(cornerRadius: 11, style: .continuous).fill(DS.silver.opacity(0.06)))
-        .overlay(RoundedRectangle(cornerRadius: 11, style: .continuous)
-            .strokeBorder(DS.silver.opacity(isFocused ? 0.4 : 0.10), lineWidth: 1))
+        .quickFieldGround(isFocused)
+    }
+}
+
+extension View {
+    /// A field on a white card: grey, with an edge while it's typed in.
+    func quickFieldGround(_ isFocused: Bool) -> some View {
+        let shape = RoundedRectangle(cornerRadius: 14, style: .continuous)
+        return background(shape.fill(ProgressTone.track))
+            .overlay(shape.strokeBorder(DS.silver.opacity(isFocused ? 0.4 : 0), lineWidth: 1))
+    }
+}
+
+/// A whole number large in the middle of its card, its unit after it: a tap
+/// types it on the number pad. Empty is nil.
+struct QuickBigNumberField: View {
+    var placeholder: String
+    @Binding var value: Int?
+    var unit: String
+    var maxDigits: Int
+    var focus: FocusState<QuickLogField?>.Binding
+    var field: QuickLogField
+    var accessibilityTitle: String
+
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    var body: some View {
+        // Grouped ("3,000") except while it's typed.
+        let shown = value.map { focus.wrappedValue == field ? String($0) : $0.formatted() } ?? ""
+        let wide = max(shown.count, value == nil ? placeholder.count : 0)
+        let size = (wide > 6 ? 36 : wide > 5 ? 42 : 50) * min(typeSize.goalScale, 1.25)
+        HStack(alignment: .firstTextBaseline, spacing: 6) {
+            // The field is as wide as its number, so the unit follows it.
+            Text(verbatim: shown.isEmpty ? placeholder : shown)
+                .contentTransition(.numericText())
+                .opacity(shown.isEmpty ? 0.3 : focus.wrappedValue == field ? 0 : 1)
+                .fixedSize()
+                .padding(.horizontal, 2)
+                // The field says it.
+                .accessibilityHidden(true)
+                .overlay {
+                    TextField("", text: Binding(
+                        get: { shown },
+                        set: { text in
+                            let digits = String(text.filter { $0.isASCII && $0.isNumber }.prefix(maxDigits))
+                            value = digits.isEmpty ? nil : Int(digits)
+                        }))
+                        .keyboardType(.numberPad)
+                        .multilineTextAlignment(.center)
+                        .focused(focus, equals: field)
+                        // Typed in, it shows itself; else the number above
+                        // does, which rolls as it's stepped.
+                        .opacity(focus.wrappedValue == field ? 1 : 0.02)
+                        .accessibilityLabel(accessibilityTitle)
+                        .accessibilityValue(value.map {
+                            String(localized: "\($0) \(unit)",
+                                   comment: "VoiceOver value of a quick log number field: the number typed and its unit (30 min, 3,000 steps, 450 kcal)")
+                        } ?? "")
+                }
+                .font(.system(size: size, weight: .bold))
+                .monospacedDigit()
+                .trackingEm(-0.035, size: size)
+                .foregroundStyle(DS.silver)
+            Text(verbatim: unit)
+                .font(.system(size: 20 * min(typeSize.goalScale, 1.25), weight: .semibold))
+                .foregroundStyle(ProgressTone.text2)
+                .lineLimit(1)
+                .minimumScaleFactor(0.6)
+                .accessibilityHidden(true)
+        }
+        .contentShape(Rectangle())
+        .onTapGesture { focus.wrappedValue = field }
     }
 }
 
@@ -202,12 +279,12 @@ struct QuickNumberRow: View {
         HStack(spacing: 10) {
             VStack(alignment: .leading, spacing: 1) {
                 Text(title)
-                    .font(.ui(15, .semibold))
+                    .goalFont(16, .semibold)
                     .foregroundStyle(DS.silver)
                 if !required {
                     Text("Optional")
-                        .font(.ui(11.5))
-                        .foregroundStyle(DS.silver.opacity(0.5))
+                        .goalFont(13)
+                        .foregroundStyle(ProgressTone.text2)
                 }
             }
             .accessibilityHidden(true)
@@ -217,20 +294,6 @@ struct QuickNumberRow: View {
                              accessibilityTitle: required ? spoken : String(localized: "\(spoken), optional",
                                                                             comment: "VoiceOver: a number field that can be left empty; its title (Grams of Phở, optional)"))
         }
-    }
-}
-
-// MARK: - Meals
-
-extension MealEntry {
-    /// "12:30 PM · P 38 g · F 15 g · C 57 g": the time, and the macros when
-    /// they mean something (`carriesMacros`) — a food typed in by hand often
-    /// has calories only.
-    var detailLine: String {
-        let time = date.formatted(date: .omitted, time: .shortened)
-        guard carriesMacros else { return time }
-        return time + " · " + String(localized: "P \(proteinG) g · F \(fatG) g · C \(carbsG) g",
-                                     comment: "A meal's macros, one letter each: P protein, F fat, C carbs (P 38 g · F 15 g · C 57 g)")
     }
 }
 
@@ -257,50 +320,6 @@ struct MealSourceBadge: View {
                 .background(Capsule().fill(DS.silver.opacity(0.08)))
                 .accessibilityLabel(String(localized: "Typed in", comment: "VoiceOver: a meal the user typed in"))
         }
-    }
-}
-
-/// One of today's meals in the quick log: its picture when it has one, name,
-/// time, macros and energy. The picture as the Food page's rows show it
-/// (`MealPhotoStore`): a scanned meal's, or the copy of its photo a meal
-/// logged from one of My meals got (QA 2026-11-29: a card's meal came into
-/// TODAY as words only).
-struct QuickLogMealRow: View {
-    var meal: MealEntry
-
-    /// For whether it came from one of My meals; optional for previews.
-    @Environment(DailyStore.self) private var daily: DailyStore?
-
-    var body: some View {
-        HStack(alignment: .center, spacing: 10) {
-            if let thumb = MealPhotoStore.photo(for: meal.id) {
-                Image(uiImage: thumb)
-                    .resizable()
-                    .scaledToFill()
-                    .frame(width: 44, height: 44)
-                    .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
-                    .accessibilityHidden(true)
-            }
-            VStack(alignment: .leading, spacing: 3) {
-                HStack(spacing: 6) {
-                    Text(meal.title.isEmpty ? String(localized: "Meal") : meal.title)
-                        .font(.ui(15.5, .semibold))
-                        .foregroundStyle(DS.silver)
-                        .lineLimit(2)
-                    MealSourceBadge(source: meal.source,
-                                    fromSavedMeal: daily?.isLoggedFromSavedMeal(meal) ?? (meal.savedMealID != nil))
-                }
-                Text(meal.detailLine)
-                    .font(.ui(12.5))
-                    .monospacedDigit()
-                    .foregroundStyle(DS.silver.opacity(0.6))
-            }
-            Spacer(minLength: 8)
-            BigValue(value: meal.kcal.formatted(), unit: String(localized: "kcal", comment: "Unit: kilocalories, beside a meal's energy"),
-                     size: 18)
-        }
-        .padding(.vertical, 4)
-        .accessibilityElement(children: .combine)
     }
 }
 
@@ -333,7 +352,7 @@ nonisolated enum QuickFoodReading: Equatable, Sendable {
                      table: FoodTable = .shared) -> QuickFoodReading {
         let words = text.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !words.isEmpty else { return .none }
-        var foods = FoodPhraseParser.parse(words, language: locale, table: table)
+        var foods = FoodPhraseParser.parse(words, language: FoodLanguage.phraseLanguage(for: locale), table: table)
         guard let first = foods.first else {
             // A number alone is its calories, as the quick log has always
             // read one on Food, once it's done.
@@ -472,30 +491,33 @@ struct QuickFoodDraft: Identifiable, Equatable {
         carbsG = logged.carbsG > 0 ? Double(logged.carbsG) : nil
     }
 
-    /// Under the food: its words as said, and how they were read.
+    /// Under the food: its words as said, in quotes, and how they were
+    /// read. The quotes are the catalog's (2026-12-15), so a language can
+    /// use its own (「」).
     var caption: String {
-        let said = "“\(parsed.phrase)”"
+        let said = parsed.phrase
         guard let entry else {
             if parsed.kcal != nil {
-                return String(localized: "\(said) · your numbers",
-                              comment: "Quick log food: a food said with its calories, logged with them; the words said in quotes")
+                return String(localized: "“\(said)” · your numbers",
+                              comment: "Quick log food: a food said with its calories, logged with them; the words said, in your language's quotation marks")
             }
             if parsed.match == nil {
-                return String(localized: "\(said) · not in MUSQ's food table",
-                              comment: "Quick log food: a food the food table hasn't got; the words said in quotes")
+                return String(localized: "“\(said)” · not in MUSQ's food table",
+                              comment: "Quick log food: a food the food table hasn't got; the words said, in your language's quotation marks")
             }
-            return String(localized: "\(said) · typed in by hand",
-                          comment: "Quick log food: a food the member typed in by hand; the words said in quotes")
+            return String(localized: "“\(said)” · typed in by hand",
+                          comment: "Quick log food: a food the member typed in by hand; the words said, in your language's quotation marks")
         }
         if entry.id == parsed.match?.id, parsed.isPartialMatch {
-            return String(localized: "\(said) · closest match",
-                          comment: "Quick log food: the food table's nearest food for words it only partly knows; the words said in quotes")
+            return String(localized: "“\(said)” · closest match",
+                          comment: "Quick log food: the food table's nearest food for words it only partly knows; the words said, in your language's quotation marks")
         }
         if entry.id == parsed.match?.id, parsed.amountIsGuess {
-            return String(localized: "\(said) · check the amount",
-                          comment: "Quick log food: pieces of a food served by amount, whose weight MUSQ guessed as one serving; the words said in quotes")
+            return String(localized: "“\(said)” · check the amount",
+                          comment: "Quick log food: pieces of a food served by amount, whose weight MUSQ guessed as one serving; the words said, in your language's quotation marks")
         }
-        return said
+        return String(localized: "“\(said)”",
+                      comment: "Quick log food: under a food read from the words, the words said, in your language's quotation marks: “2 eggs”")
     }
 
     /// A table food at the amount read: the parser's own grams and count for
@@ -569,25 +591,24 @@ struct QuickFoodTableLabel: View {
         HStack(alignment: .center, spacing: 10) {
             VStack(alignment: .leading, spacing: 3) {
                 Text(food.name)
-                    .font(.ui(15, .semibold))
+                    .goalFont(16, .semibold)
                     .foregroundStyle(DS.silver)
                 CountUpText(food.logged.kcal, fromZero: arrivalDelay != nil,
                             delay: (arrivalDelay ?? 0) + 0.1) { kcal in
                     QuickLogText.amount(food, locale: locale, withWords: withWords, kcal: kcal)
                 }
-                .font(.ui(12.5))
-                .monospacedDigit()
-                .foregroundStyle(DS.silver.opacity(0.6))
+                .goalFont(13.5, .medium, digits: true)
+                .foregroundStyle(ProgressTone.text2)
                 Text(verbatim: caption)
-                    .font(.ui(12))
-                    .foregroundStyle(DS.silver.opacity(0.45))
+                    .goalFont(13)
+                    .foregroundStyle(ProgressTone.text3)
             }
             .fixedSize(horizontal: false, vertical: true)
             .frame(maxWidth: .infinity, alignment: .leading)
             QuickFoodChangeGlyph()
                 .accessibilityHidden(true)
         }
-        .padding(.vertical, 2)
+        .padding(.vertical, 10)
         .contentShape(Rectangle())
     }
 }
@@ -597,8 +618,8 @@ struct QuickFoodTableLabel: View {
 struct QuickFoodChangeGlyph: View {
     var body: some View {
         Image(systemName: "chevron.up.chevron.down")
-            .font(.system(size: 12, weight: .semibold))
-            .foregroundStyle(DS.silver.opacity(0.45))
+            .font(.system(size: 13, weight: .semibold))
+            .foregroundStyle(ProgressTone.faint)
             .frame(width: 28, height: 44)
             .contentShape(Rectangle())
     }
@@ -621,9 +642,7 @@ enum QuickLogText {
 
     /// "Add 2 foods": the foods read from a phrase, into the meal.
     static func addFoods(_ count: Int) -> String {
-        count == 1
-            ? String(localized: "Add 1 food", comment: "Quick log food: adds the one food read from the words to the meal")
-            : String(localized: "Add \(count) foods", comment: "Quick log food: adds the foods read from the words to the meal: Add 2 foods")
+        String(localized: "Add \(count) foods", comment: "Quick log food: adds the foods read from the words to the meal: Add 1 food, Add 2 foods")
     }
 
     /// "2 eggs · 100 g · 155 kcal", "1 bowl · 674 g · 477 kcal": a food's
@@ -776,7 +795,8 @@ extension QuickFoodDraft {
             check(bowl.entry == nil && food?.name == "Phở nhà làm" && food?.kcal == 520 && food?.grams == 600
                   && food?.proteinG == 30 && food?.fatG == 0 && food?.ref == nil,
                   "a food typed in by hand in place of the phở logged as \(food?.name ?? "nothing"), \(food?.kcal ?? 0) kcal")
-            check(bowl.caption.contains("“1 tô phở”"), "a food typed in by hand lost its words: \(bowl.caption)")
+            // Each app language puts its own quotation marks around them.
+            check(bowl.caption.contains("1 tô phở"), "a food typed in by hand lost its words: \(bowl.caption)")
         }
 
         // A pick survives the words being read again, as more is typed, and

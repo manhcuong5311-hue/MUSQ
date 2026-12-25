@@ -32,8 +32,9 @@ import UIKit
 ///
 /// - `foods`: the foods as they stand. A row changes its food in place, Add
 ///   food appends one, and a row's remove button takes it out.
-/// - `locale`: the app's language, "vi" or "en" (`AIService.appLocale`):
-///   the food table's names and amount words.
+/// - `locale`: the food code's language, "vi" or "en", or another with its
+///   own food names (`FoodLanguage.tag`): the food table's names and amount
+///   words.
 /// - `allowsManualFoods`: whether the food search also offers "Add … by
 ///   hand" (a name and calories, grams and macros if known). Off on the
 ///   scan's review.
@@ -166,10 +167,9 @@ struct MealTotalsRow: View {
 
     var body: some View {
         let total = MealReviewFood.totals(foods)
-        HStack(alignment: .firstTextBaseline) {
+        SideOrStack(lineSpacing: 2, onBaselines: true) {
             BigValue(value: total.kcal.formatted(),
                      unit: String(localized: "kcal", comment: "Unit: kilocalories, beside a meal's energy"), size: 28)
-            Spacer()
             if MealReviewFood.showsMacros(foods) {
                 Text("P \(total.proteinG) g · F \(total.fatG) g · C \(total.carbsG) g",
                      comment: "A meal's macros, one letter each: P protein, F fat, C carbs (P 38 g · F 15 g · C 57 g)")
@@ -436,12 +436,12 @@ private struct MealItemRow: View {
 }
 
 /// A food as a card of its own (the card style, 2026-11-27): its round
-/// picture, a dot in the colour of its main macro, its name and energy, and
-/// on the right a box with its grams. A tap on the box types the grams of a
+/// picture, its name and energy, and on the right a box with its grams (no
+/// colour of its own since 2026-12-24). A tap on the box types the grams of a
 /// food by amount; anything else opens the card's details: the slider or
 /// stepper, what's hidden in it, typing the calories of a food typed in by
-/// hand, and Remove (also in its context menu). VoiceOver finds the food as
-/// one adjustable element, so the details needn't be open.
+/// hand, and Remove (also in the menu a press and hold opens). VoiceOver finds
+/// the food as one adjustable element, so the details needn't be open.
 private struct MealIngredientCard: View {
     @Binding var food: MealReviewFood
     var locale: String
@@ -461,23 +461,24 @@ private struct MealIngredientCard: View {
         let caption = MealReviewFood.hiddenCaption(food.hidden)
         VStack(alignment: .leading, spacing: 12) {
             HStack(alignment: .center, spacing: 12) {
-                Button {
-                    withAnimation(.snappy) { isOpen.toggle() }
+                // Not a button with `.contextMenu`: on the quick log's Food
+                // tab the foods share one List row, which takes a context
+                // menu for the row as a whole, so a hold on any food took the
+                // first one out (2026-12-25; the bottle shelf had the same).
+                Menu {
+                    // By name: the menu covers the food it stands for.
+                    Button(String(localized: "Remove \(food.name)",
+                                  comment: "VoiceOver: the button that takes a food out of the meal; the food's name"),
+                           systemImage: "trash", role: .destructive, action: onDelete)
                 } label: {
                     HStack(alignment: .center, spacing: 12) {
                         MealFoodThumb(food: food)
                         VStack(alignment: .leading, spacing: 3) {
-                            HStack(alignment: .firstTextBaseline, spacing: 6) {
-                                if let dot = MealFoodLook.dominantColor(logged) {
-                                    Circle().fill(dot).frame(width: 8, height: 8)
-                                        .alignmentGuide(.firstTextBaseline) { $0[.bottom] - 1 }
-                                }
-                                Text(food.name)
-                                    .font(.ui(17, .semibold))
-                                    .foregroundStyle(DS.silver)
-                                    .multilineTextAlignment(.leading)
-                                    .fixedSize(horizontal: false, vertical: true)
-                            }
+                            Text(food.name)
+                                .font(.ui(17, .semibold))
+                                .foregroundStyle(DS.silver)
+                                .multilineTextAlignment(.leading)
+                                .fixedSize(horizontal: false, vertical: true)
                             Text(energyLine(logged))
                                 .font(.ui(15))
                                 .monospacedDigit()
@@ -488,8 +489,12 @@ private struct MealIngredientCard: View {
                         Spacer(minLength: 4)
                     }
                     .contentShape(Rectangle())
+                } primaryAction: {
+                    withAnimation(.snappy) { isOpen.toggle() }
                 }
+                .menuStyle(.button)
                 .buttonStyle(.plain)
+                .menuIndicator(.hidden)
                 // One adjustable element: "Boiled egg, 2 eggs, 100 grams, 155 kcal".
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel(food.name)
@@ -515,11 +520,6 @@ private struct MealIngredientCard: View {
         .padding(12)
         .background(RoundedRectangle(cornerRadius: 20, style: .continuous).fill(DS.silver.opacity(0.045)))
         .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous).strokeBorder(DS.silver.opacity(0.08), lineWidth: 1))
-        .contentShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
-        .contextMenu {
-            Button(String(localized: "Remove", comment: "Meal scan and editor: takes a food out of the meal"),
-                   systemImage: "trash", role: .destructive, action: onDelete)
-        }
         .accessibilityElement(children: .contain)
         .alert(alertTitle, isPresented: $isTyping) {
             TextField(typed == .grams ? Int(food.grams.rounded()).formatted() : food.logged.kcal.formatted(),
@@ -946,13 +946,26 @@ extension MealReviewFood {
         }
         self.init(id: item.id, name: item.name, portion: portion ?? "", ref: item.ref,
                   basis: isManual ? Self.manualBasis : item.basis ?? (item.ref == nil ? "estimate" : "table"),
-                  control: control, entry: entry, sizeWord: word?.sizeWord(locale), countsPortions: portion != nil,
+                  control: control, entry: entry, sizeWord: word.flatMap { Self.tableSizeWord($0, beside: item.name, locale: locale) },
+                  countsPortions: portion != nil,
                   pieceGrams: piece, servingGrams: serving, sliderBase: serving ?? max(grams, 1),
                   startGrams: grams, startCount: count,
                   start: start,
                   startHidden: FoodEntry.Hidden(oil: item.hidden?.oil ?? 0, sugar: item.hidden?.sugar ?? 0,
                                                 sauce: item.hidden?.sauce ?? 0),
                   aiGrams: item.aiGrams, aiKcal: item.aiKcal, modelGrams: item.modelGrams, modelKcal: item.modelKcal)
+    }
+
+    /// A table food's size word beside the name it shows with, from a scan
+    /// or a logged meal (2026-12-15). English and Vietnamese apps: the
+    /// table's, as always. Another app language: its own (`FoodNames`), and
+    /// the English one only beside the table's English name, never beside a
+    /// name the AI or the member wrote in the app's language; nil then, and
+    /// the amount reads as the scan's portion words or "2 pieces".
+    nonisolated static func tableSizeWord(_ entry: FoodEntry, beside name: String, locale: String) -> String? {
+        guard !AppLanguage.isReviewed else { return entry.sizeWord(locale) }
+        if let own = FoodNames.named(AppLanguage.tag)?.sizeWord(entry.size.en) { return own }
+        return name == entry.en ? entry.size.en : nil
     }
 
     /// Whether a food's numbers before rounding come to what was logged.
@@ -999,7 +1012,7 @@ extension MealReviewFood {
 
     /// Whether its protein, fat and carbs mean something: always for a scan
     /// or table food, and for one typed in by hand when any was given (as
-    /// `MealEntry.detailLine` reads a typed meal).
+    /// `MealEntry.carriesMacros` reads a typed meal).
     var carriesMacros: Bool {
         !isManual || start.proteinG + start.fatG + start.carbsG > 0
     }
@@ -1095,14 +1108,15 @@ extension MealReviewFood {
             }
             if count == startCount, !portion.isEmpty { return portion }
             let number = mark + FoodAmount.count(shown, spoken: spoken)
+            // The amount as shown, then the whole number it rounds up to,
+            // which only picks the plural form (`FoodAmount.pluralCount`).
+            let plural = FoodAmount.pluralCount(shown)
             if countsPortions {
-                return shown > 1
-                    ? String(localized: "\(number) servings", comment: "A food counted by the portion a meal scan read, with no weight: 2 servings")
-                    : String(localized: "\(number) serving", comment: "A food counted by the portion a meal scan read, with no weight: 1 serving, ½ serving")
+                return String(localized: "\(number) servings (plural for \(plural))",
+                              comment: "A food counted by the portion a meal scan read, with no weight. The amount as shown (½, 1½, ≈ 2), then the whole number it rounds up to, which only picks the plural form and isn't shown: ½ serving, 1 serving, 1½ servings")
             }
-            return shown > 1
-                ? String(localized: "\(number) pieces", comment: "A counted food with no word of its own: 3 pieces")
-                : String(localized: "\(number) piece", comment: "A counted food with no word of its own: 1 piece, ½ piece")
+            return String(localized: "\(number) pieces (plural for \(plural))",
+                          comment: "A counted food with no word of its own. The amount as shown (½, 1½, ≈ 3), then the whole number it rounds up to, which only picks the plural form and isn't shown: ½ piece, 1 piece, 3 pieces")
         case .amount:
             if let sizeWord, !sizeWord.isEmpty, let servingGrams, servingGrams > 0,
                let words = FoodAmount.servings(grams / servingGrams, word: sizeWord, locale: locale, spoken: spoken) {
@@ -1112,8 +1126,8 @@ extension MealReviewFood {
         case .multiplier:
             let (shown, mark) = FoodAmount.onLadder(count, ladder)
             guard spoken else { return mark + "×" + FoodAmount.count(shown) }
-            return String(localized: "\(mark + FoodAmount.count(shown, spoken: true)) times",
-                          comment: "VoiceOver: a food typed in by hand, as a multiple of what was logged: 1.5 times")
+            return String(localized: "\(mark + FoodAmount.count(shown, spoken: true)) times (plural for \(FoodAmount.pluralCount(shown)))",
+                          comment: "VoiceOver: a food typed in by hand, as a multiple of what was logged. The multiple as a decimal (0.5, 1, 1.5), then the whole number it rounds up to, which only picks the plural form and isn't shown: 1.5 times")
         }
     }
 
@@ -1360,6 +1374,8 @@ struct MealFoodSearchSheet: View {
                 }
             }
         }
+        // A swipe down doesn't drop a food half typed in: Back or Cancel does.
+        .interactiveDismissDisabled(showsByHand)
         .task {
             // Opened with words (the preview's, or a phrase's), it shows
             // what they find; else the keyboard comes up, once the sheet is up.
@@ -1478,7 +1494,10 @@ struct MealFoodResultLabel: View {
 
     var body: some View {
         let name = entry.name(locale)
-        let otherName = entry.name(locale == "vi" ? "en" : "vi")
+        // The other one under it: Vietnamese under English, English under
+        // Vietnamese. In another app language English, shown only when the
+        // name isn't English already, so never Vietnamese (2026-12-15).
+        let otherName = entry.name(AppLanguage.isReviewed && locale == "en" ? "vi" : "en")
         let size = FoodAmount.one(entry.sizeWord(locale), locale: locale)
         let grams = Int(entry.size.g.rounded())
         // At the whole grams it's logged at (`MealReviewFood.values`).
@@ -1725,7 +1744,7 @@ struct MealEditSheet: View {
 
     init(meal: MealEntry) {
         self.meal = meal
-        let locale = AIService.appLocale
+        let locale = FoodLanguage.tag
         let foods = meal.items.map { MealReviewFood(saved: $0, mealSource: meal.source, locale: locale) }
         _title = State(initialValue: meal.title)
         _date = State(initialValue: meal.date)
@@ -1736,7 +1755,7 @@ struct MealEditSheet: View {
     }
 
     /// The member's language, for the food table's names and words.
-    private var locale: String { AIService.appLocale }
+    private var locale: String { FoodLanguage.tag }
 
     var body: some View {
         MealPhotoSheetLayout(photo: photo, closeLabel: String(localized: "Cancel"), onClose: { dismiss() }) {
@@ -1798,7 +1817,7 @@ struct MealEditSheet: View {
         // A swipe down doesn't drop changes: the close button does.
         .interactiveDismissDisabled(hasChanges)
         .dsLayoutRoot()
-        .dsSheetSizing(.form)
+        .dsSheetSizing(.tall)
         #if DEBUG
         .onAppear(perform: applyPreview)
         #endif
@@ -1917,7 +1936,9 @@ extension MealReviewFood {
             check(phoBack.entry != nil && phoBack.control == .amount && phoBack.servingGrams == pho.size.g,
                   "a logged table food didn't take the table's numbers")
             check(phoBack.logged == phoItem, "a logged table food changed on its way through the editor")
-            check(phoBack.amountWords(locale: "en") == "≈ ¾ bowl",
+            // "≈ ¾ bowl", with the app language's own word for the bowl.
+            let bowl = tableSizeWord(pho, beside: phoItem.name, locale: "en")
+            check(phoBack.amountWords(locale: "en") == bowl.map { "≈ ¾ \($0)" },
                   "a logged table food's words: \(phoBack.amountWords(locale: "en") ?? "none")")
             let eggs = MealReviewFood(entry: egg, count: 2, locale: "en")
             check(eggs.control == .count && eggs.grams == 100 && eggs.logged.kcal == 155, "2 eggs from the table read wrong")

@@ -120,6 +120,57 @@ enum SetLogging {
     static func lastTimeLine(_ previous: PreviousPerformance, unit: WeightUnit) -> String {
         previous.sets.map { SetText.short($0, measure: previous.measure, unit: unit) }.joined(separator: " · ")
     }
+
+    /// The same, for the eye: a weight every set shared is said once, "162.5
+    /// kg × 11 · 10 · 9", so the line is whole on a phone (2026-12-24; it
+    /// was cut after the second set).
+    static func lastTimeShort(_ previous: PreviousPerformance, unit: WeightUnit) -> String {
+        guard previous.measure == .reps, let first = previous.sets.first, let weight = first.weight, weight > 0,
+              previous.sets.allSatisfy({ $0.weight == weight }) else { return lastTimeLine(previous, unit: unit) }
+        return ([SetText.short(first, measure: .reps, unit: unit)] + previous.sets.dropFirst().map { "\($0.reps)" })
+            .joined(separator: " · ")
+    }
+}
+
+// MARK: - Timed holds
+
+/// The clock of a timed hold, one for the page. The row counts it, and the
+/// bar's "Done Set" stops it too: until 2026-12-24 the clock was the row's
+/// own, so the bar saved the planned seconds while it ran on.
+@Observable
+final class HoldClock {
+    private(set) var setID: UUID?
+    private(set) var start: Date?
+
+    func begin(_ id: UUID) {
+        setID = id
+        start = Date()
+    }
+
+    /// Stops the clock and gives the seconds held; nil when none runs.
+    @discardableResult
+    func stop() -> Int? {
+        defer {
+            setID = nil
+            start = nil
+        }
+        return start.map { max(1, Int(Date().timeIntervalSince($0))) }
+    }
+}
+
+/// Keeps the screen on while a hold is timed: the phone lies on the floor
+/// and nobody touches it. For ten minutes at most, for a clock left running.
+struct HoldKeepsScreenOn: ViewModifier {
+    var clock: HoldClock
+
+    func body(content: Content) -> some View {
+        content.task(id: clock.start) {
+            guard clock.start != nil else { return }
+            UIApplication.shared.isIdleTimerDisabled = true
+            defer { UIApplication.shared.isIdleTimerDisabled = false }
+            try? await Task.sleep(for: .seconds(600))
+        }
+    }
 }
 
 // MARK: - Set logger
@@ -137,6 +188,7 @@ struct SetLogger: View {
     var item: WorkoutExercise
     var day: Date
     var focus: FocusState<UUID?>.Binding
+    var clock: HoldClock
     var metrics: SetRow.Metrics = .thumb
     var prepare: () -> Void = {}
     /// Every set is done: the exercise has just been completed.
@@ -155,19 +207,14 @@ struct SetLogger: View {
         let progress = ExerciseProgress(item: item, day: day, sessions: store.sessions)
         VStack(alignment: .leading, spacing: 8) {
             if let previous {
-                HStack(spacing: 8) {
-                    HStack(spacing: 8) {
-                        Text("LAST", comment: "Before last session's sets on the set list")
-                            .font(.mono(9.5, .semibold))
-                            .trackingEm(0.08, size: 9.5)
-                            .foregroundStyle(DS.silver.opacity(0.4))
-                        Text(SetLogging.lastTimeLine(previous, unit: store.unit))
-                            .font(.mono(12, .semibold))
-                            .foregroundStyle(DS.silver.opacity(0.7))
-                            .lineLimit(1)
-                            .truncationMode(.tail)
-                    }
-                    .accessibilityElement(children: .combine)
+                HStack(alignment: .firstTextBaseline, spacing: 8) {
+                    (Text("Last time", comment: "Before last session's sets on the set list")
+                        .foregroundStyle(ProgressTone.text2)
+                     + Text(verbatim: "  " + SetLogging.lastTimeShort(previous, unit: store.unit))
+                        .foregroundStyle(DS.silver)
+                        .fontWeight(.semibold))
+                    .trainFont(.detail, digits: true)
+                    .fixedSize(horizontal: false, vertical: true)
                     .accessibilityLabel(String(localized: "Last time, \(RecoveryText.day(previous.day)): \(SetLogging.lastTimeLine(previous, unit: store.unit))",
                                                comment: "VoiceOver: a day, then last session's sets"))
                     if let step = suggestedStep(after: previous) {
@@ -191,6 +238,7 @@ struct SetLogger: View {
                     isRecord: records.contains(set.id),
                     canLog: canLog,
                     focus: focus,
+                    clock: clock,
                     nextSetID: index + 1 < item.sets.count ? item.sets[index + 1].id : nil,
                     onToggle: { toggle(set.id) },
                     onReps: { reps in
@@ -213,6 +261,7 @@ struct SetLogger: View {
                         }
                     },
                     onDelete: item.sets.count > 1 ? {
+                        if clock.setID == set.id { clock.stop() }
                         prepare()
                         store.removeSet(exerciseID: item.id, setID: set.id)
                         if SetLogging.afterRemove(exerciseID: item.id, store: store) { onFinished() }
@@ -227,11 +276,10 @@ struct SetLogger: View {
             } label: {
                 HStack(spacing: 6) {
                     Image(systemName: "plus")
-                        .font(.system(size: 13, weight: .bold))
                     Text("Set", comment: "Button: adds one more set to the exercise")
-                        .font(.ui(15, .semibold))
                 }
-                .foregroundStyle(DS.silver.opacity(0.8))
+                .trainFont(.body, .semibold)
+                .foregroundStyle(DS.silver)
                 .frame(maxWidth: .infinity, minHeight: 44)
                 .background(
                     RoundedRectangle(cornerRadius: metrics.radius, style: .continuous)
@@ -254,13 +302,15 @@ struct SetLogger: View {
                item.completedSets.count < item.sets.count {
                 Button {
                     focus.wrappedValue = nil
+                    // A hold given up ends too: its set stays undone.
+                    if item.sets.contains(where: { $0.id == clock.setID }) { clock.stop() }
                     prepare()
                     withAnimation { store.completeExercise(id: item.id) }
                     onFinished()
                 } label: {
                     Text("Finish exercise", comment: "Button: ends an exercise with sets still undone")
-                        .font(.ui(15, .semibold))
-                        .foregroundStyle(DS.silver.opacity(0.8))
+                        .trainFont(.body, .semibold)
+                        .foregroundStyle(DS.silver)
                         .frame(maxWidth: .infinity, minHeight: 44)
                         .contentShape(Rectangle())
                         .dsHover(.highlight, radius: metrics.radius)
@@ -272,8 +322,8 @@ struct SetLogger: View {
 
             if !canLog {
                 Text("Sets can be marked done on the day.")
-                    .font(.ui(layout.isRegular ? 12.5 : 11.5))
-                    .foregroundStyle(DS.silver.opacity(0.4))
+                    .trainFont(.detail)
+                    .foregroundStyle(ProgressTone.text2)
             }
         }
         // A plan filled from an older day than the last one done before it
@@ -305,12 +355,12 @@ struct SetLogger: View {
         } label: {
             HStack(spacing: 3) {
                 Image(systemName: "arrow.up")
-                    .font(.system(size: 9.5, weight: .heavy))
+                    .imageScale(.small)
                 Text("Try +\(store.unit.format(step))",
                      comment: "Chip on the set list: every set last time reached the top of the target, so add this much weight, e.g. Try +2.5 kg")
-                    .font(.mono(11, .bold))
                     .lineLimit(1)
             }
+            .trainFont(.small, .semibold, digits: true)
             .foregroundStyle(DS.rhythmDue)
             .padding(.horizontal, 8)
             .padding(.vertical, 4)
@@ -380,16 +430,15 @@ struct RestChip: View {
         } label: {
             HStack(spacing: 5) {
                 Image(systemName: seconds == nil ? "timer.slash" : "timer")
-                    .font(.system(size: 12, weight: .semibold))
+                    .imageScale(.small)
                 Text(title)
-                    .font(.ui(13, .semibold))
-                    .monospacedDigit()
                     .lineLimit(1)
             }
+            .trainFont(.detail, .semibold, digits: true)
             .fixedSize()
-            .foregroundStyle(DS.silver.opacity(0.85))
+            .foregroundStyle(DS.silver)
             .padding(.horizontal, 12)
-            .frame(height: 34)
+            .frame(minHeight: 34)
             .background(Capsule().fill(DS.silver.opacity(0.07)))
             .overlay(Capsule().strokeBorder(DS.silver.opacity(choice == nil ? 0.08 : 0.3), lineWidth: 1))
             .padding(.vertical, 5)
@@ -413,6 +462,8 @@ struct SetLoggingBar: View {
     var caption: String? = nil
     var done: Int = 0
     var total: Int = 0
+    /// Nothing left to do, though some sets weren't done.
+    var isFinished = false
     var enabled: Bool = true
     var action: () -> Void
 
@@ -424,30 +475,35 @@ struct SetLoggingBar: View {
                 HStack(spacing: 10) {
                     if let caption {
                         Text(caption)
-                            .font(.ui(13, .semibold))
-                            .foregroundStyle(DS.silver.opacity(0.6))
+                            .trainFont(.detail, digits: true)
+                            .foregroundStyle(ProgressTone.text2)
                             .lineLimit(1)
+                            .truncationMode(.middle)
                     }
                     Spacer(minLength: 8)
                     Text("\(done) of \(total) sets")
-                        .font(.mono(12, .semibold))
-                        .monospacedDigit()
-                        .foregroundStyle(DS.silver.opacity(0.75))
+                        .trainFont(.detail, .semibold, digits: true)
+                        .foregroundStyle(DS.silver)
+                        .fixedSize()
                 }
                 .accessibilityElement(children: .combine)
-                ProgressBar(value: Double(done) / Double(max(total, 1)), color: DS.silver)
+                TrainBar(done: done, total: total, isFinished: isFinished)
             }
 
             Button(action: action) {
                 HStack(spacing: 8) {
+                    // VoiceOver calls a check mark "selected".
                     Image(systemName: symbol)
-                        .font(.system(size: 17, weight: .bold))
+                        .accessibilityHidden(true)
                     Text(title)
-                        .font(.ui(18, .semibold))
-                        .lineLimit(1)
+                        .multilineTextAlignment(.center)
+                        .lineLimit(2)
                         .minimumScaleFactor(0.8)
                 }
+                .trainFont(.section)
                 .foregroundStyle(enabled ? DS.ink : DS.silver.opacity(0.45))
+                .padding(.horizontal, 16)
+                .padding(.vertical, 8)
                 .frame(maxWidth: .infinity, minHeight: 58)
                 .background(
                     RoundedRectangle(cornerRadius: 18, style: .continuous)
@@ -460,9 +516,10 @@ struct SetLoggingBar: View {
             .disabled(!enabled)
             // A set that is a new record has the burst's haptic instead,
             // a beat later with the confetti, so the two never stack
-            // (`SetLogging.celebrateRecord`).
+            // (`SetLogging.celebrateRecord`). Under the workout player the
+            // tick is the player's.
             .sensoryFeedback(trigger: done) { old, new in
-                new > old && !ConfettiCenter.shared.isFresh ? .success : nil
+                new > old && !ConfettiCenter.shared.isFresh && !WorkoutPlayer.shared.isOpen ? .success : nil
             }
         }
         .padding(.horizontal, layout.isRegular ? 20 : DS.Metric.gutter)
@@ -494,53 +551,65 @@ struct SetColumns: View {
     var body: some View {
         let m = metrics ?? SetRow.Metrics.of(layout)
         HStack(spacing: m.spacing) {
-            label(String(localized: "SET", comment: "Set logger column: the set's number"),
+            label(String(localized: "Set", comment: "Set logger column: the set's number"),
                   width: m.numberWidth, max: nil, alignment: .leading)
             if measure == .reps {
-                label(unit.symbol.uppercased(), width: m.weightWidth, max: m.weightMax)
-                label(String(localized: "REPS", comment: "Set logger column"), width: m.countWidth, max: m.countMax)
+                label(unit.symbol, width: m.weightWidth, max: m.weightMax)
+                label(String(localized: "set.column.reps", defaultValue: "Reps", comment: "Set logger column: how many repetitions"),
+                      width: m.countWidth, max: m.countMax, priority: 2)
             } else {
-                label(String(localized: "TIME", comment: "Set logger column: a timed set's seconds"),
+                label(String(localized: "set.column.time", defaultValue: "Time", comment: "Set logger column: a timed set's seconds"),
                       width: m.holdWidth + m.spacing + m.countWidth,
                       max: m.countMax.map { m.holdWidth + m.spacing + $0 }, alignment: .leading)
             }
             Spacer(minLength: 0)
+            // The rows' record and done slots, so the columns line up.
             if m.recordSlot > 0 {
-                // The rows' record and done slots, so the columns line up.
                 Color.clear.frame(width: m.recordSlot, height: 0)
-                Color.clear.frame(width: m.doneSize, height: 0)
             }
+            Color.clear.frame(width: m.doneSize, height: 0)
         }
         .padding(.horizontal, m.inset)
-        .padding(.bottom, -4)
+        .padding(.bottom, -3)
+        // The columns are as wide as the controls under them, which don't
+        // grow: a bigger "Serie" would run into "Tiempo".
+        .dynamicTypeSize(...DynamicTypeSize.xLarge)
         .accessibilityHidden(true)
     }
 
     /// `alignment` is passed in rather than read from the text, which is
-    /// localized: SET and TIME start their columns, the rest are centred.
-    private func label(_ text: String, width: CGFloat, max: CGFloat?, alignment: Alignment = .center) -> some View {
-        let size: CGFloat = layout.isRegular ? 9.5 : 8.5
-        return Text(text)
-            .font(.mono(size, .semibold))
-            .trackingEm(0.08, size: size)
-            .foregroundStyle(DS.silver.opacity(0.35))
-            .modifier(SetColumnWidth(width: width, max: max, alignment: alignment))
+    /// localized: Set and Time start their columns, the rest are centred.
+    private func label(_ text: String, width: CGFloat, max: CGFloat?, alignment: Alignment = .center,
+                       priority: Double = 1) -> some View {
+        Text(text)
+            .trainFont(.small)
+            .foregroundStyle(ProgressTone.text3)
+            // "Serie" runs a little past the number's column, never cut.
+            .lineLimit(1)
+            .fixedSize()
+            .modifier(SetColumnWidth(width: width, max: max, alignment: alignment, priority: priority))
     }
 }
 
 /// A column of the set grid: fixed on the phone. In regular it grows from
 /// `width` to `max` as the row widens, ahead of the gap before the done
 /// button — identically in the header and in every row, so they align.
+///
+/// The count's column has the higher `priority`: it takes its width first
+/// and leaves the weight's column its least. Side by side as equals, the
+/// weight took half of a 375pt phone's row and pushed the done button 20pt
+/// past the edge (2026-12-24).
 struct SetColumnWidth: ViewModifier {
     var width: CGFloat
     var max: CGFloat?
     var alignment: Alignment = .center
+    var priority: Double = 1
 
     func body(content: Content) -> some View {
         if let max {
             content
                 .frame(minWidth: width, maxWidth: max, alignment: alignment)
-                .layoutPriority(1)
+                .layoutPriority(priority)
         } else {
             content.frame(width: width, alignment: alignment)
         }
@@ -559,6 +628,8 @@ struct SetRow: View {
     var isRecord: Bool
     var canLog: Bool
     var focus: FocusState<UUID?>.Binding
+    /// The page's clock for timed holds.
+    var clock: HoldClock
     /// The set below, whose weight Return moves on to (iPad).
     var nextSetID: UUID? = nil
     var onToggle: () -> Void
@@ -590,7 +661,6 @@ struct SetRow: View {
         var controlHeight: CGFloat
         var stepWidth: CGFloat
         var doneSize: CGFloat
-        var figure: CGFloat
         var rowPadding: CGFloat
         var radius: CGFloat
         /// How far the weight and count columns may grow; nil keeps them
@@ -604,21 +674,22 @@ struct SetRow: View {
         static let compact = Metrics(spacing: SetRow.spacing, inset: SetRow.inset,
                                      numberWidth: SetRow.numberWidth, weightWidth: SetRow.weightWidth,
                                      countWidth: SetRow.countWidth, holdWidth: SetRow.holdWidth,
-                                     controlHeight: 34, stepWidth: 30, doneSize: 36, figure: 14,
+                                     controlHeight: 34, stepWidth: 30, doneSize: 36,
                                      rowPadding: 8, radius: 14)
         // 372pt at the minimum widths: the narrowest logger column.
         static let regular = Metrics(spacing: 8, inset: 10, numberWidth: 30, weightWidth: 88,
                                      countWidth: 120, holdWidth: 44, controlHeight: 44, stepWidth: 40,
-                                     doneSize: 44, figure: 16, rowPadding: 6, radius: 16,
+                                     doneSize: 44, rowPadding: 6, radius: 16,
                                      weightMax: 132, countMax: 176, recordSlot: 30)
 
         /// The set list's rows (2026-11-27, "lazy thumb"): 44pt steps and
         /// a 48pt done button, on a phone too. The PR tag takes the set
         /// number's place rather than room of its own.
-        static let thumb = Metrics(spacing: 8, inset: 8, numberWidth: 26, weightWidth: 72,
+        /// 310pt at the minimum widths, which a 375pt phone's card leaves.
+        static let thumb = Metrics(spacing: 8, inset: 4, numberWidth: 26, weightWidth: 80,
                                    countWidth: 124, holdWidth: 44, controlHeight: 44, stepWidth: 44,
-                                   doneSize: 48, figure: 17, rowPadding: 6, radius: 16,
-                                   weightMax: 110, countMax: 170, recordOnNumber: true)
+                                   doneSize: 48, rowPadding: 2, radius: 16,
+                                   weightMax: 110, countMax: 150, recordOnNumber: true)
 
         /// Puts the PR tag where the set's number goes.
         var recordOnNumber = false
@@ -628,29 +699,19 @@ struct SetRow: View {
 
     @Environment(\.dsLayout) private var layout
 
-    /// When a timed hold started; nil when none is running.
-    @State private var holdStart: Date?
+    /// When this set's timed hold started; nil when it isn't running.
+    private var holdStart: Date? { clock.setID == set.id ? clock.start : nil }
 
     private var m: Metrics { metrics ?? .of(layout) }
 
     var body: some View {
         HStack(spacing: m.spacing) {
-            Group {
-                if m.recordOnNumber && isRecord {
-                    recordTag
-                } else {
-                    Text("\(number)")
-                        .font(.mono(m.figure, .semibold))
-                        .foregroundStyle(DS.silver.opacity(set.isCompleted ? 0.45 : 0.9))
-                        .accessibilityLabel("Set \(number)")
-                }
-            }
-            .frame(width: m.numberWidth, alignment: .leading)
+            numberCell
 
             if measure == .reps {
                 WeightField(weight: set.weight, unit: unit, placeholder: placeholder,
-                            setID: set.id, focus: focus, nextSetID: nextSetID,
-                            height: m.controlHeight, fontSize: m.figure, onCommit: onWeight)
+                            isWord: placeholderWeight == nil, setID: set.id, focus: focus, nextSetID: nextSetID,
+                            height: m.controlHeight, onCommit: onWeight)
                     .modifier(SetColumnWidth(width: m.weightWidth, max: m.weightMax))
                     .accessibilityLabel(unit == .kg ? "Set \(number) weight in kilograms"
                                                     : "Set \(number) weight in pounds")
@@ -680,32 +741,68 @@ struct SetRow: View {
         }
         .padding(.horizontal, m.inset)
         .padding(.vertical, m.rowPadding)
-        .background(
-            RoundedRectangle(cornerRadius: m.radius, style: .continuous)
-                .fill(DS.surfaceAlt)
-        )
-        .contextMenu {
-            if let onDelete {
-                Button("Delete Set", systemImage: "trash", role: .destructive, action: onDelete)
+    }
+
+    /// The set's number, which a tap or a hold opens the set's menu on. Not
+    /// a `.contextMenu` on the row: the set list is a List, which hands every
+    /// context menu in a row to the row as a whole, so a hold on any set
+    /// lifted the exercise's card and deleted its first set (2026-12-25; the
+    /// bottle shelf had the same).
+    @ViewBuilder
+    private var numberCell: some View {
+        if let onDelete {
+            Menu {
+                // The menu covers the number it stands for.
+                Button(String(localized: "Delete Set \(number)", comment: "Set logger: the menu of a set's number; deletes that set"),
+                       systemImage: "trash", role: .destructive, action: onDelete)
+            } label: {
+                numberLabel
+                    .frame(width: m.numberWidth, height: m.controlHeight, alignment: .leading)
+                    // 44 points wide under the thumb: from the card's edge to
+                    // the weight.
+                    .padding(.leading, 10)
+                    .padding(.trailing, 8)
+                    .contentShape(Rectangle())
+                    .dsHover(.highlight, radius: 10)
             }
+            .buttonStyle(.borderless)
+            .padding(.leading, -10)
+            .padding(.trailing, -8)
+        } else {
+            numberLabel
+                .frame(width: m.numberWidth, alignment: .leading)
         }
     }
 
+    @ViewBuilder
+    private var numberLabel: some View {
+        if m.recordOnNumber && isRecord {
+            recordTag
+        } else {
+            // Two digits fit their column at the largest text sizes.
+            Text("\(number)")
+                .trainFont(.title, digits: true)
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+                .foregroundStyle(set.isCompleted ? ProgressTone.text2 : DS.silver)
+                .accessibilityLabel("Set \(number)")
+        }
+    }
+
+    /// A new best: the Progress tab's cup, the same in every language
+    /// ("PR" until 2026-12-24, which ran out of its column as "REKORD").
     private var recordTag: some View {
-        Text("PR")
-            .font(.mono(layout.isRegular ? 10 : 9, .bold))
-            .trackingEm(0.08, size: layout.isRegular ? 10 : 9)
-            .foregroundStyle(DS.silver)
-            .padding(.horizontal, 6)
-            .padding(.vertical, layout.isRegular ? 4 : 3)
-            .overlay(Capsule().strokeBorder(DS.silver.opacity(0.5), lineWidth: 1))
+        ProgressMark(kind: .record, size: layout.value(15, 16))
+            .accessibilityHidden(false)
             .accessibilityLabel(m.recordOnNumber ? String(localized: "Set \(number), personal record")
                                                  : String(localized: "Personal record"))
     }
 
+    /// Last time's weight, or what the box is for: a dash there looked
+    /// switched off, and sets were saved without their weight.
     private var placeholder: String {
         if let placeholderWeight { return unit.number(placeholderWeight) }
-        return isBodyweight ? String(localized: "BW", comment: "Weight field placeholder: short for bodyweight") : "–"
+        return isBodyweight ? String(localized: "BW", comment: "Weight field placeholder: short for bodyweight") : unit.symbol
     }
 
     // MARK: Reps or seconds
@@ -715,12 +812,12 @@ struct SetRow: View {
             stepButton("minus") { onReps(set.reps - measure.step) }
                 .disabled(set.reps <= measure.step)
             Text(measure == .time ? SetMeasure.clock(set.reps) : "\(set.reps)")
-                .font(.mono(m.figure, .semibold))
+                .trainFont(.title, digits: true)
                 .foregroundStyle(DS.silver)
                 .frame(maxWidth: .infinity)
             stepButton("plus") { onReps(set.reps + measure.step) }
         }
-        .modifier(SetColumnWidth(width: m.countWidth, max: m.countMax))
+        .modifier(SetColumnWidth(width: m.countWidth, max: m.countMax, priority: 2))
         .background(Capsule().fill(DS.silver.opacity(0.06)))
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(measure == .time ? "Set \(number) time" : "Set \(number) reps")
@@ -750,7 +847,7 @@ struct SetRow: View {
 
     private var holdButton: some View {
         Button {
-            holdStart = Date()
+            clock.begin(set.id)
         } label: {
             Image(systemName: "play.fill")
                 .font(.system(size: layout.isRegular ? 13 : 11, weight: .bold))
@@ -760,8 +857,9 @@ struct SetRow: View {
                 .dsHover(.highlight)
         }
         .buttonStyle(.plain)
-        .disabled(!canLog || set.isCompleted)
-        .opacity(canLog && !set.isCompleted ? 1 : 0.35)
+        // One hold at a time.
+        .disabled(!canLog || set.isCompleted || clock.start != nil)
+        .opacity(canLog && !set.isCompleted && clock.start == nil ? 1 : 0.35)
         .accessibilityLabel("Start timing set \(number)")
     }
 
@@ -771,8 +869,7 @@ struct SetRow: View {
             let elapsed = max(0, Int(context.date.timeIntervalSince(start)))
             HStack(spacing: m.spacing) {
                 Button {
-                    holdStart = nil
-                    onHold(max(1, Int(Date().timeIntervalSince(start))))
+                    if let seconds = clock.stop() { onHold(seconds) }
                 } label: {
                     Image(systemName: "stop.fill")
                         .font(.system(size: layout.isRegular ? 13 : 11, weight: .bold))
@@ -785,14 +882,14 @@ struct SetRow: View {
 
                 HStack(spacing: 4) {
                     Text(SetMeasure.clock(elapsed))
-                        .font(.mono(m.figure, .semibold))
+                        .trainFont(.title, digits: true)
                         .foregroundStyle(DS.silver)
                         .contentTransition(.numericText())
                     Text("/ \(SetMeasure.clock(set.reps))")
-                        .font(.mono(layout.isRegular ? 12.5 : 11, .semibold))
-                        .foregroundStyle(DS.silver.opacity(0.4))
+                        .trainFont(.detail, digits: true)
+                        .foregroundStyle(ProgressTone.text2)
                 }
-                .modifier(SetColumnWidth(width: m.countWidth, max: m.countMax))
+                .modifier(SetColumnWidth(width: m.countWidth, max: m.countMax, priority: 2))
                 .accessibilityElement(children: .combine)
             }
             .layoutPriority(m.countMax == nil ? 0 : 1)
@@ -806,10 +903,21 @@ struct SetRow: View {
     private var doneButton: some View {
         Button(action: onToggle) {
             Image(systemName: "checkmark")
+                // "Selected" to VoiceOver, on sets not done too: the button's
+                // value says it.
+                .accessibilityHidden(true)
                 .font(.system(size: m.doneSize > 44 ? 17 : (layout.isRegular ? 15 : 13), weight: .bold))
-                .foregroundStyle(set.isCompleted ? DS.ink : DS.silver.opacity(0.55))
+                .foregroundStyle(set.isCompleted ? .white : DS.silver.opacity(0.55))
                 .frame(width: m.doneSize, height: m.doneSize)
-                .background(Circle().fill(set.isCompleted ? DS.silver : DS.silver.opacity(0.07)))
+                .background {
+                    // The workout player's green tick.
+                    if set.isCompleted {
+                        Circle().fill(LinearGradient(colors: [ProgressTone.reachedTop, ProgressTone.reached],
+                                                     startPoint: .top, endPoint: .bottom))
+                    } else {
+                        Circle().fill(DS.silver.opacity(0.07))
+                    }
+                }
                 .overlay(Circle().strokeBorder(DS.silver.opacity(set.isCompleted ? 0 : 0.14), lineWidth: 1))
                 .dsHover(.highlight)
         }
@@ -826,21 +934,26 @@ struct SetRow: View {
 }
 
 /// A set's weight, typed in the user's unit and saved in kilograms when the
-/// field loses focus. Empty shows the placeholder (last time's weight).
+/// field loses focus or the app is left: the Lock Screen's Done Set takes the
+/// saved one. Empty shows the placeholder (last time's weight). A tap
+/// picks the whole number, so typing replaces it; a second one puts the
+/// cursor in it (2026-12-24: the old weight had to be deleted digit by digit).
 struct WeightField: View {
     var weight: Double?
     var unit: WeightUnit
     var placeholder: String
+    /// The placeholder is a word ("kg"), not last time's number.
+    var isWord = false
     var setID: UUID
     var focus: FocusState<UUID?>.Binding
     /// Where Return moves on to on iPad; nil there ends the typing.
     var nextSetID: UUID? = nil
-    /// The field's height and figure size; nil takes the screen's.
+    /// The field's height; nil takes the screen's.
     var height: CGFloat? = nil
-    var fontSize: CGFloat? = nil
     var onCommit: (Double?) -> Void
 
     @Environment(\.dsLayout) private var layout
+    @Environment(\.scenePhase) private var scenePhase
     @State private var text = ""
 
     private var isFocused: Bool { focus.wrappedValue == setID }
@@ -848,13 +961,26 @@ struct WeightField: View {
     var body: some View {
         let regular = layout.isRegular
         let radius: CGFloat = regular ? 12 : 10
-        TextField("", text: $text, prompt: Text(placeholder).foregroundStyle(DS.silver.opacity(0.3)))
+        TextField("", text: $text)
             .keyboardType(.decimalPad)
             .focused(focus, equals: setID)
             .multilineTextAlignment(.center)
-            .font(.mono(fontSize ?? (regular ? 16 : 14), .semibold))
+            .trainFont(.title, digits: true)
             .foregroundStyle(DS.silver)
+            .frame(maxWidth: .infinity)
             .frame(height: height ?? (regular ? 44 : 34))
+            .overlay {
+                if text.isEmpty {
+                    Text(placeholder)
+                        .trainFont(isWord ? .body : .title, .regular, digits: true)
+                        .foregroundStyle(ProgressTone.text3)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.7)
+                        .padding(.horizontal, 6)
+                        .allowsHitTesting(false)
+                        .accessibilityHidden(true)
+                }
+            }
             .background(
                 RoundedRectangle(cornerRadius: radius, style: .continuous)
                     .fill(DS.silver.opacity(isFocused ? 0.13 : 0.06))
@@ -863,18 +989,32 @@ struct WeightField: View {
                 RoundedRectangle(cornerRadius: radius, style: .continuous)
                     .strokeBorder(DS.silver.opacity(isFocused ? 0.35 : 0), lineWidth: 1)
             )
+            // Last time's weight, which the eye reads in an empty box.
+            .accessibilityValue(text.isEmpty && !isWord ? placeholder : text)
             .onAppear(perform: show)
             .onChange(of: weight) { if !isFocused { show() } }
             .onChange(of: unit) { show() }
             .onChange(of: focus.wrappedValue) { old, new in
                 if old == setID && new != setID { commit() }
+                if new == setID { pickAll() }
             }
+            .onChange(of: scenePhase) { _, phase in if phase != .active, isFocused { commit() } }
             .onSubmit(commit)
             .modifier(PadWeightEntry(text: $text, focus: focus, nextSetID: nextSetID))
     }
 
     private func show() {
         text = weight.map(unit.number) ?? ""
+    }
+
+    private func pickAll() {
+        guard !text.isEmpty else { return }
+        Task { @MainActor in
+            // Once the tap has put its cursor down.
+            try? await Task.sleep(for: .milliseconds(60))
+            guard isFocused else { return }
+            UIApplication.shared.sendAction(#selector(UIResponder.selectAll(_:)), to: nil, from: nil, for: nil)
+        }
     }
 
     private func commit() {

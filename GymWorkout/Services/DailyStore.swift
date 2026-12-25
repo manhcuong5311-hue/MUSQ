@@ -25,13 +25,16 @@
 //    so they are kept by day key ("2026-11-22"), not by instant: a
 //    time-zone change doesn't move them a day.
 //  - Bottles (2026-11-29, the bottle shelf): the member's own, up to six,
-//    one of them the default Today's dock logs (`WaterBottle`). A file from
+//    one of them the default Today's water ring logs (`WaterBottle`). A file from
 //    before them turns its water buttons into bottles once, on load.
 //  - My meals (2026-11-29): meals saved to log again with a tap, up to 30
 //    in the member's order (`SavedMeal`), read meal by meal; their photos
 //    stay on the device (`SavedMealPhotoStore`). A meal logged from one
 //    keeps its id (`MealEntry.savedMealID`), which the suggestions' habits
 //    are read from (`SavedMealSuggestions`).
+//  - The day's actions (2026-12-24): what Today asks for and in what order,
+//    the member's own to change (`DayRoutine`), and the actions ticked by hand,
+//    kept by day key.
 //
 
 import Foundation
@@ -64,6 +67,17 @@ final class DailyStore {
     /// My meals (2026-11-29), in the member's order: at most 30, each with
     /// foods (`SavedMeal.normalized`). See the extension at the end.
     private(set) var savedMeals: [SavedMeal] = []
+    /// What Today asks for, in the member's order (2026-12-24). See the
+    /// extension at the end.
+    private(set) var routine = DayRoutine()
+    /// Actions ticked by hand (a stretch, the member's own), their ids by
+    /// day key.
+    private(set) var ticks: [String: [String]] = [:]
+    /// What each day gone by asked for and got (`Journey`), by day key: item
+    /// ids, with "-" before one that was missed. Kept from the next morning
+    /// on, so a new goal, other training days or an edited list never
+    /// changes a day already lived.
+    private(set) var livedDays: [String: [String]] = [:]
     var checkInReminder = CheckInReminder() {
         didSet { if checkInReminder != oldValue && !isLoading { save(); refreshRemindersSoon() } }
     }
@@ -135,9 +149,10 @@ final class DailyStore {
         water.filter { calendar.isDate($0.date, inSameDayAs: day) }.sorted { $0.date < $1.date }
     }
 
-    func addWater(_ ml: Int, at date: Date = Date()) {
+    /// `bottle`: the one of the shelf it was drunk from, whole or in part.
+    func addWater(_ ml: Int, from bottle: WaterBottle? = nil, at date: Date = Date()) {
         guard ml > 0 else { return }
-        water.append(WaterEntry(date: date, ml: ml))
+        water.append(WaterEntry(date: date, ml: ml, bottleID: bottle?.id))
         save()
         refreshRemindersSoon()
         // Today's mascot drinks with them (2026-12-01).
@@ -170,7 +185,7 @@ final class DailyStore {
 
     // MARK: - Bottles
 
-    /// The bottle Today's dock and its one-tap rows log.
+    /// The bottle a tap on Today's water ring logs.
     var defaultBottle: WaterBottle {
         waterBottles.first(where: \.isDefault) ?? waterBottles.first ?? WaterBottle.migrated(from: [])[0]
     }
@@ -258,8 +273,8 @@ final class DailyStore {
     /// The average of the weigh-ins in the 7 days up to the end of `date`'s
     /// day; nil when that week has none — an old weigh-in is no average.
     func trendWeight(at date: Date = Date()) -> Double? {
-        let end = calendar.date(byAdding: .day, value: 1, to: calendar.startOfDay(for: date)) ?? date
-        let start = calendar.date(byAdding: .day, value: -7, to: end) ?? date
+        let end = calendar.startOfDay(1, from: date)
+        let start = calendar.startOfDay(-7, from: end)
         let week = weights.filter { $0.date >= start && $0.date < end }
         guard !week.isEmpty else { return nil }
         return week.reduce(0) { $0 + $1.kg } / Double(week.count)
@@ -376,7 +391,8 @@ final class DailyStore {
         if checksIn {
             let content = UNMutableNotificationContent()
             content.title = String(localized: "How did you eat today?")
-            content.body = String(localized: "Two taps on Today keep your Balance honest: protein, and eating against your plan.")
+            content.body = String(localized: "Two taps: protein, and eating against your plan.",
+                                  comment: "The evening check-in reminder's body, under “How did you eat today?”")
             content.sound = .default
             let today = calendar.startOfDay(for: now)
             let doneToday = checkIn(on: now) != nil || !meals(on: now).isEmpty
@@ -417,6 +433,11 @@ final class DailyStore {
             return String(localized: "\(ml)\u{00A0}ml",
                           comment: "An amount of water under a litre: 750 ml (keep the no-break space)")
         }
+        return inLitres(ml)
+    }
+
+    /// "0.75 L": in litres under one too, for amounts read side by side.
+    static func inLitres(_ ml: Int) -> String {
         let litres = (Double(ml) / 1_000).formatted(.number.precision(.fractionLength(0...2)))
         return String(localized: "\(litres)\u{00A0}L",
                       comment: "An amount of water in litres: 2.5 L (keep the no-break space)")
@@ -425,9 +446,9 @@ final class DailyStore {
     // MARK: - Meals
 
     /// A meal logged without a meal of the day (the scan, the quick log
-    /// from the dock or the Food page) takes the one the member's own meal
+    /// from the Food page) takes the one the member's own meal
     /// times give its time (2026-11-29, `MealSchedule.slot`), so it lands
-    /// in the tile they expect; meals saved before keep reading their time
+    /// where they expect it; meals saved before keep reading their time
     /// (`MealEntry.mealSlot`).
     func addMeal(_ meal: MealEntry) {
         var meal = meal
@@ -622,10 +643,11 @@ final class DailyStore {
     // MARK: - Journey
 
     /// The first day anything was logged here (water, a weigh-in, a meal, a
-    /// walk, a night), for where Today's journey line starts.
+    /// walk, a night, an action ticked), for where Today's days start.
     var firstLogDay: Date? {
         let dates = [water.first?.date, weights.first?.date, meals.first?.date, stepEntries.first?.date,
-                     sleepLogs.first.flatMap { DayKey.date($0.day, calendar: calendar) }].compactMap { $0 }
+                     sleepLogs.first.flatMap { DayKey.date($0.day, calendar: calendar) },
+                     ticks.keys.min().flatMap { DayKey.date($0, calendar: calendar) }].compactMap { $0 }
         return dates.min().map { calendar.startOfDay(for: $0) }
     }
 
@@ -712,6 +734,12 @@ final class DailyStore {
         /// My meals (2026-11-29), read meal by meal (`SavedMealList`);
         /// absent in older files, and ignored by older builds.
         var savedMeals: SavedMealList?
+        /// The day's actions and the ones ticked by hand (2026-12-24);
+        /// absent in older files. `DayRoutine` never fails to read, and the
+        /// ticks are read day by day (`DayTicks`).
+        var routine: DayRoutine?
+        var ticks: DayTicks?
+        var livedDays: DayTicks?
     }
 
     static var defaultFileURL: URL {
@@ -765,6 +793,9 @@ final class DailyStore {
             return item
         }.sorted { $0.day < $1.day }
         savedMeals = SavedMeal.normalized(snapshot.savedMeals?.meals ?? [])
+        routine = snapshot.routine ?? DayRoutine()
+        ticks = snapshot.ticks?.days ?? [:]
+        livedDays = snapshot.livedDays?.days ?? [:]
         isLoading = false
         if migratesBottles { save() }
         // Photos no saved meal uses any more (a crash mid-save, a restored
@@ -782,7 +813,8 @@ final class DailyStore {
                                 pausedWeeks: pausedWeeks.sorted(), waterPresets: waterPresets,
                                 checkInReminder: checkInReminder, bedtimeReminder: bedtimeReminder,
                                 sleepLogs: sleepLogs, waterBottles: WaterBottleList(waterBottles),
-                                savedMeals: SavedMealList(savedMeals))
+                                savedMeals: SavedMealList(savedMeals), routine: routine,
+                                ticks: DayTicks(days: ticks), livedDays: DayTicks(days: livedDays))
         do {
             try FileManager.default.createDirectory(at: fileURL.deletingLastPathComponent(),
                                                     withIntermediateDirectories: true)
@@ -946,14 +978,27 @@ extension DailyStore {
 enum TrainingEnergy {
     static let met = 3.5
     static let longestGap: TimeInterval = 10 * 60
+    /// No shorter for the energy. A workout that short was ticked after the
+    /// fact, one time for every set: no page shows it as its length.
+    static let shortest = 5
 
     static func estimate(_ session: WorkoutSession, weightKg: Double) -> (minutes: Int, kcal: Int)? {
+        guard let taken = minutes(of: session) else { return nil }
+        let minutes = max(shortest, taken)
+        let kcal = (met - 1) * weightKg * Double(minutes) / 60
+        return (minutes, Int(kcal.rounded()))
+    }
+
+    /// How long the workout took, the same at its end and on Today.
+    static func length(of session: WorkoutSession) -> Int? {
+        minutes(of: session).flatMap { $0 > shortest ? $0 : nil }
+    }
+
+    private static func minutes(of session: WorkoutSession) -> Int? {
         let times = session.exercises.flatMap(\.sets).filter(\.isCompleted).compactMap(\.completedAt).sorted()
         guard !times.isEmpty else { return nil }
         let active = zip(times, times.dropFirst()).reduce(0.0) { $0 + min($1.1.timeIntervalSince($1.0), longestGap) }
-        let minutes = max(5, Int((active / 60).rounded()) + 2)
-        let kcal = (met - 1) * weightKg * Double(minutes) / 60
-        return (minutes, Int(kcal.rounded()))
+        return Int((active / 60).rounded()) + 2
     }
 }
 
@@ -971,5 +1016,88 @@ private extension JSONDecoder {
         let decoder = JSONDecoder()
         decoder.dateDecodingStrategy = .iso8601
         return decoder
+    }
+}
+
+// MARK: - The day's actions (2026-12-24)
+
+/// The member's edits to Today's list and their ticks, in this file for the
+/// store's private save.
+extension DailyStore {
+    /// Changes the list; what it changes counts from today on.
+    func editRoutine(_ edit: (inout DayRoutine, _ today: String) -> Void) {
+        var plan = routine
+        edit(&plan, DayKey.make(Date(), calendar: .current))
+        guard plan != routine else { return }
+        routine = plan
+        save()
+    }
+
+    /// Deletes one of the member's own actions with its ticks.
+    func deleteOwnTask(_ id: UUID) {
+        let key = DayTask.own(id).id
+        routine.delete(id)
+        ticks = ticks.compactMapValues { ids in
+            let left = ids.filter { $0 != key }
+            return left.isEmpty ? nil : left
+        }
+        save()
+    }
+
+    func isTicked(_ task: DayTask, on day: Date) -> Bool {
+        ticks[DayKey.make(day, calendar: .current)]?.contains(task.id) == true
+    }
+
+    /// The day a tick made at `now` is for: after midnight still the
+    /// evening's, until the member's own day is over (`MealSchedule`), like
+    /// the meals beside it on Today's line.
+    static func tickDay(at now: Date = Date()) -> Date {
+        min(MealSchedule.shared.wakingDay(containing: now).midnight, Calendar.current.startOfDay(for: now))
+    }
+
+    /// Keeps how days gone by went, over what was kept for them before.
+    func keepLived(_ days: [String: [String]]) {
+        guard !days.isEmpty else { return }
+        livedDays.merge(days) { _, new in new }
+        save()
+    }
+
+    func setTicked(_ task: DayTask, _ isOn: Bool, on day: Date = DailyStore.tickDay()) {
+        let key = DayKey.make(day, calendar: .current)
+        var ids = ticks[key] ?? []
+        guard ids.contains(task.id) != isOn else { return }
+        if isOn { ids.append(task.id) } else { ids.removeAll { $0 == task.id } }
+        ticks[key] = ids.isEmpty ? nil : ids
+        save()
+    }
+}
+
+/// Lists of ids by day as saved, read day by day: one that can't be read
+/// never takes the log with it.
+private struct DayTicks: Codable {
+    var days: [String: [String]]
+
+    init(days: [String: [String]]) {
+        self.days = days
+    }
+
+    init(from decoder: Decoder) throws {
+        days = [:]
+        guard let box = try? decoder.container(keyedBy: DayName.self) else { return }
+        for day in box.allKeys where DayKey.date(day.stringValue) != nil {
+            if let ids = try? box.decode([String].self, forKey: day) { days[day.stringValue] = ids }
+        }
+    }
+
+    func encode(to encoder: Encoder) throws {
+        var box = encoder.container(keyedBy: DayName.self)
+        for (day, ids) in days { try box.encode(ids, forKey: DayName(stringValue: day)) }
+    }
+
+    private struct DayName: CodingKey {
+        var stringValue: String
+        var intValue: Int? { nil }
+        init(stringValue: String) { self.stringValue = stringValue }
+        init?(intValue: Int) { nil }
     }
 }

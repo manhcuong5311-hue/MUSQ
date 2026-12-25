@@ -254,6 +254,10 @@ extension DS {
         static let paneRadius: CGFloat = 26
         static let gridCardMin: CGFloat = 180
         static let gridCardMax: CGFloat = 240
+        /// The foot a scrolling tab page keeps on iPad: its last row scrolls
+        /// clear of the Log button, which floats over the column's trailing
+        /// corner up to 82pt above its foot (`TabBarView`).
+        static let logButtonFoot: CGFloat = 104
     }
 
     /// `n` equal flexible grid columns.
@@ -353,6 +357,10 @@ extension View {
 enum DSSheetSizing: Equatable {
     case form
     case page
+    /// A little wider than a form and as tall as the window lets it be, for
+    /// a sheet with a photo and a list under it: in a form, a scanned meal's
+    /// foods were cut off at the first one (2026-12-25).
+    case tall
     /// A form sheet as tall as its content and exactly this wide.
     case fitted(width: CGFloat)
 }
@@ -481,6 +489,14 @@ private struct DSLayoutRoot: ViewModifier {
     }
 }
 
+/// `DSSheetSizing.tall`. The system keeps it inside the window. Nonisolated
+/// because the system asks for the size outside the main actor.
+nonisolated private struct DSTallSheetSizing: PresentationSizing {
+    func proposedSize(for root: PresentationSizingRoot, context: PresentationSizingContext) -> ProposedViewSize {
+        ProposedViewSize(width: 640, height: 1060)
+    }
+}
+
 private struct DSSheetSizingModifier: ViewModifier {
     var sizing: DSSheetSizing
     @Environment(\.dsLayout) private var layout
@@ -492,6 +508,8 @@ private struct DSSheetSizingModifier: ViewModifier {
                 content.presentationSizing(.form)
             case .page:
                 content.presentationSizing(.page)
+            case .tall:
+                content.presentationSizing(DSTallSheetSizing())
             case .fitted(let width):
                 content
                     .frame(width: width)

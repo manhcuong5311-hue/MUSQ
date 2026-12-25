@@ -43,8 +43,7 @@ struct StepsProvider: TimelineProvider {
         let stored = TodaySnapshot.load() ?? .empty
         // At midnight yesterday's count goes (the placeholder) even when
         // WidgetKit doesn't reload on time.
-        let midnight = cal.date(byAdding: .day, value: 1, to: cal.startOfDay(for: now))
-            ?? now.addingTimeInterval(24 * 3600)
+        let midnight = cal.startOfDay(1, from: now)
         let entries = [
             StepsEntry(date: now, snapshot: stored.normalized(for: now), style: .current),
             StepsEntry(date: midnight, snapshot: stored.normalized(for: midnight), style: .current),
@@ -92,7 +91,7 @@ struct StepsWidgetView: View {
 private extension TodaySnapshot {
     /// "1,760 to go" or "Goal reached".
     var stepsLeftText: String {
-        stepsReached ? L("Goal reached") : L("\(WidgetFormat.steps(stepsLeft ?? 0)) to go")
+        stepsReached ? L("Goal reached") : L("\(stepsLeft ?? 0) to go")
     }
 
     /// "14:05": when MUSQ last read Apple Health.
@@ -182,7 +181,7 @@ private struct StepsRectangular: View {
                     .widgetAccentable()
                 Text(s.steps.map { WidgetFormat.steps($0) } ?? "—")
                     .musqNumber(17, theme.style == .minimal ? .regular : .bold)
-                Text(L("steps"))
+                Text(s.steps.map { WidgetFormat.stepsUnit($0) } ?? L("steps"))
                     .musqNumber(12, .medium)
                     .opacity(0.7)
             }
@@ -226,7 +225,7 @@ private struct StepsInline: View {
 
     var body: some View {
         if let steps = s.steps {
-            let count = L("\(WidgetFormat.steps(steps)) steps")
+            let count = L("\(steps) steps")
             ViewThatFits {
                 if let time = s.asOfTime {
                     Label("\(count) · \(time)", systemImage: "figure.walk")

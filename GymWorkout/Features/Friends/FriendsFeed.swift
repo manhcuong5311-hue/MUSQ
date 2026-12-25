@@ -124,13 +124,14 @@ struct FeedCard: View {
             return String(localized: "Hit the water goal", comment: "Feed, under the friend's name")
         case .meals:
             let n = d.count ?? 0
-            return n == 1 ? String(localized: "Logged 1 meal", comment: "Feed, under the friend's name")
-                : String(localized: "Logged \(n) meals", comment: "Feed, under the friend's name")
+            return String(localized: "Logged \(n) meals", comment: "Feed, under the friend's name: Logged 1 meal, Logged 3 meals")
         case .streak:
             let n = d.days ?? 0
             return String(localized: "On a \(n)-day streak", comment: "Feed, under the friend's name")
         case .pr:
-            let ex = d.exercise ?? String(localized: "a lift")
+            guard let ex = d.exercise else {
+                return String(localized: "Set a PR on a lift", comment: "Feed, under the friend's name: a record on an exercise the post doesn't name")
+            }
             return String(localized: "Set a PR on \(ex)", comment: "Feed, under the friend's name: Set a PR on Bench Press")
         case nil:
             return ""
@@ -152,7 +153,7 @@ struct FeedCard: View {
         case .workout:
             var parts: [String] = []
             if let m = d.minutes { parts.append(String(localized: "\(m) min", comment: "Feed, workout length")) }
-            if let s = d.sets { parts.append(s == 1 ? String(localized: "1 set") : String(localized: "\(s) sets", comment: "Feed, sets in a workout")) }
+            if let s = d.sets { parts.append(String(localized: "\(s) sets", comment: "Feed, sets in a workout")) }
             return parts.isEmpty ? nil : parts.joined(separator: " · ")
         case .pr:
             guard let kg = d.kg else { return nil }

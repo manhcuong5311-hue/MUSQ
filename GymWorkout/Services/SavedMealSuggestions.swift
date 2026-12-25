@@ -76,16 +76,23 @@ enum SavedMealBadge: Hashable {
     }
 
     /// The badge where its full words don't fit a card's photo: "Usually
-    /// 19:00" without the Vietnamese "lúc" ("Thường 19:00"); "For dinner"
-    /// as it is (it shrinks a little instead).
+    /// 19:00" without the Vietnamese "lúc" ("Thường 19:00"); the meal's name
+    /// for "For dinner" ("Para o café da manhã" is wider than any card).
     var shortText: String {
         switch self {
         case .usually(let minute):
             return String(localized: "badge.usually.short", defaultValue: "Usually \(Self.clock(minute))",
                           comment: "My meals: the usual-time badge on a narrow saved meal's card, as short as it can be said: Usually 19:00")
-        case .forMeal:
-            return text
+        case .forMeal(let slot):
+            return slot.title
         }
+    }
+
+    /// The time alone, for a photo too narrow for a word beside it
+    /// ("Thường 19:00" on a 375 pt phone); nil with no time to show.
+    var time: String? {
+        if case .usually(let minute) = self { return Self.clock(minute) }
+        return nil
     }
 
     /// What VoiceOver says after the meal's name and energy: "usually at
@@ -416,7 +423,7 @@ enum SavedMealSuggestions {
     /// (see the header); nil when they're near enough, there's no plan, or
     /// no single change of the main food gets there.
     static func adjustment(for items: [MealEntry.Item], slot: MealSlot, planCalories: Int?,
-                           locale: String = AIService.appLocale) -> SavedMealAdjustment? {
+                           locale: String = FoodLanguage.tag) -> SavedMealAdjustment? {
         let total = items.reduce(0) { $0 + $1.kcal }
         guard let fit = fit(kcal: total, slot: slot, planCalories: planCalories), fit.isFarOff else { return nil }
         // A food with an amount to change: grams, or pieces.

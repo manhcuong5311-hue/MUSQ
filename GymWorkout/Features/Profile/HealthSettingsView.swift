@@ -199,7 +199,7 @@ struct HealthSettingsView: View {
         if let steps = health.stepsTodayTotal {
             facts.append(Fact(label: String(localized: "STEPS TODAY", comment: "Apple Health settings: small label over today's figure, two to a row"),
                               value: HealthFormat.steps(steps),
-                              spoken: String(localized: "\(HealthFormat.steps(steps)) steps today", comment: "VoiceOver"),
+                              spoken: String(localized: "\(steps) steps today", comment: "VoiceOver"),
                               tone: HealthTone.steps))
         }
         if let km = health.distanceTodayKm, km > 0 {
@@ -216,7 +216,7 @@ struct HealthSettingsView: View {
                               tone: HealthTone.sleep))
         }
         if let kcal = health.activeKcalToday, kcal > 0 {
-            let value = String(localized: "\(Int(kcal.rounded()).formatted()) kcal", comment: "Active energy: 320 kcal")
+            let value = String(localized: "\(Int(kcal.rounded())) kcal", comment: "Active energy: 320 kcal")
             facts.append(Fact(label: String(localized: "ACTIVE ENERGY", comment: "Apple Health settings: small label over today's figure, two to a row"),
                               value: value,
                               spoken: String(localized: "\(value) of active energy today", comment: "VoiceOver"),
@@ -331,7 +331,7 @@ struct HealthSettingsView: View {
                 goalStepper(title: String(localized: "Steps goal"), detail: stepsGoalDetail,
                             value: $health.stepsGoal, range: AppleHealth.stepsGoalRange, step: 500,
                             shown: HealthFormat.steps(health.stepsGoal),
-                            spoken: String(localized: "\(HealthFormat.steps(health.stepsGoal)) steps a day",
+                            spoken: String(localized: "\(health.stepsGoal) steps a day",
                                            comment: "VoiceOver: the steps goal"))
                 Hairline(opacity: 0.06)
                 goalStepper(title: String(localized: "Sleep goal"), detail: sleepGoalDetail,
@@ -348,15 +348,15 @@ struct HealthSettingsView: View {
     private var stepsGoalDetail: String {
         let base = String(localized: "Steps a day.", comment: "Steps goal detail")
         guard let average = health.averageSteps(days: 30) else { return base }
-        return base + " " + String(localized: "Your average over the last 30 days: \(HealthFormat.steps(average)).",
-                                   comment: "Steps goal detail: Your average over the last 30 days: 7,900.")
+        return L10n.sentences([base, String(localized: "Your average over the last 30 days: \(average).",
+                                            comment: "Steps goal detail: Your average over the last 30 days: 7,900.")])
     }
 
     private var sleepGoalDetail: String {
         let base = String(localized: "Time asleep a night. Most adults do best on 7 to 9 hours.")
         guard let average = health.averageSleep(days: 30) else { return base }
-        return base + " " + String(localized: "Your average over the last 30 nights: \(HealthFormat.sleep(minutes: average)).",
-                                   comment: "Sleep goal detail: Your average over the last 30 nights: 7 h 05.")
+        return L10n.sentences([base, String(localized: "Your average over the last 30 nights: \(HealthFormat.sleep(minutes: average)).",
+                                            comment: "Sleep goal detail: Your average over the last 30 nights: 7 h 05.")])
     }
 
     private func goalStepper(title: String, detail: String, value: Binding<Int>, range: ClosedRange<Int>,
@@ -382,17 +382,19 @@ struct HealthSettingsView: View {
     // MARK: - Colors
 
     /// Three colours each for steps and sleep, the user's pick (the owner left
-    /// it to users, 2026-11-22). Every ring, bar and chart follows at once.
+    /// it to users, 2026-11-22). Since 2026-12-24 Today and Progress have
+    /// colours of their own (green, orange, grey), so the picks show in the
+    /// quick log, the Live Activity and Balance.
     private var colorsSection: some View {
         @Bindable var palette = HealthPalette.shared
         return section("COLORS") {
             VStack(spacing: 0) {
                 toneRow(title: String(localized: "Steps", comment: "Colour setting row"),
-                        detail: String(localized: "Steps on Today and in Progress."),
+                        detail: String(localized: "Steps in Quick log and on the Lock Screen.", comment: "Apple Health settings, under the colour choice for steps: where that colour shows"),
                         symbol: "figure.walk", options: StepsTone.allCases, selection: $palette.steps)
                 Hairline(opacity: 0.06)
                 toneRow(title: String(localized: "Sleep", comment: "Colour setting row"),
-                        detail: String(localized: "Sleep on Today and in Progress."),
+                        detail: String(localized: "Sleep in Balance.", comment: "Apple Health settings, under the colour choice for sleep: where that colour shows. Balance is the score's name"),
                         symbol: "bed.double.fill", options: SleepTone.allCases, selection: $palette.sleep)
             }
             .settingsCard(layout)
@@ -509,7 +511,7 @@ struct HealthSettingsView: View {
         } ?? String(localized: "Your plan uses your answer to the daily-activity question.")
         guard health.usesStepsForPlan else { return (answer, answer) }
 
-        let window = MeasuredActivity.windowDays.formatted()
+        let window = MeasuredActivity.windowDays
         if let measured = health.measuredActivity {
             let level = measured.activity.title
             // The level carried over from the last read, until today's first
@@ -519,28 +521,28 @@ struct HealthSettingsView: View {
                                   comment: "Apple Health settings: before today's first read. The end is the daily activity, e.g. On my feet a lot")
                 return (text, text)
             }
-            let steps = HealthFormat.steps(measured.averageSteps)
+            let steps = measured.averageSteps
             var text = String(localized: "Last \(window) days: \(steps) steps a day → \(level)",
                               comment: "Apple Health settings: Last 14 days: 9,240 steps a day → On my feet a lot")
             var spoken = String(localized: "Last \(window) days: \(steps) steps a day, so your plan uses this daily activity: \(level).",
                                 comment: "VoiceOver: the steps average and the daily activity it sets; the last value is one of the three daily-activity answers, e.g. On my feet a lot, used unchanged")
             if measured.days < MeasuredActivity.windowDays {
-                let counted = String(localized: "Based on \(measured.days.formatted()) of those days.",
+                let counted = String(localized: "Based on \(measured.days) of those days.",
                                      comment: "Days with enough steps to count, e.g. Based on 11 of those days.")
                 text += "\n" + counted
-                spoken += " " + counted
+                spoken = L10n.sentences([spoken, counted])
             }
             return (text, spoken)
         }
         // The first read is still running: no "0 of the last 14" yet.
         if health.lastRefresh == nil {
-            let text = String(localized: "Reading Apple Health…", comment: "Apple Health settings: the first read is running")
-                + " " + answer
+            let text = L10n.sentences([String(localized: "Reading Apple Health…", comment: "Apple Health settings: the first read is running"),
+                                       answer])
             return (text, text)
         }
-        let needs = String(localized: "Needs \(MeasuredActivity.minimumDays.formatted()) days with steps; Apple Health has \(countedDays.formatted()) of the last \(window) so far.",
+        let needs = String(localized: "Needs \(MeasuredActivity.minimumDays) days with steps; Apple Health has \(countedDays) of the last \(window) so far.",
                            comment: "Apple Health settings: Needs 7 days with steps; Apple Health has 3 of the last 14 so far.")
-        let text = needs + " " + answer
+        let text = L10n.sentences([needs, answer])
         return (text, text)
     }
 
@@ -549,7 +551,7 @@ struct HealthSettingsView: View {
     private var countedDays: Int {
         let calendar = Calendar.current
         let today = calendar.startOfDay(for: Date())
-        guard let start = calendar.date(byAdding: .day, value: -MeasuredActivity.windowDays, to: today) else { return 0 }
+        let start = calendar.startOfDay(-MeasuredActivity.windowDays, from: today)
         return health.allDailySteps.filter {
             $0.day >= start && $0.day < today && $0.value >= MeasuredActivity.minimumSteps
         }.count
@@ -558,13 +560,13 @@ struct HealthSettingsView: View {
     /// The rule in plain words, from `MeasuredActivity`'s own numbers so the
     /// copy can't drift from them.
     private var planRule: String {
-        let window = MeasuredActivity.windowDays.formatted()
-        let skipped = Int(MeasuredActivity.minimumSteps).formatted()
-        let days = MeasuredActivity.minimumDays.formatted()
-        let onFeet = Int(MeasuredActivity.onFeetFrom).formatted()
-        let onFeetTop = (Int(MeasuredActivity.physicalFrom) - 1).formatted()
-        let physical = Int(MeasuredActivity.physicalFrom).formatted()
-        let margin = Int(MeasuredActivity.hysteresis).formatted()
+        let window = MeasuredActivity.windowDays
+        let skipped = Int(MeasuredActivity.minimumSteps)
+        let days = MeasuredActivity.minimumDays
+        let onFeet = Int(MeasuredActivity.onFeetFrom)
+        let onFeetTop = Int(MeasuredActivity.physicalFrom) - 1
+        let physical = Int(MeasuredActivity.physicalFrom)
+        let margin = Int(MeasuredActivity.hysteresis)
         return String(localized: "MUSQ averages your steps over the last \(window) full days, skipping days under \(skipped) steps (a phone left at home), and needs at least \(days) of them. Steps during your logged MUSQ workouts don't count, since your training days already do. Under \(onFeet) steps a day counts as “\(DailyActivity.sitting.title)”, \(onFeet) to \(onFeetTop) as “\(DailyActivity.onFeet.title)”, and \(physical) or more as “\(DailyActivity.physical.title)”, in place of your answer to the daily-activity question. So that one long walk doesn't move your calories, the level changes only once your average is \(margin) steps past the line.",
                       comment: "How Apple Health steps set the calorie plan's daily activity. The quoted names are the daily-activity answers.")
     }

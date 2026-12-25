@@ -108,8 +108,7 @@ struct FriendsReactionRow: View {
                     item(symbol: "bubble.left", emoji: "", count: comments, strong: false)
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel(comments == 1 ? String(localized: "1 comment")
-                                    : String(localized: "\(comments) comments", comment: "VoiceOver, comments on a friend's photo"))
+                .accessibilityLabel(String(localized: "\(comments) comments", comment: "VoiceOver, comments on a friend's photo: 1 comment, 4 comments"))
             }
             Spacer(minLength: 0)
         }

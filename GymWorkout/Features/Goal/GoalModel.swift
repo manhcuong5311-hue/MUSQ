@@ -295,7 +295,7 @@ private struct GoalSchedule {
     /// else pro rata. Today counts only once it has a session.
     func planned(from: Date, through: Date, today: Date, trainedToday: Bool, calendar: Calendar) -> Double {
         guard perWeek > 0, from <= through else { return 0 }
-        let days = (calendar.dateComponents([.day], from: from, to: through).day ?? 0) + 1
+        let days = calendar.days(from: from, to: through) + 1
         if weekdays.isEmpty {
             let counted = through >= today && !trainedToday ? days - 1 : days
             return Double(perWeek) * Double(max(0, counted)) / 7
@@ -305,8 +305,7 @@ private struct GoalSchedule {
         while day <= through {
             let isToday = calendar.isDate(day, inSameDayAs: today)
             if weekdays.contains(calendar.component(.weekday, from: day)) && (!isToday || trainedToday) { count += 1 }
-            guard let next = calendar.date(byAdding: .day, value: 1, to: day) else { break }
-            day = next
+            day = calendar.startOfDay(1, from: day)
         }
         return count
     }
@@ -452,9 +451,8 @@ struct GoalProgress: Hashable, Sendable {
         var weeks: [Week] = []
         if let thisWeek = calendar.dateInterval(of: .weekOfYear, for: today) {
             for back in stride(from: 4, through: 0, by: -1) {
-                guard let start = calendar.date(byAdding: .weekOfYear, value: -back, to: thisWeek.start),
-                      let end = calendar.date(byAdding: .day, value: 7, to: start),
-                      let last = calendar.date(byAdding: .day, value: 6, to: start) else { continue }
+                let start = calendar.startOfDay(-7 * back, from: thisWeek.start)
+                let end = calendar.startOfDay(7, from: start), last = calendar.startOfDay(6, from: start)
                 let done = trainedDays.filter { $0 >= start && $0 < end }.count
                 let planned = Int(schedule.planned(from: start, through: last, today: last.addingTimeInterval(86_400),
                                                    trainedToday: true, calendar: calendar).rounded())
@@ -462,9 +460,9 @@ struct GoalProgress: Hashable, Sendable {
             }
         }
         self.weeks = weeks
-        let goalAge = max(0, calendar.dateComponents([.day], from: goalDay, to: today).day ?? 0)
+        let goalAge = max(0, calendar.days(from: goalDay, to: today))
         let windowDays = min(28, max(7, goalAge + 1))
-        let windowStart = calendar.date(byAdding: .day, value: -(windowDays - 1), to: today) ?? today
+        let windowStart = calendar.startOfDay(-(windowDays - 1), from: today)
         let measured = schedule.share(trainedDays: trainedDays, from: windowStart, through: today, today: today,
                                       calendar: calendar)
         consistency = measured
@@ -563,24 +561,28 @@ struct GoalProgress: Hashable, Sendable {
 // MARK: - Time words
 
 extension GoalProgress {
-    /// "about 6 weeks", "about 5 months", "over 2 years": put inside other
-    /// sentences ("… to go", the Sunday check-in), so lower case.
-    static func timeLeft(weeks: Int) -> String {
-        if weeks <= 1 {
-            return String(localized: "about a week",
-                          comment: "Time left to the goal, put inside a sentence such as “… to go”: keep it lower case")
+    /// The time left to the goal as people say it: about a week, about 6
+    /// weeks, about 5 months, over 2 years. Each sentence that says it has
+    /// a key for each case (2026-12-15), so no language has to fit a time
+    /// phrase into another sentence.
+    enum TimeLeft: Equatable {
+        case aboutAWeek
+        /// 2 to 9.
+        case weeks(Int)
+        /// 2 to 23.
+        case months(Int)
+        case overTwoYears
+
+        init(weeks: Int) {
+            if weeks <= 1 {
+                self = .aboutAWeek
+            } else if weeks < 10 {
+                self = .weeks(weeks)
+            } else {
+                let months = Int((Double(weeks) / 4.345).rounded())
+                self = months < 24 ? .months(months) : .overTwoYears
+            }
         }
-        if weeks < 10 {
-            return String(localized: "about \(weeks) weeks",
-                          comment: "Time left to the goal, put inside a sentence such as “… to go”: keep it lower case")
-        }
-        let months = Int((Double(weeks) / 4.345).rounded())
-        if months < 24 {
-            return String(localized: "about \(months) months",
-                          comment: "Time left to the goal, put inside a sentence such as “… to go”: keep it lower case")
-        }
-        return String(localized: "over 2 years",
-                      comment: "Time left to the goal, put inside a sentence such as “… to go”: keep it lower case")
     }
 }
 
@@ -775,16 +777,41 @@ enum GoalReminder {
                                   comment: "Weekly goal reminder when training is irregular; sessions done of planned")
         case .behind:
             if let weeks = progress.weeksLeft {
-                content.body = String(localized: "\(done) of \(goal) sessions this week: \(GoalProgress.timeLeft(weeks: weeks)) to your goal at this pace. Every session brings it closer.",
-                                      comment: "Weekly goal reminder; sessions done of planned, then time left, e.g. about 5 months")
+                // A whole sentence for each way of saying the time.
+                switch GoalProgress.TimeLeft(weeks: weeks) {
+                case .aboutAWeek:
+                    content.body = String(localized: "\(done) of \(goal) sessions this week: about a week to your goal at this pace. Every session brings it closer.",
+                                          comment: "Weekly goal reminder when behind; sessions done of planned")
+                case .weeks(let count):
+                    content.body = String(localized: "\(done) of \(goal) sessions this week: about \(count) weeks to your goal at this pace. Every session brings it closer.",
+                                          comment: "Weekly goal reminder when behind; sessions done of planned, then the weeks left (2 to 9)")
+                case .months(let count):
+                    content.body = String(localized: "\(done) of \(goal) sessions this week: about \(count) months to your goal at this pace. Every session brings it closer.",
+                                          comment: "Weekly goal reminder when behind; sessions done of planned, then the months left (2 to 23)")
+                case .overTwoYears:
+                    content.body = String(localized: "\(done) of \(goal) sessions this week: over 2 years to your goal at this pace. Every session brings it closer.",
+                                          comment: "Weekly goal reminder when behind; sessions done of planned")
+                }
             } else {
                 content.body = String(localized: "\(done) of \(goal) sessions this week. Every session brings your goal closer.",
                                       comment: "Weekly goal reminder when behind and no date can be said; sessions done of planned")
             }
         case .onTrack:
             if let weeks = progress.weeksLeft {
-                content.body = String(localized: "\(done) of \(goal) sessions this week. You're on course: \(GoalProgress.timeLeft(weeks: weeks)) to your goal.",
-                                      comment: "Weekly goal reminder; sessions done of planned, then time left, e.g. about 14 weeks")
+                switch GoalProgress.TimeLeft(weeks: weeks) {
+                case .aboutAWeek:
+                    content.body = String(localized: "\(done) of \(goal) sessions this week. You're on course: about a week to your goal.",
+                                          comment: "Weekly goal reminder when on course; sessions done of planned")
+                case .weeks(let count):
+                    content.body = String(localized: "\(done) of \(goal) sessions this week. You're on course: about \(count) weeks to your goal.",
+                                          comment: "Weekly goal reminder when on course; sessions done of planned, then the weeks left (2 to 9)")
+                case .months(let count):
+                    content.body = String(localized: "\(done) of \(goal) sessions this week. You're on course: about \(count) months to your goal.",
+                                          comment: "Weekly goal reminder when on course; sessions done of planned, then the months left (2 to 23)")
+                case .overTwoYears:
+                    content.body = String(localized: "\(done) of \(goal) sessions this week. You're on course: over 2 years to your goal.",
+                                          comment: "Weekly goal reminder when on course; sessions done of planned")
+                }
             } else {
                 content.body = String(localized: "\(done) of \(goal) sessions this week. You're on course to your goal.",
                                       comment: "Weekly goal reminder when on course and no date can be said; sessions done of planned")

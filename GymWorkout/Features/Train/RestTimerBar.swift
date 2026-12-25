@@ -34,40 +34,13 @@ struct RestTimerBar: View {
             let remaining = max(0, endsAt.timeIntervalSince(context.date))
             let seconds = Int(remaining.rounded(.up))
             card {
-                HStack(spacing: 12) {
-                    // The mascot keeps training through the rest (2026-12-01):
-                    // the move of the group just trained, a jump after a record.
-                    // A jump rises out of the card; nothing clips it.
-                    MascotPlayer(performance: MascotPerformance(move: timer.mascotMove, repeats: 0, fps: 10),
-                                 standHeight: layout.isRegular ? 42 : 38)
-                        .frame(width: 40, height: 44, alignment: .bottom)
-                    VStack(alignment: .leading, spacing: 2) {
-                        SectionEyebrow(text: String(localized: "REST", comment: "Over the rest timer's countdown"),
-                                       size: 9.5)
-                        Text(Duration.seconds(seconds).formatted(.time(pattern: .minuteSecond)))
-                            .font(.mono(layout.isRegular ? 26 : 22, .semibold))
-                            .foregroundStyle(DS.silver)
-                            .contentTransition(.numericText(countsDown: true))
-                    }
-                    .accessibilityElement(children: .combine)
-                    .accessibilityLabel("Rest, \(seconds) seconds left")
-
-                    Spacer(minLength: 4)
-
-                    adjustButton("−15", seconds: -15)
-                    adjustButton("+15", seconds: 15)
-
-                    Button("Skip") {
-                        timer.skip()
-                    }
-                    .font(.ui(14, .semibold))
-                    .foregroundStyle(DS.ink)
-                    .padding(.horizontal, 18)
-                    .padding(.vertical, 8)
-                    .frame(minHeight: 44)
-                    .background(Capsule().fill(DS.silver))
-                    .buttonStyle(.plain)
-                    .dsHover(.highlight)
+                // Large text, or a small phone in a language with a long
+                // word for rest, takes the gaps first, then the mascot's
+                // place: the time is never cut (2026-12-24).
+                ViewThatFits(in: .horizontal) {
+                    row(seconds, spacing: 12, mascot: true)
+                    row(seconds, spacing: 8, mascot: true)
+                    row(seconds, spacing: 8, mascot: false)
                 }
             } progress: {
                 timer.duration > 0 ? remaining / timer.duration : 0
@@ -75,13 +48,63 @@ struct RestTimerBar: View {
         }
     }
 
+    private func row(_ seconds: Int, spacing: CGFloat, mascot: Bool) -> some View {
+        HStack(spacing: spacing) {
+            // The mascot keeps training through the rest (2026-12-01):
+            // the move of the group just trained, a jump after a record.
+            // A jump rises out of the card; nothing clips it.
+            if mascot {
+                MascotPlayer(performance: MascotPerformance(move: timer.mascotMove, repeats: 0, fps: 10),
+                             standHeight: layout.isRegular ? 42 : 38)
+                    .frame(width: 40, height: 44, alignment: .bottom)
+            }
+            VStack(alignment: .leading, spacing: 0) {
+                Text(String(localized: "rest.timer.title", defaultValue: "Rest", comment: "Over the rest timer's countdown, between two sets"))
+                    .trainFont(.detail)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.6)
+                    .foregroundStyle(ProgressTone.text2)
+                Text(Duration.seconds(seconds).formatted(.time(pattern: .minuteSecond)))
+                    .trainFont(.page, digits: true)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
+                    .foregroundStyle(DS.silver)
+                    .contentTransition(.numericText(countsDown: true))
+            }
+            .accessibilityElement(children: .combine)
+            .accessibilityLabel("Rest, \(seconds) seconds left")
+
+            Spacer(minLength: 0)
+
+            adjustButton("−15", seconds: -15)
+            adjustButton("+15", seconds: 15)
+
+            Button("Skip") {
+                timer.skip()
+            }
+            .trainFont(.body, .semibold)
+            // On one line: the row gave "Bỏ qua" too little room and
+            // broke it in two, with space to spare beside the time.
+            .fixedSize()
+            .foregroundStyle(DS.ink)
+            .padding(.horizontal, 18)
+            .padding(.vertical, 8)
+            .frame(minHeight: 44)
+            .background(Capsule().fill(DS.silver))
+            .buttonStyle(.plain)
+            .dsHover(.highlight)
+        }
+    }
+
     private var finished: some View {
         card {
             HStack(spacing: 8) {
                 Image(systemName: "bell.fill")
-                    .font(.system(size: 12, weight: .semibold))
+                    .trainFont(.detail, .semibold)
+                    .accessibilityHidden(true)
                 Text("Rest over — time for your next set")
-                    .font(.ui(13.5, .semibold))
+                    .trainFont(.body, .semibold)
+                    .fixedSize(horizontal: false, vertical: true)
                 Spacer(minLength: 0)
             }
             .foregroundStyle(DS.silver)
@@ -94,7 +117,8 @@ struct RestTimerBar: View {
         Button(title) {
             timer.add(seconds)
         }
-        .font(.mono(12, .semibold))
+        .trainFont(.detail, .semibold, digits: true)
+        .fixedSize()
         .foregroundStyle(DS.silver)
         .padding(.horizontal, 10)
         .padding(.vertical, 8)
@@ -158,14 +182,24 @@ extension View {
     }
 }
 
+extension EnvironmentValues {
+    /// The rest card steps aside while a weight is typed on the phone: the
+    /// keyboard's Done button lay over its Skip. Not `restTimerInsetSuppressed`,
+    /// which rebuilds the page under it, and the field would lose its cursor.
+    @Entry var restTimerStepsAside: Bool = false
+}
+
 private struct RestTimerInset: ViewModifier {
     @Environment(\.restTimerInsetSuppressed) private var suppressed
+    @Environment(\.restTimerStepsAside) private var stepsAside
 
     func body(content: Content) -> some View {
         if suppressed {
             content
         } else {
-            content.safeAreaInset(edge: .bottom, spacing: 0) { RestTimerBar() }
+            content.safeAreaInset(edge: .bottom, spacing: 0) {
+                if !stepsAside { RestTimerBar() }
+            }
         }
     }
 }

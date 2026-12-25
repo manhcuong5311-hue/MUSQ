@@ -94,7 +94,9 @@ struct SavedMealEditor: View {
     @State private var search: MealFoodSearchRequest?
     @State private var showsCamera = false
     @State private var pickerItem: PhotosPickerItem?
-    @State private var loadingPhoto = false
+    /// The library photo still loading; one taken or picked since makes it
+    /// old, and it's dropped.
+    @State private var loadID: UUID?
     @State private var photoProblem: String?
     @State private var confirmsDelete = false
     /// Bumped as a suggested change is applied, for the haptic.
@@ -107,14 +109,14 @@ struct SavedMealEditor: View {
     init(edit: SavedMealEdit, onSaved: ((SavedMeal) -> Void)? = nil) {
         self.edit = edit
         self.onSaved = onSaved
-        let locale = AIService.appLocale
+        let locale = FoodLanguage.tag
         _name = State(initialValue: edit.meal.name)
         _foods = State(initialValue: edit.meal.items.map { MealReviewFood(saved: $0, mealSource: .manual, locale: locale) })
         _slot = State(initialValue: edit.meal.slot)
         _photo = State(initialValue: edit.photo)
     }
 
-    private var locale: String { AIService.appLocale }
+    private var locale: String { FoodLanguage.tag }
 
     var body: some View {
         NavigationStack {
@@ -160,6 +162,7 @@ struct SavedMealEditor: View {
             }
         }
         .inAppCamera(isPresented: $showsCamera, .savedMeal) { image in
+            loadID = nil
             setPhoto(image)
         }
         .onChange(of: pickerItem) { _, item in load(item) }
@@ -187,7 +190,7 @@ struct SavedMealEditor: View {
                     .frame(width: 250, height: 250 * 0.86)
                     .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
                     .overlay {
-                        if loadingPhoto {
+                        if loadID != nil {
                             MealShimmer().clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
                         }
                     }
@@ -354,7 +357,7 @@ struct SavedMealEditor: View {
         HStack(alignment: .center, spacing: 10) {
             Image(systemName: "wand.and.stars")
                 .font(.system(size: 13, weight: .semibold))
-                .foregroundStyle(FoodPalette.energyEnd)
+                .foregroundStyle(DS.silver)
                 .accessibilityHidden(true)
             Text(adjustment.text)
                 .font(.ui(13))
@@ -378,7 +381,7 @@ struct SavedMealEditor: View {
                                        comment: "VoiceOver: the button that makes the saved meal editor's suggested change; the change"))
         }
         .padding(10)
-        .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(FoodPalette.energyEnd.opacity(0.08)))
+        .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(ProgressTone.track))
     }
 
     /// Any, or the meal it is usually for, as chips that wrap.
@@ -468,7 +471,7 @@ struct SavedMealEditor: View {
 
     /// A name and a food, and room for a new one.
     private var canSave: Bool {
-        !trimmedName.isEmpty && !foods.isEmpty && (!edit.isNew || daily.canAddSavedMeal) && !loadingPhoto
+        !trimmedName.isEmpty && !foods.isEmpty && (!edit.isNew || daily.canAddSavedMeal) && loadID == nil
     }
 
     private var canDelete: Bool {
@@ -548,11 +551,13 @@ struct SavedMealEditor: View {
     private func load(_ item: PhotosPickerItem?) {
         guard let item else { return }
         pickerItem = nil
-        loadingPhoto = true
+        let id = UUID()
+        loadID = id
         photoProblem = nil
         Task {
             let image = await PickedPhoto.load(item)
-            loadingPhoto = false
+            guard loadID == id else { return }
+            loadID = nil
             if let image {
                 setPhoto(image)
             } else {
@@ -832,7 +837,7 @@ enum SavedMealPortions {
 
     /// The foods at `scale` times their portions, each keeping its id; at 1
     /// exactly as given.
-    static func scaled(_ items: [MealEntry.Item], by scale: Double, locale: String = AIService.appLocale) -> [MealEntry.Item] {
+    static func scaled(_ items: [MealEntry.Item], by scale: Double, locale: String = FoodLanguage.tag) -> [MealEntry.Item] {
         guard scale.isFinite, scale > 0, abs(scale - 1) > 1e-9 else { return items }
         return items.map { item in
             var food = MealReviewFood(saved: item, mealSource: .manual, locale: locale)
@@ -884,9 +889,9 @@ struct MealEditorSavedMealRow: View {
                 HStack(spacing: 12) {
                     Image(systemName: saved == nil ? "bookmark" : "bookmark.fill")
                         .font(.system(size: 14, weight: .bold))
-                        .foregroundStyle(FoodPalette.energyEnd)
+                        .foregroundStyle(DS.silver)
                         .frame(width: 34, height: 34)
-                        .background(Circle().fill(FoodPalette.energyEnd.opacity(0.14)))
+                        .background(Circle().fill(ProgressTone.track))
                     VStack(alignment: .leading, spacing: 2) {
                         Text(saved == nil
                              ? String(localized: "Save to My meals", comment: "Meal editor: saves the meal to My meals, to log it again with one tap")

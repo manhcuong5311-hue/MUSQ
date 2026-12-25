@@ -146,8 +146,8 @@ enum ReviewPrompt {
         }
     }
 
-    /// Today's steps card shows the step goal reached on `date`'s day, in
-    /// view (`TodayStepsCard`). The day counts once, however often it shows.
+    /// Today's steps ring shows the step goal reached on `date`'s day, in
+    /// view (`TodayRingsCard`). The day counts once, however often it shows.
     @MainActor
     static func stepGoalReached(on date: Date, request: RequestReviewAction) {
         let demo = isDemo(.steps)
@@ -156,9 +156,8 @@ enum ReviewPrompt {
         ask(.steps, after: .seconds(1.5), request: request) { spend(.steps) }
     }
 
-    /// The food card's three tiles pop: breakfast, lunch and dinner all
-    /// logged on the waking day starting at `day` (`TodayFoodCard`), once a
-    /// day (`SuccessMoments`).
+    /// Breakfast, lunch and dinner all logged on the waking day starting at
+    /// `day` (`TodayHome`), once a day (`SuccessMoments`).
     @MainActor
     static func allMealsLogged(on day: Date, request: RequestReviewAction) {
         let demo = isDemo(.meals)

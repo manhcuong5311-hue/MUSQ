@@ -3,8 +3,8 @@
 //  GymWorkout
 //
 //  The pillar ring (owner-approved 2026-11-28): a pillar's rolling 7-day
-//  score as an arc from 12 o'clock, the same ring at two sizes, so a tap on
-//  Today's small one opens a page with its big one.
+//  score as an arc from 12 o'clock, the big number of its page. (Today's
+//  small ones, which opened these pages, went on 2026-12-24.)
 //
 //  - Colour is the score's band, never the pillar's: green from 65, orange
 //    from 45, red under it (`PillarPalette.arc`), each arc a gradient from a
@@ -18,16 +18,13 @@
 //  - The first time the ring is seen the arc draws in and the number counts
 //    up from 0 through every whole number to the score, easing gently into
 //    it (owner 2026-11-29: "tăng dần từ 0… nhẹ nhàng"); the hero waits for
-//    its page to finish sliding in, Today's rings start once scrolled into
-//    view (`PillarRingReveal`). Later changes count from the old score.
+//    its page to finish sliding in, a ring on a card starts once scrolled
+//    into view (`PillarRingReveal`). Later changes count from the old score.
 //    Reduce Motion shows the score at once.
 //  - Hero (the pillar page, about 200 pt): a thin wash track, one soft
 //    shadow under the arc, a frosted white disc (the app's raised grey in
 //    dark) holding the one big number on the page (60 pt) and the status
-//    word in the band's deep colour. Tile (Today's Overview card, 88 pt,
-//    owner's pick B 2026-11-29): the same disc and shadow, smaller, on the
-//    pillar's scene, the number (22 pt) and no word; the three tiles count
-//    up one after another (`delay`). Compact (92 pt, now only in previews):
+//    word in the band's deep colour. Compact (92 pt, now only in previews):
 //    a neutral track, the number (22 pt) inside, no word.
 //
 
@@ -38,9 +35,6 @@ struct PillarRing: View {
         /// The pillar page's ring: about 200 pt across, a frosted disc in the
         /// middle with the number (60 pt) and the status word.
         case hero
-        /// Today's Overview card's scene tiles: 88 pt on the pillar's art, a
-        /// white disc with the number (22 pt), no word.
-        case tile
         /// A plain ring on a card: 92 pt, the number (22 pt) inside, no word.
         case compact
     }
@@ -55,9 +49,6 @@ struct PillarRing: View {
     /// takes; the hero passes its pillar's wash, tuned to its sky
     /// (`PillarPalette.track`).
     let track: Color?
-    /// Seconds added before the draw-in, so Today's three tiles count up one
-    /// after another.
-    let delay: Double
 
     @Environment(\.colorScheme) private var scheme
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -65,13 +56,12 @@ struct PillarRing: View {
     /// o'clock and the number rolls up from 0.
     @State private var revealed = false
 
-    init(score: Int?, band: PillarBand, word: String?, size: Size, track: Color? = nil, delay: Double = 0) {
+    init(score: Int?, band: PillarBand, word: String?, size: Size, track: Color? = nil) {
         self.score = score
         self.band = band
         self.word = word
         self.size = size
         self.track = track
-        self.delay = delay
     }
 
     var body: some View {
@@ -168,7 +158,7 @@ struct PillarRing: View {
     private func spoken(_ value: Int?) -> String {
         let number = value.map { String(localized: "\($0) of 100", comment: "Pillar ring, VoiceOver: the score out of 100") }
         let parts = [number, word].compactMap { $0 }
-        return parts.isEmpty ? String(localized: "Not tracked") : parts.joined(separator: ", ")
+        return parts.isEmpty ? String(localized: "Not tracked") : L10n.labelList(parts)
     }
 
     // MARK: Motion
@@ -182,10 +172,9 @@ struct PillarRing: View {
         // One animation for the arc and the count, so they land together:
         // a soft start and a long, slowing finish into the score. The hero
         // starts once its page has slid in (about 0.35 s), so the count is
-        // seen from 0; Today's tiles start as they come into view, each
-        // `delay` after the one before.
+        // seen from 0.
         let ease = Animation.timingCurve(0.22, 0.61, 0.36, 1, duration: size == .hero ? 1.6 : 1.3)
-        withAnimation(ease.delay((size == .hero ? 0.35 : 0.1) + delay)) {
+        withAnimation(ease.delay(size == .hero ? 0.35 : 0.1)) {
             revealed = true
         }
     }
@@ -211,10 +200,10 @@ private struct CountingNumber: View, Animatable {
 // MARK: - Pieces
 
 /// When the draw-in starts. The hero is on screen as its page is pushed, so
-/// it starts on appearing. Today's rings sit low in a scroll view whose
-/// cards all appear at launch, far below the fold, so theirs waits until
-/// half the ring is in the scroll view's visible part, and the number rolls
-/// up where it's seen. Outside a scroll view (a preview) it starts at once.
+/// it starts on appearing. A compact one on a card may sit below the fold of
+/// a scroll view whose cards all appear at launch, so it waits until half
+/// the ring is in the scroll view's visible part, and the number rolls up
+/// where it's seen. Outside a scroll view (a preview) it starts at once.
 private struct PillarRingReveal: ViewModifier {
     /// Starts on appearing (the hero).
     let onScreen: Bool
@@ -238,7 +227,7 @@ private struct PillarRingReveal: ViewModifier {
 
 /// The ring's measurements in each size, from the approved mockups: the
 /// hero's 13 pt arc on a 92 pt radius (197 pt across) around a 150 pt disc,
-/// its track 7 pt; Today's 10 pt arc on a 40 pt radius in 92 pt, its track
+/// its track 7 pt; the compact's 10 pt arc on a 40 pt radius in 92 pt, its track
 /// as wide as the arc.
 private struct PillarRingMetrics {
     let side: CGFloat
@@ -270,18 +259,6 @@ private struct PillarRingMetrics {
             percent = 26
             percentGap = 3
             textWidth = 132
-        case .tile:
-            side = 88
-            lineWidth = 9
-            inset = 5.5
-            trackWidth = 7
-            segments = 32
-            disc = 61
-            number = 22
-            numberTracking = -0.6
-            percent = 10
-            percentGap = 1
-            textWidth = 54
         case .compact:
             side = 92
             lineWidth = 10

@@ -2,91 +2,36 @@
 //  FoodView.swift
 //  GymWorkout
 //
-//  The Food page (2026-11-27, the owner's UX overhaul), opened from
-//  Today's food card: an energy bar for the calories eaten against the
-//  plan that fills with a spring as meals go in, four macro cards (protein,
-//  carbs, fat, fiber) each with its own colour and a small bar, and today's
-//  meals with a big "Add food" at the bottom where the thumb is. A tap on a
-//  macro opens a small sheet with Ask MUSQ: foods high in it, or what to eat
-//  now — the question waits in the chat's field until the member sends it.
+//  The Food page (2026-12-24, the owner's pick of the drawn columns), opened
+//  from Today's calories: the same ring, large, with what's left of the plan
+//  inside it and what was eaten under it; protein, carbs and fat, each a way
+//  into its sheet; today's meals and the ones still to log (`FoodMeals`); the
+//  plan behind the targets, and fiber.
 //
-//  Fiber: meals don't carry fiber yet (`MealEntry` has none), so its card
-//  shows the plan's target with "—" eaten.
+//  - Colours are Today's (`GoalTone`): grey, nothing yet; orange, not enough
+//    yet, or past the plan; green, enough. Calories, carbs and fat are enough
+//    within a tenth of the plan's, protein from nine tenths of it.
+//  - A member who hides calorie numbers has protein in the ring, as on Today
+//    (`TodayFood`), and no calories anywhere on the page.
+//  - With a kidney condition protein has no goal here: its amount is the
+//    doctor's.
+//  - Meals don't carry fiber yet (`MealEntry` has none): the page gives the
+//    plan's amount only.
+//  - A macro's sheet has two questions for Ask MUSQ: foods high in it, or what
+//    to eat now. The question waits in the chat's field until the member
+//    sends it.
 //
 
 import SwiftUI
 
-// MARK: - Colours
-
-enum FoodPalette {
-    static let energyStart = Color(light: 0xEA580C, dark: 0xFF7A1A)
-    static let energyEnd = Color(light: 0xDB2777, dark: 0xFF4F9A)
-    static var energyGradient: LinearGradient {
-        LinearGradient(colors: [energyStart, energyEnd], startPoint: .leading, endPoint: .trailing)
-    }
-    static let protein = Color(light: 0xDC2626, dark: 0xFF5A5F)
-    static let carbs = Color(light: 0xD97706, dark: 0xFBBF24)
-    static let fat = Color(light: 0x0891B2, dark: 0x22D3EE)
-    static let fiber = Color(light: 0x16A34A, dark: 0x4ADE80)
-}
-
-/// The day's energy as a vivid bar that springs to its value as it appears
-/// and as meals go in; past the target it stays full.
-struct FoodEnergyBar: View {
-    var value: Double
-    var height: CGFloat = 14
-
-    @State private var drawn = 0.0
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-
-    var body: some View {
-        GeometryReader { geo in
-            ZStack(alignment: .leading) {
-                Capsule().fill(DS.silver.opacity(0.10))
-                Capsule()
-                    .fill(FoodPalette.energyGradient)
-                    .frame(width: max(drawn > 0 ? height : 0, geo.size.width * min(1, max(0, drawn))))
-                    .shadow(color: FoodPalette.energyEnd.opacity(0.35), radius: drawn > 0 ? 6 : 0)
-            }
-        }
-        .frame(height: height)
-        .accessibilityHidden(true)
-        .onAppear { animate(to: value) }
-        .onChange(of: value) { _, new in animate(to: new) }
-    }
-
-    private func animate(to new: Double) {
-        if reduceMotion {
-            drawn = new
-        } else {
-            withAnimation(.spring(response: 0.7, dampingFraction: 0.72)) { drawn = new }
-        }
-    }
-}
-
 // MARK: - Macros
 
-enum FoodMacro: String, Identifiable, CaseIterable {
+enum FoodMacro: String, Identifiable {
     case protein, carbs, fat, fiber
     var id: String { rawValue }
 
-    var symbol: String {
-        switch self {
-        case .protein: return "bolt.fill"
-        case .carbs: return "takeoutbag.and.cup.and.straw.fill"
-        case .fat: return "drop.fill"
-        case .fiber: return "leaf.fill"
-        }
-    }
-
-    var tint: Color {
-        switch self {
-        case .protein: return FoodPalette.protein
-        case .carbs: return FoodPalette.carbs
-        case .fat: return FoodPalette.fat
-        case .fiber: return FoodPalette.fiber
-        }
-    }
+    /// The ones a meal carries.
+    static let counted: [FoodMacro] = [.protein, .carbs, .fat]
 
     var name: String {
         switch self {
@@ -107,13 +52,58 @@ enum FoodMacro: String, Identifiable, CaseIterable {
         }
     }
 
-    func target(_ plan: NutritionPlan?) -> Int? {
+    /// The plan's grams a day.
+    func planned(_ plan: NutritionPlan?) -> Int? {
         guard let plan else { return nil }
         switch self {
         case .protein: return Int(plan.protein)
         case .carbs: return Int(plan.carbs)
         case .fat: return Int(plan.fat)
         case .fiber: return Int(plan.fiber)
+        }
+    }
+
+    /// The day's goal: the plan's grams, but none for protein with a kidney
+    /// condition.
+    func target(_ plan: NutritionPlan?) -> Int? {
+        self == .protein && plan?.proteinRule == .kidney ? nil : planned(plan)
+    }
+
+    /// Where the day's grams stand: protein is enough from nine tenths of the
+    /// goal, carbs and fat within a tenth of it either way.
+    func standing(_ eaten: Int?, of target: Int?) -> TodayFood.Standing {
+        guard let eaten, let share = Self.share(eaten, of: target), let target else { return .noGoal }
+        if share < 0.9 { return .left(target - eaten) }
+        return self == .protein || share <= 1.1 ? .reached : .over(eaten - target)
+    }
+
+    static func share(_ eaten: Int?, of target: Int?) -> Double? {
+        guard let eaten, let target else { return nil }
+        return Double(eaten) / Double(max(target, 1))
+    }
+
+    /// "84 / 155 g"; a dash for the grams nobody knows.
+    static func figure(_ eaten: Int?, of target: Int?) -> ProgressFigure {
+        let gram = String(localized: "g", comment: "Grams, after a macro's daily amount: 148 g")
+        return ProgressFigure(eaten?.formatted() ?? "–", small: target.map { " / \($0.formatted()) \(gram)" } ?? " \(gram)")
+    }
+
+    /// The figure as VoiceOver says it: "Eaten 84 of 155 g".
+    static func spoken(_ eaten: Int?, of target: Int?) -> String {
+        guard let eaten else { return FoodText.notLogged }
+        guard let target else { return String(localized: "\(eaten) g") }
+        return FoodText.eaten(eaten, of: target)
+    }
+
+    /// Where that leaves the day, for the bars' colours: "Reached", "12 g
+    /// over"; nothing while there's still some to go.
+    func spokenStanding(_ eaten: Int?, of target: Int?) -> String {
+        switch standing(eaten, of: target) {
+        case .noGoal, .left: return ""
+        case .reached: return TodayWords.reached
+        case .over(let grams):
+            let amount = String(localized: "\(grams) g")
+            return String(localized: "\(amount) over", comment: "Today, under the calories eaten: how far past the day's plan, '340 over'")
         }
     }
 
@@ -154,6 +144,54 @@ enum FoodMacro: String, Identifiable, CaseIterable {
     }
 }
 
+/// How many of the day's meals say what's in them. One typed in by hand often
+/// has calories only, and its zero grams aren't "no protein".
+private struct MacroMeals {
+    let known: Int
+    let count: Int
+
+    init(_ meals: [MealEntry]) {
+        known = meals.filter(\.carriesMacros).count
+        count = meals.count
+    }
+
+    /// A day with no meals yet counts as nothing eaten.
+    var isKnown: Bool { known > 0 || count == 0 }
+
+    /// Said under grams that don't cover every meal.
+    var note: String? {
+        guard isKnown else { return FoodText.notLogged }
+        guard known < count else { return nil }
+        return String(localized: "Macros from \(known) of \(count) meals",
+                      comment: "Today's macro totals are partial: only some meals have protein, fat and carbs; Macros from 2 of 3 meals")
+    }
+}
+
+/// Words the page and a macro's sheet share.
+private enum FoodText {
+    static var notLogged: String {
+        String(localized: "Macros not logged", comment: "Today's meals: none of them has protein, fat or carbs, only calories")
+    }
+
+    static var finishPlan: String {
+        String(localized: "Finish your plan to see your daily target.", comment: "Food page without a plan")
+    }
+
+    static func eaten(_ grams: Int, of target: Int) -> String {
+        String(localized: "Eaten \(grams) of \(target) g",
+               comment: "Food page: the grams of protein, carbs or fat eaten today, and the day's goal: 'Eaten 84 of 155 g'")
+    }
+
+    static func fiber(_ plan: NutritionPlan) -> String {
+        String(localized: "Fiber \(Int(plan.fiber)) g a day",
+               comment: "Food page, a row's title: how much fiber the plan suggests every day, 'Fiber 32 g a day'")
+    }
+
+    static var opensIdeas: String {
+        String(localized: "Opens ideas from Ask MUSQ", comment: "VoiceOver hint on a Food page macro card")
+    }
+}
+
 // MARK: - The page
 
 struct FoodView: View {
@@ -162,165 +200,442 @@ struct FoodView: View {
     /// Opens Ask MUSQ with a question in its field; nil where the chat isn't
     /// available (the AI buttons hide).
     var onAsk: ((String) -> Void)?
+    /// "How it's calculated".
+    var showPlan: () -> Void = {}
+    /// The profile questions a plan still needs.
+    var finishPlan: () -> Void = {}
 
     @Environment(DailyStore.self) private var daily
     @Environment(WorkoutStore.self) private var store
     @Environment(AppleHealth.self) private var health
-    @Environment(\.colorScheme) private var scheme
+    @Environment(Purchases.self) private var purchases
+    @Environment(Paywall.self) private var paywall
     @Environment(\.dsLayout) private var layout
+    @Environment(\.dynamicTypeSize) private var typeSize
 
-    @State private var showsLog = false
-    @State private var macro: FoodMacro?
+    @State private var sheet: FoodSheet?
     /// A question from the macro sheet, asked once it has closed.
     @State private var pendingAsk: String?
+    /// Signed in or agreed in a gate sheet: carry on once it has closed,
+    /// since a new sheet can't open while one is still closing.
+    @State private var resumesAfterGate = false
+    /// What the screen keeps clear under the page (`FoodAddBar`).
+    @State private var foot: CGFloat = 34
 
     var body: some View {
-        let eaten = daily.eaten(on: Date())
-        ScrollView(showsIndicators: false) {
-            VStack(alignment: .leading, spacing: 14) {
-                energyCard(eaten)
-                LazyVGrid(columns: [GridItem(.flexible(), spacing: 10), GridItem(.flexible(), spacing: 10)], spacing: 10) {
-                    ForEach(FoodMacro.allCases) { item in
-                        macroCard(item, eaten: eaten)
-                    }
-                }
-                TodayMealsSection(metrics: metrics, chips: .scanOnly)
-                    .padding(.top, 6)
-                TodayFootnote()
-            }
-            .dsReadable(720)
-            .dsGutter()
-            .padding(.top, 8)
-            .padding(.bottom, 24)
+        let eaten = daily.eaten(on: metrics.now)
+        ProgressPageFrame(title: String(localized: "food.page", defaultValue: "Food",
+                                        comment: "The Food page: its title, and the card on Today that opens it")) {
+            EmptyView()
+        } lead: {
+            lead
+        } details: {
+            details
         }
-        .background(DS.ink.ignoresSafeArea())
-        // The thumb's button.
         .safeAreaInset(edge: .bottom, spacing: 0) {
-            WideButton(title: String(localized: "Add food", comment: "Food page: the big button that logs a meal"),
-                       prominent: true, fontSize: 17, verticalPadding: 16, cornerRadius: 16) {
-                showsLog = true
-            }
-            .accessibilityHint(String(localized: "Say or type what you ate", comment: "VoiceOver hint on Today's Log food"))
-            .frame(maxWidth: 560)
-            .padding(.horizontal, DS.Metric.gutter)
-            .padding(.top, 10)
-            .padding(.bottom, 8)
-            .frame(maxWidth: .infinity)
-            .background(DS.chrome.background(.ultraThinMaterial).ignoresSafeArea(edges: .bottom))
+            FoodAddBar(foot: foot, scan: AIService.isLive ? { start() } : nil, add: { sheet = .log(nil) })
         }
-        .navigationTitle(String(localized: "Food", comment: "Food page title"))
-        .navigationBarTitleDisplayMode(.inline)
-        .toolbar(.visible, for: .navigationBar)
+        .onGeometryChange(for: CGFloat.self) { $0.safeAreaInsets.bottom } action: { foot = $0 }
         .sensoryFeedback(.success, trigger: eaten.kcal) { old, new in new > old }
-        .sheet(isPresented: $showsLog) {
-            QuickLogSheet(kind: .food)
-                .environment(daily)
-                .environment(store)
-                .environment(health)
-        }
-        .sheet(item: $macro, onDismiss: {
-            guard let question = pendingAsk else { return }
-            pendingAsk = nil
-            onAsk?(question)
-        }) { item in
-            FoodMacroSheet(macro: item, eaten: item.eaten(eaten), target: item.target(plan),
-                           eatenKcal: eaten.kcal, targetKcal: metrics.calories, totals: eaten, plan: plan,
-                           canAsk: onAsk != nil) { question in
-                pendingAsk = question
-                macro = nil
+        .sheet(item: $sheet, onDismiss: sheetClosed) { sheet in
+            switch sheet {
+            case .log(let slot):
+                QuickLogSheet(kind: .food, slot: slot)
+                    .environment(daily)
+                    .environment(store)
+                    .environment(health)
+            case .edit(let meal):
+                MealEditSheet(meal: meal)
+                    .environment(daily)
+            case .macro(let macro):
+                macroSheet(macro)
+            case .scan:
+                MealScanSheet()
+                    .environment(daily)
+            case .signIn:
+                AISignInPrompt { resumesAfterGate = true }
+            case .consent:
+                AIConsentSheet(feature: .meal) { resumesAfterGate = true }
             }
         }
     }
 
-    // MARK: Energy
+    // MARK: Parts
 
-    private func energyCard(_ eaten: (kcal: Int, proteinG: Int, fatG: Int, carbsG: Int)) -> some View {
-        let target = metrics.calories
-        let left = target.map { $0 - eaten.kcal }
-        return VStack(alignment: .leading, spacing: 12) {
-            HStack(alignment: .center, spacing: 12) {
-                StyledSymbol(name: "flame.fill", size: 20, weight: .bold)
-                    .foregroundStyle(.white)
-                    .symbolEffect(.bounce, value: eaten.kcal)
-                    .frame(width: 46, height: 46)
-                    .background(Circle().fill(FoodPalette.energyGradient))
-                    .shadow(color: FoodPalette.energyEnd.opacity(0.35), radius: 10, y: 3)
-                    .accessibilityHidden(true)
-                VStack(alignment: .leading, spacing: 2) {
-                    TodayEyebrow(text: String(localized: "Energy today", comment: "Food page: the calories eaten today"), size: 10.5)
-                    BigValue(value: eaten.kcal.formatted(),
-                             unit: target.map { String(localized: "/ \($0.formatted()) kcal", comment: "After calories eaten: / 2,020 kcal") }
-                                 ?? String(localized: "kcal"),
-                             size: 32, weight: .bold)
-                        .animation(.snappy, value: eaten.kcal)
-                }
-                Spacer(minLength: 0)
+    /// The ring. An iPad's lead card has the macros too: under the ring on
+    /// its side, beside it upright.
+    @ViewBuilder
+    private var lead: some View {
+        if layout.isRegular {
+            let beside = !layout.isSideBySide && !typeSize.isAccessibilitySize
+            let arrangement = beside ? AnyLayout(HStackLayout(spacing: 40)) : AnyLayout(VStackLayout(spacing: 28))
+            arrangement {
+                FoodDial(metrics: metrics)
+                macros(inRows: beside || typeSize.isAccessibilitySize)
             }
-            if let target {
-                FoodEnergyBar(value: Double(eaten.kcal) / Double(max(target, 1)), height: 16)
-            }
-            if let left {
-                Text(left >= 0
-                     ? String(localized: "\(left.formatted()) kcal left today", comment: "Meals: 780 kcal left today")
-                     : String(localized: "\((-left).formatted()) kcal over today's plan", comment: "Meals: 120 kcal over today's plan"))
-                    .font(.ui(14, .semibold))
-                    .monospacedDigit()
-                    .foregroundStyle(left >= 0 ? DS.silver.opacity(0.7) : FoodPalette.energyEnd)
-                    .contentTransition(.numericText())
-                    .animation(.snappy, value: left)
-            } else {
-                Text("Finish your plan to see your daily target.", comment: "Food page without a plan")
-                    .font(.ui(13.5))
-                    .foregroundStyle(DS.silver.opacity(0.6))
-            }
+            .frame(maxWidth: .infinity)
+        } else {
+            FoodDial(metrics: metrics)
+                .frame(maxWidth: .infinity)
+                .padding(.top, 4)
         }
-        .padding(16)
-        .background(RoundedRectangle(cornerRadius: 22, style: .continuous).fill(DS.surface)
-            .shadow(color: .black.opacity(scheme == .dark ? 0 : 0.05), radius: 16, y: 6))
-        .overlay(RoundedRectangle(cornerRadius: 22, style: .continuous)
-            .strokeBorder(DS.silver.opacity(scheme == .dark ? 0.08 : 0.04), lineWidth: 1))
-        .accessibilityElement(children: .combine)
     }
 
-    // MARK: Macro cards
+    @ViewBuilder
+    private var details: some View {
+        if plan == nil { finishCard }
+        if !layout.isRegular {
+            // From a large text size on, three figures don't fit side by side.
+            let inRows = typeSize >= .xxLarge
+            macros(inRows: inRows)
+                .padding(.horizontal, inRows ? 18 : 9)
+                .padding(.vertical, inRows ? 5 : 0)
+                .progressCard()
+        }
+        FoodMeals(metrics: metrics, sheet: $sheet)
+        planCard
+        footnotes
+    }
 
-    private func macroCard(_ item: FoodMacro, eaten totals: (kcal: Int, proteinG: Int, fatG: Int, carbsG: Int)) -> some View {
-        let eaten = item.eaten(totals)
-        let target = item.target(plan)
-        return Button {
-            macro = item
-        } label: {
-            VStack(alignment: .leading, spacing: 10) {
-                HStack(spacing: 8) {
-                    StyledSymbol(name: item.symbol, size: 13, weight: .bold, role: item.rawValue)
-                        .foregroundStyle(.white)
-                        .frame(width: 30, height: 30)
-                        .background(Circle().fill(item.tint))
-                    Text(item.name)
-                        .font(.ui(14.5, .semibold))
+    private func macros(inRows: Bool) -> some View {
+        FoodMacros(metrics: metrics, plan: plan, inRows: inRows) { sheet = .macro($0) }
+    }
+
+    private var finishCard: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            Text(verbatim: FoodText.finishPlan)
+                .goalFont(layout.value(16, 17), .semibold)
+                .foregroundStyle(DS.silver)
+                .multilineTextAlignment(.leading)
+                .fixedSize(horizontal: false, vertical: true)
+            SheetMainButton(title: String(localized: "Finish your plan"), action: finishPlan)
+        }
+        .padding(layout.value(16, 18))
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .progressCard()
+    }
+
+    /// Where the targets come from, and fiber, which no meal carries yet.
+    private var planCard: some View {
+        VStack(spacing: 0) {
+            if let plan {
+                row(planTitle(plan), detail: planLine(plan), minHeight: 66, action: showPlan)
+                    .accessibilityHint(String(localized: "How it's calculated"))
+                ProgressRule(inset: layout.value(16, 18))
+            }
+            row(plan.map { FoodText.fiber($0) } ?? FoodMacro.fiber.name, detail: FoodMacro.fiber.suggestTitle, minHeight: 62) {
+                sheet = .macro(.fiber)
+            }
+            .accessibilityHint(FoodText.opensIdeas)
+        }
+        .progressCard()
+    }
+
+    /// `detail` runs on as long as it needs: the advice where no deficit is
+    /// safe has to be read whole.
+    private func row(_ title: String, detail: String, minHeight: CGFloat, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            HStack(spacing: 14) {
+                VStack(alignment: .leading, spacing: 3) {
+                    Text(verbatim: title)
+                        .goalFont(layout.value(16, 17), .semibold)
+                        .trackingEm(-0.012, size: 16)
                         .foregroundStyle(DS.silver)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.8)
-                    Spacer(minLength: 0)
+                    Text(verbatim: detail)
+                        .goalFont(layout.value(13, 14), .medium)
+                        .foregroundStyle(ProgressTone.text2)
                 }
-                BigValue(value: eaten.map { "\($0)" } ?? "—",
-                         unit: target.map { "/ \($0) g" } ?? String(localized: "g", comment: "Grams, after a macro's daily amount: 148 g"),
-                         size: 22)
-                ProgressBar(value: target.flatMap { target in eaten.map { Double($0) / Double(max(target, 1)) } } ?? 0,
-                            color: item.tint)
-                    .frame(height: 6)
-                    .animation(.spring(response: 0.6, dampingFraction: 0.75), value: eaten)
+                .multilineTextAlignment(.leading)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                ProgressChevron()
             }
-            .padding(14)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .background(RoundedRectangle(cornerRadius: 18, style: .continuous).fill(DS.surface))
-            .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous)
-                .strokeBorder(item.tint.opacity(scheme == .dark ? 0.25 : 0.18), lineWidth: 1))
+            .padding(.horizontal, layout.value(16, 18))
+            .padding(.vertical, 12)
+            .frame(minHeight: minHeight)
             .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
-        .accessibilityElement(children: .combine)
-        .accessibilityHint(String(localized: "Opens ideas from Ask MUSQ", comment: "VoiceOver hint on a Food page macro card"))
+        .buttonStyle(ProgressPress())
+        .dsHover(.highlight, radius: 16)
+    }
+
+    private var hidesCalories: Bool { BalanceSettings.shared.hidesCalories }
+
+    private func planTitle(_ plan: NutritionPlan) -> String {
+        hidesCalories ? String(localized: "Your plan", comment: "Today card title")
+            : String(localized: "Plan \(Int(plan.calories)) kcal", comment: "Journey: the day's calorie target")
+    }
+
+    private func planLine(_ plan: NutritionPlan) -> String {
+        if metrics.belowFloor {
+            return String(localized: "No deficit for now: what you burn is already under the floor. Talk to a doctor or dietitian before eating less.")
+        }
+        return TodayView.goalLine(plan, unit: store.unit) ?? plan.effectiveGoal.title
+    }
+
+    private var footnotes: some View {
+        VStack(spacing: 5) {
+            if let energyNote { Text(verbatim: energyNote) }
+            Text("Estimates for general guidance, not medical advice.")
+        }
+        .goalFont(12, .medium)
+        .cssLineHeight(12, 1.4)
+        .foregroundStyle(ProgressTone.text3)
+        .multilineTextAlignment(.center)
+        .fixedSize(horizontal: false, vertical: true)
+        .frame(maxWidth: .infinity)
+        .padding(.top, 6)
+        .padding(.horizontal, 12)
+    }
+
+    /// What moving burned today, for reference: the plan already counts daily
+    /// activity, so adding it would count it twice.
+    private var energyNote: String? {
+        guard plan != nil, !hidesCalories else { return nil }
+        if let kcal = metrics.shownActiveKcal {
+            return String(localized: "Active today: \(kcal) kcal, not added to your plan",
+                          comment: "Food page, a small line at the end: the active energy Apple Health recorded today, which doesn't change the day's calorie target")
+        }
+        if let kcal = metrics.shownWalkingKcal {
+            return String(localized: "Walking ≈ \(kcal) kcal, not added to your plan",
+                          comment: "Food page, a small line at the end: the energy of today's steps, a rough estimate, which doesn't change the day's calorie target")
+        }
+        return nil
+    }
+
+    // MARK: Sheets
+
+    private func macroSheet(_ macro: FoodMacro) -> some View {
+        let eaten = daily.eaten(on: metrics.now)
+        let isKnown = MacroMeals(daily.meals(on: metrics.now)).isKnown
+        return FoodMacroSheet(macro: macro, eaten: isKnown ? macro.eaten(eaten) : nil, target: macro.target(plan),
+                              eatenKcal: eaten.kcal, targetKcal: metrics.calories, totals: eaten, plan: plan,
+                              canAsk: onAsk != nil) { question in
+            pendingAsk = question
+            sheet = nil
+        }
+    }
+
+    private func sheetClosed() {
+        if let question = pendingAsk {
+            pendingAsk = nil
+            onAsk?(question)
+        }
+        resume()
+    }
+
+    // MARK: The scan
+
+    private func resume() {
+        guard resumesAfterGate else { return }
+        resumesAfterGate = false
+        start()
+    }
+
+    /// Meal scans come with Pro only (Premium has none, since each scan
+    /// costs money); the paywall offers Pro to everyone else.
+    private var canScan: Bool { (purchases.tier.ai?.mealScansPerDay ?? 0) > 0 }
+
+    private func start() {
+        switch AIGate.check(isPremium: canScan, consent: .meal) {
+        case .ready: sheet = .scan
+        case .paywall: paywall.show(.mealScan)
+        case .signIn: sheet = .signIn
+        case .consent: sheet = .consent
+        }
+    }
+}
+
+// MARK: - The ring
+
+/// Today's calories against the plan (`TodayFood`), or protein for a member
+/// who hides calorie numbers. Without a goal, an empty ring round what was
+/// eaten.
+private struct FoodDial: View {
+    var metrics: TodayMetrics
+
+    @Environment(DailyStore.self) private var daily
+    @Environment(WorkoutStore.self) private var store
+    @Environment(\.dsLayout) private var layout
+    @Environment(\.dynamicTypeSize) private var typeSize
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    var body: some View {
+        let food = TodayFood(metrics: metrics, daily: daily, store: store)
+        let shown = words(for: food)
+        let side: CGFloat = layout.value(212, 240) * min(typeSize.goalScale, 1.3)
+        VStack(spacing: layout.value(12, 14)) {
+            ZStack {
+                TodayRing(progress: food.share ?? 0, reached: food.reached, size: side, lineWidth: side * 0.099)
+                VStack(spacing: 3) {
+                    Text(verbatim: shown.number.map { $0.formatted() } ?? "–")
+                        .font(.ui(side * 0.283, .bold))
+                        .trackingEm(-0.05, size: side * 0.283)
+                        .foregroundStyle(DS.silver)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.5)
+                        .contentTransition(.numericText())
+                    Text(verbatim: shown.unit)
+                        .goalFont(layout.value(15, 17), .semibold)
+                        .foregroundStyle(ProgressTone.text2)
+                        .multilineTextAlignment(.center)
+                        .lineLimit(2)
+                        .minimumScaleFactor(0.7)
+                }
+                .frame(width: side * 0.7)
+                .padding(.bottom, 4)
+            }
+            if let line = shown.line {
+                HStack(spacing: 6) {
+                    if food.reached {
+                        ProgressMark(kind: .reached, size: 15 * typeSize.goalScale)
+                            .transition(.scale(scale: 0.4).combined(with: .opacity))
+                    }
+                    Text(verbatim: line)
+                        .goalFont(layout.value(15, 17), .medium, digits: true)
+                        .foregroundStyle(ProgressTone.text2)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.7)
+                        .contentTransition(.numericText())
+                }
+                // Its size goes by the width alone: an iPad's lead card is
+                // offered less height than it has.
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.horizontal, 16)
+            }
+        }
+        .animation(reduceMotion ? nil : ProgressMotion.change, value: food.eaten)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(DayRing.food.title)
+        .accessibilityValue(L10n.labelList([shown.number.map { "\($0.formatted()) \(shown.unit)" } ?? "", shown.line ?? "",
+                                            food.reached && !food.countsProtein ? TodayWords.reached : ""]))
+    }
+
+    /// The number in the ring (nil where nobody knows), what it is, and the
+    /// line under the ring.
+    private func words(for food: TodayFood) -> (number: Int?, unit: String, line: String?) {
+        guard !food.countsProtein else { return proteinWords(for: food) }
+        guard let target = food.target else {
+            return (food.eaten, String(localized: "kcal eaten",
+                                       comment: "Food page without a plan, inside the big ring, the line under a large number: the calories eaten today, '1,240' over 'kcal eaten'"), nil)
+        }
+        let line = String(localized: "Eaten \(food.eaten.formatted()) of \(target.formatted())",
+                          comment: "Food page, under the big ring: the calories eaten today and the day's plan, 'Eaten 1,393 of 2,250'; the ring already says kcal")
+        let left = target - food.eaten
+        guard left >= 0 else {
+            return (-left, String(localized: "kcal over",
+                                  comment: "Food page, inside the big ring, the line under a large number: the calories eaten past the day's plan, '340' over 'kcal over'"), line)
+        }
+        return (left, String(localized: "kcal left",
+                             comment: "Food page, inside the big ring, the line under a large number: the calories still to eat today, '857' over 'kcal left'"), line)
+    }
+
+    private func proteinWords(for food: TodayFood) -> (number: Int?, unit: String, line: String?) {
+        let eaten = String(localized: "g protein eaten",
+                           comment: "Food page for a member who hides calories, inside the big ring, the line under a large number: the grams of protein eaten today, '148' over 'g protein eaten'")
+        // Meals with calories alone: how much protein they had, nobody knows.
+        guard MacroMeals(daily.meals(on: metrics.now)).isKnown else { return (nil, eaten, FoodText.notLogged) }
+        if case .left(let left) = food.standing, let target = food.target {
+            return (left, String(localized: "g protein left",
+                                 comment: "Food page for a member who hides calories, inside the big ring, the line under a large number: the grams of protein still to eat today, '71' over 'g protein left'"),
+                    FoodText.eaten(food.eaten, of: target))
+        }
+        return (food.eaten, eaten,
+                food.reached ? String(localized: "Target reached today", comment: "Food page macro sheet: the day's grams reached") : nil)
+    }
+}
+
+// MARK: - The macros
+
+/// Protein, carbs and fat against the plan, side by side or one under
+/// another. A tap opens a macro's sheet.
+private struct FoodMacros: View {
+    var metrics: TodayMetrics
+    var plan: NutritionPlan?
+    /// One under another, each name beside its grams.
+    var inRows: Bool
+    var open: (FoodMacro) -> Void
+
+    @Environment(DailyStore.self) private var daily
+    @Environment(\.dsLayout) private var layout
+    @Environment(\.dynamicTypeSize) private var typeSize
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    var body: some View {
+        let meals = MacroMeals(daily.meals(on: metrics.now))
+        let totals = daily.eaten(on: metrics.now)
+        let arrangement = inRows ? AnyLayout(VStackLayout(spacing: 0)) : AnyLayout(HStackLayout(alignment: .top, spacing: 0))
+        VStack(alignment: .leading, spacing: 0) {
+            arrangement {
+                ForEach(FoodMacro.counted) { macro in
+                    button(macro, eaten: meals.isKnown ? macro.eaten(totals) : nil)
+                }
+            }
+            if let note = meals.note {
+                Text(verbatim: note)
+                    .goalFont(layout.value(13, 14), .medium)
+                    .foregroundStyle(ProgressTone.text2)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.horizontal, inRows ? 0 : 9)
+                    .padding(.bottom, layout.value(16, 0))
+            }
+        }
+        .animation(reduceMotion ? nil : ProgressMotion.change, value: totals.kcal)
+    }
+
+    private func button(_ macro: FoodMacro, eaten: Int?) -> some View {
+        let target = macro.target(plan)
+        let words = inRows ? AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: 10))
+            : AnyLayout(VStackLayout(alignment: .leading, spacing: 7))
+        let size = layout.value(23, 27) * typeSize.goalScale, small = layout.value(13, 15) * typeSize.goalScale
+        return Button { open(macro) } label: {
+            VStack(alignment: .leading, spacing: 9) {
+                words {
+                    Text(verbatim: macro.name)
+                        .goalFont(layout.value(13.5, 15.5), .semibold)
+                        .foregroundStyle(ProgressTone.text2)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.7)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                    ZStack(alignment: .leadingFirstTextBaseline) {
+                        // The room of a figure at its full size, so the
+                        // bars stay level where a long one shrinks.
+                        ProgressFigure("0", small: "").text(size: size, small: small).hidden()
+                        FoodMacro.figure(eaten, of: target)
+                            .text(size: size, small: small)
+                            .monospacedDigit()
+                            .minimumScaleFactor(0.5)
+                            .contentTransition(.numericText())
+                    }
+                    .lineLimit(1)
+                    .layoutPriority(1)
+                }
+                MacroBar(macro: macro, eaten: eaten, target: target, height: 6)
+            }
+            // The whole of the card's height takes the tap.
+            .padding(.top, inRows ? 11 : layout.value(16, 8))
+            .padding(.bottom, inRows ? 11 : layout.value(18, 8))
+            .padding(.horizontal, inRows ? 0 : 9)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(ProgressPress())
+        .dsHover(.highlight, radius: 14)
+        .accessibilityLabel(macro.name)
+        .accessibilityValue(L10n.labelList([FoodMacro.spoken(eaten, of: target), macro.spokenStanding(eaten, of: target)]))
+        .accessibilityHint(FoodText.opensIdeas)
+    }
+}
+
+/// A macro's grams today along a bar, in the colour of where they stand.
+private struct MacroBar: View {
+    let macro: FoodMacro
+    let eaten: Int?
+    let target: Int?
+    let height: CGFloat
+
+    var body: some View {
+        let share = FoodMacro.share(eaten, of: target)
+        GoalBar(share: share ?? 0, tone: GoalTone(share: share, reached: macro.standing(eaten, of: target) == .reached), height: height)
     }
 }
 
@@ -329,6 +644,7 @@ struct FoodView: View {
 /// One macro up close, with Ask MUSQ's two questions as big buttons.
 struct FoodMacroSheet: View {
     var macro: FoodMacro
+    /// Nil where nobody knows: fiber, or a day whose meals have no macros.
     var eaten: Int?
     var target: Int?
     var eatenKcal: Int
@@ -339,94 +655,122 @@ struct FoodMacroSheet: View {
     var onAsk: (String) -> Void
 
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.dsLayout) private var layout
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
-        NavigationStack {
-            VStack(spacing: 0) {
-                ScrollView {
-                    VStack(spacing: 14) {
-                        StyledSymbol(name: macro.symbol, size: 26, weight: .bold, role: macro.rawValue)
-                            .foregroundStyle(.white)
-                            .frame(width: 64, height: 64)
-                            .background(Circle().fill(macro.tint))
-                            .accessibilityHidden(true)
-                            .padding(.top, 6)
-                        BigValue(value: eaten.map { "\($0)" } ?? "—",
-                                 unit: target.map { "/ \($0) g" } ?? String(localized: "g", comment: "Grams, after a macro's daily amount: 148 g"),
-                                 size: 36)
-                        if let target, let eaten {
-                            Text(eaten >= target
-                                 ? String(localized: "Target reached today", comment: "Food page macro sheet: the day's grams reached")
-                                 : String(localized: "\(target - eaten) g to go today", comment: "Food page macro sheet: grams left, 40 g to go today"))
-                                .font(.ui(14.5, .semibold))
-                                .foregroundStyle(macro.tint)
-                        } else if macro == .fiber {
-                            Text("Meals don't count fiber yet. Aim for your daily target.", comment: "Food page fiber sheet")
-                                .font(.ui(13.5))
-                                .foregroundStyle(DS.silver.opacity(0.6))
-                                .multilineTextAlignment(.center)
-                                .fixedSize(horizontal: false, vertical: true)
-                        }
-                        if !canAsk {
-                            Text("Ask MUSQ isn't available here yet.", comment: "Food page macro sheet without the AI chat")
-                                .font(.ui(13.5))
-                                .foregroundStyle(DS.silver.opacity(0.6))
-                        }
+        VStack(spacing: 0) {
+            SheetTitleBar(title: macro.name, button: String(localized: "Done"), isQuiet: true) { dismiss() }
+            ScrollView {
+                VStack(spacing: 10) {
+                    if macro != .fiber || target != nil { card }
+                    ForEach(notes, id: \.self) { note in
+                        SheetNote(note).padding(.horizontal, 8)
                     }
-                    .padding(.horizontal, DS.Metric.gutter)
-                    .frame(maxWidth: .infinity)
+                    if canAsk { questions.padding(.top, 6) }
                 }
-                if canAsk {
-                    VStack(spacing: 10) {
-                        askButton(title: macro.suggestTitle, symbol: "sparkles", prominent: true) {
-                            onAsk(macro.suggestQuestion(eaten: eaten, target: target))
-                        }
-                        askButton(title: String(localized: "What should I eat now?", comment: "Food page macro sheet button: Ask MUSQ"),
-                                  symbol: "fork.knife", prominent: false) {
-                            onAsk(whatToEatQuestion)
-                        }
-                    }
-                    .padding(.horizontal, DS.Metric.gutter)
-                    .padding(.bottom, 12)
-                    .frame(maxWidth: 520)
-                }
+                .padding(.horizontal, 16)
+                .padding(.top, 8)
+                .padding(.bottom, 16)
             }
-            .background(DS.ink.ignoresSafeArea())
-            .navigationTitle(macro.name)
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .confirmationAction) {
-                    Button(String(localized: "Done")) { dismiss() }
-                }
-            }
+            .scrollBounceBehavior(.basedOnSize)
         }
-        .presentationDetents([.medium, .large])
-        .presentationDragIndicator(.visible)
+        .progressGround()
+        .dsLayoutRoot()
+        .dsSheetSizing(.form)
+        .presentationDetents(layout.isRegular || typeSize.isAccessibilitySize ? [.large] : [.medium, .large])
+        .presentationDragIndicator(layout.isRegular ? .hidden : .visible)
         .presentationBackground(DS.ink)
+        .presentationCornerRadius(DS.Metric.sheetRadius)
     }
 
-    private func askButton(title: String, symbol: String, prominent: Bool, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            HStack(spacing: 10) {
-                Image(systemName: symbol)
-                    .font(.system(size: 16, weight: .bold))
-                Text(title)
-                    .font(.ui(16, .semibold))
-                    .lineLimit(2)
-                    .multilineTextAlignment(.leading)
-                Spacer(minLength: 0)
-                Image(systemName: "arrow.up.right")
-                    .font(.system(size: 13, weight: .bold))
-                    .opacity(0.7)
+    private var card: some View {
+        let line = status
+        return VStack(alignment: .leading, spacing: 0) {
+            FoodMacro.figure(eaten, of: target)
+                .text(size: 40 * typeSize.goalScale, small: 18 * typeSize.goalScale)
+                .monospacedDigit()
+                .lineLimit(1)
+                .minimumScaleFactor(0.5)
+            if let line {
+                HStack(spacing: 6) {
+                    if line.isReached { ProgressMark(kind: .reached, size: 15 * typeSize.goalScale) }
+                    Text(verbatim: line.text)
+                        .goalFont(15, .semibold, digits: true)
+                        .foregroundStyle(ProgressTone.text2)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                .padding(.top, 2)
             }
-            .foregroundStyle(prominent ? Color.white : DS.silver)
-            .padding(.horizontal, 18)
-            .frame(minHeight: 56)
-            .background(RoundedRectangle(cornerRadius: 16, style: .continuous)
-                .fill(prominent ? AnyShapeStyle(macro.tint) : AnyShapeStyle(DS.silver.opacity(0.08))))
-            .contentShape(Rectangle())
+            MacroBar(macro: macro, eaten: eaten, target: target, height: 8)
+                .padding(.top, 14)
         }
-        .buttonStyle(.plain)
+        .padding(18)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .progressCard()
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(L10n.labelList([spoken, line?.text ?? ""]))
+    }
+
+    private var spoken: String {
+        if macro == .fiber, let plan { return FoodText.fiber(plan) }
+        // The status says it when nobody knows.
+        return eaten == nil ? "" : FoodMacro.spoken(eaten, of: target)
+    }
+
+    private var status: (text: String, isReached: Bool)? {
+        if eaten == nil, macro != .fiber { return (FoodText.notLogged, false) }
+        switch macro.standing(eaten, of: target) {
+        case .noGoal:
+            return nil
+        case .left(let grams):
+            return (String(localized: "\(grams) g to go today", comment: "Food page macro sheet: grams left, 40 g to go today"), false)
+        case .reached:
+            return (String(localized: "Target reached today", comment: "Food page macro sheet: the day's grams reached"), true)
+        case .over(let grams):
+            let amount = String(localized: "\(grams) g")
+            return (String(localized: "\(amount) over", comment: "Today, under the calories eaten: how far past the day's plan, '340 over'"), false)
+        }
+    }
+
+    private var notes: [String] {
+        var notes: [String] = []
+        if macro == .fiber {
+            notes.append(target == nil ? FoodText.finishPlan
+                         : String(localized: "Meals don't count fiber yet. Aim for your daily target.", comment: "Food page fiber sheet"))
+        }
+        if macro == .protein, plan?.proteinRule == .kidney {
+            notes.append(String(localized: "With kidney disease your protein is your doctor's call."))
+        }
+        if !canAsk {
+            notes.append(String(localized: "Ask MUSQ isn't available here yet.", comment: "Food page macro sheet without the AI chat"))
+        }
+        return notes
+    }
+
+    // MARK: Ask MUSQ
+
+    private var questions: some View {
+        VStack(spacing: 10) {
+            SheetMainButton(title: macro.suggestTitle) {
+                onAsk(macro.suggestQuestion(eaten: macro.eaten(totals), target: macro.planned(plan)))
+            }
+            Button { onAsk(whatToEatQuestion) } label: {
+                Text("What should I eat now?", comment: "Food page macro sheet button: Ask MUSQ")
+                    .goalFont(16.5, .semibold)
+                    .foregroundStyle(DS.silver)
+                    .multilineTextAlignment(.center)
+                    .lineLimit(2)
+                    .minimumScaleFactor(0.8)
+                    .padding(.horizontal, 20)
+                    .padding(.vertical, 10)
+                    .frame(maxWidth: .infinity, minHeight: 52)
+                    .background(Capsule().fill(ProgressTone.track))
+                    .contentShape(Capsule())
+            }
+            .buttonStyle(ProgressPress())
+            .dsHover(.highlight, radius: 26)
+        }
         .accessibilityHint(String(localized: "Opens Ask MUSQ with the question written for you to send",
                                   comment: "VoiceOver hint on the Food page's Ask MUSQ buttons"))
     }

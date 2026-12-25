@@ -6854,6 +6854,541 @@ enum FaultPoses {
         moves: [.shift(["forearm_*", "hand_*", "hand_*.tip"], ahead: -0.17)]
     )
 
+    // MARK: - Desktop "New" folder (2026-12-22): pieces
+
+    /// How far these RDLs are down, read off the distance from the neck to the working knee in torso lengths: 1.70 to 1.75
+    /// standing, 1.36 to 1.41 at half depth, 0.88 to 1.10 at the bottom. None standing, all of it from about 60° of lean.
+    /// (`.withBend("thigh_L")` reads 37° to 41° on these models standing upright, so it leaves 40 % of the mistake there.)
+    private static let rdl1222Low = FaultStrength.between("neck", "shin_L", from: 1.68, to: 1.12)
+
+    /// Landmine RDL: the end of the bar can only turn about its anchor, 2.1 m in front, so at any height its place is fixed.
+    /// Every ghost of this lift that moves the trunk keeps the hands on it and re-seats the elbows.
+    /// The squat: the hips 14 cm lower and 9 cm forward, the trunk 25° more upright (70° to 45°), the knees bent and over the toes.
+    private static let landmineRDLSquatted = FaultPose(
+        chains: [spine, armsToGrip, legs, hips, bar],
+        moves: [.turn(pivot: "pelvis", points: torso + ["upper_arm_*"], axis: .lateral, degrees: 25),
+                .shift(["pelvis", "thigh_*", "upper_arm_*"] + torso, ahead: 0.15, rise: -0.24),
+                .resolve(["forearm_*"]), .resolve(["shin_*"])],
+        strength: rdl1222Low)
+
+    /// Landmine RDL: the feet 23 cm further from the anchor. The bar stays where it is, so it hangs past the ghost's toes
+    /// and the arms, which the model hangs back to the shins, reach forward to it, dead straight at the bottom (the trunk
+    /// comes up 2° for that: without it they were 3 % too long for the reach and the elbows buckled). Standing tall the arms
+    /// reach no more than 10 cm of the way, which is what this strength leaves there.
+    private static let landmineRDLStoodBack = FaultPose(
+        chains: [spine, legs, hips, armsToGrip, bar],
+        moves: [.turn(pivot: "pelvis", points: torso + ["upper_arm_*"], axis: .lateral, degrees: 2),
+                .shift(["pelvis", "thigh_*", "shin_*", "foot_*", "foot_*.tip", "upper_arm_*"] + torso, ahead: -0.39),
+                .resolve(["forearm_*"])],
+        strength: .withBend("thigh_L"))
+
+    /// Landmine RDL lockout: from the model's 17° forward to 10° past upright, the hips 15 cm forward over the toes, the legs
+    /// straightening; the hands follow the bar 4 cm up its arc. All of it at the top (wrist to ankle 1.41 torso lengths),
+    /// none once the trunk is 35° down (1.23).
+    private static let landmineRDLLeanedBack = FaultPose(
+        chains: [spine, legs, hips, armsToGrip, bar],
+        moves: [.turn(pivot: "pelvis", points: torso + ["upper_arm_*"], axis: .lateral, degrees: 27),
+                .shift(["pelvis", "thigh_*", "upper_arm_*"] + torso, ahead: 0.26, rise: 0.02),
+                .shift(["hand_*", "hand_*.tip"], ahead: 0.035, rise: 0.07),
+                .resolve(["forearm_*"]), .resolve(["shin_*"])],
+        strength: .between("hand_L", "foot_L", from: 1.25, to: 1.4))
+
+    /// B-stance RDLs (`rdl4KickstandLoaded`, the back foot set exactly flat on these two models): the ball stays, the back
+    /// heel comes 7 cm down to the floor, the hips drift 4 cm back onto that leg, both knees re-seat.
+    private static let kickstandRDLHeelDown = FaultPose(
+        chains: [legs, hips, spine],
+        moves: [.shift(["foot_R"], ahead: -0.12, rise: -0.118), .shift(["foot_R.tip"], ahead: 0.06, rise: 0.07),
+                .shift(carried, ahead: -0.06, rise: -0.04), .resolve(["shin_*"])])
+
+    /// B-stance RDLs (`rdl4KickstandFarBack`): the back foot 21 cm further back and a little higher on its toes, like a lunge.
+    private static let kickstandRDLLunge = FaultPose(
+        chains: [leg("R"), hips],
+        moves: [.shift(["foot_R", "foot_R.tip"], ahead: -0.35, rise: 0.045), .resolve(["shin_R"])])
+
+    /// B-stance RDLs: both knees bending and the hips sinking straight down between the feet, the chest up: trunk 70° to 35°,
+    /// hips 15 cm lower and 15 cm forward. The arm that holds the landmine beside the leg turns back by the same angle, so it
+    /// hangs. A straight bar has to stay in front of the knee that comes forward: with both arms turned back all the way it lay
+    /// inside the front thigh, so they turn back only 25° and the bar rides 7 to 9 cm ahead of the front knee.
+    private static func kickstandRDLSquatted(_ side: String, withBar: Bool = false) -> FaultPose {
+        FaultPose(chains: [spine, arm(side), leg("L"), ["thigh_R", "shin_R", "foot_R"], hips] + (withBar ? [bar] : []),
+                  moves: [.turn(pivot: "pelvis", points: trunk, axis: .lateral, degrees: 35),
+                          .turn(pivot: "upper_arm_\(side)", points: ["forearm_\(side)", "hand_\(side)", "hand_\(side).tip"],
+                                axis: .lateral, degrees: withBar ? -25 : -35),
+                          .shift(carried, ahead: 0.25, rise: -0.26), .resolve(["shin_*"])],
+                  strength: rdl1222Low)
+    }
+
+    /// Landmine Kickstand RDL: the bar in the right hand pulling that shoulder toward the floor, the left one rising: the ribs
+    /// and shoulders turn 38° about the trunk's long axis over level hips (the right shoulder 12 cm lower), the loaded arm still
+    /// hanging. Seen from the front, where the shoulder line shows its whole tilt; side-on both shoulders lie on one point.
+    private static let landmineKickstandTwisted = FaultPose(
+        chains: [spine, shoulders, arm("R"), hips],
+        moves: [.turn(pivot: "spine", points: ["chest", "neck", "head", "upper_arm_*"] + ["forearm_R", "hand_R", "hand_R.tip"],
+                      axis: .up, degrees: -38),
+                .turn(pivot: "upper_arm_R", points: ["forearm_R", "hand_R", "hand_R.tip"], axis: .up, degrees: -38)],
+        strength: rdl1222Low, view: 1.7)
+
+    /// Hips that never go back: they stay where they were standing tall, over the foot, and the back folds at the waist
+    /// (the Stiff-Leg Deadlift's toe-touch). `ahead` and `rise` undo the model's own way back and down at the bottom.
+    private static func rdl1222AtTheWaist(ahead: Float, rise: Float) -> FaultPose {
+        FaultPose(chains: [spine, legs, hips],
+                  moves: [.shift(["pelvis", "thigh_*"] + torso, ahead: ahead, rise: rise), .resolve(["shin_*"]),
+                          .turn(pivot: "spine", points: ["chest", "neck", "head"], axis: .lateral, degrees: -16),
+                          .turn(pivot: "chest", points: ["neck", "head"], axis: .lateral, degrees: -12)],
+                  strength: rdl1222Low)
+    }
+
+    /// Wall RDL: the free hip rolling open (25° about the standing hip, 7 cm higher), that knee out to the side and the toes
+    /// turned 45° out, the foot still on the wall. Seen from his right (the free leg's side), a little from the front: from
+    /// behind the wall hides him, from straight ahead his own chest hides the leg, and at 2.0 the ghost's shin pointed at the
+    /// viewer (11 pt long, 38 pt here) in front of the dark side of the wall.
+    private static let wallRDLHipOpened = FaultPose(
+        chains: [["thigh_L", "pelvis", "thigh_R"], leg("R")],
+        moves: [.turn(pivot: "thigh_L", points: ["pelvis", "thigh_R"], axis: .up, degrees: 25),
+                .shift(["shin_R"], outward: 0.5), .shift(["foot_R.tip"], outward: 0.27, rise: 0.11), .resolve(["shin_R"])],
+        strength: rdl1222Low, view: 2.3)
+
+    /// Wall RDL: pushing off the wall. The wall foot stays, its knee opens and drives the hips and all they carry 18 cm forward
+    /// and 8 cm up; the weight rolls over the toes of the standing foot, whose heel comes 9 cm up (`rdl4StandingHeelUp`).
+    private static let wallRDLPushedOff = FaultPose(
+        chains: [spine, leg("L"), leg("R"), hips],
+        moves: [.shift(carried, ahead: 0.3, rise: 0.14),
+                .turn(pivot: "foot_L.tip", points: ["foot_L"], axis: .lateral, degrees: -26), .resolve(["shin_*"])],
+        strength: rdl1222Low)
+
+    /// Wall RDL: the standing knee bending on, the hips and all they carry sinking 14 cm over the planted foot. The free
+    /// foot stays on the wall, so its knee is re-seated too.
+    private static let wallRDLKneeSinks = FaultPose(
+        chains: [spine, armsToGrip, legs, hips],
+        moves: [.shift(carried, ahead: 0.06, rise: -0.23), .resolve(["shin_*"])],
+        strength: rdl1222Low)
+
+    /// Bench-supported RDL: the knees sliding 20 cm forward off the bench, the hips coming down with them and the chest up:
+    /// a squat. The arms turn back, so the dumbbells hang.
+    private static let benchRDLCalvesOff = FaultPose(
+        chains: [spine, armsToGrip, legs, hips],
+        moves: [.turn(pivot: "pelvis", points: trunk, axis: .lateral, degrees: 20),
+                .turn(pivot: "upper_arm_*", points: ["forearm_*", "hand_*", "hand_*.tip"], axis: .lateral, degrees: -20),
+                .shift(carried, ahead: 0.32, rise: -0.17), .resolve(["shin_*"])],
+        strength: rdl1222Low)
+
+    /// Bench-supported RDL: sitting back against the bench. The shins stay on the pad, the hips drop 10 cm down and 6 cm back
+    /// about the knees, the trunk leans back 10° and the toes come 11 cm off the floor.
+    private static let benchRDLLeanedOnIt = FaultPose(
+        chains: [spine, legs, hips],
+        moves: [.turn(pivot: "pelvis", points: torso, axis: .lateral, degrees: 10),
+                .shift(["pelvis", "thigh_*"] + torso, ahead: -0.11, rise: -0.165),
+                .turn(pivot: "foot_*", points: ["foot_*.tip"], axis: .lateral, degrees: 28)],
+        strength: rdl1222Low)
+
+    /// Bench-supported RDL, lockout: from the model's 13° forward to 10° past upright, the hips 19 cm forward, ahead of the
+    /// shoulders. Trunk, hips and legs only: the hanging arms would lie over the hip line. Turned to a true side view. All of
+    /// it at the top (wrist to ankle 1.41 torso lengths), none from 1.25 down.
+    private static let benchRDLLeanedBack = FaultPose(
+        chains: [spine, legs, hips],
+        moves: [.turn(pivot: "pelvis", points: torso, axis: .lateral, degrees: 23),
+                .shift(["pelvis", "thigh_*"] + torso, ahead: 0.32, rise: 0.02), .resolve(["shin_*"])],
+        strength: .between("hand_L", "foot_L", from: 1.25, to: 1.4), view: -0.35)
+
+    /// B-stance on the belt squat machine, lockout: 14° past upright, the hips 12 cm forward and as far ahead of the shoulders.
+    /// All of it at the top (wrist to ankle 1.47 torso lengths), none once the trunk is 26° down.
+    private static let beltBStanceLeanedBack = FaultPose(
+        chains: [spine, leg("L"), ["thigh_R", "shin_R", "foot_R"], hips],
+        moves: [.turn(pivot: "pelvis", points: torso, axis: .lateral, degrees: 17),
+                .shift(["pelvis", "thigh_*"] + torso, ahead: 0.2, rise: 0.045), .resolve(["shin_*"])],
+        strength: .between("hand_L", "foot_L", from: 1.32, to: 1.46))
+
+// MARK: Smith machine deficit pulls
+
+    /// The lower half of these pulls: none while he stands (neck to ankle 2.42
+    /// torso lengths), all of it for the last part of the way down (1.69 at the
+    /// bottom stiff-legged, 1.45 and 1.52 in the other two). A bend of the hip or
+    /// knee would leave 8-14 pt of the mistake on him at the top, where neither is
+    /// quite straight.
+    private static let smithDeficitLow = FaultStrength.between("neck", "foot_L", from: 2.35, to: 1.75)
+
+    /// Squatting the bar down: the hips and shoulders sink 0.18 torso lengths
+    /// (~11 cm) and the knees bend on from 34° to 69°. The bar holds its line on the
+    /// rails and the shins stop against it, so the knees can come no further.
+    private static let smithDeficitSquatted = FaultPose(
+        chains: [spine, armsToGrip, legs, hips, bar],
+        moves: [.shift(["pelvis", "thigh_*", "upper_arm_*", "forearm_*"] + torso, ahead: 0.056, rise: -0.18),
+                .shift(["hand_*", "hand_*.tip"], rise: -0.18),
+                .resolve(["forearm_*"]), .resolve(["shin_*"])],
+        strength: smithDeficitLow
+    )
+
+    /// Leaning back at the top of a Smith pull: the trunk 14° back about the
+    /// hips. The rails hold the bar at the thighs, so the hands stay on it and
+    /// it rides up ~4 cm as the shoulders go. Only while he stands tall (neck to
+    /// ankle 2.41 torso lengths; 2.2 halfway down).
+    private static let smithDeficitLeanedBack = FaultPose(
+        chains: [spine, armsToGrip, bar],
+        moves: [.turn(pivot: "pelvis", points: torso + ["upper_arm_*"], axis: .lateral, degrees: 14),
+                .shift(["hand_*", "hand_*.tip"], rise: 0.07), .resolve(["forearm_*"])],
+        strength: .between("neck", "foot_L", from: 2.25, to: 2.4)
+    )
+
+    /// Wide feet with the toes pointing straight ahead (3° inward, so that they
+    /// look straight from the front). `inward` = how far the toe tip comes in from
+    /// the model's own 22-24° toe-out. A shift, since a turn's axis tips with the
+    /// trunk.
+    private static func sumoDeficitToesForward(_ inward: Float) -> FaultPose {
+        FaultPose(chains: [legs], moves: [.shift(["foot_*.tip"], outward: -inward, ahead: 0.17 * inward)])
+    }
+
+    // MARK: Belt squat machine sumo squat
+
+    /// The lower half of this squat: hip to ankle 1.41 torso lengths standing,
+    /// 0.80 at the bottom.
+    private static let beltSumoLow = FaultStrength.between("thigh_L", "foot_L", from: 1.35, to: 0.85)
+
+    /// Rowing the handle up: both hands 0.3 torso lengths (~18 cm) higher, the
+    /// elbows bent and drawn back past the ribs, so that both arms show the bend
+    /// from the front left (elbows out to the sides hid the right one).
+    private static let beltSumoArmsPull = FaultPose(
+        chains: [armsToGrip],
+        moves: [.shift(["hand_*", "hand_*.tip"], rise: 0.3), .shift(["forearm_*"], forward: -0.4, outward: 0.1),
+                .resolve(["forearm_*"])]
+    )
+
+    /// The back rounding and the chest dropping: each stretch of the spine tips
+    /// further forward than the one below it. The arms keep hanging.
+    private static let beltSumoChestDropped = FaultPose(
+        chains: [spine, armsToGrip],
+        moves: [.turn(pivot: "spine", points: ["chest", "neck", "head"] + armsToGrip, axis: .lateral, degrees: -10),
+                .turn(pivot: "chest", points: ["neck", "head"] + armsToGrip, axis: .lateral, degrees: -14),
+                .turn(pivot: "neck", points: ["head"], axis: .lateral, degrees: -20),
+                .turn(pivot: "upper_arm_*", points: ["forearm_*", "hand_*", "hand_*.tip"], axis: .lateral, degrees: 24)],
+        strength: beltSumoLow
+    )
+
+    // MARK: Landmine hack squat
+
+    /// Folding forward at the hips, the back off the plate.
+    private static let landmineHackFolded = FaultPose(
+        chains: [spine, shoulders],
+        moves: [.turn(pivot: "pelvis", points: torso + ["upper_arm_*"], axis: .lateral, degrees: -28)],
+        strength: .withBend("shin_L")
+    )
+
+    /// The feet close under the hips: the heels peel up and the knees run past
+    /// the toes.
+    private static let landmineHackFeetUnder = FaultPose(
+        chains: [legs, hips],
+        moves: [.shift(["foot_*", "foot_*.tip"], ahead: -0.3), .shift(["pelvis", "thigh_*"], rise: 0.1),
+                .turn(pivot: "foot_*.tip", points: ["foot_*"], axis: .lateral, degrees: -20),
+                .resolve(["shin_*"])],
+        strength: .withBend("shin_L")
+    )
+
+    /// Stopping high: the hips and trunk 0.43 torso lengths (~25 cm) up at the
+    /// bottom, the hips above the knees. It grows with the last part of the way
+    /// down (hip to ankle 0.96 torso lengths at a right angle, 0.60 at the bottom).
+    private static let landmineHackStoppedHigh = FaultPose(
+        chains: [spine, legs, hips],
+        moves: [.shift(carried, ahead: -0.07, rise: 0.43), .resolve(["shin_*"])],
+        strength: .between("thigh_L", "foot_L", from: 1.15, to: 0.6)
+    )
+
+    /// The left hand off the bar, its arm hanging along the body; the right
+    /// hand holds on alone. The arms do not move against the trunk through the
+    /// rep, so fixed shifts keep both bones' lengths.
+    private static let landmineHackHandOff = FaultPose(
+        chains: [["hand_R.tip", "hand_R", "forearm_R", "upper_arm_R", "upper_arm_L", "forearm_L", "hand_L", "hand_L.tip"]],
+        moves: [.shift(["forearm_L"], forward: -0.445, up: -0.323, outward: 0.280),
+                .shift(["hand_L"], forward: -0.111, up: -0.996, outward: 0.568),
+                .shift(["hand_L.tip"], forward: 0.011, up: -1.355, outward: 0.655)]
+    )
+
+// MARK: Belt squat machine step-up
+
+    /// All that rides on the hips but the right forearm: that hand stays on the rail.
+    private static let beltStepUpBody = ["pelvis", "thigh_*"] + torso + ["upper_arm_*", "forearm_L", "hand_L", "hand_L.tip"]
+
+    /// The body sinks 0.18 (11 cm) over both planted feet; knees and right elbow
+    /// are put back so that the bones keep their lengths. Strength: the toes are
+    /// 1.22 apart on the floor, 1.04 once the back foot hangs. The chain ends at the
+    /// toes: on tiptoe the foot tip would lie under the floor.
+    private static let beltStepUpSpring = FaultPose(
+        chains: [spine, ["thigh_L", "shin_L", "foot_L", "toe_L"], hips],
+        moves: [.shift(beltStepUpBody, rise: -0.18), .resolve(["shin_L", "shin_R", "forearm_R"])],
+        strength: .between("toe_L", "toe_R", from: 1.04, to: 1.22))
+
+    /// The body and the hanging leg 0.3 back and 0.2 down, the trunk 16° further
+    /// forward to stay over the top foot. Strength: that leg's length, hip to ankle
+    /// (1.33 to 1.41 over the last part of the way up).
+    private static let beltStepUpShort = FaultPose(
+        chains: [spine, leg("R"), hips],
+        moves: [.shift(beltStepUpBody + ["shin_L", "foot_L", "foot_L.tip"], ahead: -0.3, rise: -0.2),
+                .turn(pivot: "pelvis", points: torso + ["upper_arm_*", "forearm_L", "hand_L", "hand_L.tip"], axis: .lateral, degrees: -16),
+                .resolve(["shin_R", "forearm_R"])],
+        strength: .between("thigh_R", "foot_R", from: 1.33, to: 1.41))
+
+    /// The trunk 18° further forward about the hips, the right elbow folding under
+    /// it. Strength: the length of the top leg, so nothing at the bottom.
+    private static let beltStepUpOnRail = FaultPose(
+        chains: [spine, ["neck", "upper_arm_R", "forearm_R", "hand_R"]],
+        moves: [.turn(pivot: "pelvis", points: torso + ["upper_arm_*"], axis: .lateral, degrees: -18),
+                .resolve(["forearm_R"])],
+        strength: .between("thigh_R", "foot_R", from: 1.2, to: 1.38))
+
+    // MARK: Belt squat machine split squat
+
+    /// The lower half of the rep, read off the front leg's length from hip to ankle:
+    /// 1.34 with the knee at about 40°, 1.1 near the bottom.
+    private static let beltSplitLow = FaultStrength.between("thigh_L", "foot_L", from: 1.34, to: 1.1)
+
+    /// The front foot turned up about the ball of the foot, heel drawn, and the hip
+    /// 0.2 (12 cm) ahead with the weight: with the hip where it is, the knee could
+    /// only rise and the shin would lean back.
+    private static let beltSplitHeelUp = FaultPose(
+        chains: [["thigh_L", "shin_L", "foot_L", "foot_L.heel", "toe_L"]],
+        moves: [.shift(["thigh_L"], ahead: 0.2, rise: -0.05),
+                .turn(pivot: "toe_L", points: ["foot_L", "foot_L.heel"], axis: .lateral, degrees: -38),
+                .resolve(["shin_L"])],
+        strength: .withBend("shin_L"))
+
+    /// The trunk and both shoulders 12° over to the rail about the hips. The right
+    /// elbow is first brought down and ahead, so that it folds in front of the chest;
+    /// put back from where it is, it would go through the rail.
+    private static let beltSplitPulledOnRail = FaultPose(
+        chains: [spine, shoulders, ["upper_arm_R", "forearm_R", "hand_R"]],
+        moves: [.turn(pivot: "pelvis", points: torso + ["upper_arm_*"], axis: .forward, degrees: 12),
+                .shift(["forearm_R"], ahead: 0.3, rise: -0.12),
+                .resolve(["forearm_R"])],
+        strength: beltSplitLow,
+        view: 1.2)
+
+    /// The body held 0.32 (19 cm) up and a little ahead, both knees and the right
+    /// elbow put back; the left hand rides along on the hip. The back foot is on its
+    /// toes, so its line ends at the ball of the foot (the tip lies under the deck).
+    private static let beltSplitShallow = FaultPose(
+        chains: [spine, leg("L"), ["thigh_R", "shin_R", "foot_R", "toe_R"], hips],
+        moves: [.shift(["pelvis", "thigh_*"] + torso + ["upper_arm_*", "forearm_L", "hand_L", "hand_L.tip"], ahead: 0.1, rise: 0.32),
+                .resolve(["shin_*", "forearm_R"])],
+        strength: beltSplitLow)
+
+    /// The trunk `degrees` further forward about the hips. Spine only: the arms are
+    /// on the rail and on the hip.
+    private static func beltSplitFolded(_ degrees: Float) -> FaultPose {
+        FaultPose(chains: [spine],
+                  moves: [.turn(pivot: "pelvis", points: torso, axis: .lateral, degrees: -degrees)],
+                  strength: beltSplitLow)
+    }
+
+    // MARK: Belt squat machine calf raise
+
+    /// All that rides on the ankles but the forearms: both hands stay on the rail.
+    private static let beltCalfBody = ["pelvis", "thigh_*"] + torso + ["upper_arm_*"]
+
+    /// Heels too low at the top or too high at the bottom: both feet turned about the
+    /// toes on the platform's edge, the body `rise` with them, the trunk `lean`
+    /// further forward so that the arms still reach. The turned foot tips are never
+    /// drawn, but `calfHeelHeight` needs them among the moved points.
+    private static func beltCalfHeels(turn degrees: Float, rise: Float, lean: Float, strength: FaultStrength) -> FaultPose {
+        FaultPose(chains: [["thigh_*", "shin_*", "foot_*", "foot_*.heel", "toe_*"], hips, spine],
+                  moves: [.turn(pivot: "toe_*", points: ["foot_*", "foot_*.heel", "foot_*.tip"], axis: .lateral, degrees: degrees),
+                          .shift(beltCalfBody, rise: rise), .shift(["shin_*"], ahead: 0.05, rise: rise),
+                          .turn(pivot: "pelvis", points: torso + ["upper_arm_*"], axis: .lateral, degrees: -lean),
+                          .resolve(["shin_*", "forearm_*"])],
+                  strength: strength)
+    }
+
+    /// The body 0.1 (6 cm) lower on unchanged heels, the knees folding forward.
+    private static let beltCalfKneesDipped = FaultPose(
+        chains: [legs, hips, spine],
+        moves: [.shift(beltCalfBody, rise: -0.1), .resolve(["shin_*", "forearm_*"])],
+        strength: calfHeelHeight(from: 0.86, to: 0.78))
+
+    /// The body 0.25 (15 cm) back and the trunk 18° down toward the rail. On his
+    /// toes, so the feet are drawn as in `beltCalfHeels`.
+    private static let beltCalfHipsBack = FaultPose(
+        chains: [spine, ["thigh_*", "shin_*", "foot_*", "foot_*.heel", "toe_*"], hips],
+        moves: [.shift(beltCalfBody, ahead: -0.25, rise: 0.01),
+                .turn(pivot: "pelvis", points: torso + ["upper_arm_*"], axis: .lateral, degrees: -18),
+                .resolve(["shin_*", "forearm_*"])])
+
+    // MARK: Bench-supported dumbbell hip abduction
+
+    /// The working leg swung back down and in about its hip, knee angle unchanged.
+    /// Strength: the feet are 1.3 to 1.8 apart over the top part of the lift.
+    private static let benchAbductionShort = FaultPose(
+        chains: [leg("L"), hips],
+        moves: [.turn(pivot: "thigh_L", points: ["shin_L", "foot_L", "foot_L.tip"], axis: .forward, degrees: -21),
+                .turn(pivot: "thigh_L", points: ["shin_L", "foot_L", "foot_L.tip"], axis: .up, degrees: 21)],
+        strength: .between("foot_L", "foot_R", from: 1.3, to: 1.8))
+
+    /// The trunk rocked sideways to the bench about the hips, the leg lifted with it,
+    /// the supporting elbow put back (64° to 77°).
+    private static let benchAbductionRocked = FaultPose(
+        chains: [spine, shoulders, leg("L"), hips],
+        moves: [.turn(pivot: "pelvis", points: torso + ["upper_arm_*"], axis: .forward, degrees: 20),
+                .turn(pivot: "pelvis", points: ["thigh_L", "shin_L", "foot_L", "foot_L.tip"], axis: .forward, degrees: 12),
+                .resolve(["forearm_R"])],
+        strength: .between("foot_L", "foot_R", from: 0.5, to: 1.6))
+
+    /// The left arm 35° up and out about the shoulder, the elbow as bent as it is.
+    private static let benchAbductionWeightOff = FaultPose(
+        chains: [["neck", "upper_arm_L", "forearm_L", "hand_L", "hand_L.tip"]],
+        moves: [.turn(pivot: "upper_arm_L", points: ["forearm_L", "hand_L", "hand_L.tip"], axis: .forward, degrees: 35)],
+        strength: .between("foot_L", "foot_R", from: 0.9, to: 1.6))
+
+    /// The trunk 22° further forward about the hips, the right elbow folding under it.
+    private static let benchAbductionCollapsed = FaultPose(
+        chains: [spine, shoulders, ["upper_arm_R", "forearm_R", "hand_R"]],
+        moves: [.turn(pivot: "pelvis", points: torso + ["upper_arm_*"], axis: .lateral, degrees: -22),
+                .resolve(["forearm_R"])])
+
+/// The legs at their lowest, 30° below level: ankle to neck 2.40 torso lengths
+    /// there, 2.30 at 8° below level, 1.72 at the top.
+    private static let seatedLegRaiseLow = FaultStrength.between("foot_L", "neck", from: 2.26, to: 2.39)
+
+    /// The trunk rocked forward off the pads about the hips, the hands still on the
+    /// seat: past about 14° the arms would have to let go.
+    private static func seatedLegRaiseRocked(_ degrees: Float) -> FaultPose {
+        FaultPose(chains: [spine, ["neck", "upper_arm_L", "forearm_L", "hand_L"]],
+                  moves: [.turn(pivot: "pelvis", points: torso + ["upper_arm_*"], axis: .lateral, degrees: -degrees),
+                          .resolve(["forearm_*"])],
+                  strength: seatedLegRaiseLow)
+    }
+
+    /// The back bowed up off the pads between the seat and the shoulders, by turns
+    /// that keep every segment's length.
+    private static let seatedLegRaiseArched = FaultPose(
+        chains: [spine],
+        moves: [.turn(pivot: "pelvis", points: torso, axis: .lateral, degrees: -50),
+                .turn(pivot: "spine", points: ["chest", "neck", "head"], axis: .lateral, degrees: 30),
+                .turn(pivot: "chest", points: ["neck", "head"], axis: .lateral, degrees: 35)],
+        strength: seatedLegRaiseLow)
+
+    /// Both legs dropped another 8.5° about the hips, which puts the heels on the floor.
+    private static let seatedLegRaiseHeelsDown = FaultPose(
+        chains: [legs, hips, ["foot_*", "foot_*.heel"]],
+        moves: [.turn(pivot: "thigh_*", points: ["shin_*", "foot_*", "foot_*.tip", "foot_*.heel"], axis: .lateral, degrees: -8.5)],
+        strength: seatedLegRaiseLow)
+
+    // Over the upright bar: straight legs low on his left (0 s), over the bar's
+    // top (2.0 s), low on his right (4 s) and back. Ankle to neck 2.41 torso
+    // lengths low, 1.69 over the bar.
+
+    /// The legs parted in front of the bar, one on each side of it: from their
+    /// place over the top each turned 28° down and 25° out about its hip.
+    private static let seatedLegOverParted = FaultPose(
+        chains: [legs, hips],
+        moves: [.turn(pivot: "thigh_*", points: ["shin_*", "foot_*", "foot_*.tip"], axis: .lateral, degrees: -28),
+                .turn(pivot: "thigh_*", points: ["shin_*", "foot_*", "foot_*.tip"], axis: .up, degrees: -25)],
+        strength: .between("foot_L", "neck", from: 1.95, to: 1.70))
+
+    /// The legs at their lowest, on either side of the bar: there the two ankles
+    /// are 2.38 and 2.41 torso lengths from the neck, the nearer one 2.29 at 11°
+    /// below level.
+    private static let seatedLegOverLow = FaultStrength.both(.between("foot_L", "neck", from: 2.30, to: 2.375),
+                                                     .between("foot_R", "neck", from: 2.30, to: 2.375))
+
+    /// The trunk tipped away from the legs: to his right while they are on his left,
+    /// to his left once they are on his right, upright as they cross the bar. The
+    /// side the legs are on is the one whose foot is ahead (10 mm, the hips turn
+    /// with them), and the trunk tips about that hip.
+    private static func seatedLegOverTipped(_ degrees: Float) -> FaultPose {
+        FaultPose(chains: [spine, shoulders],
+                  moves: [.turn(pivot: "thigh_front", points: ["pelvis"] + torso + ["upper_arm_L", "upper_arm_R"],
+                                axis: .forward, degrees: degrees)],
+                  strength: .between("foot_L", "neck", from: 1.85, to: 2.3))
+    }
+
+    /// The knees bent and pulled in on the way up: thighs 28° higher, knees bent
+    /// 80° more, so the feet pass in front of the bar, not through it.
+    private static let seatedLegOverTucked = FaultPose(
+        chains: [legs, hips],
+        moves: [.turn(pivot: "thigh_*", points: ["shin_*", "foot_*", "foot_*.tip"], axis: .lateral, degrees: 28),
+                .turn(pivot: "shin_*", points: ["foot_*", "foot_*.tip"], axis: .lateral, degrees: -80)],
+        strength: .between("foot_L", "neck", from: 2.2, to: 1.8))
+
+    // Bench-supported one-arm pulldown: the left arm works, the elbow ends beside
+    // the hip and the trunk bends to the left there.
+
+    /// The trunk turned 40° open toward the working side about the hips at the
+    /// bottom of the pull: the working shoulder goes back, the hand stays on its
+    /// handle. Seen from the side, where the shoulders of the rep lie nearly behind
+    /// each other and the opened shoulder line stands out.
+    private static let benchPulldownTwistedOpen = FaultPose(
+        chains: [spine, ["upper_arm_R", "neck", "upper_arm_L", "forearm_L", "hand_L"]],
+        moves: [.turn(pivot: "pelvis", points: torso + ["upper_arm_L", "upper_arm_R"], axis: .up, degrees: -40),
+                .resolve(["forearm_L"])],
+        strength: elbowsDown)
+
+    /// The trunk tipped away from the working arm at the bottom of the pull, the
+    /// hand left on its handle: the 7.5° lean to the left becomes about 15° to the right.
+    private static let benchPulldownLeanedAway = FaultPose(
+        chains: [spine, ["upper_arm_R", "neck", "upper_arm_L", "forearm_L", "hand_L"]],
+        moves: [.turn(pivot: "pelvis", points: torso + ["upper_arm_L", "upper_arm_R"], axis: .forward, degrees: 16),
+                .turn(pivot: "chest", points: ["neck", "head", "upper_arm_L", "upper_arm_R"], axis: .forward, degrees: 12),
+                .resolve(["forearm_L"])],
+        strength: elbowsDown)
+
+    // On the floor pad, the rope on the high pulley. Shoulder to wrist: 0.90 torso
+    // lengths with the arms long, 0.31 (pulldown) and 0.35 (row) at the finish.
+
+    /// The trunk thrown further back about the hips as the elbows bend, from 5° behind
+    /// upright to 31°. The spine and the near shoulder only, from the side: one line
+    /// against the upright back.
+    private static func floorPulldownRocked(_ degrees: Float) -> FaultPose {
+        FaultPose(chains: [spine, ["neck", "upper_arm_L"]],
+                  moves: [.turn(pivot: "pelvis", points: torso + ["upper_arm_L"], axis: .lateral, degrees: degrees)],
+                  strength: pullFinish)
+    }
+
+    /// The hands stopped level with the face, where the rep itself has them at 1.0 s:
+    /// 24 cm above and 18 cm in front of their place beside the upper chest, the elbows
+    /// re-seated. Nothing until the hands have passed the face (0.52).
+    private static let floorPulldownShort = FaultPose(
+        chains: [armsToGrip],
+        moves: [.shift(["hand_*", "hand_*.tip"], forward: 0.30, up: 0.41), .resolve(["forearm_*"])],
+        strength: .between("upper_arm_L", "hand_L", from: 0.52, to: 0.34))
+
+    /// The upper back bent 22° over, the head hanging 30° further and the shoulder left
+    /// 12 cm ahead as the rope comes in: one round curve, where sitting up (`floorRowSatUp`)
+    /// is a straight line. No arm: its lines would cross the spine's.
+    private static let floorRowHunched = FaultPose(
+        chains: [spine, ["neck", "upper_arm_L"]],
+        moves: [.turn(pivot: "chest", points: ["neck", "head", "upper_arm_L"], axis: .lateral, degrees: -22),
+                .turn(pivot: "neck", points: ["head"], axis: .lateral, degrees: -30),
+                .shift(["upper_arm_L"], forward: 0.20)],
+        strength: pullFinish)
+
+    /// Sat up out of the lean while the arms are long, 39° behind upright to 11°, and
+    /// back in the rep's own lean by the finish. No arms: the rope would leave them.
+    private static func floorRowSatUp(_ degrees: Float) -> FaultPose {
+        FaultPose(chains: [spine, shoulders],
+                  moves: [.turn(pivot: "pelvis", points: torso + ["upper_arm_*"], axis: .lateral, degrees: -degrees)],
+                  strength: pullStart)
+    }
+
+    /// The elbows, 19 cm outside the shoulders at the finish, turned down below them to
+    /// the ribs, the hands left on the rope. Seen from straight behind, where the tucked
+    /// arms read against the wide grey ones.
+    private static func floorRowTucked(_ degrees: Float) -> FaultPose {
+        FaultPose(chains: [arms, shoulders],
+                  moves: [.turn(pivot: "upper_arm_*", points: ["forearm_*"], axis: .forward, degrees: -degrees),
+                          .resolve(["forearm_*"])],
+                  strength: pullFinish)
+    }
+
+    /// The rope pulled 21 cm further down the trunk, to the stomach, the elbow close
+    /// behind the side. The near arm only, from the side.
+    private static let floorRowToWaist = FaultPose(
+        chains: [["neck"] + leftArmToGrip],
+        moves: [.shift(["hand_L", "hand_L.tip"], up: -0.36), .shift(["forearm_L"], outward: -0.15), .resolve(["forearm_L"])],
+        strength: .between("upper_arm_L", "hand_L", from: 0.70, to: 0.42))
+
+    /// The legs straight out along the floor: the knees from 76° of bend to 2°, the
+    /// ankles as high as they are on flat feet (8 cm), toes up.
+    private static let floorRowLegsStraight = FaultPose(
+        chains: [legs, hips],
+        moves: [.turn(pivot: "thigh_*", points: ["shin_*", "foot_*", "foot_*.tip"], axis: .lateral, degrees: -32.5),
+                .turn(pivot: "shin_*", points: ["foot_*", "foot_*.tip"], axis: .lateral, degrees: 74)])
+
     // MARK: - Table
 
     private static let table: [String: [String: FaultPose]] = [
@@ -14637,6 +15172,265 @@ enum FaultPoses {
             "bar": elbowsFolded(.lateral, -45, strength: .withBend("forearm_L")),
             "wrist": wristBentBack(withBar: true).drawn(1.45),
             "legs": declineBodySliding
+        ],
+        // Desktop "New" folder (2026-12-18). hand_L to head: 1.20 at the thighs, 1.32 at ~45°,
+        // 1.11 at 111°, 0.85 at 150°, 0.68 overhead (Palms Forward 0.71); hand_L to pelvis is
+        // flat above shoulder height (1.73-1.85), so the DLR's raiseTop can't mark overhead.
+        // The Palms Forward stance shares these (within 0.1 of each strength at every step).
+        "Dumbbell Around the World": [
+            // Shrugging before shoulder height; gone by 150°, where the model's shoulders rise.
+            "traps": FaultPose(chains: [shoulders, arms],
+                               moves: [.shift(["upper_arm_*", "forearm_*", "hand_*"], up: 0.17)],
+                               strength: .between("hand_L", "head", from: 0.85, to: 1.15)),
+            // Elbows bending overhead; none below shoulder height. The hands already meet up
+            // there (plates 5 mm apart), so a plain inward fold crosses them: 28° crossed the
+            // hand tips by 11.6 cm on Standard. The elbows flare 20° out first, then fold 40°
+            // in: elbow 160° -> 121°, hands 6 cm lower, tips never closer than 15 cm (both models).
+            "elbow": FaultPose(chains: [arm("*")],
+                               moves: [.turn(pivot: "upper_arm_*", points: ["forearm_*", "hand_*", "hand_*.tip"],
+                                             axis: .forward, degrees: -20),
+                                       .turn(pivot: "forearm_*", points: ["hand_*", "hand_*.tip"],
+                                             axis: .forward, degrees: 40)],
+                               strength: .between("hand_L", "head", from: 1.2, to: 0.9)),
+            "torso": leanedBack(12, arch: 0.08).seen(-1.2),
+            // Stopping at shoulder height: arms 169° → ~99°, shown from ~130° up.
+            "height": armsTurned(.forward, -70, strength: .between("hand_L", "head", from: 1.15, to: 0.85)),
+            // Front-raise swing, gated off at the start (arms already in front of the thighs).
+            "path": armsTurned(.up, 30, strength: raiseTop).seen(-1.2),
+        ],
+        // Desktop "New" folder (2026-12-19). The ankles are 0.94-0.95 torso lengths apart while
+        // both feet are down and 0.48 as they pass in the air, so kicking(0.8, 0.93) shows each
+        // fault on the feet and fades it out in the air. The front foot is the one on the step
+        // (it becomes the other foot just as they pass). Torso 0.59 m.
+        "Alternating Step-Up Jump": [
+            // The step foot set ~15 cm back: the heel hangs ~11 cm off the back edge, the toes
+            // still on the step (the heel sits 4 cm in from the edge, the toes 23 cm ahead).
+            "foot": FaultPose(chains: [hips, leg("front")],
+                              moves: [.shift(["foot_front", "foot_front.tip"], ahead: -0.25), .resolve(["shin_front"])],
+                              strength: kicking(0.8, 0.93)),
+            // Seen face-on (the framing's three-quarter view hid the cave-in).
+            "knee": kneesIn("front").growing(kicking(0.8, 0.93)).drawn(1.2).seen(faceOn),
+            "chest": leanedForward(30, strength: kicking(0.8, 0.93)),
+            // Stiff legs: the hips held ~6 cm higher, the knees re-seated under them (the floor
+            // knee near straight, the step knee less bent).
+            "soft": FaultPose(chains: [spine, hips, legs],
+                              moves: [.shift(carried, rise: 0.1), .resolve(["shin_*"])],
+                              strength: kicking(0.8, 0.93)),
+            // Heel first: the floor foot's toes up 25°.
+            "land": FaultPose(chains: [leg("back")],
+                              moves: [.turn(pivot: "foot_back", points: ["foot_back.tip"], axis: .lateral, degrees: 25)],
+                              strength: kicking(0.8, 0.93)),
+        ],
+        // Desktop "NEW" folder (2026-12-20). The ankles are 0.76-0.79 torso lengths apart on the
+        // feet, up to 1.06 at the top of the hop and 0.82 again in the last third of the drop, so
+        // kicking(0.95, 0.85) shows each fault from late in the drop through the push-off and
+        // hides it at the top of the hop. The bent leg is the one on the step: it changes at the
+        // top of the hop, while the faults are hidden. Torso 0.59 m.
+        "Lateral Step Shuffle": [
+            // The back rounding: the trunk 20° further forward, the lower back humped, the head down.
+            // Turned side-on from the left (-0.15 - 1.4): face-on the hump hides behind the chest.
+            "back": chestDropped(20, strength: kicking(0.95, 0.85)).seen(-1.4),
+            // Both knees caving in, the step knee (bent 85-92°) twice as far as the floor knee
+            // (12-36°), seen from the framing's own near face-on view.
+            "knee": FaultPose(chains: [leg("*"), hips],
+                              moves: [.shift(["shin_bent"], outward: -0.2), .shift(["shin_straight"], outward: -0.1)],
+                              strength: kicking(0.95, 0.85)),
+            // The step foot landing short, 13 cm out toward its own side: it sits 8 cm in from the
+            // step's side edge, so about half the shoe hangs over.
+            "foot": FaultPose(chains: [hips, leg("bent")],
+                              moves: [.shift(["foot_bent", "foot_bent.tip"], outward: 0.22), .resolve(["shin_bent"])],
+                              strength: kicking(0.95, 0.85)),
+            // Stiff legs: the hips held ~6 cm higher, the knees re-seated under them.
+            "soft": FaultPose(chains: [spine, hips, legs],
+                              moves: [.shift(carried, rise: 0.1), .resolve(["shin_*"])],
+                              strength: kicking(0.95, 0.85)),
+            // Heel first: the floor foot's toes up 25°.
+            "land": FaultPose(chains: [leg("straight")],
+                              moves: [.turn(pivot: "foot_straight", points: ["foot_straight.tip"], axis: .lateral, degrees: 25)],
+                              strength: kicking(0.95, 0.85)),
+        ],
+        // Desktop "New" folder (2026-12-22), from the owner's Instagram photos.
+        "Landmine Romanian Deadlift": [
+            "back": upperBackRounded(rdl1222Low),
+            "hinge": landmineRDLSquatted,
+            "bar": landmineRDLStoodBack,
+            "knee": rdl4KneesLocked.growing(rdl1222Low),
+            "lockout": landmineRDLLeanedBack
+        ],
+        "Landmine Kickstand Romanian Deadlift": [
+            "front": kickstandRDLHeelDown,
+            "hinge": kickstandRDLSquatted("R"),
+            "back": upperBackRounded(rdl1222Low),
+            "twist": landmineKickstandTwisted,
+            "stance": kickstandRDLLunge
+        ],
+        "Wall Romanian Deadlift": [
+            "hinge": rdl1222AtTheWaist(ahead: 0.3, rise: 0.11),
+            "foot": wallRDLPushedOff,
+            "back": upperBackRounded(rdl1222Low),
+            "square": wallRDLHipOpened,
+            "knee": wallRDLKneeSinks
+        ],
+        "Bench-Supported Dumbbell Romanian Deadlift": [
+            "calves": benchRDLCalvesOff,
+            "hinge": rdl1222AtTheWaist(ahead: 0.36, rise: 0.2),
+            "back": upperBackRounded(rdl1222Low),
+            "feet": benchRDLLeanedOnIt,
+            "lockout": benchRDLLeanedBack
+        ],
+        "Belt Squat Machine B-Stance Romanian Deadlift": [
+            "front": kickstandRDLHeelDown,
+            "hinge": kickstandRDLSquatted("*", withBar: true),
+            "back": upperBackRounded(rdl1222Low),
+            "path": armsSwungForward(22, withBar: true, strength: rdl1222Low),
+            "lockout": beltBStanceLeanedBack
+        ],
+        // Views of the three Smith lifts: from -0.2 on the front right post stands
+        // before his hips, so the side views stop at -0.1; +0.6 is face-on, both
+        // posts outside him.
+        "Smith Machine Deficit Stiff-Leg Deadlift": [
+            "back": lowBackRounded(smithDeficitLow).seen(-0.1),
+            "hinge": smithDeficitSquatted.seen(-0.1),
+            // 14 cm back from the bar; the step's back edge is 2 cm behind the ankles
+            "feet": rdl4StoodBackFromBar.drawn(1.6).seen(-0.1),
+            "knee": rdl4KneesLocked.seen(-0.1),
+            "lats": latsLooseOnTrack.seen(-0.1)
+        ],
+        "Smith Machine Deficit Deadlift": [
+            "back": lowBackRounded(smithDeficitLow),
+            // the legs straight, the chest still down: the stiff-legged good morning
+            "hips": hipsShotUp(13.5, smithDeficitLow),
+            "feet": rdl4StoodBackFromBar.drawn(1.6),
+            "lats": latsLooseOnTrack,
+            "lockout": smithDeficitLeanedBack.seen(-0.1)
+        ],
+        "Smith Machine Deficit Sumo Deadlift": [
+            "knees": thruster500KneesIn(0.3).seen(0.2),
+            "back": lowBackRounded(smithDeficitLow),
+            "hips": hipsShotUp(13, smithDeficitLow),
+            "feet": sumoDeficitToesForward(0.149).seen(0.2),
+            "lats": latsLooseOnTrack
+        ],
+        "Belt Squat Machine Sumo Squat": [
+            // from behind: from the front the uprights and plates stand before the knees
+            "knee": thruster500KneesIn(0.22).seen(-2.1),
+            // the hips ~20 cm too high at the bottom, none while he stands
+            "depth": shallow(0.35, ahead: 0.07).growing(beltSumoLow),
+            "torso": beltSumoChestDropped.seen(-0.3),
+            // half-way round to face-on: the left foot stands clear of the uprights, the
+            // plates and their horns (at +1.0 a horn and a plate cover half of each shoe)
+            "stance": sumoDeficitToesForward(0.137).seen(0.5),
+            "hold": beltSumoArmsPull
+        ],
+        "Landmine Hack Squat": [
+            "lean": landmineHackFolded.seen(-0.5),
+            "feet": landmineHackFeetUnder.seen(-0.7),
+            "knee": thruster500KneesIn(0.24).seen(0.8),
+            "depth": landmineHackStoppedHigh,
+            "hands": landmineHackHandOff
+        ],
+        "Belt Squat Machine Step-Up": [
+            // The floor leg dipping to spring off: hips 11 cm lower, back knee 17° to
+            // 60°. Only while both feet are down (none from 0.75 to 3 s).
+            "drive": beltStepUpSpring,
+            // The top knee 14 cm in over the planted foot, most at the bottom. From
+            // behind: from the side it would move along the line of sight.
+            "knee": legs1010KneeIn("R", 0.28).seen(1.7),
+            // The lower back humping up, the head 19 cm lower, at the bottom where he
+            // reaches down to the handle; fades as the knee opens.
+            "torso": lowBackRounded(.withBend("shin_R")),
+            // Stopping short: top knee 15° to 53°, hips 12 cm lower and 18 cm back.
+            // Only near the top (1 to 2.5 s).
+            "top": beltStepUpShort,
+            // The chest sinking onto the rail: trunk 25° to 43° forward, that elbow
+            // folding 43° to 98°. Upper half only, when he pushes himself up.
+            "hand": beltStepUpOnRail
+        ],
+        "Belt Squat Machine Split Squat": [
+            // The front heel 12 cm up on the ball of the foot, the knee going 11 cm
+            // forward over the toes; grows with the knee's bend.
+            "heel": beltSplitHeelUp,
+            // The front knee 11 cm in over the planted foot, seen face-on.
+            "knee": legs1010KneeIn("L", 0.2).seen(1.2),
+            // Stopping halfway: hips 19 cm higher, front knee 83° to 55°. Nothing at
+            // the top of the rep.
+            "depth": beltSplitShallow,
+            // Folding over the front thigh: trunk 22° to 46° forward, lower half only.
+            "torso": beltSplitFolded(24),
+            // Hauling on the rail: trunk 12° over to it, that elbow folding 103° to
+            // 121° on his own side of the rail. Face-on, lower half only.
+            "hand": beltSplitPulledOnRail
+        ],
+        "Belt Squat Machine Calf Raise": [
+            // Stopping partway: at the top the soles stand at 15° instead of 42°, the
+            // body 4 cm lower. Only near the top (1.25 to 2.5 s).
+            "top": beltCalfHeels(turn: 27, rise: -0.066, lean: -2, strength: calfHeelHeight(from: 0.94, to: 1.01)),
+            // Turning round too high: at the bottom the heels are about 14° above level
+            // instead of 13° below, the body 7 cm higher. Only near the bottom.
+            "bottom": beltCalfHeels(turn: -28, rise: 0.116, lean: 3, strength: calfHeelHeight(from: 0.86, to: 0.78)),
+            // Dipping at the bottom: knees 7° to 44°, hips 6 cm lower, heels as they are.
+            "knees": beltCalfKneesDipped,
+            // Sitting back: hips 15 cm behind, trunk 27° to 45° forward, all rep.
+            "hips": beltCalfHipsBack
+        ],
+        "Bench-Supported Dumbbell Hip Abduction": [
+            // The leg stopping halfway: thigh 46° from vertical instead of 74°, the
+            // foot 35 cm lower. Only near the top (1 to 2.75 s).
+            "lift": benchAbductionShort,
+            // The trunk 20° over to the bench, far past his own 12° drift, the pelvis
+            // taking the leg 12° higher. Grows as the leg goes out.
+            "torso": benchAbductionRocked,
+            // The whole arm lifting the dumbbell off the thigh, 35° out at the
+            // shoulder, the hand 23 cm away. Only while the leg is up.
+            "weight": benchAbductionWeightOff,
+            // The supporting arm folding: elbow 61° to 115°, trunk 48° to 70° forward,
+            // the hand still on the bench. All rep. Turned to his right, where the
+            // folding arm is seen from the side.
+            "support": benchAbductionCollapsed.seen(0.3)
+        ],
+        "Seated Leg Raise": [
+            "torso": seatedLegRaiseRocked(14).seen(-0.45),
+            "back": seatedLegRaiseArched.seen(-0.45),
+            // The knees (11.5° in the rep) bent 60° more, from the moment the legs
+            // pass level (ankle to neck 2.2) to the top (1.72).
+            "legs": legRaise500KneesBent("*", 60, strength: .between("foot_L", "neck", from: 2.2, to: 1.8)),
+            // The top at 7° above level instead of 45°, only while the rep is up there.
+            "height": legRaise500LegsShort(38, strength: .between("foot_L", "neck", from: 2.0, to: 1.72)),
+            "control": seatedLegRaiseHeelsDown
+        ],
+        "Seated Leg Raise (Over Barbell)": [
+            "clear": seatedLegOverParted.seen(0.2),
+            "torso": seatedLegOverTipped(14).seen(0.2),
+            "back": seatedLegRaiseArched.growing(seatedLegOverLow).seen(-0.35),
+            "legs": seatedLegOverTucked,
+            "control": seatedLegRaiseHeelsDown.growing(seatedLegOverLow)
+        ],
+        "Bench-Supported Single-Arm Cable Pulldown": [
+            "scapula": leftShruggedAtStart,
+            // The elbow turned 55° out from beside the hip, to shoulder height.
+            "elbow": pressFlaredLeft(55).growing(elbowsDown),
+            "body": benchPulldownTwistedOpen.seen(0.9),
+            "side": benchPulldownLeanedAway,
+            // The wrist folded 60° in toward the forearm at the finish.
+            "grip": leftWristBentFar(60).growing(elbowsDown).seen(0.9)
+        ],
+        "Floor-Seated Rope Lat Pulldown": [
+            // The shoulders 12 cm up beside the neck while the arms are long, the
+            // hands left on the rope.
+            "scapula": pullShrugged(0.2).growing(pullStart),
+            // The elbows turned 55° out from beside the ribs, to shoulder height.
+            "elbow": pressFlared(55).growing(elbowsDown),
+            "torso": floorPulldownRocked(26).seen(0.6),
+            "rope": floorPulldownShort,
+            // Pulled up off the pad: hips and trunk 11 cm higher, the feet planted.
+            "hips": risenOffSeat
+        ],
+        "Floor-Seated Rope High Row": [
+            "scapula": floorRowHunched.seen(0.5),
+            "lean": floorRowSatUp(28),
+            "elbow": floorRowTucked(45).seen(-0.7),
+            "rope": floorRowToWaist.seen(0.5),
+            "feet": floorRowLegsStraight
         ],
     ]
 

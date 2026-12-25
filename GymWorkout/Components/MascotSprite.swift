@@ -50,6 +50,7 @@ enum MascotMove: String, CaseIterable {
     case stomp = "stomp_angry"
     case thumbsUp = "thumbs_up"
     case tickled
+    case wave                             // the first day's hello on Today (2026-12-24)
 
     var frameCount: Int { 12 }
 }
@@ -130,7 +131,7 @@ struct MascotPerformance: Equatable {
     var fps: Double = 10
     var flipped = false
     /// The move's frames in this order instead of 0 to 11: a pose held, a
-    /// gesture repeated (Today's first-launch point at Ask MUSQ).
+    /// gesture repeated, a move that ends on another pose.
     var sequence: [Int]? = nil
     var id = UUID()
 
@@ -164,6 +165,8 @@ struct MascotPerformance: Equatable {
 struct MascotPlayer: View {
     var performance: MascotPerformance
     var standHeight: CGFloat
+    /// Holds still and asks for no frames.
+    var isPaused = false
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var start = Date()
@@ -176,7 +179,7 @@ struct MascotPlayer: View {
                 MascotSprite(move: performance.move, frame: reduceMotion ? performance.stillFrame : performance.frame(at: 0),
                              standHeight: standHeight, flipped: performance.flipped)
             } else {
-                TimelineView(.animation(minimumInterval: 1 / performance.fps)) { context in
+                TimelineView(.animation(minimumInterval: 1 / performance.fps, paused: isPaused)) { context in
                     // A loop runs on the clock, so a caller may rebuild it on
                     // every render; a played move counts from its own start.
                     let elapsed = performance.repeats == 0 ? context.date.timeIntervalSinceReferenceDate

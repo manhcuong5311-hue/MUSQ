@@ -23,7 +23,7 @@
 //    and so does anything that cuts it short: the app going to the
 //    background, the text going away or changing.
 //  - `onFirstSight` is also the start signal of the charts' draw-ins
-//    (`PillarChartCard`, `WeeklyVolumeChart`): a card far down a page
+//    (`PillarChartCard`, `ProgressBars`): a card far down a page
 //    appears with the page, long before anyone scrolls to it.
 //
 

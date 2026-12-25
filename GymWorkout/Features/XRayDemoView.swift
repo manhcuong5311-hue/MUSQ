@@ -73,6 +73,7 @@ struct XRayDemoView: View {
                     .lineLimit(1)
                 MetaLine(text: "\(exerciseName.uppercased()) · X-RAY")
                     .lineLimit(1)
+                    .minimumScaleFactor(0.8)
             }
             Spacer(minLength: 0)
         }
@@ -107,16 +108,7 @@ struct XRayDemoView: View {
             )
 
             SectionEyebrow(text: "MOMENT", size: 9.5)
-            ScrollView(.horizontal, showsIndicators: false) {
-                HStack(spacing: 7) {
-                    ForEach(demo.phases, id: \.chip) { phase in
-                        FilterChip(title: phase.chip.localizedContent,
-                                   selected: demo.phase(at: stage.time)?.chip == phase.chip) {
-                            stage.seek(to: phase.jump)
-                        }
-                    }
-                }
-            }
+            moments
 
             HStack(spacing: 10) {
                 CircleIconButton(action: stage.togglePause) {
@@ -138,7 +130,30 @@ struct XRayDemoView: View {
             Text("Drag to turn · pinch to zoom · double-tap to reset")
                 .font(.ui(11))
                 .foregroundStyle(DS.silver.opacity(0.4))
+                .multilineTextAlignment(.center)
                 .frame(maxWidth: .infinity, alignment: .center)
+        }
+    }
+
+    /// The clip's moments. The row follows the clip, so the one shown is
+    /// never off the edge: longer words than the English ones pushed it
+    /// there (2026-12-23).
+    private var moments: some View {
+        let shown = demo.phase(at: stage.time)?.chip
+        return ScrollViewReader { row in
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 7) {
+                    ForEach(demo.phases, id: \.chip) { phase in
+                        FilterChip(title: phase.chip.localizedContent, selected: shown == phase.chip) {
+                            stage.seek(to: phase.jump)
+                        }
+                    }
+                }
+            }
+            .onChange(of: shown) { _, chip in
+                guard let chip else { return }
+                withAnimation(.easeInOut(duration: 0.25)) { row.scrollTo(chip, anchor: .center) }
+            }
         }
     }
 
@@ -177,20 +192,29 @@ struct XRayDemoView: View {
     }
 
     private var legend: some View {
-        HStack(spacing: 14) {
-            swatch(Color(red: 0.93, green: 0.86, blue: 0.72), demo.boneLabel.localizedContent)
-            swatch(DS.activation, demo.muscleLabel.localizedContent)
+        // One line in the largest size both names fit, else one under the
+        // other: never cut (2026-12-23).
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: 14) { swatches(11.5) }
+            HStack(spacing: 14) { swatches(10.4) }
+            HStack(spacing: 14) { swatches(9.3) }
+            VStack(alignment: .leading, spacing: 5) { swatches(11.5) }
         }
     }
 
-    private func swatch(_ color: Color, _ label: String) -> some View {
+    @ViewBuilder
+    private func swatches(_ size: CGFloat) -> some View {
+        swatch(Color(red: 0.93, green: 0.86, blue: 0.72), demo.boneLabel.localizedContent, size)
+        swatch(DS.activation, demo.muscleLabel.localizedContent, size)
+    }
+
+    private func swatch(_ color: Color, _ label: String, _ size: CGFloat) -> some View {
         HStack(spacing: 6) {
             Circle().fill(color).frame(width: 9, height: 9)
             Text(label)
-                .font(.ui(11.5))
+                .font(.ui(size))
                 .foregroundStyle(DS.silver.opacity(0.7))
                 .lineLimit(1)
-                .minimumScaleFactor(0.8)
         }
     }
 }

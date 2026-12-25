@@ -71,7 +71,7 @@ struct RootView: View {
         // Mid-workout: a rest is counting down, or today has sets logged and
         // isn't finished yet. Closing an exercise then is no break.
         ads.workoutInProgress = {
-            if restTimer.isRunning { return true }
+            if restTimer.isRunning || WorkoutPlayer.shared.isOpen { return true }
             // Six hours back too, so a workout that runs past midnight still
             // counts as the one in progress.
             return [Date(), Date().addingTimeInterval(-6 * 3600)].contains { time in
@@ -129,6 +129,13 @@ struct RootView: View {
     private func followLink() {
         guard store.profile != nil, let url = DeepLinkRouter.shared.consume(),
               let destination = DeepLinkRouter.destination(of: url) else { return }
+        // Train's is the workout itself, up already; the others lead out of it.
+        if destination == .train { tab = .train } else {
+            WorkoutPlayer.shared.close { open(destination) }
+        }
+    }
+
+    private func open(_ destination: DeepLinkRouter.Destination) {
         switch destination {
         case .today, .quickLogWater:
             tab = .today
@@ -160,10 +167,27 @@ struct RootView: View {
     /// Switches to the tab a tapped notification points at.
     private func followNudge() {
         guard store.profile != nil, let route = NudgeRouter.shared.consume() else { return }
+        if route == .train { tab = .train } else {
+            WorkoutPlayer.shared.close { open(route) }
+        }
+    }
+
+    private func open(_ route: NudgeRoute) {
+        // Over Today, unless another sheet of the root's is up.
+        let isFree = primaryAction.request == nil && paywall.reason == nil
         switch route {
-        case .today, .food: tab = .today
+        case .today: tab = .today
+        case .food:
+            tab = .today
+            if isFree { primaryAction.request = .log }
+        case .checkIn:
+            tab = .today
+            if isFree { primaryAction.request = .checkIn }
         case .train: tab = .train
         case .progress: tab = .muscles
+        case .recap:
+            if NudgePlanner.recapIsThisWeek() { progressFocus.target = .lifted }
+            tab = .muscles
         case .friends: tab = .friends
         }
     }
@@ -223,6 +247,9 @@ struct RootView: View {
         // every tab (2026-11-29, SavedMealsPopup.swift); inside the
         // `.environment` calls below, which it reads.
         .savedMealsPopupHost()
+        // The workout player, over every tab (2026-12-24); inside the
+        // `.environment` calls below, which its cover inherits.
+        .workoutPlayerHost()
         .animation(.easeInOut(duration: 0.35), value: store.profile == nil)
         .environment(\.dsLayout, layout)
         .environment(\.dsChrome, chrome)
@@ -261,9 +288,7 @@ struct RootView: View {
         }
         // `-pillar.demo sleep|eat|train` (2026-11-29): Today opens with that
         // pillar's page pushed, for screenshots. This turns to Today; Today
-        // pushes the page once (`PillarDemo`). `-balance.style rings` shows
-        // the Overview card under any stored pick (`BalanceSettings` reads
-        // it with the other defaults).
+        // pushes the page once (`PillarDemo`).
         .task {
             if PillarDemo.requested != nil { tab = .today }
         }
@@ -276,7 +301,7 @@ struct RootView: View {
         // owner's approved windows, focus rule and nudge times once a launch
         // (`MealSchedule.selfTest`); a failure stops a debug build.
         // `-meal.clock HH:MM` and `-meal.schedule HH:MM-HH:MM` show any
-        // moment and any wake-bed pair on the food card.
+        // moment and any wake-bed pair on Today.
         .task {
             if ProcessInfo.processInfo.arguments.contains("-meal.selftest") { MealSchedule.checkOnce() }
         }
@@ -284,7 +309,7 @@ struct RootView: View {
         // that success moment plays once after launch, for screenshots
         // (`MotionDemo`). This turns to its tab and fires the confetti over
         // Train; the stamp, the three meals, the water and the workout's
-        // mark are played by the card, the dock and Train themselves.
+        // mark are played by Today and Train themselves.
         .task {
             guard let demo = MotionDemo.requested else { return }
             tab = demo.tab
@@ -303,9 +328,13 @@ struct RootView: View {
             ReviewPrompt.runDemo(request: requestReview)
         }
         #endif
-        .sheet(item: $paywall.reason) { reason in
+        // A first paid action picked after a purchase opens once the sheet
+        // has closed (2026-12-16, `PurchaseNextStep`).
+        .sheet(item: $paywall.reason, onDismiss: { primaryAction.openAfterPurchase(purchases) }) { reason in
             PremiumView(reason: reason, profile: store.profile, plan: paywall.plan)
                 .environment(purchases)
+                .environment(primaryAction)
+                .environment(\.paidActionReach, .app)
                 .environment(\.dsLayout, layout)
                 .environment(\.dsChrome, chrome)
         }
@@ -315,10 +344,12 @@ struct RootView: View {
         .sheet(item: $primaryAction.request, onDismiss: { primaryAction.resume(purchases) }) { request in
             Group {
                 switch request {
-                case .scan: MealScanSheet()
-                case .log, .saveMeal: QuickLogSheet(kind: .food, savesMealOnOpen: request == .saveMeal)
+                case .scan: MealScanSheet(slot: primaryAction.meal)
+                case .log, .saveMeal: QuickLogSheet(kind: .food, slot: primaryAction.meal, savesMealOnOpen: request == .saveMeal)
                 case .signIn: AISignInPrompt { primaryAction.resumesScan = true }
                 case .consent: AIConsentSheet(feature: .meal) { primaryAction.resumesScan = true }
+                case .coach: CoachChatView(initialQuestion: nil)
+                case .checkIn: EatCheckInSheet()
                 }
             }
             .environment(store)
@@ -417,6 +448,15 @@ struct RootView: View {
         .onChange(of: store.profile) { _, profile in
             daily.profileWaterTarget = DailyStore.waterTarget(for: profile)
         }
+        // Bought in onboarding (2026-12-16): its first paid action opens
+        // once the tabs are up.
+        .onChange(of: store.profile == nil) { _, onboarding in
+            guard !onboarding else { return }
+            Task {
+                try? await Task.sleep(for: .milliseconds(600))
+                primaryAction.openAfterPurchase(purchases)
+            }
+        }
         // Ads start as soon as onboarding is done, and again if a
         // subscription lapses.
         .task(id: adsMayStart) {
@@ -433,7 +473,9 @@ struct RootView: View {
         let inbox = FriendsInbox.shared
         // Not over My meals' popup, which is modal: it waits until the
         // popup closes (its own 5 s start then).
-        if store.profile != nil, tab != .friends, !primaryAction.showsMyMeals, let nudge = inbox.banner {
+        // Nor under the workout player, which it would cover up.
+        if store.profile != nil, tab != .friends, !primaryAction.showsMyMeals, !WorkoutPlayer.shared.isOpen,
+           let nudge = inbox.banner {
             NudgeBanner(nudge: nudge, onNudgeBack: nil, nudgedBack: false,
                         onDismiss: { inbox.dismissBanner() })
                 // Over another page it needs a ground of its own (without
@@ -466,7 +508,9 @@ struct RootView: View {
     @ViewBuilder
     private var friendCheer: some View {
         let service = FriendsTrainingService.shared
-        if store.profile != nil, FriendsInbox.shared.banner == nil || tab == .friends, let cheer = service.cheer {
+        // The workout player shows them itself.
+        if store.profile != nil, FriendsInbox.shared.banner == nil || tab == .friends, !WorkoutPlayer.shared.isOpen,
+           let cheer = service.cheer {
             FriendCheerPopup(cheer: cheer, onDone: { service.cheerShown() })
                 .id(cheer.id)
         }

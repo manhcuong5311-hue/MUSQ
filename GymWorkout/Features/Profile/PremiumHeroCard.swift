@@ -293,7 +293,7 @@ struct PremiumHeroCard: View {
             .overlay(Capsule().strokeBorder(DS.silver.opacity(0.14), lineWidth: 1))
             Spacer(minLength: 8)
             if let trial = trialBadge {
-                Text("\(trial.uppercased()) FREE")
+                Text("\(trial.uppercased()) FREE", comment: "Caps badge on the plan's photo: the free trial's length, a phrase in caps (3 DAYS, 1 MONTH)")
                     .font(.mono(9.5, .semibold))
                     .trackingEm(0.1, size: 9.5)
                     .foregroundStyle(DS.ink)
@@ -672,10 +672,20 @@ struct PremiumHeroCard: View {
             .cssLineHeight(detailSize, 1.45)
             .foregroundStyle(DS.silver.opacity(0.6))
             .fixedSize(horizontal: false, vertical: true)
-        // English title-cases the trial on the button ("Try 7 Days Free"); a
-        // translation keeps the length as it's written there.
-        let buttonTrial = Bundle.main.preferredLocalizations.first == "en" ? trialLength.capitalized : trialLength
-        let cta = WideButton(title: trial ? "Try \(buttonTrial) Free" : "Get Premium · \(price)/year",
+        // English title-cases the trial on the button ("Try 7 Days Free"):
+        // a key per unit, so the case is the translation's, not code's.
+        let tryFree = switch purchases.trialSpan {
+        case .days(let days):
+            String(localized: "Try \(days) Days Free",
+                   comment: "Paywall button, starts the yearly plan's free trial of 1 or more days; English is title case: Try 1 Day Free, Try 7 Days Free")
+        case .months(let months):
+            String(localized: "Try \(months) Months Free",
+                   comment: "Paywall button, starts the yearly plan's free trial of 1 or more months; English is title case: Try 1 Month Free")
+        case .years(let years):
+            String(localized: "Try \(years) Years Free",
+                   comment: "Paywall button, starts the yearly plan's free trial of 1 or more years; English is title case: Try 1 Year Free")
+        }
+        let cta = WideButton(title: trial ? tryFree : String(localized: "Get Premium · \(price)/year"),
                              prominent: true, fontSize: 16, verticalPadding: 16, cornerRadius: 14) {
             buy(yearly)
         }

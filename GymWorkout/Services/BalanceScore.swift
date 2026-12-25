@@ -93,6 +93,13 @@ struct BalancePart: Hashable, Identifiable {
     let label: String
     let value: String
     var detail: String? = nil
+    /// The nudge sentence for this part (Train's "Furthest behind"): one key
+    /// with the group, its sets and the target in it, never `value` put
+    /// into another sentence.
+    var nudge: String? = nil
+    /// What it gave to the score, out of the most it can give; nil for a part
+    /// that only says something, and while there's no score.
+    var points: BalancePoints? = nil
     var id: String { label }
 }
 
@@ -115,6 +122,9 @@ struct PillarScore: Hashable {
     let parts: [BalancePart]
     /// Oldest first, the last 7 days (today last).
     let marks: [BalanceMark]
+    /// Sleep only: the nights shown average less than the length that counts
+    /// in full (`PillarPages.sleepWord`).
+    var isUnderLine = false
 
     var isScored: Bool { score != nil }
 }
@@ -183,7 +193,7 @@ struct Balance: Hashable {
         // Its own key: "Strong" alone is a goal-photo muscle level.
         case 80...: return String(localized: "balance.word.strong", defaultValue: "Strong",
                                   comment: "Balance word for a score of 80 and up; also inside a small ring, keep it short")
-        case 65..<80: return String(localized: "On track",
+        case 65..<80: return String(localized: "balance.word.good", defaultValue: "Pretty good",
                                     comment: "Balance word for a score of 65 to 79; also inside a small ring, keep it short")
         case 45..<65: return String(localized: "Building",
                                     comment: "Balance word for a score of 45 to 64; also inside a small ring, keep it short")
@@ -267,8 +277,8 @@ enum BalanceScore {
     /// with the pillar pages (`PillarPages`), so they rank the same week.
     static func currentWindow(_ input: BalanceInputs) -> (window: DateInterval, paused: Bool, pausedDays: Set<Date>) {
         let cal = input.calendar
-        let end = cal.date(byAdding: .day, value: 1, to: cal.startOfDay(for: input.now)) ?? input.now
-        let start = cal.date(byAdding: .day, value: -7, to: end) ?? input.now
+        let end = cal.startOfDay(1, from: input.now)
+        let start = cal.startOfDay(-7, from: end)
         let window = DateInterval(start: start, end: end)
         let days = dayStarts(window, cal)
         let pausedDays = Set(days.filter { input.daily.isPaused(week: $0) })
@@ -276,17 +286,24 @@ enum BalanceScore {
         return (window, paused, pausedDays)
     }
 
+    /// Under "Paused" when only last week was: `currentWindow` needs four
+    /// days outside it, so the score is back on this week's fourth day.
+    static var backSoon: String {
+        String(localized: "Last week was paused, so there are too few days to score yet. Your score comes back within 3 days.",
+               comment: "Under “Paused”: this week isn't paused, but last week was, and the score needs four days outside it")
+    }
+
     /// The last `count` calendar weeks, oldest first, the current one last
     /// ("so far"). Progress charts 12; "Your weeks" compares 14.
     static func history(_ input: BalanceInputs, weeks count: Int = 12) -> [BalanceWeek] {
         let cal = input.calendar
         guard let thisWeek = cal.dateInterval(of: .weekOfYear, for: input.now) else { return [] }
-        return (0..<count).reversed().compactMap { offset in
-            guard let start = cal.date(byAdding: .weekOfYear, value: -offset, to: thisWeek.start),
-                  let end = cal.date(byAdding: .day, value: 7, to: start) else { return nil }
+        return (0..<count).reversed().map { offset in
+            let start = cal.startOfDay(-7 * offset, from: thisWeek.start)
+            let end = cal.startOfDay(7, from: start)
             let balance = compute(input, window: DateInterval(start: start, end: end),
                                   paused: input.daily.isPaused(week: start), live: offset == 0)
-            let lastDay = min(cal.date(byAdding: .day, value: -1, to: end) ?? end, input.now)
+            let lastDay = min(cal.startOfDay(-1, from: end), input.now)
             return BalanceWeek(start: start, balance: balance, isCurrent: offset == 0,
                                weightKg: input.daily.trendWeight(at: lastDay))
         }
@@ -419,22 +436,37 @@ enum BalanceScore {
                                      value: String(localized: "\(reached) of \(groups.count) muscles at \(Int(target))+ sets",
                                                    comment: "Balance: muscle groups that reached the weekly set target")))
             if let lagging = groups.min(by: { (sets[$0] ?? 0) < (sets[$1] ?? 0) }), (sets[lagging] ?? 0) < target {
+                let behind = setsText(sets[lagging] ?? 0)
                 parts.append(BalancePart(label: String(localized: "Furthest behind", comment: "Balance part"),
-                                         value: String(localized: "\(lagging.title): \(setsText(sets[lagging] ?? 0)) of \(Int(target))",
-                                                       comment: "Balance: the muscle group furthest behind its weekly sets")))
+                                         value: String(localized: "\(lagging.title): \(behind) of \(Int(target))",
+                                                       comment: "Balance: the muscle group furthest behind its weekly sets"),
+                                         nudge: String(localized: "\(lagging.title): \(behind) of \(Int(target)) sets this week: add a few next session.",
+                                                       comment: "Balance nudge: the muscle group furthest behind, its sets this week (may have a decimal: 4.5) and the weekly target: Chest: 4 of 10 sets this week: add a few next session.")))
             }
+            // The group in a label slot (owner 2026-12-15): no word has to
+            // agree with its name.
             if let heavy = groups.first(where: { (sets[$0] ?? 0) > 25 }) {
                 parts.append(BalancePart(label: String(localized: "Note", comment: "Balance part"),
-                                         value: String(localized: "\(heavy.title) past 25 sets: more isn't better past about 20.")))
+                                         value: String(localized: "\(heavy.title): past 25 sets. More isn't better past about 20.",
+                                                       comment: "Balance note: a muscle group past 25 sets this week, then why it's enough: Chest: past 25 sets. More isn't better past about 20.")))
             }
         }
         let value = trainValue(trainedDays: trainedDays.count, goal: goal, sets: sets, groups: groups, target: target)
+        if !paused {
+            // What it scores comes first in `parts`, in the same order.
+            let points = BalancePoints.train(days: trainedDays.count, goal: goal, sets: sets, groups: groups, target: target)
+            for (index, gave) in points.enumerated() { parts[index].points = gave }
+        }
         let planned = Set(input.profile?.weekdays ?? [])
         let today = cal.startOfDay(for: input.now)
+        // Nothing is known of the days before the first thing logged, as on
+        // Today's week row (`JourneyDay.beforeStart`): no workout was missed.
+        let firstDay = [input.daily.firstLogDay,
+                        input.sessions.filter(\.hasCompletedSets).map { cal.startOfDay(for: $0.day) }.min()].compactMap { $0 }.min()
         let marks: [BalanceMark] = days.map { day in
             if pausedDays.contains(day) { return .noData }
             if trainedDays.contains(day) { return .full }
-            if day > today { return .noData }
+            guard day <= today, let firstDay, day >= firstDay else { return .noData }
             let weekday = cal.component(.weekday, from: day)
             if !planned.isEmpty, !planned.contains(weekday) { return .rest }
             return day == today ? .noData : .empty
@@ -628,11 +660,18 @@ enum BalanceScore {
             if let w = entry.water { waterDays += 1; if w >= 1 { waterGood += 1 } }
         }
         let scoredDays = week.days.values.compactMap(\.value)
+        // None until there are days enough for a score.
+        let points: [EatPart: BalancePoints] = scoredDays.count < 4 ? [:] : BalancePoints.eat(Array(week.days.values), went: [
+            .protein: .protein(hit: proteinHits, of: proteinDays),
+            .calories: .plan(close: calorieGood, of: calorieDays),
+            .water: .water(reached: waterGood, of: waterDays)
+        ])
         var parts: [BalancePart] = []
         if proteinDays > 0, let plan = input.plan {
             parts.append(BalancePart(label: String(localized: "Protein", comment: "Balance part"),
                                      value: String(localized: "Hit \(proteinHits) of \(proteinDays) days", comment: "Balance: protein days"),
-                                     detail: String(localized: "Target about \(Int(plan.protein)) g a day.")))
+                                     detail: String(localized: "Target about \(Int(plan.protein)) g a day."),
+                                     points: points[.protein]))
         }
         if kidney {
             parts.append(BalancePart(label: String(localized: "Protein", comment: "Balance part"),
@@ -641,15 +680,19 @@ enum BalanceScore {
         }
         if calorieDays > 0 {
             parts.append(BalancePart(label: String(localized: "Eating vs plan", comment: "Balance part"),
-                                     value: String(localized: "About right \(calorieGood) of \(calorieDays) days", comment: "Balance: calorie days")))
+                                     value: String(localized: "About right \(calorieGood) of \(calorieDays) days", comment: "Balance: calorie days"),
+                                     points: points[.calories]))
         }
         if waterDays > 0 {
             parts.append(BalancePart(label: String(localized: "Water", comment: "Balance part"),
-                                     value: String(localized: "Target \(waterGood) of \(waterDays) days", comment: "Balance: water days")))
+                                     value: String(localized: "Target \(waterGood) of \(waterDays) days", comment: "Balance: water days"),
+                                     points: points[.water]))
         }
         if week.checkInDays > 0 {
             parts.append(BalancePart(label: String(localized: "Source", comment: "Balance part"),
-                                     value: String(localized: "Your check-ins, \(week.checkInDays) days", comment: "Balance: check-in days")))
+                                     value: String(localized: "Your check-ins, \(week.checkInDays) days", comment: "Balance: check-in days"),
+                                     // Protein known from check-ins alone, without a plan, has no part of its own.
+                                     points: input.plan == nil ? points[.protein] : nil))
         }
         let marks: [BalanceMark] = dayStarts(window, cal).map { day in
             guard let value = week.days[day]?.value else { return .noData }
@@ -687,9 +730,9 @@ enum BalanceScore {
 
     /// The night length that earns full credit, minutes: an hour under the
     /// goal, never under 7 h.
-    static func sleepFull(_ input: BalanceInputs) -> Double {
-        Double(max(input.sleepGoalMinutes - 60, 420))
-    }
+    static func sleepFull(_ input: BalanceInputs) -> Double { Double(sleepFull(goal: input.sleepGoalMinutes)) }
+
+    static func sleepFull(goal minutes: Int) -> Int { max(minutes - 60, 420) }
 
     /// A night's credit, 0-1: full from `full`, falling to 0 two and a
     /// half hours under it.
@@ -707,6 +750,21 @@ enum BalanceScore {
     /// regularity, or the nights alone without a regularity.
     static func sleepValue(nights: Double, regularity: Double?) -> Double {
         regularity.map { 0.8 * nights + 0.2 * $0 } ?? nights
+    }
+
+    /// A night Apple Health doesn't have, as the app shows it, in minutes:
+    /// the hours logged by hand, whatever the settings ask about; the "Slept
+    /// about…" answer beside them wins when it was picked later. The score
+    /// takes the answer's band instead.
+    static func loggedNight(on day: Date, _ input: BalanceInputs) -> Int? {
+        loggedNight(on: day, daily: input.daily, estimates: input.settings.estimatesSleep)
+    }
+
+    /// The same, for Today's sleep action (2026-12-24).
+    static func loggedNight(on day: Date, daily: DailyStore, estimates: Bool) -> Int? {
+        let log = daily.sleepLog(on: day)?.minutes
+        guard estimates, let estimate = daily.sleepEstimate(on: day) else { return log }
+        return log.flatMap { SleepEstimate.Band(minutes: $0) == estimate.band ? $0 : nil } ?? estimate.band.minutes
     }
 
     static func sleepScore(_ input: BalanceInputs, window: DateInterval, pausedDays: Set<Date> = []) -> PillarScore {
@@ -753,8 +811,10 @@ enum BalanceScore {
                                       comment: "Balance: nights that reached the full-credit length"))
         ]
         var regularity: Double?
+        var spreadMinutes: Int?
         if let spread = midpointSpread(measured, calendar: cal) {
             regularity = sleepRegularity(spread: spread)
+            spreadMinutes = Int(spread.rounded())
             parts.append(BalancePart(label: String(localized: "Bedtime spread", comment: "Balance part"),
                                      value: String(localized: "\(Int(spread.rounded())) min", comment: "Balance: spread of sleep midpoints"),
                                      detail: String(localized: "How much the middle of your sleep moves night to night. 30 min or less is steady.")))
@@ -769,10 +829,19 @@ enum BalanceScore {
                                summary: String(localized: "\(perNight.count) of 4 nights", comment: "Balance: nights of the 4 needed"),
                                parts: parts, marks: marks)
         }
+        // By the nights as shown, not as scored: the word beside the average.
+        let lengths = Dictionary(measured.map { ($0.day, $0.asleepMinutes) }, uniquingKeysWith: { _, last in last })
+        let shown = dayStarts(window, cal).filter { $0 <= today && !pausedDays.contains($0) }
+            .compactMap { lengths[$0] ?? loggedNight(on: $0, input) }
+        let isUnderLine = !shown.isEmpty && Double(shown.reduce(0, +) / shown.count) < full
         let nightsValue = perNight.values.map(\.credit).reduce(0, +) / Double(perNight.count)
         let value = sleepValue(nights: nightsValue, regularity: regularity)
+        // After the average: long enough, then the bedtime spread.
+        let points = BalancePoints.sleep(nights: nightsValue, regularity: regularity, enough: reached, of: perNight.count,
+                                         full: Int(full), spread: spreadMinutes)
+        for (index, gave) in points.enumerated() { parts[index + 1].points = gave }
         return PillarScore(pillar: .sleep, score: Int((value * 100).rounded()), status: .scored,
-                           summary: summary, parts: parts, marks: marks)
+                           summary: summary, parts: parts, marks: marks, isUnderLine: isUnderLine)
     }
 
     /// Standard deviation of the sleep midpoints in minutes (5+ nights).
@@ -844,14 +913,12 @@ enum BalanceScore {
             if done < goal {
                 let left = goal - done
                 return BalanceAction(pillar: .train,
-                                     text: left == 1 ? String(localized: "1 workout left for your \(goal) this week.")
-                                                     : String(localized: "\(left) workouts left for your \(goal) this week."),
+                                     text: String(localized: "\(left) workouts left for your \(goal) this week.",
+                                                  comment: "Balance nudge: workouts still to do, then the week's workout goal: 2 workouts left for your 4 this week."),
                                      kind: .startWorkout)
             }
-            if let behind = train.parts.first(where: { $0.label == String(localized: "Furthest behind", comment: "Balance part") }) {
-                return BalanceAction(pillar: .train,
-                                     text: String(localized: "\(behind.value) sets this week: add a few next session."),
-                                     kind: .startWorkout)
+            if let nudge = train.parts.lazy.compactMap(\.nudge).first {
+                return BalanceAction(pillar: .train, text: nudge, kind: .startWorkout)
             }
             return BalanceAction(pillar: .train, text: String(localized: "Training is on track. Rest counts too."), kind: .none)
         case .eat:
@@ -877,7 +944,7 @@ enum BalanceScore {
                         return BalanceAction(pillar: .eat, text: String(localized: "Finish your plan for a daily calorie target."),
                                              kind: .none)
                     }
-                    let kcal = Int(plan.calories).formatted()
+                    let kcal = Int(plan.calories)
                     return BalanceAction(pillar: .eat,
                                          text: String(localized: "Eat close to your plan today: about \(kcal) kcal.",
                                                       comment: "Balance action: the plan's daily calories"),
@@ -956,6 +1023,13 @@ enum BalanceScore {
         return notes
     }
 
+    /// A week's weight change against the plan's, both in kilograms.
+    static func pace(_ perWeek: Double, target: Double) -> BalanceResult.Pace {
+        guard target != 0 else { return .holding }
+        let ratio = perWeek / target
+        return ratio >= 0.5 && ratio <= 1.5 ? .onPace : ratio < 0.5 ? .slower : .faster
+    }
+
     static func result(_ input: BalanceInputs) -> BalanceResult? {
         guard let plan = input.plan else { return nil }
         switch plan.effectiveGoal {
@@ -965,11 +1039,7 @@ enum BalanceScore {
             let target = plan.weeklyChangeKg
             let kg = perWeek.formatted(.number.precision(.fractionLength(1)).sign(strategy: .always()))
             let planText = target.formatted(.number.precision(.fractionLength(1)).sign(strategy: .always()))
-            var pace: BalanceResult.Pace = .holding
-            if target != 0 {
-                let ratio = perWeek / target
-                pace = ratio >= 0.5 && ratio <= 1.5 ? .onPace : ratio < 0.5 ? .slower : .faster
-            }
+            let pace = Self.pace(perWeek, target: target)
             let paceText: String
             switch pace {
             case .onPace: paceText = String(localized: "On pace", comment: "Balance result")
@@ -1080,7 +1150,7 @@ enum BalanceScore {
         var day = cal.startOfDay(for: window.start)
         while day < window.end && days.count < 8 {
             days.append(day)
-            day = cal.date(byAdding: .day, value: 1, to: day) ?? window.end
+            day = cal.startOfDay(1, from: day)
         }
         return days
     }

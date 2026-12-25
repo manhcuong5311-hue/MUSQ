@@ -215,6 +215,7 @@ struct FriendsSetupView: View {
                         .disabled(photoBusy)
                 }
             }
+            .clearOfLogButton(rowWidth: 640, inset: DS.Metric.gutter, hasButton: !editing)
             .padding(.horizontal, DS.Metric.gutter)
             .padding(.vertical, 10)
             .frame(maxWidth: 640)

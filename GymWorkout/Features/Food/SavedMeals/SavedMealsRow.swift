@@ -4,19 +4,18 @@
 //
 //  My meals on the quick log's Food tab (2026-11-29, the owner's layout
 //  "A · Thẻ ảnh", "có thể kéo list sang phải nếu có nhiều"): between the
-//  say/type card and TODAY, "MY MEALS" with Edit, then the saved meals as
-//  photo cards in a row that scrolls sideways when there are many, snapping
+//  field and Today, "My meals" with Edit, then the saved meals as photo
+//  cards in a row that scrolls sideways when there are many, snapping
 //  card by card, the next card peeking past the edge. A tap logs one at
 //  once; a press and hold offers it at another meal or portion, to edit or
 //  to delete, over a bigger preview with its foods and how it fits the plan.
 //
 //  - The first card is the best suggestion for the meal at hand (the tile
-//    the quick log came from, else the meal it is time for), with an accent
-//    border and a short badge, only when there is a real reason
-//    (`SavedMealSuggestions`). The order, the badge and the highlighted card
-//    stay as the row opened while the sheet is up, so a card tapped stays
-//    where it was, its stamp in sight, and the highlight never jumps to the
-//    second card as the first is logged (review 2026-11-29).
+//    the quick log came from, else the meal it is time for), with a short
+//    badge, only when there is a real reason (`SavedMealSuggestions`). The
+//    order and the badge stay as the row opened while the sheet is up, so a
+//    card tapped stays where it was, its stamp in sight, and the badge never
+//    jumps to the second card as the first is logged (review 2026-11-29).
 //  - The cards' width comes from the row's: three and a quarter show on
 //    any phone, the next one peeking (`SavedMealCard.width(forRow:)`).
 //  - A tap logs the meal as a new one (its name, foods, a copy of its photo
@@ -28,8 +27,8 @@
 //  - The row ends with a dashed "Save a meal" card (30 at most); with
 //    nothing saved yet, one wide dashed invitation stands in its place.
 //  - A meal logged 3 times in two weeks and not saved gets a slim offer
-//    above the row ("Beef pho 3 times in 2 weeks. Save it to My meals?");
-//    closed, that set of foods is never offered again.
+//    under the row ("Beef pho", "3 times in 2 weeks", Save); closed, that set
+//    of foods is never offered again.
 //  - A meal just saved here goes first, and without a photo its card says
 //    "Add photo" (a tap there opens it in the editor).
 //  - The cards sit in a hosting controller of their own inside the List
@@ -41,7 +40,7 @@
 //    screen's edge).
 //
 //  Shown while the Food tab has no words typed or said and no meal being put
-//  together (`QuickLogContent`). Also here: the THIS MEAL toggle "Also save
+//  together (`QuickLogContent`). Also here: This meal's toggle "Also save
 //  to My meals" (`SavedMealAlsoSaveRow`) and the editor and manage sheets
 //  the quick log presents (`savedMealSheets`).
 //
@@ -86,22 +85,18 @@ struct SavedMealsSection: View {
         let shown = held(ranking(for: slot), key: key)
         let offer = daily.canAddSavedMeal ? offerMemo.offer(daily: daily) : nil
         Section {
-            if let offer, !closedOffers.contains(offer.signature) {
-                offerRow(offer)
-            }
             if daily.savedMeals.isEmpty {
                 inviteRow(slot: slot)
             } else {
                 cardsRow(shown, slot: slot, key: key)
             }
+            if let offer, !closedOffers.contains(offer.signature) {
+                offerRow(offer)
+            }
         } header: {
             header
         } footer: {
-            if !daily.canAddSavedMeal {
-                Text(SavedMealsRowText.full)
-                    .font(.ui(12.5))
-                    .foregroundStyle(DS.silver.opacity(0.55))
-            }
+            if !daily.canAddSavedMeal { SheetNote(SavedMealsRowText.full) }
         }
     }
 
@@ -145,21 +140,20 @@ struct SavedMealsSection: View {
     // MARK: Rows
 
     private var header: some View {
-        HStack(alignment: .firstTextBaseline) {
-            Text(SavedMealsRowText.eyebrow)
-                .font(.mono(10.5, .semibold))
-                .trackingEm(0.10, size: 10.5)
-                .foregroundStyle(DS.silver.opacity(0.6))
-                .accessibilityAddTraits(.isHeader)
-            Spacer(minLength: 8)
+        SheetHeading(title: SavedMealsPopupText.myMeals) {
             if !daily.savedMeals.isEmpty {
-                Button(String(localized: "Edit")) { onManage() }
-                    .font(.ui(13, .semibold))
-                    .foregroundStyle(DS.silver.opacity(0.8))
-                    .accessibilityLabel(SavedMealsRowText.editSpoken)
+                Button { onManage() } label: {
+                    Text(String(localized: "Edit"))
+                        // As tall as a finger, laid out as tall as its word.
+                        .padding(.vertical, 13)
+                        .padding(.leading, 20)
+                        .contentShape(Rectangle())
+                        .padding(.vertical, -13)
+                }
+                .buttonStyle(ProgressPress())
+                .accessibilityLabel(SavedMealsRowText.editSpoken)
             }
         }
-        .textCase(nil)
     }
 
     /// The cards in a row that scrolls sideways, the first card lined up
@@ -200,30 +194,17 @@ struct SavedMealsSection: View {
         return Button {
             onEdit(.new(contextSlot: slot))
         } label: {
-            HStack(spacing: 14) {
-                SavedMealCameraPlusGlyph(size: 22)
-                    .foregroundStyle(DS.silver.opacity(0.75))
-                    .frame(width: 58, height: 58)
-                    .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(DS.silver.opacity(0.05)))
-                VStack(alignment: .leading, spacing: 5) {
-                    Text(SavedMealsRowText.invitation)
-                        .font(.ui(14.5, .semibold))
-                        .foregroundStyle(DS.silver)
-                        .multilineTextAlignment(.leading)
-                        .fixedSize(horizontal: false, vertical: true)
-                    HStack(spacing: 4) {
-                        Image(systemName: "plus")
-                            .font(.system(size: 11, weight: .bold))
-                        Text(SavedMealText.addTitle)
-                            .font(.ui(13, .semibold))
-                    }
-                    .foregroundStyle(FoodPalette.energyEnd)
-                }
-                Spacer(minLength: 0)
+            HStack(spacing: 13) {
+                LoggedGlyph { SavedMealCameraPlusGlyph(size: 17) }
+                Text(SavedMealsRowText.invitation)
+                    .goalFont(15, .semibold)
+                    .foregroundStyle(DS.silver)
+                    .multilineTextAlignment(.leading)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, alignment: .leading)
             }
             .padding(14)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .overlay(shape.strokeBorder(DS.silver.opacity(0.25), style: StrokeStyle(lineWidth: 1.2, dash: [5, 4])))
+            .overlay(shape.strokeBorder(SavedMealCard.dashes, style: SavedMealCard.dashStyle))
             .contentShape(shape)
         }
         .buttonStyle(SavedMealCardPressStyle())
@@ -232,64 +213,64 @@ struct SavedMealsSection: View {
         .accessibilityHint(SavedMealsRowText.addHint)
         // 6 pt from the row's top and bottom, as the cards sit: closer, the
         // section's rounded corners cut into the card's.
-        .listRowInsets(EdgeInsets(top: 6, leading: 0, bottom: 6, trailing: 0))
-        .listRowBackground(Color.clear)
-        .listRowSeparator(.hidden)
+        .sheetClearRow()
     }
 
-    /// "Beef pho 3 times in 2 weeks. Save it to My meals?" with Save, which
-    /// opens the editor filled in from the latest of them, and a close
-    /// button that puts that set of foods away for good.
+    /// "Beef pho", "3 times in 2 weeks" and Save, which opens the editor
+    /// filled in from the latest of them; and a close button that puts that
+    /// set of foods away for good.
     private func offerRow(_ offer: SavedMealRepeat) -> some View {
-        let shape = RoundedRectangle(cornerRadius: 16, style: .continuous)
-        return HStack(alignment: .center, spacing: 10) {
-            Image(systemName: "sparkles")
-                .font(.system(size: 13, weight: .bold))
-                .foregroundStyle(FoodPalette.energyEnd)
-                .frame(width: 30, height: 30)
-                .background(Circle().fill(FoodPalette.energyEnd.opacity(0.14)))
-                .accessibilityHidden(true)
-            Text(offer.message)
-                .font(.ui(13.5, .semibold))
-                .foregroundStyle(DS.silver.opacity(0.9))
-                .fixedSize(horizontal: false, vertical: true)
-            Spacer(minLength: 4)
+        HStack(alignment: .center, spacing: 13) {
+            HStack(spacing: 13) {
+                MealPicture(meal: offer.meal)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(verbatim: offer.meal.shownTitle)
+                        .goalFont(15.5, .semibold)
+                        .foregroundStyle(DS.silver)
+                        .lineLimit(2)
+                    Text("\(offer.count) times in 2 weeks",
+                         comment: "Quick log: under a meal's name, how often it was logged in the last 14 days, 3 or more; beside a Save button that saves it to My meals")
+                        .goalFont(13, .medium, digits: true)
+                        .foregroundStyle(ProgressTone.text2)
+                        .lineLimit(2)
+                }
+                .multilineTextAlignment(.leading)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            }
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(offer.message)
             Button {
                 onEdit(.from(offer.meal, linking: offer.mealIDs))
             } label: {
-                Text(String(localized: "Save"))
-                    .font(.ui(13.5, .semibold))
-                    .foregroundStyle(DS.ink)
-                    .padding(.horizontal, 14)
-                    .frame(minHeight: 32)
-                    .background(Capsule().fill(DS.silver))
-                    .contentShape(Capsule())
+                SheetPill(title: String(localized: "savedMeals.offer.save", defaultValue: "Save",
+                                        comment: "Quick log: a small button on the row of a meal logged often, saves it to My meals"))
+                    .padding(.vertical, 4)
+                    .contentShape(Rectangle())
             }
-            .buttonStyle(.plain)
+            .buttonStyle(ProgressPress())
+            .fixedSize()
             .accessibilityHint(SavedMealsRowText.offerSaveHint)
             Button {
                 SavedMealSuggestions.dismissOffer(offer.signature)
                 _ = withAnimation(.easeOut(duration: 0.2)) { closedOffers.insert(offer.signature) }
             } label: {
                 Image(systemName: "xmark")
-                    .font(.system(size: 11, weight: .bold))
-                    .foregroundStyle(DS.silver.opacity(0.55))
-                    .frame(width: 32, height: 44)
+                    .font(.system(size: 14, weight: .semibold))
+                    .foregroundStyle(ProgressTone.text2)
+                    .frame(width: 36, height: 44)
                     .contentShape(Rectangle())
             }
-            .buttonStyle(.plain)
+            .buttonStyle(ProgressPress())
+            .padding(.leading, -9)
             .accessibilityLabel(SavedMealsRowText.offerDismiss)
         }
-        .padding(.leading, 12)
-        .padding(.trailing, 4)
-        .padding(.vertical, 6)
-        .background(shape.fill(FoodPalette.energyEnd.opacity(0.07)))
-        .overlay(shape.strokeBorder(FoodPalette.energyEnd.opacity(0.18), lineWidth: 1))
+        .padding(.leading, 14)
+        .padding(.trailing, 6)
+        .padding(.vertical, 9)
+        .background(RoundedRectangle(cornerRadius: 22, style: .continuous).fill(DS.surfaceRaised))
         .accessibilityElement(children: .contain)
         // Clear of the section's rounded corners, as the invitation is.
-        .listRowInsets(EdgeInsets(top: 6, leading: 0, bottom: 6, trailing: 0))
-        .listRowBackground(Color.clear)
-        .listRowSeparator(.hidden)
+        .sheetClearRow()
     }
 
     // MARK: Actions
@@ -378,8 +359,7 @@ private struct SavedMealsCardStrip: View {
         return Button {
             onLog(meal, slot, 1)
         } label: {
-            SavedMealCard(meal: meal, badge: badge, highlighted: suggestion.isTop, addPhotoHint: hint,
-                          stamp: stamps[meal.id] ?? 0, width: width)
+            SavedMealCard(meal: meal, badge: badge, addPhotoHint: hint, stamp: stamps[meal.id] ?? 0, width: width)
         }
         .buttonStyle(SavedMealCardPressStyle())
         .overlay(alignment: .top) {
@@ -602,9 +582,9 @@ final class SavedMealOfferMemo {
     }
 }
 
-// MARK: - THIS MEAL's toggle
+// MARK: - This meal's toggle
 
-/// In the quick log's THIS MEAL, above Log meal: "Also save to My meals".
+/// In the quick log's This meal, above Log meal: "Also save to My meals".
 /// On, Log meal logs the meal and saves it (its name, foods at their
 /// portions and meal of the day), first in the row. Off, and grey, when My
 /// meals is full. For foods already saved at about these portions
@@ -624,11 +604,11 @@ struct SavedMealAlsoSaveRow: View {
                 icon(filled: true)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(String(localized: "In My meals", comment: "Meal editor: the meal was logged from (or saved as) one of My meals"))
-                        .font(.ui(15, .semibold))
+                        .goalFont(16, .semibold)
                         .foregroundStyle(DS.silver)
                     Text(alreadySaved.displayName)
-                        .font(.ui(12.5))
-                        .foregroundStyle(DS.silver.opacity(0.6))
+                        .goalFont(13)
+                        .foregroundStyle(ProgressTone.text2)
                         .lineLimit(1)
                 }
                 Spacer(minLength: 0)
@@ -643,9 +623,9 @@ struct SavedMealAlsoSaveRow: View {
     private func icon(filled: Bool) -> some View {
         Image(systemName: filled ? "bookmark.fill" : "bookmark")
             .font(.system(size: 14, weight: .bold))
-            .foregroundStyle(FoodPalette.energyEnd)
-            .frame(width: 34, height: 34)
-            .background(Circle().fill(FoodPalette.energyEnd.opacity(0.14)))
+            .foregroundStyle(DS.silver)
+            .frame(width: 36, height: 36)
+            .background(Circle().fill(ProgressTone.track))
             .accessibilityHidden(true)
     }
 
@@ -657,14 +637,14 @@ struct SavedMealAlsoSaveRow: View {
                 icon(filled: on)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(SavedMealsRowText.alsoSave)
-                        .font(.ui(15, .semibold))
+                        .goalFont(16, .semibold)
                         .foregroundStyle(DS.silver)
                         .fixedSize(horizontal: false, vertical: true)
                     Text(canSave
                          ? String(localized: "Log it again with one tap", comment: "Meal editor: under Save to My meals, what saving does")
                          : SavedMealsRowText.full)
-                        .font(.ui(12.5))
-                        .foregroundStyle(DS.silver.opacity(0.6))
+                        .goalFont(13)
+                        .foregroundStyle(ProgressTone.text2)
                         .fixedSize(horizontal: false, vertical: true)
                 }
             }
@@ -718,10 +698,6 @@ private struct SavedMealSheets: ViewModifier {
 // MARK: - Words
 
 enum SavedMealsRowText {
-    static var eyebrow: String {
-        String(localized: "MY MEALS", comment: "Quick log Food tab: the section with the member's saved meals as photo cards")
-    }
-
     static var editSpoken: String {
         String(localized: "Edit My meals", comment: "VoiceOver: the Edit button over the quick log's saved meals; opens the list to reorder or delete them")
     }

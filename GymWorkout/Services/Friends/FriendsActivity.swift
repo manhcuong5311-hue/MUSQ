@@ -249,8 +249,8 @@ final class FriendsActivity {
     static func streak(_ sessions: [WorkoutSession], now: Date, calendar: Calendar) -> (days: Int, end: Date?) {
         let active = Set(sessions.filter(\.hasCompletedSets).map { calendar.startOfDay(for: $0.day) })
         let today = calendar.startOfDay(for: now)
-        let end = active.contains(today) ? today : calendar.date(byAdding: .day, value: -1, to: today)
-        guard let end, active.contains(end) else { return (0, nil) }
+        let end = active.contains(today) ? today : calendar.startOfDay(-1, from: today)
+        guard active.contains(end) else { return (0, nil) }
         return (NudgePlanner.streak(endingOn: end, in: active, calendar: calendar), end)
     }
 
@@ -260,7 +260,7 @@ final class FriendsActivity {
         var monday = calendar
         monday.firstWeekday = 2
         let start = monday.dateInterval(of: .weekOfYear, for: now)?.start ?? calendar.startOfDay(for: now)
-        let end = calendar.date(byAdding: .day, value: 7, to: start) ?? now
+        let end = calendar.startOfDay(7, from: start)
         let hidesToday = hidden.contains(DayKey.make(now, calendar: calendar))
         let sessions = inputs.sessions.filter { !hidesToday || !calendar.isDate($0.day, inSameDayAs: now) }
         let trained = Set(sessions.filter(\.hasCompletedSets).map { calendar.startOfDay(for: $0.day) })

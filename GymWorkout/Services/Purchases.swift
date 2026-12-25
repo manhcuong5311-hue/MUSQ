@@ -220,10 +220,10 @@ final class Purchases {
 
     nonisolated static func trialLength(of period: Product.SubscriptionPeriod) -> String {
         switch period.unit {
-        case .day: return period.value == 1 ? String(localized: "1 day") : String(localized: "\(period.value) days")
-        case .week: return String(localized: "\(period.value * 7) days")
-        case .month: return period.value == 1 ? String(localized: "1 month") : String(localized: "\(period.value) months")
-        case .year: return period.value == 1 ? String(localized: "1 year") : String(localized: "\(period.value) years")
+        case .day: return String(localized: "\(period.value) days", comment: "Free trial length, 1 or more days: 1 day, 3 days")
+        case .week: return String(localized: "\(period.value * 7) days", comment: "Free trial length, 1 or more days: 1 day, 3 days")
+        case .month: return String(localized: "\(period.value) months", comment: "Free trial length, 1 or more months: 1 month, 2 months")
+        case .year: return String(localized: "\(period.value) years", comment: "Free trial length, 1 or more years: 1 year, 2 years")
         @unknown default: return String(localized: "7 days", comment: "Free trial length")
         }
     }
@@ -248,12 +248,34 @@ final class Purchases {
             return String(localized: "7 days", comment: "Free trial length")
         }
         switch period.unit {
-        case .day: return period.value == 1 ? String(localized: "1 day") : String(localized: "\(period.value) days")
-        case .week: return String(localized: "\(period.value * 7) days")
-        case .month: return period.value == 1 ? String(localized: "1 month") : String(localized: "\(period.value) months")
-        case .year: return period.value == 1 ? String(localized: "1 year") : String(localized: "\(period.value) years")
+        case .day: return String(localized: "\(period.value) days", comment: "Free trial length, 1 or more days: 1 day, 3 days")
+        case .week: return String(localized: "\(period.value * 7) days", comment: "Free trial length, 1 or more days: 1 day, 3 days")
+        case .month: return String(localized: "\(period.value) months", comment: "Free trial length, 1 or more months: 1 month, 2 months")
+        case .year: return String(localized: "\(period.value) years", comment: "Free trial length, 1 or more years: 1 year, 2 years")
         @unknown default: return String(localized: "7 days", comment: "Free trial length")
         }
+    }
+
+    /// The yearly plan's free trial as a count and a unit, for lines with a
+    /// key of their own per unit ("Try 7 Days Free"), so no code changes
+    /// a translation's case. 7 days when the offer can't be read, like
+    /// `trialLength`.
+    enum TrialSpan: Equatable {
+        case days(Int), months(Int), years(Int)
+
+        init(_ period: Product.SubscriptionPeriod) {
+            switch period.unit {
+            case .day: self = .days(period.value)
+            case .week: self = .days(period.value * 7)
+            case .month: self = .months(period.value)
+            case .year: self = .years(period.value)
+            @unknown default: self = .days(7)
+            }
+        }
+    }
+
+    var trialSpan: TrialSpan {
+        yearly?.subscription?.introductoryOffer.map { TrialSpan($0.period) } ?? .days(7)
     }
 
     // MARK: - Loading

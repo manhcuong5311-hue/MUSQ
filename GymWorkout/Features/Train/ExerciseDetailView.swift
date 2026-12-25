@@ -61,7 +61,7 @@ struct ExerciseDetailView: View {
 
     var body: some View {
         ZStack {
-            DS.ink.ignoresSafeArea()
+            ProgressGround().ignoresSafeArea()
             screen
         }
         .environment(\.modelPlaybackActive, hostAllowsPlayback && modelInView)
@@ -74,7 +74,11 @@ struct ExerciseDetailView: View {
         .safeAreaInset(edge: .bottom, spacing: 0) { logSetsBar }
         .modifier(PushedBackShortcuts(action: backShortcut))
         .onChange(of: isPresented) { _, presented in popped = !presented }
-        .onDisappear(perform: gestureClose)
+        .onDisappear {
+            // The name stops before an ad can open (2026-12-15).
+            NameSpeaker.shared.stop()
+            gestureClose()
+        }
     }
 
     /// Opened out of its row with a zoom (2026-11-29, `MotionKit`), the page
@@ -100,11 +104,14 @@ struct ExerciseDetailView: View {
         } else {
             VStack(spacing: 14) {
                 Text("This exercise is no longer in the workout.")
-                    .font(.ui(14))
-                    .foregroundStyle(DS.silver.opacity(0.6))
-                WideButton(title: isEmbedded ? "Close" : "Back", prominent: false) { close() }
+                    .trainFont(.body)
+                    .foregroundStyle(ProgressTone.text2)
+                    .multilineTextAlignment(.center)
+                TrainWideButton(title: isEmbedded ? String(localized: "Close") : String(localized: "Back"),
+                                prominent: false) { close() }
                     .frame(width: 160)
             }
+            .padding(.horizontal, DS.Metric.gutter)
         }
     }
 
@@ -118,9 +125,12 @@ struct ExerciseDetailView: View {
     @ViewBuilder
     private var logSetsBar: some View {
         if !isEmbedded, let item = store.exercise(id: workoutExerciseID) {
+            // Ended with sets left, by itself or with the whole workout.
+            let isFinished = item.isCompleted
+                || store.day(ofExercise: workoutExerciseID).flatMap { store.session(on: $0)?.completedAt } != nil
             SetLoggingBar(title: String(localized: "Log Sets", comment: "Button: back to the list to log this exercise's sets"),
                           symbol: "list.bullet",
-                          done: item.completedSets.count, total: item.sets.count) {
+                          done: item.completedSets.count, total: item.sets.count, isFinished: isFinished) {
                 // Mid-workout: no ad moment on the way back to the sets.
                 leftByControl = true
                 dismiss()
@@ -131,7 +141,11 @@ struct ExerciseDetailView: View {
     /// The phone's screen: one scrolling column under the header.
     private func compact(_ item: WorkoutExercise, _ exercise: Exercise) -> some View {
         VStack(spacing: 0) {
+            // The speaker at the end of the meta line reaches below the
+            // header: drawn over what follows, so all its 44 pt answer the
+            // thumb.
             header(exercise)
+                .zIndex(SpeakNameButton.isShown ? 1 : 0)
             ScrollView(showsIndicators: false) {
                 VStack(alignment: .leading, spacing: 0) {
                     model(exercise)
@@ -144,6 +158,8 @@ struct ExerciseDetailView: View {
                 .padding(.horizontal, DS.Metric.gutter)
                 .padding(.bottom, 32)
             }
+            // As on the group's page: nothing is cut by the header.
+            .modifier(ScrolledUnderClock())
         }
     }
 
@@ -160,6 +176,7 @@ struct ExerciseDetailView: View {
     /// The header's back: pops, and is the moment an ad may follow.
     private func back() {
         leftByControl = true
+        NameSpeaker.shared.stop()
         dismiss()
         ads.moment(.exerciseClosed)
     }
@@ -179,23 +196,24 @@ struct ExerciseDetailView: View {
     private func header(_ exercise: Exercise) -> some View {
         HStack(spacing: 12) {
             if !isEmbedded {
-                CircleIconButton(action: back) {
-                    Image(systemName: "chevron.left")
-                        .font(.system(size: layout.isRegular ? 15 : 14, weight: .semibold))
-                        .foregroundStyle(DS.silver)
-                }
-                .accessibilityLabel("Back")
+                TrainBackButton(action: back)
             }
 
             VStack(alignment: .leading, spacing: 0) {
+                // A long name takes a second line, never smaller letters.
                 Text(exercise.name)
-                    .font(.ui(layout.text(.screenTitle), .semibold))
-                    .tracking(layout.isRegular ? -0.35 : -0.25)
+                    .trainFont(.pushed)
                     .foregroundStyle(DS.silver)
-                    .lineLimit(1)
-                    .minimumScaleFactor(layout.isRegular ? 0.85 : 1)
-                MetaLine(text: exercise.trainerMeta)
-                    .padding(.top, 3)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityAddTraits(.isHeader)
+                Text(exercise.sentenceTrainerMeta)
+                    .trainFont(.detail)
+                    .foregroundStyle(ProgressTone.text2)
+                    .fixedSize(horizontal: false, vertical: true)
+                    // The speaker, right after this line's last word: the
+                    // title keeps all its width.
+                    .speakerAtEnd(name: exercise.name, size: layout.value(13, 14))
+                    .padding(.top, 1)
             }
             .layoutPriority(1)
             Spacer(minLength: 0)
@@ -206,7 +224,7 @@ struct ExerciseDetailView: View {
             }
 
             if case .embedded(let onClose, _) = presentation {
-                CircleIconButton(action: onClose) {
+                CircleIconButton(background: DS.surfaceRaised, border: ProgressTone.hairline, action: onClose) {
                     Image(systemName: "xmark")
                         .font(.system(size: 13, weight: .semibold))
                         .foregroundStyle(DS.silver)
@@ -246,6 +264,7 @@ struct ExerciseDetailView: View {
             header(exercise)
                 .frame(width: content)
                 .frame(maxWidth: .infinity)
+                .zIndex(SpeakNameButton.isShown ? 1 : 0)
 
             ScrollView(showsIndicators: false) {
                 VStack(alignment: .leading, spacing: 0) {
@@ -262,6 +281,7 @@ struct ExerciseDetailView: View {
                 .frame(maxWidth: .infinity)
                 .padding(.bottom, 40)
             }
+            .modifier(ScrolledUnderClock())
         }
     }
 
@@ -270,17 +290,22 @@ struct ExerciseDetailView: View {
     private func split(_ item: WorkoutExercise, _ exercise: Exercise, size: CGSize) -> some View {
         let gutter = layout.gutter
         let spacing: CGFloat = 24
+        // Room at the reader's sides, or its edge would cut the cards' shadows.
+        let shade: CGFloat = 12
         let stageWidth = min(max(size.width * 0.46, 420), 620)
         let readerWidth = max(0, min(560, size.width - 2 * gutter - spacing - stageWidth))
         let total = stageWidth + spacing + readerWidth
         let hasModel = SampleData.model(for: exercise) != nil
         // Past the stage's own aspect a taller pane only adds empty ground.
         let tallest = stageWidth / DS.Metric.designStageAspect
-        let shortest: CGFloat = size.height >= 640 ? 480 : 300
+        // 480 only where the muscles under it still fit: on an 11-inch iPad
+        // held sideways the button's bar covered their second line.
+        let shortest: CGFloat = size.height >= 740 ? 480 : 300
 
         return VStack(spacing: 0) {
             header(exercise)
                 .frame(width: total)
+                .zIndex(SpeakNameButton.isShown ? 1 : 0)
 
             HStack(alignment: .top, spacing: spacing) {
                 VStack(alignment: .leading, spacing: 22) {
@@ -297,38 +322,45 @@ struct ExerciseDetailView: View {
                     instructions(exercise)
                         .padding(.top, 2)
                         .padding(.bottom, 40)
+                        .padding(.horizontal, shade)
                 }
-                .frame(width: readerWidth)
+                .modifier(ScrolledUnderClock())
+                .frame(width: readerWidth + 2 * shade)
+                .padding(.horizontal, -shade)
             }
             .frame(width: total)
             .frame(maxWidth: .infinity)
         }
     }
 
-    /// The live model in a pane of any shape: the phone's stage aspect sits
-    /// centred inside, so the lifter keeps its proportions and the studio
-    /// ground fills the rest. A drag anywhere on the pane turns it.
+    /// The live model in a pane of any shape. The model has the whole pane to
+    /// stand in: until 2026-12-24 it was drawn in the phone's narrow stage in
+    /// the middle, whose sides cut through a wide machine. Its size goes by
+    /// the pane's height, so it's the same. A drag anywhere on the pane turns
+    /// it.
     @ViewBuilder
     private func padModel(_ exercise: Exercise, radius: CGFloat) -> some View {
         if let model = SampleData.model(for: exercise) {
-            Viewport(slot: exercise.slotID, model: model.resource, framing: model.framing,
-                     speed: model.speed, cornerRadius: radius,
-                     stageAspect: DS.Metric.designStageAspect, dragReferenceWidth: 560,
-                     overlay: { EmptyView() },
-                     chrome: {
-                         if SampleData.hasTrainer(exercise) {
-                             trainerButton(exercise)
-                                 .padding(14)
-                                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomTrailing)
-                         }
-                     })
+            GeometryReader { pane in
+                Viewport(slot: exercise.slotID, model: model.resource, framing: model.framing,
+                         speed: model.speed, cornerRadius: radius,
+                         stageAspect: max(DS.Metric.designStageAspect, pane.size.width / max(pane.size.height, 1)),
+                         dragReferenceWidth: 560,
+                         overlay: { EmptyView() },
+                         chrome: {
+                             if SampleData.hasTrainer(exercise) {
+                                 trainerButton(exercise)
+                                     .padding(14)
+                                     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomTrailing)
+                             }
+                         })
+            }
         } else {
             Viewport(slot: exercise.slotID, cornerRadius: radius, stageAspect: DS.Metric.designStageAspect)
                 .overlay {
                     Text("No 3D model for this exercise yet")
-                        .font(.mono(10.5, .semibold))
-                        .trackingEm(0.08, size: 10.5)
-                        .foregroundStyle(DS.silver.opacity(0.4))
+                        .trainFont(.detail)
+                        .foregroundStyle(ProgressTone.text2)
                 }
         }
     }
@@ -341,7 +373,7 @@ struct ExerciseDetailView: View {
                 Image(systemName: "cube.transparent")
                 Text("3D Trainer & Key Tips")
             }
-            .font(.ui(13.5, .semibold))
+            .trainFont(.detail, .semibold)
             .foregroundStyle(DS.silver)
             .padding(.horizontal, 14)
             .padding(.vertical, 10)
@@ -369,7 +401,7 @@ struct ExerciseDetailView: View {
                                 Image(systemName: "cube.transparent")
                                 Text("3D Trainer & Key Tips")
                             }
-                            .font(.ui(12, .semibold))
+                            .trainFont(.detail, .semibold)
                             .foregroundStyle(DS.silver)
                             .padding(.horizontal, 12)
                             .padding(.vertical, 8)
@@ -385,9 +417,8 @@ struct ExerciseDetailView: View {
                 .frame(height: 200)
                 .overlay {
                     Text("No 3D model for this exercise yet")
-                        .font(.mono(9.5, .semibold))
-                        .trackingEm(0.08, size: 9.5)
-                        .foregroundStyle(DS.silver.opacity(0.4))
+                        .trainFont(.detail)
+                        .foregroundStyle(ProgressTone.text2)
                 }
         }
     }
@@ -400,9 +431,9 @@ struct ExerciseDetailView: View {
         let primary = parts.filter { $0.role == .primary }.map(\.part)
         let secondary = parts.filter { $0.role == .secondary }.map(\.part)
         return VStack(alignment: .leading, spacing: 12) {
-            SectionEyebrow(text: "TARGET MUSCLES")
-            if !primary.isEmpty { muscleLine(String(localized: "PRIMARY", comment: "Muscle role: a main mover"), primary, lit: true) }
-            if !secondary.isEmpty { muscleLine(String(localized: "SECONDARY", comment: "Muscle role: a helper"), secondary, lit: false) }
+            TrainHeading(String(localized: "Target muscles", comment: "Exercise page: heading over the muscles it works"))
+            if !primary.isEmpty { muscleLine(ActivationRank.primary.title, primary, lit: true) }
+            if !secondary.isEmpty { muscleLine(ActivationRank.secondary.title, secondary, lit: false) }
         }
     }
 
@@ -410,10 +441,10 @@ struct ExerciseDetailView: View {
         let regular = layout.isRegular
         return HStack(alignment: .firstTextBaseline, spacing: 10) {
             Text(title)
-                .font(.mono(regular ? 10 : 9, .semibold))
-                .trackingEm(0.08, size: regular ? 10 : 9)
-                .foregroundStyle(DS.silver.opacity(0.4))
-                .frame(width: regular ? 88 : 78, alignment: .leading)
+                .trainFont(.detail)
+                .foregroundStyle(ProgressTone.text2)
+                .fixedSize()
+                .frame(minWidth: regular ? 88 : 78, alignment: .leading)
             FlowRow(spacing: regular ? 7 : 6) {
                 ForEach(muscles) { muscle in
                     HStack(spacing: regular ? 6 : 5) {
@@ -421,12 +452,12 @@ struct ExerciseDetailView: View {
                             .fill(lit ? DS.activation : ActivationRank.secondary.barColor)
                             .frame(width: regular ? 7 : 6, height: regular ? 7 : 6)
                         Text(muscle.title)
-                            .font(.ui(regular ? 13.5 : 12.5, .semibold))
+                            .trainFont(.detail, .semibold)
                             .foregroundStyle(DS.silver)
                     }
                     .padding(.horizontal, regular ? 11 : 9)
                     .padding(.vertical, regular ? 6 : 5)
-                    .background(Capsule().fill(DS.silver.opacity(0.07)))
+                    .trainFloat(in: Capsule())
                 }
             }
         }
@@ -441,25 +472,21 @@ struct ExerciseDetailView: View {
     private func instructions(_ exercise: Exercise) -> some View {
         let steps = ExerciseCatalog.setupSteps(for: exercise)
         let cues = ExerciseCatalog.formCues(for: exercise)
-        let regular = layout.isRegular
         VStack(alignment: .leading, spacing: 8) {
-            SectionEyebrow(text: "HOW TO PERFORM")
+            TrainHeading(String(localized: "How to perform", comment: "Exercise page: heading over the steps"))
                 .padding(.bottom, 4)
             if steps.isEmpty && cues.isEmpty {
                 Text("No step-by-step guide for this exercise yet.")
-                    .font(.ui(regular ? 14.5 : 13.5))
-                    .foregroundStyle(DS.silver.opacity(0.5))
+                    .trainFont(.body)
+                    .foregroundStyle(ProgressTone.text2)
             }
             ForEach(Array(steps.enumerated()), id: \.offset) { index, step in
-                foldRow(id: index, label: String(localized: "STEP \(index + 1)"), title: step, text: nil)
+                foldRow(id: index, label: String(localized: "Step \(index + 1)", comment: "Exercise page: before a step of how it's done: Step 1"), title: step, text: nil)
             }
             if !cues.isEmpty {
-                Text("FORM CUES")
-                    .font(.mono(regular ? 10 : 9, .semibold))
-                    .trackingEm(0.10, size: regular ? 10 : 9)
-                    .foregroundStyle(DS.silver.opacity(0.4))
-                    .padding(.top, 10)
-                    .padding(.bottom, 2)
+                TrainHeading(String(localized: "Form cues", comment: "Exercise page: over the points to watch, below the steps"))
+                    .padding(.top, 16)
+                    .padding(.bottom, 4)
                 ForEach(Array(cues.enumerated()), id: \.offset) { index, cue in
                     foldRow(id: 1000 + index, label: nil, title: cue.title, text: cue.text)
                 }
@@ -471,8 +498,6 @@ struct ExerciseDetailView: View {
     /// cut to one line until opened; a cue shows its title and opens to its
     /// text.
     private func foldRow(id: Int, label: String?, title: String, text: String?) -> some View {
-        let regular = layout.isRegular
-        let size: CGFloat = regular ? 15 : 14
         let isOpen = openRows.contains(id)
         return Button {
             withAnimation(.easeOut(duration: 0.18)) {
@@ -482,42 +507,42 @@ struct ExerciseDetailView: View {
             HStack(alignment: .firstTextBaseline, spacing: 12) {
                 if let label {
                     Text(label)
-                        .font(.mono(regular ? 10 : 9, .semibold))
-                        .trackingEm(0.06, size: regular ? 10 : 9)
-                        .foregroundStyle(DS.silver.opacity(0.4))
-                        .frame(width: regular ? 56 : 48, alignment: .leading)
+                        .trainFont(.detail, digits: true)
+                        .foregroundStyle(ProgressTone.text2)
+                        // On one line, however long the word for a step is
+                        // ("Schritt 1", 2026-12-24).
+                        .lineLimit(1)
+                        .fixedSize()
+                        .frame(minWidth: layout.value(48, 54), alignment: .leading)
                 }
                 VStack(alignment: .leading, spacing: 4) {
                     Text(title)
-                        .font(.ui(size, text == nil ? .regular : .semibold))
-                        .cssLineHeight(size, 1.45)
-                        .foregroundStyle(DS.silver.opacity(text == nil ? 0.85 : 1))
+                        .trainFont(.body, text == nil ? .regular : .semibold)
+                        .lineSpacing(3)
+                        .foregroundStyle(DS.silver)
                         .lineLimit(isOpen || text != nil ? nil : 1)
                         .fixedSize(horizontal: false, vertical: isOpen)
                     if isOpen, let text {
                         Text(text)
-                            .font(.ui(size))
-                            .cssLineHeight(size, 1.45)
-                            .foregroundStyle(DS.silver.opacity(0.65))
+                            .trainFont(.body)
+                            .lineSpacing(3)
+                            .foregroundStyle(ProgressTone.text2)
                             .fixedSize(horizontal: false, vertical: true)
                     }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 Image(systemName: "chevron.down")
                     .font(.system(size: 11, weight: .semibold))
-                    .foregroundStyle(DS.silver.opacity(0.35))
+                    .foregroundStyle(ProgressTone.text3)
                     .rotationEffect(.degrees(isOpen ? 180 : 0))
             }
             .multilineTextAlignment(.leading)
-            .padding(.horizontal, 12)
-            .padding(.vertical, 11)
-            .frame(minHeight: 44)
-            .background(
-                RoundedRectangle(cornerRadius: 14, style: .continuous)
-                    .fill(DS.silver.opacity(isOpen ? 0.06 : 0.035))
-            )
+            .padding(.horizontal, 14)
+            .padding(.vertical, 12)
+            .frame(minHeight: 46)
+            .trainCard(radius: 16)
             .contentShape(Rectangle())
-            .dsHover(.highlight, radius: 14)
+            .dsHover(.highlight, radius: 16)
         }
         .buttonStyle(.plain)
         .accessibilityValue(isOpen ? String(localized: "Expanded") : String(localized: "Collapsed"))

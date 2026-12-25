@@ -5,7 +5,9 @@
 //  Shared primitives from the Anatomy Trainer design system.
 //
 
+import CoreText
 import SwiftUI
+import UIKit
 
 // MARK: - Labels
 
@@ -324,8 +326,12 @@ struct MonoSegmentedControl<Value: Hashable>: View {
                         .font(.mono(size, .semibold))
                         .trackingEm(em, size: size)
                         .foregroundStyle(isOn ? DS.ink : DS.silver.opacity(0.5))
+                        // Even shares: a long word ("BELAKANG ¾") takes the
+                        // padding's room before it is cut (2026-12-23).
+                        .lineLimit(1)
+                        .minimumScaleFactor(fillsWidth ? 0.8 : 1)
                         .frame(maxWidth: fillsWidth ? .infinity : nil)
-                        .padding(.horizontal, itemPaddingH)
+                        .padding(.horizontal, fillsWidth ? min(itemPaddingH, 4) : itemPaddingH)
                         .padding(.vertical, layout.isRegular ? itemPaddingV + 2 : itemPaddingV)
                         .background(
                             RoundedRectangle(cornerRadius: itemRadius, style: .continuous)
@@ -408,6 +414,11 @@ struct AnnotationCallout: View {
 /// The glass label of a callout.
 struct CalloutPill: View {
     var text: String
+    /// The label's English. In a language whose pills were never checked
+    /// by eye, the words are fitted to the English pill's width
+    /// (`PillFitter`, 2026-12-15). Without it, and always in English and
+    /// Vietnamese, the text takes one line at its own width.
+    var english: String? = nil
     var borderColor: Color = DS.silver.opacity(0.16)
     var fontSize: CGFloat = 12
     var paddingH: CGFloat = 12
@@ -416,6 +427,7 @@ struct CalloutPill: View {
     var shadowed: Bool = true
 
     @Environment(\.dsAnnotationScale) private var scale
+    @Environment(\.legibilityWeight) private var legibilityWeight
 
     /// Grows with the scale but stops at 13.5: on a big viewport the label
     /// should read as a label, not a headline.
@@ -424,11 +436,57 @@ struct CalloutPill: View {
     }
 
     var body: some View {
+        if AppLanguage.isReviewed || english == nil {
+            // English and Vietnamese: the pill every lift was laid out and
+            // checked with by eye, exactly as it always was. Never fitted.
+            glass(oneLine)
+        } else {
+            fitted
+        }
+    }
+
+    /// The words on one line at their own width.
+    private var oneLine: some View {
         Text(text)
             .font(.ui(resolvedFontSize, .semibold))
             .foregroundStyle(DS.silver)
             .lineLimit(1)
             .fixedSize()
+    }
+
+    /// A later language's words, fitted to the English pill (2026-12-15).
+    @ViewBuilder
+    private var fitted: some View {
+        let fit = PillFitter.fit(
+            text: text, english: english ?? text,
+            fontSize: resolvedFontSize, paddingH: paddingH * scale,
+            minimumWidth: PillFitter.minimumWidth * scale,
+            bold: legibilityWeight == .bold
+        )
+        let words = Text(text)
+            .font(.ui(fit.fontSize, .semibold))
+            .foregroundStyle(DS.silver)
+        switch fit.kind {
+        case .oneLine:
+            glass(oneLine)
+        case .shrunk:
+            glass(words.lineLimit(1).fixedSize())
+        case .twoLines, .overflow:
+            // Two centered lines in the room. Words too long for them
+            // (`.overflow`, an error in pills.py), or broken where CoreText
+            // didn't break them (Korean words, Japanese phrases), shrink
+            // rather than end in an ellipsis.
+            glass(PillWordsLayout(width: fit.room) {
+                words
+                    .lineLimit(2)
+                    .multilineTextAlignment(.center)
+                    .minimumScaleFactor(PillFitter.lastResortScale)
+            })
+        }
+    }
+
+    private func glass(_ words: some View) -> some View {
+        words
             .padding(.horizontal, paddingH * scale)
             .padding(.vertical, paddingV * scale)
             .background(
@@ -440,6 +498,137 @@ struct CalloutPill: View {
                     .strokeBorder(borderColor, lineWidth: 1)
             )
             .shadow(color: .black.opacity(shadowed ? 0.4 : 0), radius: 8, y: 4)
+    }
+}
+
+/// Offers the words of a two-line pill the pill's room and takes the size
+/// they use, so the pill is as wide as its longer line (2026-12-15). SwiftUI
+/// breaks the lines itself, so a break that differs from `PillFitter`'s
+/// measure still stays inside the room.
+private struct PillWordsLayout: Layout {
+    var width: CGFloat
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        subviews.first?.sizeThatFits(ProposedViewSize(width: width, height: nil)) ?? .zero
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        subviews.first?.place(at: CGPoint(x: bounds.midX, y: bounds.midY), anchor: .center,
+                              proposal: ProposedViewSize(width: width, height: nil))
+    }
+}
+
+/// How a callout's words sit in their pill (`PillFitter`).
+nonisolated struct PillFit: Equatable, Sendable {
+    nonisolated enum Kind: Equatable, Sendable {
+        /// One line at the pill's own size, drawn as in English.
+        case oneLine
+        /// One line at a smaller size, never below 10.5 pt on a phone.
+        case shrunk
+        /// Two centered lines at the pill's own size.
+        case twoLines
+        /// Too long even for two lines: two lines that may shrink to 0.8.
+        /// `Tools/localization/pills.py` reports each one as an error.
+        case overflow
+    }
+
+    var kind: Kind
+    var fontSize: CGFloat
+    /// The width the words may take: the pill's cap less its side padding.
+    var room: CGFloat
+}
+
+/// Fits a later language's words into about the width of the label's
+/// English pill (2026-12-15). Label points are shared by every language and
+/// were placed around the English pills, so a pill much wider than its
+/// English one runs into the lifter or the next pill.
+///
+/// The cap is 1.10 × the English pill's width, at least 96 pt. The words
+/// take the first that fits: one line at the pill's size; one line smaller,
+/// in 0.5 pt steps down to 10.5 pt on a phone; two lines at the pill's
+/// size; else two lines that may shrink to 0.8. Measured in the face the
+/// pill draws (semibold, bold with Bold Text on), with 1 pt to spare.
+/// English and Vietnamese never come here (`CalloutPill`).
+///
+/// `Tools/localization/pills.py` checks every language with a copy of this
+/// rule (`measure_text.swift`): keep the two in step.
+nonisolated enum PillFitter {
+    static let widthAllowance: CGFloat = 1.10
+    static let minimumWidth: CGFloat = 96
+    /// The smallest face as a share of the pill's own: 10.5 pt of 12.
+    static let smallestScale: CGFloat = 10.5 / 12
+    static let sizeStep: CGFloat = 0.5
+    static let lastResortScale: CGFloat = 0.8
+    static let slack: CGFloat = 1
+
+    nonisolated private final class Entry: Sendable {
+        let fit: PillFit
+        init(_ fit: PillFit) { self.fit = fit }
+    }
+
+    /// Fits already worked out, by words, English and face.
+    nonisolated(unsafe) private static let cache: NSCache<NSString, Entry> = {
+        let cache = NSCache<NSString, Entry>()
+        cache.countLimit = 3000
+        return cache
+    }()
+
+    /// `fontSize`, `paddingH` and `minimumWidth` as the pill draws them,
+    /// scaled on an iPad stage.
+    static func fit(text: String, english: String, fontSize: CGFloat, paddingH: CGFloat,
+                    minimumWidth: CGFloat, bold: Bool) -> PillFit {
+        let key = "\(fontSize) \(paddingH) \(minimumWidth) \(bold)\u{1F}\(english)\u{1F}\(text)" as NSString
+        if let known = cache.object(forKey: key) { return known.fit }
+        let fit = work(text: text, english: english, fontSize: fontSize, paddingH: paddingH,
+                       minimumWidth: minimumWidth, bold: bold)
+        cache.setObject(Entry(fit), forKey: key)
+        return fit
+    }
+
+    private static func work(text: String, english: String, fontSize: CGFloat, paddingH: CGFloat,
+                             minimumWidth: CGFloat, bold: Bool) -> PillFit {
+        let englishPill = width(english, size: fontSize, bold: bold, language: "en") + 2 * paddingH
+        let room = max(widthAllowance * englishPill, minimumWidth) - 2 * paddingH
+        let language = AppLanguage.tag
+        if width(text, size: fontSize, bold: bold, language: language) + slack <= room {
+            return PillFit(kind: .oneLine, fontSize: fontSize, room: room)
+        }
+        var size = fontSize - sizeStep
+        while size >= fontSize * smallestScale - 0.001 {
+            if width(text, size: size, bold: bold, language: language) + slack <= room {
+                return PillFit(kind: .shrunk, fontSize: size, room: room)
+            }
+            size -= sizeStep
+        }
+        let lines = lineCount(text, size: fontSize, bold: bold, language: language, width: room - slack)
+        return PillFit(kind: lines <= 2 ? .twoLines : .overflow, fontSize: fontSize, room: room)
+    }
+
+    private static func words(_ text: String, size: CGFloat, bold: Bool, language: String) -> CFAttributedString {
+        NSAttributedString(string: text, attributes: [
+            .font: UIFont.systemFont(ofSize: size, weight: bold ? .bold : .semibold),
+            // The language's own fallback faces for Chinese, Japanese, Korean.
+            NSAttributedString.Key(kCTLanguageAttributeName as String): language,
+        ]) as CFAttributedString
+    }
+
+    private static func width(_ text: String, size: CGFloat, bold: Bool, language: String) -> CGFloat {
+        let line = CTLineCreateWithAttributedString(words(text, size: size, bold: bold, language: language))
+        return CGFloat(CTLineGetTypographicBounds(line, nil, nil, nil))
+    }
+
+    /// Lines the words take when broken to `width`, as CoreText breaks them.
+    private static func lineCount(_ text: String, size: CGFloat, bold: Bool, language: String,
+                                  width: CGFloat) -> Int {
+        let string = words(text, size: size, bold: bold, language: language)
+        let typesetter = CTTypesetterCreateWithAttributedString(string)
+        let length = CFAttributedStringGetLength(string)
+        var start = 0, lines = 0
+        while start < length {
+            start += max(CTTypesetterSuggestLineBreak(typesetter, start, Double(width)), 1)
+            lines += 1
+        }
+        return lines
     }
 }
 
@@ -469,6 +658,9 @@ struct CalloutDot: View {
 /// point is in the viewport's own coordinates.
 struct TrackedCallout: View {
     var text: String
+    /// The label's English, which a later language's pill is fitted to
+    /// (`CalloutPill`, 2026-12-15).
+    var english: String? = nil
     /// Middle of the label's edge the leader leaves from.
     var labelPoint: CGPoint
     /// Which side of `labelPoint` the label sits on.
@@ -505,7 +697,7 @@ struct TrackedCallout: View {
                     .allowsHitTesting(false)
 
                 Button(action: action) {
-                    CalloutPill(text: text, borderColor: borderColor)
+                    CalloutPill(text: text, english: english, borderColor: borderColor)
                 }
                 .buttonStyle(.plain)
                 // On the pill itself: anywhere higher, the hover shape would

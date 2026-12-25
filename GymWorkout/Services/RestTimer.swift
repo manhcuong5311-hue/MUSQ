@@ -61,10 +61,11 @@ final class RestTimer {
     }
 
     /// Starts the rest that follows a set just marked done, as long as the
-    /// exercise's own rest (or the Settings one) isn't off. Only for a set
-    /// done today: a past day's log is just a record.
+    /// exercise's own rest (or the Settings one) isn't off. Only for a set of
+    /// today's workout, or of one still going on past midnight: a past day's
+    /// log is just a record.
     func startIfDone(exerciseID: UUID, setID: UUID, store: WorkoutStore) {
-        guard let day = store.day(ofExercise: exerciseID), Calendar.current.isDateInToday(day),
+        guard let day = store.day(ofExercise: exerciseID), LiveActivityManager.shared.isGoingOn(day),
               let exercise = store.exercise(id: exerciseID),
               exercise.sets.first(where: { $0.id == setID })?.isCompleted == true,
               let seconds = store.restSeconds(after: exercise) else { return }
@@ -96,6 +97,8 @@ final class RestTimer {
     }
 
     private func finish() {
+        // Ended by −15 before its time: the old end isn't one any more.
+        waiter?.cancel()
         endsAt = nil
         finishedAt = Date()
         removeNotification()

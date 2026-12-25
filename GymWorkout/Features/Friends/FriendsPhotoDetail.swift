@@ -31,6 +31,7 @@ struct FriendsPhotoDetail: View {
     @State private var text = ""
     @State private var sending = false
     @State private var toast: String?
+    @State private var scroll = ScrollPosition(edge: .top)
     @State private var reportingComment: FriendPhotoComment?
     @State private var blockingComment: FriendPhotoComment?
     @FocusState private var inputFocused: Bool
@@ -45,33 +46,38 @@ struct FriendsPhotoDetail: View {
 
     var body: some View {
         NavigationStack {
-            ScrollViewReader { proxy in
-                ScrollView {
-                    VStack(alignment: .leading, spacing: 0) {
-                        if isGone {
-                            gone
+            ScrollView {
+                VStack(alignment: .leading, spacing: 0) {
+                    if isGone {
+                        gone
+                            .padding(.horizontal, DS.Metric.gutter)
+                    } else {
+                        if post.hidden {
+                            hiddenNotice
                                 .padding(.horizontal, DS.Metric.gutter)
-                        } else {
-                            if post.hidden {
-                                hiddenNotice
-                                    .padding(.horizontal, DS.Metric.gutter)
-                                    .padding(.bottom, 14)
-                            }
-                            meta
-                                .padding(.horizontal, DS.Metric.gutter)
-                            FriendsHairline()
-                                .padding(.top, 6)
-                            commentList
+                                .padding(.bottom, 14)
                         }
+                        meta
+                            .padding(.horizontal, DS.Metric.gutter)
+                        FriendsHairline()
+                            .padding(.top, 6)
+                        commentList
                     }
-                    .padding(.top, 4)
-                    .padding(.bottom, 16)
-                    .friendsColumn()
                 }
-                .scrollDismissesKeyboard(.interactively)
-                .onChange(of: comments.count) { old, new in
-                    guard new > old, let last = comments.last else { return }
-                    withAnimation(.easeOut(duration: 0.25)) { proxy.scrollTo(last.id, anchor: .bottom) }
+                .padding(.top, 4)
+                .padding(.bottom, 16)
+                .friendsColumn()
+            }
+            .scrollDismissesKeyboard(.interactively)
+            .scrollPosition($scroll)
+            .onChange(of: comments.count) { old, new in
+                guard new > old else { return }
+                // To the very end, once the new row has its place. Scrolling
+                // to the row itself stopped at the keyboard, and the input bar
+                // covered the comment just sent (2026-12-25).
+                Task {
+                    try? await Task.sleep(for: .milliseconds(60))
+                    withAnimation(.easeOut(duration: 0.25)) { scroll.scrollTo(edge: .bottom) }
                 }
             }
             .background(DS.ink.ignoresSafeArea())
@@ -338,14 +344,19 @@ struct FriendsPhotoDetail: View {
     // MARK: - Actions
 
     private func send() {
-        let body = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        let typed = text
+        let body = typed.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !body.isEmpty, !sending else { return }
         sending = true
         Task {
             defer { sending = false }
             do {
                 _ = try await photos.addComment(post, text: body)
-                text = ""
+                // Only what was sent goes: what was typed after it while it
+                // was on its way is the next comment (2026-12-25).
+                if text.hasPrefix(typed) {
+                    text = String(text.dropFirst(typed.count).drop(while: \.isWhitespace))
+                }
             } catch {
                 toast = friendsPhotoMessage(error)
             }

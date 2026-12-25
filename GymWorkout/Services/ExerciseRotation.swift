@@ -34,7 +34,8 @@ enum MovementPattern: String {
         if has("carry", "walk on toes", "bear crawl") { self = .carry }
         // Conditioning from the 401-500 folder (2026-10-21): the rower is not a
         // row, and the jumps are not squats or step-ups to swap in for them.
-        else if has("rowing machine", "jump", "sled", "battle rope", "medicine ball slam", "chest pass") {
+        // The Lateral Step Shuffle (2026-12-20) hops across a step: a jump, not a step-up.
+        else if has("rowing machine", "jump", "step shuffle", "sled", "battle rope", "medicine ball slam", "chest pass") {
             self = .other
         }
         // Planks that move are drills, not holds (445-474, 2026-10-05).
@@ -47,7 +48,7 @@ enum MovementPattern: String {
         else if has("tibialis raise", "dorsiflexion") { self = .tibialisRaise }
         else if has("upright row") { self = .uprightRow }
         else if has("rear delt", "reverse pec deck", "reverse dumbbell fly", "face pull") { self = .rearDelt }
-        else if has("lateral raise", "y-raise", "lu raise", "powell raise") { self = .lateralRaise }
+        else if has("lateral raise", "y-raise", "lu raise", "powell raise", "around the world") { self = .lateralRaise }
         else if has("front raise") { self = .frontRaise }
         else if has("pullover", "straight-arm pulldown") { self = .pullover }
         else if has("pull-up", "chin-up", "pulldown") { self = .verticalPull }
@@ -258,5 +259,22 @@ enum ExerciseRotation {
         let measure = ExerciseCatalog.measure(forExerciseNamed: name)
         guard measure == .reps else { return measure.defaultTarget }
         return MovementPattern(exerciseNamed: name).isIsolation ? RepRange(12, 15) : RepRange(8, 12)
+    }
+}
+
+extension WorkoutStore {
+    /// What a swap in `group` on `day` goes by, on the group's page and in
+    /// the workout player: recovery as of that day in every group, since a
+    /// quads pick shouldn't lean on glutes trained yesterday, and never a
+    /// lift harder than the saved list it stands in.
+    func rotationContext(for group: MuscleGroup, level: PresetLevel, on day: Date) -> ExerciseRotation.Context {
+        let when = max(day, Date())
+        let tired = recoveryRecords(at: when).values.flatMap { $0.parts.filter(\.isTired).map(\.part) }
+        let ceiling = (customPreset(for: group, level) ?? [])
+            .compactMap { ExerciseCatalog.exercise(named: $0.exerciseName)?.difficulty }
+            .max { ExerciseRotation.rank($0) < ExerciseRotation.rank($1) } ?? .intermediate
+        return ExerciseRotation.Context(group: group, level: level, lastDone: lastDoneDates,
+                                        tired: Set(tired), saved: saved, ceiling: ceiling, now: when,
+                                        safety: safety)
     }
 }

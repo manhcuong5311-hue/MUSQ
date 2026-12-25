@@ -645,8 +645,17 @@ enum GoalWords {
         guard let weeks = progress.weeksLeft, weeks > 0 else { return nil }
         switch progress.course {
         case .starting, .onTrack, .behind:
-            return sentence(String(localized: "\(GoalProgress.timeLeft(weeks: weeks)) to go",
-                                   comment: "Time left to the goal; the value is a phrase such as about 14 weeks, about 5 months or over 2 years"))
+            // A whole sentence for each way of saying the time (2026-12-15).
+            switch GoalProgress.TimeLeft(weeks: weeks) {
+            case .aboutAWeek:
+                return String(localized: "About a week to go", comment: "Time left to the goal")
+            case .weeks(let count):
+                return String(localized: "About \(count) weeks to go", comment: "Time left to the goal, 2 to 9 weeks")
+            case .months(let count):
+                return String(localized: "About \(count) months to go", comment: "Time left to the goal, 2 to 23 months")
+            case .overTwoYears:
+                return String(localized: "Over 2 years to go", comment: "Time left to the goal")
+            }
         case .offTrack, .noSchedule, .reached, .paused:
             return nil
         }
@@ -740,15 +749,13 @@ enum GoalWords {
     static func weekCount(_ week: GoalProgress.Week?) -> String {
         let done = week?.done ?? 0
         guard let week, week.planned > 0 else { return sessions(done) }
-        return week.goal == 1
-            ? String(localized: "\(done) of 1 session", comment: "Goal: sessions done this week of a goal of one, e.g. 0 of 1 session")
-            : String(localized: "\(done) of \(week.goal) sessions", comment: "Goal: sessions done this week of the week's goal, e.g. 2 of 4 sessions")
+        return String(localized: "\(done) of \(week.goal) sessions",
+                      comment: "Goal: sessions done this week of the week's goal (1 or more): 0 of 1 session, 2 of 4 sessions")
     }
 
-    /// "1 session", "3 sessions".
+    /// "1 session", "3 sessions", where the count stands alone.
     static func sessions(_ count: Int) -> String {
-        count == 1 ? String(localized: "1 session", comment: "Goal: a count of training sessions")
-            : String(localized: "\(count) sessions", comment: "Goal: a count of training sessions")
+        String(localized: "\(count) sessions", comment: "Goal: a count of training sessions, 0 or more: 1 session, 3 sessions")
     }
 
     /// "Muscular and Athletic", for VoiceOver (the summary's dot reads badly).
@@ -762,14 +769,11 @@ enum GoalWords {
     static func spokenWeek(_ week: GoalProgress.Week?) -> String {
         let done = week?.done ?? 0
         guard let week, week.planned > 0 else {
-            return String(localized: "This week, \(sessions(done))",
-                          comment: "VoiceOver: goal sessions this week without training days; the value is a count such as 2 sessions")
+            return String(localized: "This week, \(done) sessions",
+                          comment: "VoiceOver: goal sessions this week without training days, 0 or more: This week, 1 session")
         }
-        return week.goal == 1
-            ? String(localized: "This week, \(done) of 1 session done",
-                     comment: "VoiceOver: goal sessions this week, done of a goal of one")
-            : String(localized: "This week, \(done) of \(week.goal) sessions done",
-                     comment: "VoiceOver: goal sessions this week, done of the week's goal")
+        return String(localized: "This week, \(done) of \(week.goal) sessions done",
+                      comment: "VoiceOver: goal sessions this week, done of the week's goal (1 or more): This week, 0 of 1 session done")
     }
 
     /// The whole card in one sentence for VoiceOver.
@@ -783,13 +787,19 @@ enum GoalWords {
         if let lead = leadLine(progress) { parts.append(lead) }
         parts.append(status(progress.course))
         if progress.course != .paused { parts.append(spokenWeek(progress.thisWeek)) }
-        return parts.joined(separator: ". ")
+        return spokenSentences(parts)
     }
 
-    /// The first letter in capitals: "about 14 weeks to go" → "About 14 weeks to go".
-    static func sentence(_ text: String) -> String {
-        guard let first = text.first else { return text }
-        return first.uppercased() + text.dropFirst()
+    /// Phrases VoiceOver reads one after the other, "On course. This week,
+    /// 2 of 4 sessions done": a key for the stop between two (2026-12-15),
+    /// so a language can use its own.
+    static func spokenSentences(_ parts: [String]) -> String {
+        guard var joined = parts.first else { return "" }
+        for part in parts.dropFirst() {
+            joined = String(localized: "goal.spoken.next", defaultValue: "\(joined). \(part)",
+                            comment: "VoiceOver on the goal: two phrases read one after the other, the first one with no full stop of its own: “On course. This week, 2 of 4 sessions done”")
+        }
+        return joined
     }
 }
 

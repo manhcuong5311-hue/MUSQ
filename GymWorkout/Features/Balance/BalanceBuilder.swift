@@ -58,12 +58,8 @@ enum BalanceBuilder {
     @MainActor
     static func keyLiftChange(store: WorkoutStore, now: Date = Date()) -> Double? {
         let lifts = ProgressInsights(sessions: store.sessions, profile: store.profile, now: now).keyLifts()
-        let changes: [Double] = lifts.compactMap { lift in
-            guard let first = lift.points.first?.value, first > 0 else { return nil }
-            return lift.change / first
-        }
-        guard !changes.isEmpty else { return nil }
-        return changes.reduce(0, +) / Double(changes.count)
+        guard !lifts.isEmpty else { return nil }
+        return lifts.map { $0.relativeChange(by: now) }.reduce(0, +) / Double(lifts.count)
     }
 
     /// The plan Balance scores Eat against: the same one Today shows, with

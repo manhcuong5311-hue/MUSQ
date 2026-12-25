@@ -89,8 +89,7 @@ struct FriendRow: View {
                             .foregroundStyle(FriendsInk.fg)
                             .lineLimit(1)
                         HStack(spacing: 4) {
-                            Text(week.workouts == 1 ? String(localized: "1 workout")
-                                 : String(localized: "\(week.workouts) workouts", comment: "Weekly board, workouts this week"))
+                            Text(String(localized: "\(week.workouts) workouts", comment: "Weekly board, workouts this week"))
                             if week.streak > 0 {
                                 HStack(spacing: 4) {
                                     Text(verbatim: "·")

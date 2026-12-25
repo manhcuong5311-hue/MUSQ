@@ -95,9 +95,8 @@ struct PresetMenuSections: View {
     /// "4 exercises · Barbell Bench Press, Cable Fly, …", cut short by the
     /// menu. The names stay English.
     private func summary(_ items: [PresetItem]) -> String {
-        let names = items.map(\.exerciseName).joined(separator: ", ")
-        return items.count == 1
-            ? String(localized: "1 exercise · \(names)", comment: "A saved preset: its size, then its exercises")
-            : String(localized: "\(items.count) exercises · \(names)", comment: "A saved preset: its size, then its exercises")
+        let names = L10n.labelList(items.map(\.exerciseName))
+        return String(localized: "\(items.count) exercises · \(names)",
+                      comment: "A saved preset: its size (1 or more), then its exercises: 1 exercise · Cable Fly")
     }
 }

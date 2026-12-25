@@ -5,12 +5,11 @@
 //  A saved meal as a photo card (2026-11-29, the owner's layout "A · Thẻ
 //  ảnh"), the one look the quick log's My meals row and the tab bar's
 //  hold-the-button popup share: the member's photo on top, square-ish and
-//  rounded (with none, a soft gradient behind the main food's emoji), the
-//  name on up to two lines and "1 bowl · 477 kcal" under it.
+//  rounded (with none, the main food's emoji on grey), the name on up to two
+//  lines and "1 bowl · 477 kcal" under it.
 //
-//  - The best suggestion wears an accent border and a short badge on its
-//    photo ("Usually 7:30", "For dinner"), only when the host says so
-//    (`SavedMealSuggestions`).
+//  - The best suggestion wears a short badge on its photo ("Usually 7:30",
+//    "For dinner"), only when the host says so (`SavedMealSuggestions`).
 //  - A tap logs it (the host's): bump `stamp` and a check mark is drawn in
 //    over the photo as the card pops, then fades (`MotionKit`); Reduce
 //    Motion keeps it still and just shows the mark.
@@ -33,8 +32,8 @@ struct SavedMealCard: View {
     var meal: SavedMeal
     /// The reason to show on its photo: pass it for the top suggestion only.
     var badge: SavedMealBadge? = nil
-    /// The accent border of the top suggestion.
-    var highlighted = false
+    /// It stands on a white card (the popup), so its own is grey.
+    var isOnCard = false
     /// "Add photo" on a card with no photo (a meal just saved).
     var addPhotoHint = false
     /// Bumped as the card is logged: the check mark is drawn in over the
@@ -42,14 +41,18 @@ struct SavedMealCard: View {
     var stamp = 0
     var width: CGFloat = SavedMealCard.width
     /// The app's language, for the amount words ("1 bowl", "1 tô").
-    var locale = AIService.appLocale
+    var locale = FoodLanguage.tag
 
     /// Where no row width is known (previews, the debug gallery); a row
     /// works its cards' width out from its own (`width(forRow:)`).
     static let width: CGFloat = 108
-    static let cornerRadius: CGFloat = 18
+    static let cornerRadius: CGFloat = 19
+    static let photoRadius: CGFloat = 14
     /// The space between cards in a row.
-    static let spacing: CGFloat = 10
+    static let spacing: CGFloat = 9
+    /// The edge of a card that isn't there yet ("Save a meal").
+    static let dashes = Color(hex: 0x7F848A, opacity: 0.42)
+    static let dashStyle = StrokeStyle(lineWidth: 1.6, dash: [5, 4.5])
     /// The widest a card gets, and how much of the next one shows at the
     /// row's edge, as a share of a card.
     static let maxWidth: CGFloat = 112
@@ -81,7 +84,7 @@ struct SavedMealCard: View {
         VStack(alignment: .leading, spacing: 7) {
             SavedMealPhoto(meal: meal, emojiSize: photoWidth * 0.38)
                 .frame(width: photoWidth, height: Self.photoHeight(width))
-                .clipShape(RoundedRectangle(cornerRadius: 13, style: .continuous))
+                .clipShape(RoundedRectangle(cornerRadius: Self.photoRadius, style: .continuous))
                 .overlay(alignment: .topLeading) {
                     if let badge { SavedMealBadgeChip(badge: badge).padding(6) }
                 }
@@ -95,9 +98,7 @@ struct SavedMealCard: View {
         .padding(6)
         .padding(.bottom, 4)
         .frame(width: width, alignment: .leading)
-        .background(shape.fill(DS.silver.opacity(0.05)))
-        .overlay(shape.strokeBorder(highlighted ? FoodPalette.energyEnd.opacity(0.85) : DS.silver.opacity(0.08),
-                                    lineWidth: highlighted ? 1.5 : 1))
+        .background(shape.fill(isOnCard ? ProgressTone.track : DS.surfaceRaised))
         .contentShape(shape)
         .successPop(trigger: stamp)
         .accessibilityElement(children: .ignore)
@@ -124,22 +125,27 @@ private struct SavedMealCardText: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 2) {
             Text(title)
-                .font(.ui(13.5, .semibold))
-                .foregroundStyle(DS.silver.opacity(dimmed ? 0.8 : 1))
+                .font(.ui(14, .semibold))
+                .foregroundStyle(dimmed ? ProgressTone.text2 : DS.silver)
                 .lineLimit(2, reservesSpace: true)
                 .multilineTextAlignment(.leading)
             // Down to three quarters of its size, as far as it shrank
             // before ("1 plate · 659 kcal" on a 104 pt card), in steps, since
             // a shrinking line can't be measured against the energy alone.
-            ViewThatFits(in: .horizontal) {
-                line(detail, size: 11.5)
-                line(detail, size: 10.5)
-                line(detail, size: 9.5)
-                line(detail, size: 8.75)
-                if let energy {
-                    line(energy, size: 11.5)
-                        // The last resort, on the narrowest card.
-                        .minimumScaleFactor(0.75)
+            ZStack(alignment: .leading) {
+                // A small line takes the tallest one's room: a row's cards
+                // end on one line.
+                line(" ", size: 11.5).hidden()
+                ViewThatFits(in: .horizontal) {
+                    line(detail, size: 11.5)
+                    line(detail, size: 10.5)
+                    line(detail, size: 9.5)
+                    line(detail, size: 8.75)
+                    if let energy {
+                        line(energy, size: 11.5)
+                            // The last resort, on the narrowest card.
+                            .minimumScaleFactor(0.75)
+                    }
                 }
             }
         }
@@ -151,43 +157,50 @@ private struct SavedMealCardText: View {
         Text(words)
             .font(.ui(size, .medium))
             .monospacedDigit()
-            .foregroundStyle(DS.silver.opacity(0.6))
+            .foregroundStyle(ProgressTone.text2)
             .lineLimit(1)
     }
 }
 
-/// The top suggestion's reason on its photo: white on the accent, so it
-/// reads on any photo. Its full words where they fit ("Thường lúc 7:30"),
-/// else the short ones ("Thường 19:00", which a two-digit hour needs on a
-/// card's photo), shrinking a little before they'd be cut.
+/// The top suggestion's reason on its photo: white on black, so it reads on
+/// any photo. Its full words where they fit ("Thường lúc 7:30"), else the
+/// short ones ("Thường 19:00", which a two-digit hour needs on a card's
+/// photo), else a clock and the time alone, which is never cut.
 struct SavedMealBadgeChip: View {
     var badge: SavedMealBadge
 
-    /// The accent pink, a shade deeper in dark mode: white 10.5 pt text on
-    /// dark mode's brighter `energyEnd` (#FF4F9A) was 3.1:1, under the 4.5:1
-    /// small text needs (review 2026-11-29); #C81E6A is about 5.5:1, and
-    /// light mode's #DB2777 about 4.6:1. The card's border keeps `energyEnd`.
-    static let fill = Color(light: 0xDB2777, dark: 0xC81E6A)
+    private static let fill = Color(hex: 0x08090A, opacity: 0.82)
 
     var body: some View {
         ViewThatFits(in: .horizontal) {
             chip(badge.text)
                 .fixedSize()
+            if let time = badge.time {
+                chip(badge.shortText)
+                    .fixedSize()
+                chip(time, clock: true)
+                    .fixedSize()
+            }
             chip(badge.shortText)
         }
         .accessibilityHidden(true)
     }
 
-    private func chip(_ words: String) -> some View {
-        Text(words)
-            .font(.ui(10.5, .bold))
-            .foregroundStyle(.white)
-            .lineLimit(1)
-            .minimumScaleFactor(0.75)
-            .padding(.horizontal, 7)
-            .padding(.vertical, 3.5)
-            .background(Capsule().fill(Self.fill))
-            .shadow(color: .black.opacity(0.18), radius: 3, y: 1)
+    private func chip(_ words: String, clock: Bool = false) -> some View {
+        HStack(spacing: 4) {
+            if clock {
+                Image(systemName: "clock.fill")
+                    .font(.system(size: 9, weight: .bold))
+            }
+            Text(words)
+                .font(.ui(11, .semibold))
+                .lineLimit(1)
+                .minimumScaleFactor(0.75)
+        }
+        .foregroundStyle(.white)
+        .padding(.horizontal, 8)
+        .padding(.vertical, 4)
+        .background(Capsule().fill(Self.fill))
     }
 }
 
@@ -236,7 +249,7 @@ private struct SavedMealStamp: View {
                 .frame(width: 36, height: 36)
                 .shadow(color: .black.opacity(0.2), radius: 6, y: 2)
             DrawnCheck(size: 15, weight: .heavy, waiting: !drawn)
-                .foregroundStyle(FoodPalette.energyStart)
+                .foregroundStyle(ProgressTone.reached)
         }
         .scaleEffect(shown || reduceMotion ? 1 : 0.5)
         .opacity(shown ? 1 : 0)
@@ -269,11 +282,11 @@ private struct SavedMealStamp: View {
 
 // MARK: - Photo
 
-/// A saved meal's photo filling its frame; with none, a soft gradient in
-/// its main food's colours behind that food's emoji (`SavedMealLook`).
+/// A saved meal's photo filling its frame; with none, its main food's emoji
+/// on grey (`SavedMealLook`).
 /// `image` stands in for the saved photo (the editor's draft). Otherwise a
 /// card-sized copy, read and decoded off the main thread the first time
-/// (`SavedMealPhotoStore.thumbnail`), the gradient showing for that moment:
+/// (`SavedMealPhotoStore.thumbnail`), the emoji showing for that moment:
 /// a row or popup of thirty cards had read and decoded thirty 640 px JPEGs
 /// on the main thread as it came up (review 2026-11-29). `full`: the stored
 /// photo itself, for the long press's bigger preview.
@@ -318,24 +331,16 @@ struct SavedMealPhoto: View {
     }
 }
 
-/// The gradient and emoji of a saved meal with no photo.
+/// A saved meal with no photo.
 struct SavedMealPlaceholder: View {
     var meal: SavedMeal
     var emojiSize: CGFloat = 40
 
     var body: some View {
-        let palette = SavedMealLook.palette(for: meal)
-        LinearGradient(colors: [palette.top, palette.bottom], startPoint: .topLeading, endPoint: .bottomTrailing)
-            .overlay {
-                // A plate under the emoji.
-                Circle()
-                    .fill(.white.opacity(0.22))
-                    .frame(width: emojiSize * 1.75, height: emojiSize * 1.75)
-            }
+        Color(light: 0xECEEF1, dark: 0x2A2E33)
             .overlay {
                 Text(verbatim: SavedMealLook.emoji(for: meal))
                     .font(.system(size: emojiSize))
-                    .shadow(color: .black.opacity(0.12), radius: 4, y: 2)
             }
     }
 }
@@ -352,16 +357,15 @@ struct SavedMealAddCard: View {
         let shape = RoundedRectangle(cornerRadius: SavedMealCard.cornerRadius, style: .continuous)
         let photoWidth = width - 12
         VStack(alignment: .leading, spacing: 7) {
-            RoundedRectangle(cornerRadius: 13, style: .continuous)
-                .fill(DS.silver.opacity(0.04))
+            Color.clear
                 .frame(width: photoWidth, height: SavedMealCard.photoHeight(width))
-                .overlay { SavedMealCameraPlusGlyph(size: 24).foregroundStyle(DS.silver.opacity(0.7)) }
+                .overlay { SavedMealCameraPlusGlyph(size: 24).foregroundStyle(ProgressTone.text2) }
             SavedMealCardText(title: SavedMealText.addTitle, detail: " ", dimmed: true)
         }
         .padding(6)
         .padding(.bottom, 4)
         .frame(width: width, alignment: .leading)
-        .overlay(shape.strokeBorder(DS.silver.opacity(0.25), style: StrokeStyle(lineWidth: 1.2, dash: [5, 4])))
+        .overlay(shape.strokeBorder(SavedMealCard.dashes, style: SavedMealCard.dashStyle))
         .contentShape(shape)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(SavedMealText.addTitle)
@@ -378,8 +382,7 @@ struct SavedMealCameraPlusGlyph: View {
             .overlay(alignment: .bottomTrailing) {
                 Image(systemName: "plus.circle.fill")
                     .font(.system(size: size * 0.5, weight: .bold))
-                    .symbolRenderingMode(.hierarchical)
-                    .background(Circle().fill(DS.surface).padding(1))
+                    .background(Circle().fill(DS.surfaceRaised).padding(-1.5))
                     .offset(x: size * 0.22, y: size * 0.18)
             }
             .accessibilityHidden(true)
@@ -395,7 +398,7 @@ struct SavedMealPreview: View {
     var meal: SavedMeal
     var badge: SavedMealBadge? = nil
     var fit: SavedMealFit? = nil
-    var locale = AIService.appLocale
+    var locale = FoodLanguage.tag
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
@@ -454,12 +457,12 @@ struct SavedMealPreview: View {
         }
         .padding(12)
         .frame(width: 304, alignment: .leading)
-        .background(DS.surface)
+        .background(DS.surfaceRaised)
     }
 }
 
-/// The fit against the plan's share: a check when it fits, an arrow up or
-/// down by how much it's off, and the share beside it.
+/// The fit against the plan's share: a green check when it fits, an orange
+/// arrow up or down by how much it's off, and the share beside it.
 struct SavedMealFitLine: View {
     var fit: SavedMealFit
 
@@ -514,51 +517,14 @@ struct SavedMealFitLine: View {
     }
 
     private var tint: Color {
-        fit.kind == .fits ? DS.rhythmDue : FoodPalette.energyStart
+        fit.kind == .fits ? ProgressTone.reached : ProgressTone.missed
     }
 }
 
 // MARK: - Look and words
 
-/// A saved meal's emoji and gradient when it has no photo.
+/// A saved meal's emoji when it has no photo.
 enum SavedMealLook {
-    struct Palette {
-        let top: Color
-        let bottom: Color
-    }
-
-    /// Six soft gradients, light and dark, by the kind of the main food.
-    static let palettes: [Palette] = [
-        // Broths, noodles, stews: peach to coral.
-        Palette(top: Color(light: 0xFFE3CC, dark: 0x4A2E22), bottom: Color(light: 0xFFB59A, dark: 0x6E3727)),
-        // Rice, grains, bread: cream to amber.
-        Palette(top: Color(light: 0xFFF1C9, dark: 0x463B1D), bottom: Color(light: 0xF6CB74, dark: 0x6C5420)),
-        // Greens and fruit: mint to leaf.
-        Palette(top: Color(light: 0xDDF5E3, dark: 0x1F3B2A), bottom: Color(light: 0xA3E0B5, dark: 0x2D5A3C)),
-        // Dairy, eggs, sweets: lilac to sky.
-        Palette(top: Color(light: 0xEDE6FF, dark: 0x2E2945), bottom: Color(light: 0xC3D3FF, dark: 0x2B3D63)),
-        // Drinks and shakes: sky to teal.
-        Palette(top: Color(light: 0xDDF3FF, dark: 0x1D3646), bottom: Color(light: 0x9CD8EA, dark: 0x22505E)),
-        // Meat, fish and the rest: rose to peach.
-        Palette(top: Color(light: 0xFFE4EC, dark: 0x45242F), bottom: Color(light: 0xFFC1AE, dark: 0x6A3437)),
-    ]
-
-    static func palette(for meal: SavedMeal) -> Palette {
-        let category = meal.mainItem?.ref.flatMap { FoodTable.shared.entry(id: $0)?.category }
-        switch category {
-        case "noodle soup", "noodles", "soup", "stew", "curry", "dumplings": return palettes[0]
-        case "rice dish", "grains", "bread", "sandwich", "pastry", "breakfast", "sushi", "pizza": return palettes[1]
-        case "salad", "vegetable", "fruit", "tofu", "beans", "nuts": return palettes[2]
-        case "dairy", "eggs", "dessert", "sweets": return palettes[3]
-        case "drink", "supplement", "alcohol": return palettes[4]
-        case "meat", "fish", "seafood", "grill", "fried": return palettes[5]
-        default:
-            // Steady for each meal, launch after launch.
-            let seed = meal.id.uuidString.unicodeScalars.reduce(0) { $0 &+ Int($1.value) }
-            return palettes[seed % palettes.count]
-        }
-    }
-
     /// The main food's emoji (`FoodEmoji`, then its name's words and kind).
     static func emoji(for meal: SavedMeal) -> String {
         guard let item = meal.mainItem else { return "🍽️" }
@@ -575,23 +541,30 @@ enum SavedMealText {
     }
 
     /// "1 bowl · 477 kcal" for a meal of one food (its amount words), "3
-    /// foods · 650 kcal" for several.
+    /// foods · 650 kcal" for several; without the energy for a member who
+    /// hides calorie numbers.
     static func detail(_ meal: SavedMeal, locale: String) -> String {
+        let hidesCalories = BalanceSettings.shared.hidesCalories
         guard meal.items.count == 1, let item = meal.items.first else {
+            guard !hidesCalories else {
+                return String(localized: "\(meal.items.count) foods",
+                              comment: "My meals: a saved meal's card line for a member who hides calorie numbers: how many foods, 2 or more: 3 foods")
+            }
             return String(localized: "\(meal.items.count) foods · \(meal.kcal) kcal",
-                          comment: "My meals: a saved meal's card line: how many foods and its energy: 3 foods · 650 kcal")
+                          comment: "My meals: a saved meal's card line: how many foods, 2 or more (one food shows its amount instead), and its energy: 3 foods · 650 kcal")
         }
-        guard let words = MealReviewFood(saved: item, mealSource: .manual, locale: locale).amountWords(locale: locale),
-              !words.isEmpty else {
+        let words = MealReviewFood(saved: item, mealSource: .manual, locale: locale).amountWords(locale: locale) ?? ""
+        guard !hidesCalories else { return words }
+        guard !words.isEmpty else {
             return String(localized: "\(meal.kcal) kcal", comment: "A food's energy: 459 kcal")
         }
         return String(localized: "\(words) · \(meal.kcal) kcal", comment: "A food by amount: 1 bowl · 459 kcal")
     }
 
     /// The energy alone, where a card has no room for the amount too:
-    /// "477 kcal".
-    static func energy(_ meal: SavedMeal) -> String {
-        String(localized: "\(meal.kcal) kcal", comment: "A food's energy: 459 kcal")
+    /// "477 kcal". Nil for a member who hides calorie numbers.
+    static func energy(_ meal: SavedMeal) -> String? {
+        BalanceSettings.shared.hidesCalories ? nil : String(localized: "\(meal.kcal) kcal", comment: "A food's energy: 459 kcal")
     }
 
     /// One food's amount and energy in the preview, beside its name: "1
@@ -608,8 +581,9 @@ enum SavedMealText {
     /// What VoiceOver reads for a card: "Beef pho, 477 kcal, suggested for
     /// dinner".
     static func spoken(_ meal: SavedMeal, badge: SavedMealBadge? = nil) -> String {
-        let base = String(localized: "\(meal.displayName), \(meal.kcal) kcal",
-                          comment: "VoiceOver: a saved meal's card: its name and energy: Beef pho, 477 kcal")
+        let base = BalanceSettings.shared.hidesCalories ? meal.displayName
+            : String(localized: "\(meal.displayName), \(meal.kcal) kcal",
+                     comment: "VoiceOver: a saved meal's card: its name and energy: Beef pho, 477 kcal")
         guard let badge else { return base }
         return "\(base), \(badge.spoken)"
     }
@@ -623,7 +597,7 @@ enum SavedMealText {
     let pho = SavedMeal(name: "Phở bò tái", items: items, slot: .breakfast)
     return ScrollView(.horizontal) {
         HStack(alignment: .top, spacing: SavedMealCard.spacing) {
-            SavedMealCard(meal: pho, badge: .usually(minute: 450), highlighted: true)
+            SavedMealCard(meal: pho, badge: .usually(minute: 450))
             SavedMealCard(meal: pho, addPhotoHint: true)
             SavedMealAddCard()
         }

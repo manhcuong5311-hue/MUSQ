@@ -18,6 +18,11 @@
 //  calm rest card with Train anyway; a day with nothing set falls back to
 //  the recovery-based planner, as before.
 //
+//  2026-12-24 (owner's pick "B"): Today's pale green top, white cards, a
+//  green edge on a group ready to train and an orange one on a group that
+//  isn't (`MuscleCardState.tint`). The yellow edge for "done this round",
+//  the legend and the card colours in Profile went with it.
+//
 //  2026-11-29 (owner-approved motion, `MotionKit`): an exercise's sets and
 //  its 3D trainer zoom out of the exercise's row; a set that beats every
 //  earlier one plays a light burst of confetti over the tab; finishing the
@@ -36,11 +41,14 @@ struct TrainView: View {
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.requestReview) private var requestReview
     @Environment(\.dsLayout) private var layout
+    @Environment(\.dynamicTypeSize) private var typeSize
     @State private var router = TrainRouter()
     /// The stack's zoom (2026-11-29, `MotionKit`): an exercise's sets and
     /// its 3D trainer open out of the exercise's row on the group's list.
     @Namespace private var zoomSpace
     @State private var selectedDay = Calendar.current.startOfDay(for: Date())
+    /// Complete Workout was tapped with sets still to do.
+    @State private var asksToFinish = false
     /// The day the screen last took for today, so a return after midnight
     /// can tell the day has changed under it.
     @State private var today = Calendar.current.startOfDay(for: Date())
@@ -55,9 +63,12 @@ struct TrainView: View {
     @State private var scheduleRequest: ScheduleRequest?
     /// Rest days the user chose to train anyway, this launch.
     @State private var trainAnywayDays: Set<Date> = []
-    private let cardColors = CardColorPrefs()
 
-    private let columns = Array(repeating: GridItem(.flexible(), spacing: 10), count: 2)
+    /// The phone's cards: two to a row, one from the text size where a name
+    /// ("Hamstrings") is wider than half a phone leaves it.
+    private var columns: [GridItem] {
+        Array(repeating: GridItem(.flexible(), spacing: 10), count: typeSize >= .xxLarge ? 1 : 2)
+    }
     private var calendar: Calendar { .current }
     private var isToday: Bool { calendar.isDateInToday(selectedDay) }
     private var isPast: Bool { selectedDay < calendar.startOfDay(for: Date()) }
@@ -72,7 +83,7 @@ struct TrainView: View {
         @Bindable var router = router
         NavigationStack(path: $router.path) {
             ZStack {
-                DS.ink.ignoresSafeArea()
+                ProgressGround().ignoresSafeArea()
 
                 if layout.isWide {
                     wideDashboard
@@ -85,9 +96,6 @@ struct TrainView: View {
                             CalendarStrip(selection: $selectedDay, markedDays: store.trainedDays,
                                           plan: calendarMark, onPlanDay: planDayAction, friends: calendarFriends)
                                 .padding(.top, 16)
-                            dayHeading
-                                .padding(.top, 22)
-                                .padding(.horizontal, DS.Metric.gutter)
                             friendsSection
                                 .padding(.horizontal, DS.Metric.gutter)
                             content
@@ -95,15 +103,12 @@ struct TrainView: View {
                         .padding(.top, 22)
                         .padding(.bottom, 24)
                     }
+                    .modifier(ScrolledUnderClock())
                 }
             }
             .safeAreaInset(edge: .bottom, spacing: 0) {
                 TabBarView(selection: $tab)
             }
-            // Only the single-scroll layouts run under the status bar; over
-            // the wide one's fixed header it repaints the ground it sits on,
-            // so it can stay in every tier.
-            .statusBarScrim()
             .background { dayShortcuts }
             .trainDestinations()
             .toolbar(.hidden, for: .navigationBar)
@@ -138,6 +143,11 @@ struct TrainView: View {
         .onChange(of: scenePhase) { _, phase in
             if phase == .active { followNewDay() }
         }
+        // The workout player over the tab (2026-12-24) held the day.
+        .onChange(of: WorkoutPlayer.shared.isOpen) { _, isOpen in
+            if !isOpen { followNewDay() }
+        }
+        .onChange(of: WorkoutPlayer.shared.completions) { router.path = [] }
         // Posted at midnight while the app is open, and on wake when the
         // phone slept through it.
         .task {
@@ -149,11 +159,14 @@ struct TrainView: View {
 
     /// Once midnight has passed, moves the selection to the new today if it
     /// was on the old one, so new sets aren't logged to yesterday. A day the
-    /// user picked on purpose stays picked.
+    /// user picked on purpose stays picked, and so does a workout still going.
     private func followNewDay() {
         let now = calendar.startOfDay(for: Date())
-        guard now != today else { return }
-        if calendar.isDate(selectedDay, inSameDayAs: today) { selectedDay = now }
+        guard now != today, !WorkoutPlayer.shared.isOpen else { return }
+        if calendar.isDate(selectedDay, inSameDayAs: today) {
+            if let going = LiveActivityManager.shared.liveSession(), going.day == selectedDay, going.hasCompletedSets { return }
+            selectedDay = now
+        }
         today = now
     }
 
@@ -188,8 +201,7 @@ struct TrainView: View {
                     .font(.system(size: layout.isRegular ? 19 : 17, weight: .semibold))
                     .foregroundStyle(DS.silver)
                     .frame(width: 44, height: 44)
-                    .background(Circle().fill(DS.silver.opacity(0.07)))
-                    .overlay(Circle().strokeBorder(DS.silver.opacity(0.1), lineWidth: 1))
+                    .trainFloat(in: Circle())
                     .contentShape(Circle())
             }
             .buttonStyle(.plain)
@@ -206,7 +218,7 @@ struct TrainView: View {
         return { day in scheduleRequest = ScheduleRequest(date: day) }
     }
 
-    /// "Plan" beside the heading of today or a day ahead: opens the editor
+    /// "Plan" at the end of the first heading, today or on a day ahead: opens the editor
     /// on that date, to set it to rest or to another day.
     @ViewBuilder
     private var planDayButton: some View {
@@ -215,11 +227,12 @@ struct TrainView: View {
                 action(calendar.startOfDay(for: selectedDay))
             } label: {
                 Label("Plan", systemImage: "calendar.badge.plus")
-                    .font(.ui(13, .semibold))
-                    .foregroundStyle(DS.silver.opacity(0.75))
+                    .trainFont(.detail, .semibold)
+                    .foregroundStyle(DS.silver)
+                    .fixedSize()
                     .padding(.horizontal, 12)
                     .frame(minHeight: 36)
-                    .background(Capsule().fill(DS.silver.opacity(0.07)))
+                    .trainFloat(in: Capsule())
                     .contentShape(Capsule())
             }
             .buttonStyle(.plain)
@@ -296,43 +309,43 @@ struct TrainView: View {
                     .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 3) {
                     Text("Rest day")
-                        .font(.ui(large ? 22 : 19, .semibold))
+                        .trainFont(.section)
                         .foregroundStyle(DS.silver)
                     Text("Muscles grow while you rest.")
-                        .font(.ui(large ? 14 : 13))
-                        .foregroundStyle(DS.silver.opacity(0.55))
+                        .trainFont(.detail)
+                        .foregroundStyle(ProgressTone.text2)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
                 Spacer(minLength: 0)
             }
             .accessibilityElement(children: .combine)
-            WideButton(title: "Train anyway", prominent: false, fontSize: large ? 15 : 14.5, verticalPadding: 15) {
+            TrainWideButton(title: String(localized: "Train anyway"), prominent: false) {
                 withAnimation(.easeOut(duration: 0.2)) {
                     _ = trainAnywayDays.insert(calendar.startOfDay(for: selectedDay))
                 }
             }
         }
         .padding(large ? 20 : 16)
-        .background(RoundedRectangle(cornerRadius: 20, style: .continuous).fill(DS.surfaceAlt))
-        .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous)
-            .strokeBorder(DS.silver.opacity(0.08), lineWidth: 1))
+        .trainCard()
     }
 
     /// - Parameter roomy: an iPad header, wide enough for a longer name.
     private func greeting(roomy: Bool = false) -> Greeting {
         let planned = store.session(on: selectedDay)?.groups ?? []
-        // What the planner would suggest for that day, to name in a question;
-        // a past day is a log, so it suggests nothing. A scheduled day names
-        // itself; a rest day names nothing.
+        // What the planner would suggest for that day, as a title to name
+        // in a label slot ("Next up: Push day"); a past day is a log, so it
+        // suggests nothing. A scheduled day names itself; a rest day names
+        // nothing.
         let next: String?
         switch dayPlan {
-        case .train(let day): next = day.name.isEmpty ? nil : day.name
+        case .train(let day): next = day.name.isEmpty ? nil : day.dayTitle
         case .rest: next = nil
         case .open:
             let suggested = isPast ? [] : TrainingPlanner(records: store.recoveryRecords(at: referenceTime),
                                                           now: referenceTime,
                                                           rotation: ProgramAdvisor.rotation(for: store.profile))
                 .recommended(planned: planned)
-            next = splitDay(for: suggested)?.name
+            next = splitDay(for: suggested)?.dayTitle
         }
         return Greeting(name: store.profile?.name, sessions: store.sessions,
                         selected: selectedDay, next: next, roomy: roomy)
@@ -345,81 +358,40 @@ struct TrainView: View {
             .max { $0.groups.filter(groups.contains).count < $1.groups.filter(groups.contains).count }
     }
 
-    private var dayEyebrow: String {
-        isToday ? String(localized: "TODAY") : selectedDay
-            .formatted(.dateTime.weekday(.abbreviated).day().month(.abbreviated)).uppercased()
+    // MARK: - Headings
+
+    /// The picked day, unless it's today: beside the first heading, as the
+    /// calendar's row may have been scrolled away from it.
+    private var dayNote: String? {
+        isToday ? nil : selectedDay.formatted(.dateTime.weekday(.wide).day().month(.abbreviated).sentenceStart)
     }
 
-    private var dayTitle: String {
-        isToday ? String(localized: "Recommended Workout")
-            : isPast ? String(localized: "Workout Log") : String(localized: "Plan Ahead")
-    }
-
-    private var showsLegend: Bool { !isPast && cardColors.mode != .off }
-
-    private var dayHeading: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            SectionEyebrow(text: dayEyebrow)
-            HStack(alignment: .firstTextBaseline) {
-                Text(dayTitle)
-                    .font(.ui(20, .semibold))
-                    .tracking(-0.4)
-                    .foregroundStyle(DS.silver)
-                Spacer(minLength: 8)
+    /// A section's heading. The first one under the calendar (`leads`) also
+    /// says which day it is and, on the phone, holds what's set for the
+    /// whole day. Until 2026-12-24 a heading of its own stood above it,
+    /// saying the same thing twice more ("TODAY", "Recommended Workout",
+    /// "RECOMMENDED TODAY · LOWER").
+    private func heading(_ title: String, note: String? = nil, leads: Bool = false) -> some View {
+        let notes = [leads ? dayNote : nil, note].compactMap { $0 }
+        return TrainHeading(title: title, note: notes.isEmpty ? nil : notes.joined(separator: " · ")) {
+            if leads, !layout.isRegular, !isPast {
                 HStack(spacing: 8) {
                     if isToday { FriendsTodayMenu() }
                     planDayButton
                 }
             }
-            if showsLegend {
-                rhythmLegend
-                    .padding(.top, 8)
-            }
         }
     }
 
-    /// What the card edges mean. VoiceOver skips it: the cards' labels say
-    /// whether a group is recovering, and add "due" to the ones that are.
-    private var rhythmLegend: some View {
-        legend(dot: 7, size: 8.5)
-    }
-
-    private func legend(dot: CGFloat, size: CGFloat) -> some View {
-        HStack(spacing: 14) {
-            ForEach(cardColors.mode.tones, id: \.self) { tone in
-                HStack(spacing: 5) {
-                    Circle()
-                        .fill(cardColors.color(for: tone))
-                        .frame(width: dot, height: dot)
-                    MetaLine(text: tone.title(reset: cardColors.reset).uppercased(), size: size)
+    /// The day's own heading, where there's no section to carry it: over a
+    /// rest day's card, or the note that everything was trained.
+    private var dayHeading: some View {
+        TrainHeading(title: dayNote ?? String(localized: "Today")) {
+            if !layout.isRegular {
+                HStack(spacing: 8) {
+                    if isToday { FriendsTodayMenu() }
+                    planDayButton
                 }
-            }
-        }
-        .accessibilityHidden(true)
-    }
-
-    /// The iPad's heading: the title at section scale with the legend on its
-    /// baseline, or under it where a narrow column can't hold both.
-    private var dayHeadingRow: some View {
-        let title = VStack(alignment: .leading, spacing: 5) {
-            SectionEyebrow(text: dayEyebrow)
-            Text(dayTitle)
-                .font(.ui(layout.text(.sectionTitle), .semibold))
-                .tracking(-0.5)
-                .foregroundStyle(DS.silver)
-                .lineLimit(1)
-        }
-        // 9.5 is MetaLine's default, which it grows to iPad size itself.
-        let key = legend(dot: 8, size: 9.5)
-        return ViewThatFits(in: .horizontal) {
-            HStack(alignment: .lastTextBaseline, spacing: 0) {
-                title
-                Spacer(minLength: 24)
-                if showsLegend { key }
-            }
-            VStack(alignment: .leading, spacing: 12) {
-                title
-                if showsLegend { key }
             }
         }
     }
@@ -429,9 +401,8 @@ struct TrainView: View {
     /// The day's groups, sorted into the sections the screen shows.
     private struct DayGroups {
         var records: [MuscleGroup: MuscleTrainingRecord]
-        /// Every trainable group not planned: a past day's LOG A WORKOUT.
+        /// Every trainable group not planned: a past day's Log a workout.
         var trainable: [MuscleGroup]
-        var trained: Set<MuscleGroup> = []
         var recommended: [MuscleGroup] = []
         var recent: [MuscleGroup] = []
         var others: [MuscleGroup] = []
@@ -443,37 +414,37 @@ struct TrainView: View {
             .filter { !planned.contains($0) }
         guard !isPast else { return DayGroups(records: records, trainable: trainable) }
 
-        let trained = cardColors.mode == .off ? []
-            : store.trainedThisRound(at: referenceTime, reset: cardColors.reset)
         let recommended = suggestedGroups(planned: planned, records: records)
         let recent = trainable
             .filter { !recommended.contains($0) && (records[$0].map { $0.status != .ready } ?? false) }
             .sorted { (records[$0]?.lastTrainedAt ?? .distantPast) > (records[$1]?.lastTrainedAt ?? .distantPast) }
         // Least recently trained first, never-trained groups on top, so
-        // what's been left out leads MORE MUSCLE GROUPS (after anything
+        // what's been left out leads More muscle groups (after anything
         // still recovering). Compared by day, so groups from one session
         // keep the program's order (the sort is stable).
         let others = trainable
             .filter { !recommended.contains($0) && !recent.contains($0) }
             .sorted { trainedDay(records[$0]) < trainedDay(records[$1]) }
-        return DayGroups(records: records, trainable: trainable, trained: trained,
+        return DayGroups(records: records, trainable: trainable,
                          recommended: recommended, recent: recent, others: others)
     }
 
-    /// Names the split's day: the one the suggestion comes from.
-    private func recommendedTitle(_ recommended: [MuscleGroup]) -> String {
-        var scheduled: String?
-        if case .train(let day) = dayPlan, !day.name.isEmpty { scheduled = day.name }
-        let day = (scheduled ?? splitDay(for: recommended)?.name)?.uppercased()
-        if isToday {
-            return day.map { String(localized: "RECOMMENDED TODAY · \($0)",
-                                    comment: "Section title, then the split's day it comes from: “RECOMMENDED TODAY · PUSH”") }
-                ?? String(localized: "RECOMMENDED TODAY")
-        }
-        return day.map { String(localized: "RECOMMENDED · \($0)",
-                                comment: "Section title, then the split's day it comes from: “RECOMMENDED · PUSH”") }
-            ?? String(localized: "RECOMMENDED")
+    private var recommendedTitle: String {
+        isToday ? String(localized: "Recommended today", comment: "Train: heading over the muscle groups suggested for today")
+            : String(localized: "Recommended", comment: "Train: heading over the muscle groups suggested for a day ahead")
     }
+
+    /// The split's day the suggestion comes from: "Lower".
+    private func recommendedNote(_ recommended: [MuscleGroup]) -> String? {
+        if case .train(let day) = dayPlan, !day.name.isEmpty { return day.name }
+        return splitDay(for: recommended)?.name
+    }
+
+    private static let logTitle = String(localized: "Log a workout", comment: "Train, a past day: heading over the muscle groups to log")
+    /// What the section holds: a group trained two days ago and recovered
+    /// isn't in it ("Recently trained" until 2026-12-24).
+    private static let recentTitle = String(localized: "Recovering", comment: "Recovery status")
+    private static let othersTitle = String(localized: "More muscle groups", comment: "Train: heading over the rest of the muscle groups")
 
     private static let restedNote = String(localized:
         "Everything in the rotation was trained recently. Pick any group below — recovery times are only estimates.")
@@ -483,50 +454,61 @@ struct TrainView: View {
         let session = store.session(on: selectedDay)
         let planned = session?.groups ?? []
         let groups = dayGroups(planned: planned)
+        // The first section's heading leads the day.
+        let leads = session?.exercises.isEmpty ?? true
 
-        if let session, !session.exercises.isEmpty {
+        if let session, !leads {
             workoutSection(session)
-                .padding(.top, 16)
+                .padding(.top, 24)
         }
 
         if isPast {
-            groupSection(String(localized: "LOG A WORKOUT"), groups: groups.trainable, records: groups.records, trained: [])
+            groupSection(Self.logTitle, groups: groups.trainable, records: groups.records, leads: leads)
         } else {
+            let hasSuggestion = !isRestDay && !groups.recommended.isEmpty
             if isRestDay {
-                restCard()
-                    .padding(.horizontal, DS.Metric.gutter)
-                    .padding(.top, 20)
-            } else if !groups.recommended.isEmpty {
-                groupSection(recommendedTitle(groups.recommended),
-                             groups: groups.recommended, records: groups.records, trained: groups.trained)
+                VStack(alignment: .leading, spacing: 12) {
+                    dayHeading
+                    restCard()
+                }
+                .padding(.horizontal, DS.Metric.gutter)
+                .padding(.top, 24)
+            } else if hasSuggestion {
+                groupSection(recommendedTitle, note: recommendedNote(groups.recommended),
+                             groups: groups.recommended, records: groups.records, leads: leads)
             } else if planned.isEmpty {
-                Text(Self.restedNote)
-                    .font(.ui(13))
-                    .cssLineHeight(13, 1.5)
-                    .foregroundStyle(DS.silver.opacity(0.5))
-                    .padding(.horizontal, DS.Metric.gutter)
-                    .padding(.top, 16)
+                VStack(alignment: .leading, spacing: 8) {
+                    dayHeading
+                    restedText
+                }
+                .padding(.horizontal, DS.Metric.gutter)
+                .padding(.top, 24)
             }
             if !groups.recent.isEmpty {
-                groupSection(String(localized: "RECENTLY TRAINED"), groups: groups.recent, records: groups.records,
-                             trained: groups.trained)
+                groupSection(Self.recentTitle, groups: groups.recent, records: groups.records)
             }
             if !groups.others.isEmpty {
-                groupSection(String(localized: "MORE MUSCLE GROUPS"), groups: groups.others, records: groups.records,
-                             trained: groups.trained)
+                groupSection(Self.othersTitle, groups: groups.others, records: groups.records)
             }
         }
     }
 
-    private func groupSection(_ title: String, groups: [MuscleGroup],
-                              records: [MuscleGroup: MuscleTrainingRecord],
-                              trained: Set<MuscleGroup>) -> some View {
+    private var restedText: some View {
+        Text(Self.restedNote)
+            .trainFont(.body)
+            .lineSpacing(3)
+            .foregroundStyle(ProgressTone.text2)
+            .fixedSize(horizontal: false, vertical: true)
+    }
+
+    private func groupSection(_ title: String, note: String? = nil, groups: [MuscleGroup],
+                              records: [MuscleGroup: MuscleTrainingRecord], leads: Bool = false) -> some View {
         let friends = groupFriends(groups)
         return VStack(alignment: .leading, spacing: 12) {
-            SectionEyebrow(text: title)
+            heading(title, note: note, leads: leads)
             LazyVGrid(columns: columns, spacing: 10) {
                 ForEach(groups) { group in
-                    card(group, record: records[group], trained: trained, friends: friends)
+                    card(group, record: records[group], friends: friends)
                 }
             }
         }
@@ -544,13 +526,13 @@ struct TrainView: View {
     }
 
     private func card(_ group: MuscleGroup, record: MuscleTrainingRecord?,
-                      trained: Set<MuscleGroup>, friends: [MuscleGroup: [FriendPresence]] = [:],
+                      friends: [MuscleGroup: [FriendPresence]] = [:],
                       size: MuscleCardSize = .standard) -> some View {
         let state = isPast ? MuscleCardState.ready : MuscleCardState(record?.status)
         // What the group opens on: the user's own list, else the preset.
         let exerciseCount = store.preview(group, level: store.defaultLevel(for: group)).count
-        let exercises = exerciseCount == 1 ? String(localized: "1 exercise")
-            : String(localized: "\(exerciseCount) exercises")
+        let exercises = String(localized: "\(exerciseCount) exercises",
+                               comment: "Exercises in a muscle group's list, 1 or more: 1 exercise, 6 exercises")
         // Recent load that doesn't hold the group back. A past day is a log,
         // not advice, so it shows none.
         let note: String? = isPast ? nil : record?.sideNotes.first.map { RecoveryText.sideNote($0, now: referenceTime) }
@@ -563,8 +545,9 @@ struct TrainView: View {
             secondary = RecoveryText.ready(record.readyParts)
         } else if let record, state != .ready {
             detail = RecoveryText.trainedAgo(record.lastTrainedAt, now: referenceTime)
-            secondary = String(localized: "Est. \(RecoveryText.remaining(record.hoursRemaining))",
-                               comment: "Estimated recovery time left: “Est. ~35h remaining”")
+            // "~38h remaining": the group's page and its recovery sheet say
+            // that it's an estimate, and on what.
+            secondary = RecoveryText.remaining(record.hoursRemaining)
         } else if !isPast, let last = record?.lastCountedAt {
             // READY alone can't tell a group trained two days ago from one
             // never trained, so say when it last was, where a recovering card
@@ -575,11 +558,13 @@ struct TrainView: View {
             detail = exercises
             secondary = note
         }
-        let tone = tone(for: group, state: state, trained: trained)
-        let recovering = !isPast && record.map { $0.status != .ready } == true
-        return MuscleGroupCard(group: group, state: state, detail: detail, secondaryDetail: secondary,
-                               tone: tone, edgeColor: cardColors.edge(for: tone), size: size,
-                               friends: friends[group] ?? [], hasFriendsRow: !friends.isEmpty) {
+        // The sheet is for a group that should rest. One almost or partly
+        // ready may well be suggested, so it opens on its exercises, whose
+        // page says the same at its top.
+        let recovering = !isPast && record?.status == .recovering
+        let hasRecovery = !isPast && record.map { $0.status != .ready } == true
+        return MuscleGroupCard(group: group, state: state, detail: detail, secondaryDetail: secondary, showsState: !isPast,
+                               size: size, friends: friends[group] ?? [], hasFriendsRow: !friends.isEmpty) {
             if recovering {
                 showRecovery(group)
             } else {
@@ -596,7 +581,7 @@ struct TrainView: View {
             }
         }
         .modifier(PadContextMenu(radius: size.metrics.radius) {
-            if recovering {
+            if hasRecovery {
                 Section {
                     Button { showRecovery(group) } label: {
                         Label("Recovery details", systemImage: "clock.arrow.circlepath")
@@ -607,42 +592,17 @@ struct TrainView: View {
         })
     }
 
-    /// Where the group stands this round, for its card's edge (see
-    /// `TrainingRound`). Red while it recovers: still recovering, or trained
-    /// this round and not all the way back. Yellow once trained this round
-    /// and recovered, and it stays yellow, so the groups still waiting for
-    /// their turn are the green ones until each has had it. Green for those,
-    /// almost or partly ready included: the planner suggests them too. A
-    /// full round only covers the split, so a group outside it is never due.
-    /// None on a past day, which is a log, or with card colours off.
-    private func tone(for group: MuscleGroup, state: MuscleCardState,
-                      trained: Set<MuscleGroup>) -> MuscleCardTone? {
-        guard !isPast, cardColors.mode != .off else { return nil }
-        if state == .recovering { return .waiting }
-        if trained.contains(group) { return state == .ready ? .recent : .waiting }
-        if cardColors.reset == .fullRound, !store.roundSplit.contains(group) { return nil }
-        return .due
-    }
-
     /// The calendar day a group was last really trained; never sorts first.
     private func trainedDay(_ record: MuscleTrainingRecord?) -> Date {
         record?.lastCountedAt.map { calendar.startOfDay(for: $0) } ?? .distantPast
     }
 
     /// Opens the group on a preset picked from its ⋯ menu. A planned group
-    /// switches to it first, keeping exercises already started; an
-    /// unplanned one only shows it until the user adds it. A preset with
-    /// nothing in it never clears a planned group.
+    /// switches to it as its page opens, keeping exercises already started,
+    /// so the page's note can offer the old list back; an unplanned one only
+    /// shows it until the user adds it.
     private func open(_ group: MuscleGroup, on level: PresetLevel) {
-        if store.exercises(for: group, on: selectedDay).isEmpty {
-            router.push(.preset(group, day: selectedDay, level: level))
-        } else {
-            if store.level(for: group, on: selectedDay) != level,
-               !store.preview(group, level: level).isEmpty {
-                store.switchLevel(group, on: selectedDay, to: level)
-            }
-            router.push(.preset(group, day: selectedDay))
-        }
+        router.push(.preset(group, day: selectedDay, level: level))
     }
 
     // MARK: - Recovery info
@@ -703,15 +663,16 @@ struct TrainView: View {
     // MARK: - Workout in progress
 
     private func workoutSection(_ session: WorkoutSession) -> some View {
-        workoutStack(session)
+        workoutStack(session, leads: true)
             .padding(.horizontal, DS.Metric.gutter)
     }
 
     /// The phone's section, rows one per line: on iPhone, and at phone width
     /// in the iPad's Today pane.
-    private func workoutStack(_ session: WorkoutSession) -> some View {
+    private func workoutStack(_ session: WorkoutSession, leads: Bool = false) -> some View {
         VStack(alignment: .leading, spacing: 10) {
-            workoutHeader(session)
+            workoutHeader(session, leads: leads)
+                .padding(.bottom, 2)
 
             ForEach(session.groups) { group in
                 workoutRow(group, in: session)
@@ -720,8 +681,6 @@ struct TrainView: View {
             if store.canLog(on: selectedDay) {
                 if session.completedAt != nil {
                     completedLine(session)
-                        .font(.ui(13, .semibold))
-                        .foregroundStyle(DS.silver.opacity(0.7))
                         .frame(maxWidth: .infinity)
                         .padding(.top, 6)
                     if isToday {
@@ -734,12 +693,23 @@ struct TrainView: View {
                             .padding(.top, 8)
                     }
                 } else {
-                    completeButton(session)
-                        .padding(.top, 4)
-                    if !session.hasCompletedSets {
+                    let starts = canStart(session)
+                    if starts {
+                        startButton(session)
+                            .padding(.top, 4)
+                    }
+                    // Before the first set there is nothing to complete:
+                    // Start says what to do.
+                    if !starts || session.hasCompletedSets {
+                        completeButton(session)
+                            .padding(.top, starts ? 0 : 4)
+                    }
+                    if !starts, !session.hasCompletedSets {
                         Text(Self.completeHint)
-                            .font(.ui(11.5))
-                            .foregroundStyle(DS.silver.opacity(0.4))
+                            .trainFont(.detail)
+                            .foregroundStyle(ProgressTone.text2)
+                            .multilineTextAlignment(.center)
+                            .fixedSize(horizontal: false, vertical: true)
                             .frame(maxWidth: .infinity)
                     }
                 }
@@ -749,26 +719,27 @@ struct TrainView: View {
 
     private static let completeHint = String(localized: "Mark at least one set done to complete the workout.")
 
-    private func workoutHeader(_ session: WorkoutSession) -> some View {
+    private func workoutHeader(_ session: WorkoutSession, leads: Bool = false) -> some View {
         let done = session.exercises.reduce(0) { $0 + $1.completedSets.count }
         let total = session.exercises.reduce(0) { $0 + $1.sets.count }
-        return HStack(alignment: .firstTextBaseline) {
-            SectionEyebrow(text: session.completedAt != nil ? "COMPLETED WORKOUT" : "YOUR WORKOUT")
-            Spacer()
-            MetaLine(text: "\(done) OF \(total) SETS", em: 0.08)
-        }
+        return heading(session.completedAt != nil ? Self.doneTitle : Self.workoutTitle,
+                       note: String(localized: "\(done) of \(total) sets", comment: "Sets done of the exercise's sets"),
+                       leads: leads)
     }
+
+    private static let workoutTitle = String(localized: "Your workout", comment: "Train: heading over the groups planned for the day")
+    private static let doneTitle = String(localized: "Completed workout", comment: "Train: heading over a finished workout's groups")
 
     private func workoutRow(_ group: MuscleGroup, in session: WorkoutSession,
                             size: MuscleCardSize = .standard) -> some View {
         let exercises = session.exercises.filter { $0.group == group }
         let current = store.level(for: group, on: selectedDay)
-        let radius: CGFloat = size == .standard ? 16 : 20
+        let radius = size.metrics.radius
         let friends = isPast ? [] : FriendsTrainingService.shared.presence(for: group, on: selectedDay)
         return Button {
             router.push(.preset(group, day: selectedDay))
         } label: {
-            WorkoutGroupRow(group: group, exercises: exercises, isToday: isToday,
+            WorkoutGroupRow(group: group, exercises: exercises,
                             workoutCompleted: session.completedAt != nil, showsChevron: false,
                             size: size, friends: friends)
         }
@@ -779,7 +750,7 @@ struct TrainView: View {
                 open(group, on: $0)
             }
             // Centred on the row's reserved trailing slot.
-            .padding(.trailing, size == .standard ? 4 : 6)
+            .padding(.trailing, size == .standard ? 6 : 8)
         }
         .dsHover(.lift, radius: radius)
         .modifier(PadContextMenu(radius: radius) {
@@ -792,9 +763,14 @@ struct TrainView: View {
     private func completedLine(_ session: WorkoutSession) -> some View {
         HStack(spacing: 6) {
             Image(systemName: "checkmark.circle.fill")
+                .foregroundStyle(ProgressTone.reached)
                 .modifier(FinishMark(sessionID: session.id, completedAt: session.completedAt))
+                .accessibilityHidden(true)
             Text("Workout completed · recovery updated")
+                .fixedSize(horizontal: false, vertical: true)
         }
+        .trainFont(.detail, .semibold)
+        .foregroundStyle(DS.silver)
     }
 
     /// The groups with a set done.
@@ -802,14 +778,46 @@ struct TrainView: View {
         session.groups.filter { group in session.exercises.contains { $0.group == group && !$0.completedSets.isEmpty } }
     }
 
+    /// The workout to train now has sets to do: the player opens on them.
+    private func canStart(_ session: WorkoutSession) -> Bool {
+        LiveActivityManager.shared.isGoingOn(selectedDay) && setsLeft(in: session) > 0
+    }
+
+    /// One exercise to a screen, from the one begun last or the first.
+    private func startButton(_ session: WorkoutSession) -> some View {
+        TrainWideButton(title: WorkoutWords.start(begun: session.hasCompletedSets), symbol: "play.fill", isLarge: true) {
+            WorkoutPlayer.shared.open(on: selectedDay, store: store)
+        }
+        .accessibilityLabel(session.hasCompletedSets ? String(localized: "Continue workout") : String(localized: "Start workout"))
+    }
+
+    /// Asks once while today's workout still has sets to do: it can't be
+    /// taken back, and the button is in the thumb's way from the first set
+    /// on (2026-12-24). A past day is a log of what was done, so it doesn't.
     private func completeButton(_ session: WorkoutSession) -> some View {
-        WideButton(title: "Complete Workout", prominent: session.hasCompletedSets) {
-            withAnimation(.easeOut(duration: 0.2)) { store.completeWorkout(on: selectedDay) }
-            ads.moment(.workoutCompleted)
-            ReviewPrompt.workoutCompleted(count: store.completedWorkoutCount, request: requestReview)
+        let left = LiveActivityManager.shared.isGoingOn(selectedDay) ? setsLeft(in: session) : 0
+        return TrainWideButton(title: String(localized: "Complete Workout"), prominent: session.hasCompletedSets && left == 0) {
+            if left > 0 { asksToFinish = true } else { finishWorkout() }
         }
         .disabled(!session.hasCompletedSets)
         .opacity(session.hasCompletedSets ? 1 : 0.5)
+        .alert(String(localized: "\(left) sets not done yet",
+                      comment: "Asked by Complete Workout while sets are left, 1 or more: 1 set not done yet, 35 sets not done yet"),
+               isPresented: $asksToFinish) {
+            Button("Keep Training", role: .cancel) {}
+            Button("Complete Workout", action: finishWorkout)
+        }
+    }
+
+    private func finishWorkout() {
+        withAnimation(.easeOut(duration: 0.2)) { store.completeWorkout(on: selectedDay) }
+        ads.moment(.workoutCompleted)
+        ReviewPrompt.workoutCompleted(count: store.completedWorkoutCount, request: requestReview)
+    }
+
+    /// Sets still to do, without those of an exercise ended early.
+    private func setsLeft(in session: WorkoutSession) -> Int {
+        session.exercises.filter { !$0.isCompleted }.reduce(0) { $0 + $1.sets.count - $1.completedSets.count }
     }
 
     private func walkCard(_ walk: WalkSuggestion, session: WorkoutSession) -> some View {
@@ -830,7 +838,7 @@ struct TrainView: View {
         return ScrollView(showsIndicators: false) {
             VStack(alignment: .leading, spacing: 0) {
                 HStack(alignment: .center, spacing: 16) {
-                    GreetingHeader(greeting: greeting(roomy: true), fontSize: 36)
+                    GreetingHeader(greeting: greeting(roomy: true))
                     if isToday { FriendsTodayMenu(size: 44) }
                     scheduleButton
                 }
@@ -838,30 +846,29 @@ struct TrainView: View {
                 CalendarStrip(selection: $selectedDay, markedDays: store.trainedDays,
                               plan: calendarMark, onPlanDay: planDayAction, friends: calendarFriends)
                     .padding(.top, 20)
-                dayHeadingRow
-                    .padding(.top, 28)
-                    .padding(.horizontal, layout.gutter)
                 friendsSection
                     .dsReadable(560, alignment: .leading)
                     .padding(.horizontal, layout.gutter)
                 VStack(alignment: .leading, spacing: layout.sectionSpacing) {
-                    if let session, !session.exercises.isEmpty {
+                    let hasWorkout = !(session?.exercises.isEmpty ?? true)
+                    if let session, hasWorkout {
                         regularWorkoutSection(session, width: width)
                     }
-                    sections(groups, planned: planned, width: width)
+                    sections(groups, planned: planned, width: width, leads: !hasWorkout)
                 }
-                .padding(.top, 24)
+                .padding(.top, 28)
                 .padding(.horizontal, layout.gutter)
             }
             .dsReadable(DS.Layout.contentMaxWidth)
             .padding(.top, 22)
-            .padding(.bottom, 32)
+            .padding(.bottom, DS.Layout.logButtonFoot)
         }
+        .modifier(ScrolledUnderClock())
     }
 
     private func regularWorkoutSection(_ session: WorkoutSession, width: CGFloat) -> some View {
         VStack(alignment: .leading, spacing: 14) {
-            workoutHeader(session)
+            workoutHeader(session, leads: true)
 
             LazyVGrid(columns: DS.flexibleColumns(width >= 560 ? 2 : 1, spacing: 12), spacing: 12) {
                 ForEach(session.groups) { group in
@@ -872,8 +879,6 @@ struct TrainView: View {
             if store.canLog(on: selectedDay) {
                 if session.completedAt != nil {
                     completedLine(session)
-                        .font(.ui(14, .semibold))
-                        .foregroundStyle(DS.silver.opacity(0.7))
                         .padding(.top, 4)
                     if isToday {
                         FriendsTogetherLine(groups: trainedGroups(session))
@@ -888,16 +893,25 @@ struct TrainView: View {
                 } else {
                     // The hint beside what it explains, the button at a
                     // button's width rather than the column's.
-                    HStack(alignment: .center, spacing: 20) {
-                        if !session.hasCompletedSets {
+                    let starts = canStart(session)
+                    HStack(alignment: .center, spacing: starts ? 12 : 20) {
+                        if !starts, !session.hasCompletedSets {
                             Text(Self.completeHint)
-                                .font(.ui(13))
-                                .foregroundStyle(DS.silver.opacity(0.45))
+                                .trainFont(.detail)
+                                .foregroundStyle(ProgressTone.text2)
                                 .dsReadable(420, alignment: .leading)
                         }
                         Spacer(minLength: 0)
-                        completeButton(session)
-                            .frame(width: 260)
+                        if !starts || session.hasCompletedSets {
+                            completeButton(session)
+                                .frame(maxWidth: 260)
+                                .layoutPriority(1)
+                        }
+                        if starts {
+                            startButton(session)
+                                .frame(maxWidth: 260)
+                                .layoutPriority(1)
+                        }
                     }
                     .padding(.top, 4)
                 }
@@ -917,8 +931,10 @@ struct TrainView: View {
         let trailingWidth = max(0, width - 2 * layout.gutter - paneWidth - layout.paneGap)
         return VStack(alignment: .leading, spacing: 0) {
             HStack(alignment: .firstTextBaseline, spacing: 24) {
-                GreetingHeader(greeting: greeting(roomy: true), fontSize: 40)
-                SectionEyebrow(text: today.formatted(.dateTime.weekday(.wide).day().month(.wide)).uppercased())
+                GreetingHeader(greeting: greeting(roomy: true))
+                Text(today.formatted(.dateTime.weekday(.wide).day().month(.wide).sentenceStart))
+                    .trainFont(.body, digits: true)
+                    .foregroundStyle(ProgressTone.text2)
                     .lineLimit(1)
                     .fixedSize()
                 HStack(spacing: 12) {
@@ -936,14 +952,14 @@ struct TrainView: View {
                     .padding(.leading, layout.gutter)
                     // Level with the foot of the sidebar card.
                     .padding(.bottom, 10)
-                // The gap and gutter are inside the scroll, so card halos
-                // and the hover lift aren't clipped at its edges.
+                // The gap and gutter are inside the scroll, so the cards'
+                // shadows and the hover lift aren't clipped at its edges.
                 ScrollView(showsIndicators: false) {
                     trailingPane(width: trailingWidth)
                         .padding(.leading, layout.paneGap)
                         .padding(.trailing, layout.gutter)
                         .padding(.top, 16)
-                        .padding(.bottom, 32)
+                        .padding(.bottom, DS.Layout.logButtonFoot)
                 }
             }
             .padding(.top, 20)
@@ -965,7 +981,7 @@ struct TrainView: View {
                     workoutStack(session)
                 } else {
                     VStack(alignment: .leading, spacing: 10) {
-                        SectionEyebrow(text: "YOUR WORKOUT")
+                        TrainHeading(Self.workoutTitle)
                         emptyWorkout
                     }
                 }
@@ -978,14 +994,15 @@ struct TrainView: View {
         .frame(maxHeight: todayContentHeight ?? .infinity, alignment: .top)
         .clipShape(RoundedRectangle(cornerRadius: DS.Layout.paneRadius, style: .continuous))
         .dsPane()
+        .environment(\.isOnTrainPane, true)
     }
 
     /// Holds the workout's place in the Today pane until a group is picked.
     private var emptyWorkout: some View {
         Text(isPast ? "Pick a muscle group to log it" : isToday ? "Pick a muscle group to start"
              : "Pick a muscle group to plan it")
-            .font(.ui(14))
-            .foregroundStyle(DS.silver.opacity(0.5))
+            .trainFont(.body)
+            .foregroundStyle(ProgressTone.text2)
             .multilineTextAlignment(.center)
             .padding(.horizontal, 16)
             .frame(maxWidth: .infinity)
@@ -999,47 +1016,43 @@ struct TrainView: View {
     private func trailingPane(width: CGFloat) -> some View {
         let planned = store.session(on: selectedDay)?.groups ?? []
         let groups = dayGroups(planned: planned)
-        return VStack(alignment: .leading, spacing: 0) {
-            dayHeadingRow
-            VStack(alignment: .leading, spacing: layout.sectionSpacing) {
-                sections(groups, planned: planned, width: width)
-            }
-            .padding(.top, 24)
+        return VStack(alignment: .leading, spacing: layout.sectionSpacing) {
+            sections(groups, planned: planned, width: width, leads: true)
         }
     }
 
     // MARK: - iPad: group sections
 
-    /// RECOMMENDED as hero cards, then the other groups in a grid, for
+    /// Recommended as hero cards, then the other groups in a grid, for
     /// `width` of column.
     @ViewBuilder
-    private func sections(_ groups: DayGroups, planned: [MuscleGroup], width: CGFloat) -> some View {
+    private func sections(_ groups: DayGroups, planned: [MuscleGroup], width: CGFloat, leads: Bool) -> some View {
         if isPast {
-            gridSection(String(localized: "LOG A WORKOUT"), groups: groups.trainable, records: groups.records,
-                        trained: [], width: width)
+            gridSection(Self.logTitle, groups: groups.trainable, records: groups.records,
+                        width: width, leads: leads)
         } else {
+            let hasSuggestion = !isRestDay && !groups.recommended.isEmpty
             if isRestDay {
-                restCard(large: true)
-                    .frame(maxWidth: 520, alignment: .leading)
-            } else if !groups.recommended.isEmpty {
-                heroSection(recommendedTitle(groups.recommended), groups: groups.recommended,
-                            records: groups.records, trained: groups.trained, width: width)
+                VStack(alignment: .leading, spacing: 14) {
+                    dayHeading
+                    restCard(large: true)
+                        .frame(maxWidth: 520, alignment: .leading)
+                }
+            } else if hasSuggestion {
+                heroSection(recommendedTitle, note: recommendedNote(groups.recommended), groups: groups.recommended,
+                            records: groups.records, width: width, leads: leads)
             } else if planned.isEmpty {
-                Text(Self.restedNote)
-                    .font(.ui(15))
-                    .cssLineHeight(15, 1.5)
-                    .foregroundStyle(DS.silver.opacity(0.5))
-                    .multilineTextAlignment(.center)
-                    .frame(maxWidth: 420)
-                    .frame(maxWidth: .infinity)
+                VStack(alignment: .leading, spacing: 8) {
+                    dayHeading
+                    restedText
+                        .frame(maxWidth: 520, alignment: .leading)
+                }
             }
             if !groups.recent.isEmpty {
-                gridSection(String(localized: "RECENTLY TRAINED"), groups: groups.recent, records: groups.records,
-                            trained: groups.trained, width: width)
+                gridSection(Self.recentTitle, groups: groups.recent, records: groups.records, width: width)
             }
             if !groups.others.isEmpty {
-                gridSection(String(localized: "MORE MUSCLE GROUPS"), groups: groups.others, records: groups.records,
-                            trained: groups.trained, width: width)
+                gridSection(Self.othersTitle, groups: groups.others, records: groups.records, width: width)
             }
         }
     }
@@ -1047,9 +1060,9 @@ struct TrainView: View {
     /// Hero cards stay at least 215pt, where "Trained 4 days ago" still
     /// fits on one line beside the larger figure; they're never more than
     /// 420, where a lone one would turn into a banner.
-    private func heroSection(_ title: String, groups: [MuscleGroup],
+    private func heroSection(_ title: String, note: String?, groups: [MuscleGroup],
                              records: [MuscleGroup: MuscleTrainingRecord],
-                             trained: Set<MuscleGroup>, width: CGFloat) -> some View {
+                             width: CGFloat, leads: Bool) -> some View {
         let spacing: CGFloat = 14
         let fit = layout.columnCount(fitting: width, minimum: 215, spacing: spacing,
                                      range: layout.isWide ? 2...4 : 2...3)
@@ -1057,31 +1070,31 @@ struct TrainView: View {
         let maxWidth = CGFloat(count) * 420 + CGFloat(count - 1) * spacing
         let friends = groupFriends(groups)
         return VStack(alignment: .leading, spacing: 14) {
-            SectionEyebrow(text: title)
+            heading(title, note: note, leads: leads)
             LazyVGrid(columns: DS.flexibleColumns(count, spacing: spacing), spacing: spacing) {
                 ForEach(groups) { group in
-                    card(group, record: records[group], trained: trained, friends: friends, size: .hero)
+                    card(group, record: records[group], friends: friends, size: .hero)
                 }
             }
             .frame(maxWidth: maxWidth, alignment: .leading)
         }
     }
 
-    /// Regular cards at least 200pt wide, the narrowest that keeps PARTLY
-    /// READY and "Est. ~35h remaining" each on a line beside the figure;
-    /// two columns where three would be cramped.
+    /// Regular cards at least 200pt wide, the narrowest that keeps "Partly
+    /// ready" and "~35h remaining" each on a line beside the figure; two
+    /// columns where three would be cramped.
     private func gridSection(_ title: String, groups: [MuscleGroup],
                              records: [MuscleGroup: MuscleTrainingRecord],
-                             trained: Set<MuscleGroup>, width: CGFloat) -> some View {
+                             width: CGFloat, leads: Bool = false) -> some View {
         let spacing: CGFloat = 14
         let count = layout.columnCount(fitting: width, minimum: 200, spacing: spacing,
                                        range: layout.isWide ? 2...5 : 2...4)
         let friends = groupFriends(groups)
         return VStack(alignment: .leading, spacing: 14) {
-            SectionEyebrow(text: title)
+            heading(title, leads: leads)
             LazyVGrid(columns: DS.flexibleColumns(count, spacing: spacing), spacing: spacing) {
                 ForEach(groups) { group in
-                    card(group, record: records[group], trained: trained, friends: friends, size: .regular)
+                    card(group, record: records[group], friends: friends, size: .regular)
                 }
             }
         }
@@ -1095,7 +1108,7 @@ struct TrainView: View {
     @ViewBuilder
     private var dayShortcuts: some View {
         if DS.isPad, router.path.isEmpty, infoGroup == nil, popoverGroup == nil, scheduleRequest == nil,
-           paywall.reason == nil {
+           paywall.reason == nil, !WorkoutPlayer.shared.isOpen {
             ZStack {
                 Button("Previous Day") { moveSelection(by: -1) }
                     .keyboardShortcut(.leftArrow, modifiers: [])
@@ -1117,10 +1130,9 @@ struct TrainView: View {
     private func moveSelection(by days: Int) {
         let now = calendar.startOfDay(for: Date())
         let range = CalendarStrip.range
-        guard let day = calendar.date(byAdding: .day, value: days, to: calendar.startOfDay(for: selectedDay)),
-              let first = calendar.date(byAdding: .day, value: range.lowerBound, to: now),
-              let last = calendar.date(byAdding: .day, value: range.upperBound, to: now),
-              day >= first, day <= last else { return }
+        let day = calendar.startOfDay(days, from: selectedDay)
+        guard day >= calendar.startOfDay(range.lowerBound, from: now),
+              day <= calendar.startOfDay(range.upperBound, from: now) else { return }
         withAnimation(.easeOut(duration: 0.18)) { selectedDay = day }
     }
 }
@@ -1190,7 +1202,6 @@ private struct FinishMark: ViewModifier {
 struct WorkoutGroupRow: View {
     var group: MuscleGroup
     var exercises: [WorkoutExercise]
-    var isToday: Bool
     /// A finished workout counts every group with logged sets as completed.
     var workoutCompleted = false
     /// Off when a control sits over the row's trailing edge instead.
@@ -1203,47 +1214,54 @@ struct WorkoutGroupRow: View {
 
     private var done: Int { exercises.reduce(0) { $0 + $1.completedSets.count } }
     private var total: Int { exercises.reduce(0) { $0 + $1.sets.count } }
-    private var state: MuscleCardState {
+    /// None for a group without a single set in a finished workout, or whose
+    /// exercises were all ended: it's neither done nor still planned.
+    private var state: MuscleCardState? {
+        let isEnded = workoutCompleted || (!exercises.isEmpty && exercises.allSatisfy(\.isCompleted))
+        if isEnded && done == 0 { return nil }
         let finished = (workoutCompleted && done > 0)
             || (!exercises.isEmpty && exercises.allSatisfy { $0.isCompleted || $0.sets.allSatisfy(\.isCompleted) })
-        if finished { return isToday ? .completedToday : .completed }
+        // The day is the one picked above: "Completed today" only made the
+        // rows uneven, one word or two lines (2026-12-24).
+        if finished { return .completed }
         return done > 0 ? .inProgress : .planned
+    }
+
+    private var name: some View {
+        HStack(spacing: 8) {
+            Text(group.title)
+                .trainFont(.title)
+                .foregroundStyle(DS.silver)
+            FriendPresenceSlot(people: friends, size: size == .standard ? 20 : 24)
+                .padding(.vertical, -6)
+        }
     }
 
     var body: some View {
         let regular = size != .standard
-        let radius: CGFloat = regular ? 20 : 16
         HStack(spacing: regular ? 14 : 12) {
             MiniBodyMap(group: group)
                 .frame(width: regular ? 32 : 26, height: regular ? 72 : 60)
             VStack(alignment: .leading, spacing: regular ? 6 : 5) {
-                HStack {
-                    Text(group.title)
-                        .font(.ui(regular ? 16 : 15, .semibold))
-                        .foregroundStyle(DS.silver)
-                        // Two to a row on iPad, beside a longer state.
-                        .lineLimit(regular ? 1 : nil)
-                        .minimumScaleFactor(regular ? 0.85 : 1)
-                    FriendPresenceSlot(people: friends, size: regular ? 24 : 20)
-                        .padding(.vertical, -6)
-                    Spacer()
-                    MuscleStateLabel(state: state, size: regular ? 9.5 : 8.5)
-                }
-                Text(exercises.count == 1 ? "1 exercise · \(done) of \(total) sets done"
-                     : "\(exercises.count) exercises · \(done) of \(total) sets done")
-                    .font(.ui(regular ? 13 : 12))
-                    .foregroundStyle(DS.silver.opacity(0.55))
-                    .lineLimit(regular ? 1 : nil)
-                    .minimumScaleFactor(regular ? 0.85 : 1)
-                GeometryReader { geo in
-                    ZStack(alignment: .leading) {
-                        Capsule().fill(DS.silver.opacity(0.08))
-                        Capsule()
-                            .fill(DS.silver.opacity(0.7))
-                            .frame(width: total > 0 ? geo.size.width * CGFloat(done) / CGFloat(total) : 0)
+                // The state beside the name, or under it where a longer
+                // language or an iPad's narrower row has no room for both.
+                ViewThatFits(in: .horizontal) {
+                    HStack(alignment: .firstTextBaseline, spacing: 8) {
+                        name.fixedSize()
+                        Spacer(minLength: 0)
+                        if let state { MuscleStateLabel(state: state).fixedSize() }
+                    }
+                    VStack(alignment: .leading, spacing: 3) {
+                        name
+                        if let state { MuscleStateLabel(state: state) }
                     }
                 }
-                .frame(height: regular ? 5 : 4)
+                Text("\(exercises.count) exercises · \(done) of \(total) sets done",
+                     comment: "A planned group's progress: its exercises, then sets done of its sets: 1 exercise · 0 of 3 sets done")
+                    .trainFont(.detail, digits: true)
+                    .foregroundStyle(ProgressTone.text2)
+                    .fixedSize(horizontal: false, vertical: true)
+                TrainBar(done: done, total: total, isFinished: state == .completed, height: regular ? 6 : 5)
             }
             if showsChevron {
                 Image(systemName: "chevron.right")
@@ -1253,15 +1271,9 @@ struct WorkoutGroupRow: View {
                 Color.clear.frame(width: 28, height: 1)
             }
         }
-        .padding(regular ? 14 : 12)
-        .background(
-            RoundedRectangle(cornerRadius: radius, style: .continuous)
-                .fill(DS.surfaceAlt)
-        )
-        .overlay(
-            RoundedRectangle(cornerRadius: radius, style: .continuous)
-                .strokeBorder(DS.silver.opacity(0.08), lineWidth: 1)
-        )
+        .padding(.vertical, regular ? 14 : 12)
+        .padding(.horizontal, regular ? 16 : 14)
+        .trainCard(radius: size.metrics.radius)
         .accessibilityElement(children: .combine)
     }
 }

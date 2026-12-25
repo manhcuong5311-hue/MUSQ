@@ -59,7 +59,8 @@ struct MealPhotoSheetLayout<Content: View, Bottom: View>: View {
                 bottom
                     .padding(.horizontal, DS.Metric.gutter)
                     .padding(.top, 10)
-                    .padding(.bottom, 8)
+                    // An iPad's sheet has no home indicator to stand above.
+                    .padding(.bottom, DS.isPad ? 18 : 8)
                     .frame(maxWidth: .infinity)
                     .background(DS.surface.ignoresSafeArea(edges: .bottom))
             }
@@ -97,9 +98,9 @@ struct MealPhotoSheetLayout<Content: View, Bottom: View>: View {
                 .resizable()
                 .scaledToFill()
                 // A minimum width too, so a wide photo is cropped instead of
-                // widening the sheet.
-                .frame(minWidth: 0, maxWidth: 420)
-                .frame(height: 250)
+                // widening the sheet. Larger on iPad, whose sheet is tall.
+                .frame(minWidth: 0, maxWidth: DS.isPad ? 520 : 420)
+                .frame(height: DS.isPad ? 310 : 250)
                 .clipShape(RoundedRectangle(cornerRadius: 28, style: .continuous))
                 .overlay {
                     if isReading {
@@ -129,8 +130,8 @@ struct MealPhotoSheetLayout<Content: View, Bottom: View>: View {
                         .font(.system(size: 54, weight: .light))
                         .foregroundStyle(DS.silver.opacity(0.4))
                 }
-                .frame(maxWidth: 420)
-                .frame(height: 210)
+                .frame(maxWidth: DS.isPad ? 520 : 420)
+                .frame(height: DS.isPad ? 260 : 210)
                 .accessibilityHidden(true)
                 .frame(maxWidth: .infinity)
                 .padding(.horizontal, 28)
@@ -310,9 +311,9 @@ struct MealResultHeader: View {
             }
             if !foods.isEmpty, MealReviewFood.showsMacros(foods) {
                 FlowLayout(spacing: 8) {
-                    macroChip(String(localized: "Protein", comment: "Macro"), total.proteinG, MealFoodLook.proteinColor)
-                    macroChip(String(localized: "Carbs", comment: "Macro"), total.carbsG, MealFoodLook.carbsColor)
-                    macroChip(String(localized: "Fat", comment: "Macro"), total.fatG, MealFoodLook.fatColor)
+                    macroChip(String(localized: "Protein", comment: "Macro"), total.proteinG)
+                    macroChip(String(localized: "Carbs", comment: "Macro"), total.carbsG)
+                    macroChip(String(localized: "Fat", comment: "Macro"), total.fatG)
                 }
             }
             HStack(spacing: 10) {
@@ -360,19 +361,14 @@ struct MealResultHeader: View {
         }
     }
 
-    private func macroChip(_ name: String, _ grams: Int, _ color: Color) -> some View {
-        HStack(spacing: 6) {
-            Circle().fill(color).frame(width: 7, height: 7)
-                .accessibilityHidden(true)
-            Text(String(localized: "\(name) \(grams) g", comment: "A macro and its grams: Protein 150 g"))
-                .font(.ui(13, .semibold))
-                .monospacedDigit()
-                .foregroundStyle(DS.silver.opacity(0.8))
-        }
-        .padding(.horizontal, 10)
-        .padding(.vertical, 6)
-        .background(Capsule().fill(DS.silver.opacity(0.06)))
-        .accessibilityElement(children: .combine)
+    private func macroChip(_ name: String, _ grams: Int) -> some View {
+        Text(String(localized: "\(name) \(grams) g", comment: "A macro and its grams: Protein 150 g"))
+            .font(.ui(13, .semibold))
+            .monospacedDigit()
+            .foregroundStyle(DS.silver.opacity(0.8))
+            .padding(.horizontal, 10)
+            .padding(.vertical, 6)
+            .background(Capsule().fill(DS.silver.opacity(0.06)))
     }
 }
 
@@ -475,7 +471,7 @@ enum MealTimeText {
         if calendar.isDateInYesterday(date) {
             return String(localized: "Yesterday, \(time)", comment: "When a meal was eaten: Yesterday, 08:30")
         }
-        let day = date.formatted(.dateTime.weekday(.abbreviated).day().month(.abbreviated))
+        let day = date.formatted(.dateTime.weekday(.abbreviated).day().month(.abbreviated).sentenceStart)
         return String(localized: "\(day), \(time)", comment: "When a meal was eaten, another day: Sat, 21 Nov, 19:05")
     }
 }
@@ -483,13 +479,8 @@ enum MealTimeText {
 // MARK: - Food look
 
 /// A food's round picture (an emoji for its kind of food: there are no food
-/// photos) and the colour of the macro most of its energy comes from.
+/// photos).
 enum MealFoodLook {
-    /// The macro colours of Today's coach layout.
-    static let proteinColor = DS.activation
-    static let fatColor = DS.activationSoft
-    static let carbsColor = DS.silver.opacity(0.35)
-
     static func category(of food: MealReviewFood) -> String? {
         if let category = food.entry?.category { return category }
         guard let ref = food.ref else { return nil }
@@ -498,12 +489,17 @@ enum MealFoodLook {
 
     /// The food's own emoji when its name says what it is (a banana is 🍌,
     /// not the fruit category's 🍎), else its category's. English and
-    /// Vietnamese words, matched as whole words in the lowercased name.
+    /// Vietnamese words, matched as whole words in the lowercased name. In
+    /// another app language (2026-12-15) the name isn't read: those words
+    /// could match the wrong food, so it's the table entry's emoji, its
+    /// category's, else the plate.
     static func emoji(for food: MealReviewFood) -> String {
         // A food from the table has its own emoji (FoodEmoji, all 1,075).
         if let id = food.entry?.id ?? food.ref, let own = FoodEmoji.byID[id] { return own }
+        guard AppLanguage.isReviewed else { return emoji(for: category(of: food)) }
         let name = " " + food.name.lowercased()
             .replacingOccurrences(of: ",", with: " ").replacingOccurrences(of: "(", with: " ") + " "
+        if name == " thơm " { return "🍍" }
         for (words, emoji) in byName where words.contains(where: { name.contains(" \($0) ") }) {
             return emoji
         }
@@ -514,7 +510,7 @@ enum MealFoodLook {
         (["banana", "bananas", "chuối"], "🍌"), (["apple", "apples", "táo"], "🍎"),
         (["orange", "oranges", "cam"], "🍊"), (["mango", "xoài"], "🥭"),
         (["watermelon", "dưa hấu"], "🍉"), (["grapes", "grape", "nho"], "🍇"),
-        (["pineapple", "dứa", "thơm"], "🍍"), (["strawberry", "strawberries", "dâu"], "🍓"),
+        (["pineapple", "dứa", "trái thơm", "quả thơm", "miếng thơm", "ép thơm"], "🍍"), (["strawberry", "strawberries", "dâu"], "🍓"),
         (["avocado", "bơ sáp"], "🥑"), (["coconut", "dừa"], "🥥"),
         (["egg", "eggs", "trứng"], "🥚"), (["chicken", "gà"], "🍗"),
         (["beef", "bò", "steak"], "🥩"), (["pork", "heo", "lợn"], "🥓"),
@@ -528,6 +524,9 @@ enum MealFoodLook {
         (["oats", "oatmeal", "yến mạch"], "🥣"), (["yogurt", "yoghurt", "sữa chua"], "🥛"),
         (["cheese", "phô mai"], "🧀"), (["peanut", "peanuts", "lạc", "đậu phộng"], "🥜"),
         (["pho", "phở", "bún", "noodles", "mì"], "🍜"), (["pizza"], "🍕"), (["burger", "hamburger"], "🍔"),
+        // Last, so a dish served with herbs keeps its own ("thơm" alone is
+        // the pineapple's name, "rau thơm" is herbs).
+        (["herbs", "rau thơm", "rau sống", "rau mùi"], "🌿"),
     ]
 
     static func emoji(for category: String?) -> String {
@@ -569,29 +568,18 @@ enum MealFoodLook {
         default: return "🍽️"
         }
     }
-
-    /// The macro most of the energy comes from (4 kcal a gram of protein
-    /// or carbs, 9 of fat); nil with no macros.
-    static func dominantColor(_ item: MealEntry.Item) -> Color? {
-        let protein = Double(item.proteinG) * 4, carbs = Double(item.carbsG) * 4, fat = Double(item.fatG) * 9
-        guard protein + carbs + fat > 0 else { return nil }
-        if protein >= carbs && protein >= fat { return proteinColor }
-        return fat > carbs ? fatColor : carbsColor
-    }
 }
 
-/// A food's round picture: its kind's emoji on a tinted circle.
+/// A food's round picture: its kind's emoji on a grey circle.
 struct MealFoodThumb: View {
     var food: MealReviewFood
     var size: CGFloat = 46
 
     var body: some View {
-        let tint = MealFoodLook.dominantColor(food.logged) ?? DS.silver.opacity(0.4)
         Text(verbatim: MealFoodLook.emoji(for: food))
             .font(.system(size: size * 0.48))
             .frame(width: size, height: size)
-            .background(Circle().fill(tint.opacity(0.16)))
-            .overlay(Circle().strokeBorder(tint.opacity(0.25), lineWidth: 1))
+            .background(Circle().fill(ProgressTone.track))
             .accessibilityHidden(true)
     }
 }

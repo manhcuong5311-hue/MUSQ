@@ -2,26 +2,14 @@
 //  QuickLogSheet.swift
 //  GymWorkout
 //
-//  Logging water, a walk or a meal by voice or by typing (2026-11-22). One
-//  sheet, three tabs. At the top (on Water, under the bottle shelf, which
-//  leads that tab), a mic (iOS 26: heard on the device by
-//  `VoiceInput`, nothing recorded or sent) and a text field that reads the
-//  same phrases, so on older iOS the keyboard's own mic does the listening.
-//  What was heard only fills in the form below: nothing is logged until the
-//  user taps Add.
+//  Logging a meal, water or a walk by voice or by typing (2026-11-22). One
+//  sheet, three tabs, which are Today's own rings (`QuickLogTabs`, the
+//  owner's pick "A · Ba vòng", 2026-12-24). On every tab a field reads what
+//  is said or typed: its mic (iOS 26: heard on the device by `VoiceInput`,
+//  nothing recorded or sent), or on older iOS the keyboard's own. What was
+//  heard only fills in the form below: nothing is logged until the user
+//  taps Add.
 //
-//  - Water: the bottle shelf (2026-11-29, the owner's layout "A · Kệ bình",
-//    `WaterShelf`): today's water filling a big bottle, and the member's own
-//    bottles, a tap logging one (press and hold for part of it, to edit it,
-//    make it the default or delete it; up to six), first on the tab. Under
-//    it the say/type card, then any other amount
-//    on a slider (50 ml to 1.5 L, in 50s; what's said or typed fills it in),
-//    which can be saved as a bottle, and today's glasses, swipe to delete.
-//  - Walk: for walks without the phone or a Watch, in minutes (100 steps a
-//    minute) or steps. Kept in MUSQ's own log, never written to Apple
-//    Health. Its energy is an estimate (`WalkSuggestion`), shown only and
-//    never added to the calorie target; the day's walking energy shows only
-//    when Apple Health has no active energy for today.
 //  - Food (2026-11-23, owner-approved, free for everyone, no AI): say or
 //    type what was eaten ("một tô phở bò tái và hai quả trứng luộc", "2
 //    eggs and a bowl of rice", "200g ức gà"). A food's name alone lists the
@@ -36,30 +24,41 @@
 //    it was eaten (now by default), then "Log meal": a typed meal
 //    (`MealEntry.Source.manual`) whose table foods carry the table's
 //    numbers. Today's meals open in the meal editor with a tap.
+//  - Water: the member's own bottles (2026-11-29, `WaterShelf`), a tap
+//    logging one (press and hold for part of it, to edit it, make it the
+//    default or delete it; up to six); any other amount on a slider (50 ml
+//    to 1.5 L, in 50s; what's said or typed fills it in), which can be saved
+//    as a bottle; and today's glasses, swipe to delete.
+//  - Walk: for walks without the phone or a Watch, in minutes (100 steps a
+//    minute) or steps. Kept in MUSQ's own log, never written to Apple
+//    Health. Its energy is an estimate (`WalkSuggestion`), shown only and
+//    never added to the calorie target; the Food page says so beside the
+//    day's walking.
 //
 //  Every add can be undone from the toast for about five seconds. The mic
 //  listens in the app's language (`VoiceInput.appLocale`).
+//
+//  2026-12-15, other languages: the food words follow `FoodLanguage.tag`.
+//  In an app language MUSQ can't read meals in (`FoodLanguage.readsTypedMeals`:
+//  not English or Vietnamese, and no phrase words for it), the Food tab has
+//  no mic, no typed examples and no hint promising whole meals; a food's
+//  name typed there still lists its matches. English and Vietnamese are as
+//  before.
 //
 //  2026-11-29 (owner-approved motion, `MotionKit`): while the Food field is
 //  empty and the mic is off, example meals type out and delete in turn
 //  until the member types or speaks; the foods read from the words arrive
 //  one after another with their calories counting up, and their total too.
-//  A meal logged here stamps its tile on Today's food card once the sheet
-//  is down (`TodayFoodCard`).
+//  A meal logged here ticks its row on Today's line once the sheet is down
+//  (`TodayStamps`).
 //
 //  2026-11-29, My meals (the owner's layout "A · Thẻ ảnh", SavedMeals/):
-//  on the Food tab, between the say/type card and TODAY while nothing is
-//  typed, said or put together, the saved meals as photo cards in a row
-//  that scrolls sideways, a tap logging one (Undo in the toast takes back
-//  exactly that meal); THIS MEAL can "Also save to My meals" as it's
-//  logged. The tab bar's popup sends "Save a meal" here with the editor
-//  open (`savesMealOnOpen`).
-//
-//  2026-11-29, the tabs (the owner's mockup "B · Ô nổi",
-//  `QuickLogTabTiles`): Water, Walk and Food are three raised tiles with
-//  deep icons, pinned right under the title (the segmented switch they
-//  replace sat below the List's top margin, far from it); the tile picked
-//  lifts and its icon acts once.
+//  on the Food tab, between the field and Today while nothing is typed, said
+//  or put together, the saved meals as photo cards in a row that scrolls
+//  sideways, a tap logging one (Undo in the toast takes back exactly that
+//  meal); This meal can "Also save to My meals" as it's logged. The tab
+//  bar's popup sends "Save a meal" here with the editor open
+//  (`savesMealOnOpen`).
 //
 
 import SwiftUI
@@ -68,11 +67,8 @@ import UIKit
 /// The quick log, opening on `kind`.
 struct QuickLogSheet: View {
     @State private var kind: QuickLogKind
-    /// Today's dock mic (2026-11-27): the mic comes on as the sheet opens,
-    /// where the in-app mic works; a tap on it stops, as always.
-    private let listensOnOpen: Bool
-    /// The meal of the day a meal logged here goes in (2026-11-28: a tile
-    /// on Today's food card); nil, the time's.
+    /// The meal of the day a meal logged here goes in (2026-11-28; since
+    /// 2026-12-24 a meal on Today's line); nil, the time's.
     private let slot: MealSlot?
     /// My meals' popup with nothing saved (2026-11-29): the saved meal
     /// editor opens over the Food tab as the sheet comes up.
@@ -80,17 +76,15 @@ struct QuickLogSheet: View {
     /// The presenting window's tier: the sheet's own is resolved inside.
     @Environment(\.dsLayout) private var layout
 
-    init(kind: QuickLogKind, listensOnOpen: Bool = false, slot: MealSlot? = nil, savesMealOnOpen: Bool = false) {
+    init(kind: QuickLogKind, slot: MealSlot? = nil, savesMealOnOpen: Bool = false) {
         _kind = State(initialValue: kind)
-        self.listensOnOpen = listensOnOpen
         self.slot = slot
         self.savesMealOnOpen = savesMealOnOpen
     }
 
     var body: some View {
-        QuickLogContent(kind: $kind, listensOnOpen: listensOnOpen, slot: slot, savesMealOnOpen: savesMealOnOpen)
+        QuickLogContent(kind: $kind, slot: slot, savesMealOnOpen: savesMealOnOpen)
             .dsLayoutRoot()
-            .background(DS.ink.ignoresSafeArea())
             // Outside the layout root: sized by the window it opens over.
             .dsSheetSizing(.form)
             // A form sheet on iPad isn't dragged down; the phone's still is.
@@ -104,7 +98,6 @@ struct QuickLogSheet: View {
 
 private struct QuickLogContent: View {
     @Binding var kind: QuickLogKind
-    var listensOnOpen = false
     /// The meal of the day its meals go in; nil, the time's.
     var slot: MealSlot? = nil
     var savesMealOnOpen = false
@@ -113,6 +106,8 @@ private struct QuickLogContent: View {
     @Environment(WorkoutStore.self) private var store
     @Environment(AppleHealth.self) private var health
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.dsLayout) private var layout
+    @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.openURL) private var openURL
     @Environment(\.accessibilityVoiceOverEnabled) private var voiceOver
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -132,6 +127,8 @@ private struct QuickLogContent: View {
     /// The touch began while listening: letting go stops it.
     @State private var stopsOnRelease = false
     @FocusState private var focus: QuickLogField?
+    /// The keyboard is up on a phone: the tabs are one low line.
+    @State private var isTyping = false
 
     // Water
     @State private var waterMl = 250
@@ -142,6 +139,8 @@ private struct QuickLogContent: View {
     @State private var walkMode: WalkMode = .minutes
     @State private var walkMinutes: Int? = 30
     @State private var walkSteps: Int? = 3_000
+    /// Bumped by − and +, for the haptic.
+    @State private var walkTaps = 0
     // Food
     /// What the field's words read as on the Food tab (`QuickFoodReading`).
     @State private var foodReading = QuickFoodReading.none
@@ -174,6 +173,9 @@ private struct QuickLogContent: View {
     @State private var settledWords: String?
     /// Log meal with foods found that still need their calories.
     @State private var confirmsLogWithout = false
+    /// Another tab picked with such foods found: the tab, and the question.
+    @State private var switchingTo: QuickLogKind?
+    @State private var confirmsSwitch = false
     /// The meal being put together, its name (empty: its foods') and when
     /// it was eaten (nil: now). Kept across the tabs until it's logged.
     @State private var mealFoods: [MealReviewFood] = []
@@ -204,97 +206,39 @@ private struct QuickLogContent: View {
     @State private var addCount = 0
 
     /// How far in from the List's edges its cards sit, measured on the
-    /// say/type card (on every tab), so the tab tiles pinned over the List
-    /// line up with them.
+    /// field (on every tab), so the tabs over the List line up with them.
     @State private var cardInset: CGFloat = 16
 
     /// A press on the mic this long is a hold: letting go stops it.
     private static let holdSeconds: TimeInterval = 0.5
 
     var body: some View {
-        NavigationStack {
-            List {
-                // The bottle shelf leads its tab: a tap on a bottle is the
-                // tab's one-tap log, so its tiles sit on the first screen of
-                // a small phone and above the Undo toast. The words under it
-                // fill in any other amount.
-                if kind == .water { waterShelfSection }
-                voiceSection
-                // Why a swipe down stays: the meal on the Food tab.
-                if kind != .food, hasUnloggedFood { unloggedMealRow }
-                switch kind {
-                case .water: waterSections
-                case .steps: walkSections
-                case .food: foodSections
+        VStack(spacing: 0) {
+            titleBar
+            QuickLogTabs(selection: kind, isCompact: isTyping, sideInset: cardInset) { pick($0) }
+                .padding(.top, 4)
+                // The picked tab's shadow falls on the List.
+                .zIndex(1)
+                .confirmationDialog(String(localized: "Some foods found still need their calories",
+                                           comment: "Quick log: Log meal tapped while foods read from the words wait for calories typed by hand"),
+                                    isPresented: $confirmsSwitch, titleVisibility: .visible, presenting: switchingTo) { tab in
+                    Button(String(localized: "Remove"), role: .destructive) { pick(tab, leavesOutUnready: true) }
+                    Button(String(localized: "Cancel"), role: .cancel) {}
                 }
+            list
+        }
+        .dsReadable(DS.Layout.columnWidth)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .progressGround()
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            VStack(spacing: 0) {
+                toast
+                hideKeyboard
             }
-            .listStyle(.insetGrouped)
-            .listSectionSpacing(16)
-            // The first card close under the tabs pinned over the List.
-            .contentMargins(.top, QuickLogTabTiles.listTopMargin, for: .scrollContent)
-            .scrollContentBackground(.hidden)
-            .scrollDismissesKeyboard(.interactively)
-            .coordinateSpace(.named(QuickLogTabTiles.listSpace))
-            // A List of its own for each tab, so every tab opens at its top:
-            // with the tabs pinned they're picked from anywhere down the
-            // List, which would otherwise keep its place, opening the next
-            // tab halfway down or under the tiles. The tabs swap with a short
-            // crossfade (`pick`); the tiles, outside it, keep their state.
-            .id(kind)
-            // The tabs, pinned right under the title, the rows scrolling
-            // under them; inside the iPad column, so they line up with the
-            // cards.
-            .safeAreaInset(edge: .top, spacing: 0) {
-                QuickLogTabTiles(selection: kind, sideInset: cardInset, playsOnOpen: !savesMealOnOpen) { pick($0) }
-            }
-            .dsReadable(DS.Layout.columnWidth)
-            .background(DS.ink.ignoresSafeArea())
-            .safeAreaInset(edge: .bottom, spacing: 0) { toast }
-            .navigationTitle(kind == .food && slot != nil ? slot!.title
-                             : String(localized: "Quick log", comment: "Sheet title: log water, a walk or a meal"))
-            .navigationBarTitleDisplayMode(.inline)
-            // Clear over the tiles' ground, which reaches up under it.
-            .quickLogClearBar()
-            .toolbar {
-                ToolbarItem(placement: .confirmationAction) {
-                    Button(String(localized: "Done")) { close() }
-                        // On the button, so on iPad it points at it.
-                        .confirmationDialog(String(localized: "This meal isn't logged yet",
-                                                   comment: "Quick log: closing with foods in a meal that hasn't been logged"),
-                                            isPresented: $confirmsClose, titleVisibility: .visible) {
-                            if pendingDraftsReady {
-                                // The foods found go in with the rest.
-                                Button(String(localized: "Add the foods found and log",
-                                              comment: "Quick log: closing with foods read but not added; adds them to the meal and logs it")) {
-                                    addDrafts()
-                                    logMeal()
-                                    dismiss()
-                                }
-                            } else if !mealFoods.isEmpty {
-                                Button(String(localized: "Log meal")) {
-                                    logMeal(withDrafts: false)
-                                    dismiss()
-                                }
-                            }
-                            Button(String(localized: "Discard meal", comment: "Quick log: closes without logging the meal put together"),
-                                   role: .destructive) { dismiss() }
-                            Button(String(localized: "Cancel"), role: .cancel) {}
-                        }
-                }
-                ToolbarItemGroup(placement: .keyboard) {
-                    Spacer()
-                    Button {
-                        focus = nil
-                    } label: {
-                        Image(systemName: "keyboard.chevron.compact.down")
-                    }
-                    .accessibilityLabel(String(localized: "Hide keyboard"))
-                }
-            }
-            .sheet(item: $editingMeal) { meal in
-                MealEditSheet(meal: meal)
-                    .environment(daily)
-            }
+        }
+        .sheet(item: $editingMeal) { meal in
+            MealEditSheet(meal: meal)
+                .environment(daily)
         }
         .sheet(item: $foodSearch) { search in
             MealFoodSearchSheet(locale: foodLocale, request: search.request, allowsManualFoods: true) { food in
@@ -331,11 +275,18 @@ private struct QuickLogContent: View {
         .task { await Task.detached(priority: .userInitiated) { FoodPhraseParser.prepare() }.value }
         // The Food tab's words, read again a moment after each change, and
         // at once when they're done (Return, the mic).
-        .task(id: kind == .food ? FoodWords(text: phrase, submitted: isSubmitted) : nil) { await readFood() }
+        .task(id: kind == .food ? TypedFoodWords(text: phrase, submitted: isSubmitted) : nil) { await readFood() }
+        .onChange(of: focus) { _, field in
+            let typing = field != nil && !layout.isRegular
+            guard typing != isTyping else { return }
+            withAnimation(reduceMotion ? nil : .snappy(duration: 0.3)) { isTyping = typing }
+        }
         .onChange(of: phrase) { _, words in
             // Words in, typed, pasted or heard: the examples have done their job.
             if !words.isEmpty { examplesDone = true }
             guard kind == .food else { return }
+            // Newer than a mic that failed: that is old news now.
+            if voice.state == .failed { voice.reset() }
             // Return in the growing field is done, not a new line; lines
             // pasted in stay apart as foods.
             if words.contains(where: \.isNewline) {
@@ -362,12 +313,6 @@ private struct QuickLogContent: View {
             wantsListening = false
             Task { await voice.stop() }
         }
-        // The dock's mic: listening once the sheet is up (a tap stops it).
-        .task {
-            guard listensOnOpen, showsMic else { return }
-            do { try await Task.sleep(for: .milliseconds(450)) } catch { return }
-            if !isListening { startListening() }
-        }
         #if DEBUG
         .onAppear(perform: applyLaunchPreview)
         // `-water.demo editor` (2026-11-29): the bottle editor opens on the
@@ -382,13 +327,88 @@ private struct QuickLogContent: View {
         .sensoryFeedback(.selection, trigger: foodsAdded)
     }
 
+    // MARK: Frame
+
+    private var titleBar: some View {
+        SheetTitleBar(title: kind == .food && slot != nil ? slot!.title
+                      : String(localized: "Quick log", comment: "Sheet title: log water, a walk or a meal"),
+                      button: String(localized: "Done"), isQuiet: true) { close() }
+            .overlay(alignment: .bottomTrailing) {
+                // Over Done, so on iPad the question points at it.
+                Color.clear
+                    .frame(width: 84, height: 44)
+                    .padding(.trailing, layout.value(16, 18))
+                    .padding(.bottom, 6)
+                    .allowsHitTesting(false)
+                    .accessibilityHidden(true)
+                    .confirmationDialog(String(localized: "This meal isn't logged yet",
+                                               comment: "Quick log: closing with foods in a meal that hasn't been logged"),
+                                        isPresented: $confirmsClose, titleVisibility: .visible) {
+                        if pendingDraftsReady {
+                            // The foods found go in with the rest.
+                            Button(String(localized: "Add the foods found and log",
+                                          comment: "Quick log: closing with foods read but not added; adds them to the meal and logs it")) {
+                                addDrafts()
+                                logMeal()
+                                dismiss()
+                            }
+                        } else if !mealFoods.isEmpty {
+                            Button(String(localized: "Log meal")) {
+                                logMeal(withDrafts: false)
+                                dismiss()
+                            }
+                        }
+                        Button(String(localized: "Discard meal", comment: "Quick log: closes without logging the meal put together"),
+                               role: .destructive) { dismiss() }
+                        Button(String(localized: "Cancel"), role: .cancel) {}
+                    }
+            }
+    }
+
+    private var list: some View {
+        List {
+            voiceSection
+            // Why a swipe down stays: the meal on the Food tab.
+            if kind != .food, hasUnloggedFood { unloggedMealRow }
+            switch kind {
+            case .water: waterSections
+            case .steps: walkSections
+            case .food: foodSections
+            }
+        }
+        .listStyle(.insetGrouped)
+        .listSectionSpacing(12)
+        .contentMargins(.top, 12, for: .scrollContent)
+        .scrollContentBackground(.hidden)
+        .scrollDismissesKeyboard(.interactively)
+        .coordinateSpace(.named(QuickLogTabs.listSpace))
+        // A List of its own for each tab, so every tab opens at its top:
+        // the tabs over it are picked from anywhere down the List, which
+        // would otherwise keep its place. The tabs swap with a short
+        // crossfade (`pick`).
+        .id(kind)
+        .fadesAtTop()
+    }
+
     // MARK: Tabs
 
-    /// The one way to switch tabs (the tiles, `QuickLogTabTiles`, and the
-    /// "meal on the Food tab" row).
-    private func pick(_ new: QuickLogKind) {
+    /// The one way to switch tabs (`QuickLogTabs`, and the "meal on the
+    /// Food tab" row). Foods found on the Food tab don't go with their words
+    /// (2026-12-25): they go into the meal, which waits there to be logged.
+    /// With some still needing their calories it asks first, and
+    /// `leavesOutUnready` is the answer that lets those go.
+    private func pick(_ new: QuickLogKind, leavesOutUnready: Bool = false) {
         guard new != kind else { return }
         focus = nil
+        if kind == .food, hasFoodWords, !drafts.isEmpty {
+            if leavesOutUnready { drafts.removeAll { !$0.isReady } }
+            guard drafts.allSatisfy(\.isReady) else {
+                switchingTo = new
+                confirmsSwitch = true
+                return
+            }
+            addDrafts()
+        }
         // A reading belongs to the tab it filled in, and so does its phrase:
         // a new tab starts with an empty box, and a mic that's on lets go
         // of what it heard there instead of reading it on this one.
@@ -410,25 +430,10 @@ private struct QuickLogContent: View {
     /// On Water or Walk, with a meal on the Food tab not logged yet.
     private var unloggedMealRow: some View {
         Section {
-            Button {
-                pick(.food)
-            } label: {
-                Label {
-                    Text(String(localized: "A meal on the Food tab isn't logged yet.",
-                                comment: "Quick log, Water or Walk tab: foods put together on the Food tab wait to be logged"))
-                        .fixedSize(horizontal: false, vertical: true)
-                } icon: {
-                    Image(systemName: "fork.knife")
-                        .accessibilityHidden(true)
-                }
-                .font(.ui(13.5, .semibold))
-                .foregroundStyle(DS.silver.opacity(0.8))
-                .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
-                .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
-            .accessibilityHint(String(localized: "Opens the Food tab", comment: "VoiceOver hint: goes to the quick log's Food tab"))
-            .listRowBackground(DS.surface)
+            linkRow(String(localized: "A meal on the Food tab isn't logged yet.",
+                           comment: "Quick log, Water or Walk tab: foods put together on the Food tab wait to be logged"),
+                    symbol: "fork.knife", opens: true) { pick(.food) }
+                .accessibilityHint(String(localized: "Opens the Food tab", comment: "VoiceOver hint: goes to the quick log's Food tab"))
         }
     }
 
@@ -436,26 +441,34 @@ private struct QuickLogContent: View {
 
     private var voiceSection: some View {
         Section {
-            VStack(alignment: .leading, spacing: 10) {
-                HStack(spacing: 10) {
-                    phraseField
-                    if showsMic {
-                        QuickLogMicButton(state: voice.state, onPress: micDown, onRelease: micUp,
-                                          onToggle: toggleListening)
-                    }
+            HStack(spacing: 6) {
+                phraseField
+                if showsMic {
+                    QuickLogMicButton(state: voice.state, onPress: micDown, onRelease: micUp,
+                                      onToggle: toggleListening)
                 }
-                voiceStatus
             }
-            .padding(.vertical, 6)
-            // On every tab: where the cards sit, for the tab tiles.
-            .listRowBackground(DS.surface.quickLogCardInset { cardInset = $0 })
+            .padding(.leading, 20)
+            .padding(.trailing, 5)
+            .frame(minHeight: 58)
+            .background(RoundedRectangle(cornerRadius: 29, style: .continuous).fill(DS.surfaceRaised))
+            .listRowInsets(EdgeInsets())
+            .listRowSeparator(.hidden)
+            // On every tab: where the cards sit, for the tabs.
+            .listRowBackground(Color.clear.quickLogCardInset { cardInset = $0 })
+        } footer: {
+            voiceStatus
+                .textCase(nil)
+                .listRowInsets(SheetNote.insets)
         }
     }
 
     /// No in-app mic before iOS 26, or for a language without on-device
-    /// dictation: the keyboard's mic fills the field instead.
+    /// dictation: the keyboard's mic fills the field instead. Nor on Food
+    /// in a language MUSQ can't read meals in (2026-12-15): what it heard
+    /// would only fail.
     private var showsMic: Bool {
-        VoiceInput.isSupported && voice.state != .unavailable
+        VoiceInput.isSupported && voice.state != .unavailable && (kind != .food || FoodLanguage.readsTypedMeals)
     }
 
     private var isListening: Bool {
@@ -470,23 +483,26 @@ private struct QuickLogContent: View {
             // Return there is read as done, in `onChange(of: phrase)`). While
             // the examples type over it, its own prompt steps aside; it stays
             // the field's VoiceOver label.
-            TextField(examplePrompt, text: $phrase, prompt: typesExamples ? Text(verbatim: "") : nil,
+            TextField(examplePrompt, text: $phrase,
+                      prompt: Text(verbatim: typesExamples ? "" : examplePrompt).foregroundStyle(ProgressTone.text3),
                       axis: kind == .food ? .vertical : .horizontal)
                 .lineLimit(1...4)
                 // A new field when the axis changes.
                 .id(kind == .food)
-                .font(.ui(16))
+                .goalFont(16.5)
                 .foregroundStyle(DS.silver)
                 .overlay(alignment: .leading) {
                     if typesExamples {
                         TypingPlaceholder(phrases: QuickLogText.mealExamples,
                                           paused: foodSearch != nil || editingMeal != nil || confirmsClose
                                               || savedMealEdit != nil || managesSavedMeals)
-                            .font(.ui(16))
-                            .foregroundStyle(DS.silver.opacity(0.35))
+                            .goalFont(16.5)
+                            .foregroundStyle(ProgressTone.text3)
                     }
                 }
                 .focused($focus, equals: .phrase)
+                // The prompt isn't its name, and the typed examples aren't read.
+                .accessibilityLabel(typesExamples ? examplePrompt : kind.tabTitle)
                 // Food names, with or without their diacritics, as typed.
                 .autocorrectionDisabled(kind == .food)
                 .submitLabel(.done)
@@ -501,8 +517,8 @@ private struct QuickLogContent: View {
                         focus = .phrase
                     } label: {
                         Image(systemName: "xmark.circle.fill")
-                            .font(.system(size: 18))
-                            .foregroundStyle(DS.silver.opacity(0.35))
+                            .font(.system(size: 19))
+                            .foregroundStyle(ProgressTone.faint)
                             .frame(width: 40, height: 44)
                             .contentShape(Rectangle())
                     }
@@ -513,7 +529,7 @@ private struct QuickLogContent: View {
                         readPhrase()
                     } label: {
                         Image(systemName: "arrow.down.circle.fill")
-                            .font(.system(size: 24))
+                            .font(.system(size: 25))
                             .foregroundStyle(DS.silver)
                             .frame(width: 40, height: 44)
                             .contentShape(Rectangle())
@@ -523,31 +539,26 @@ private struct QuickLogContent: View {
                 }
             }
         }
-        .padding(.leading, 12)
-        .padding(.trailing, hasText ? 2 : 12)
-        .frame(minHeight: 48)
-        .background(RoundedRectangle(cornerRadius: 13, style: .continuous).fill(DS.silver.opacity(0.06)))
-        .overlay(RoundedRectangle(cornerRadius: 13, style: .continuous)
-            .strokeBorder(DS.silver.opacity(focus == .phrase ? 0.4 : 0.10), lineWidth: 1))
+        .padding(.vertical, 7)
+        .frame(maxWidth: .infinity, minHeight: 44)
     }
 
     /// The Food field's typed examples (owner-approved 2026-11-29,
     /// `TypingPlaceholder`): "1 bowl of beef pho and 2 eggs", "chicken rice
     /// and iced tea", "a Greek yogurt", typed out and deleted in turn while
     /// the field is empty and the mic is off, until the member types or
-    /// speaks. Not with Reduce Motion or VoiceOver, nor when the sheet opened
-    /// listening (the dock's mic): the plain prompt then.
+    /// speaks. Not with Reduce Motion or VoiceOver: the plain prompt then.
     private var showsExamples: Bool {
         kind == .food && phrase.isEmpty && !examplesDone && !isListening && !voice.isStopping
-            && !reduceMotion && !voiceOver && !listensOnOpen
+            && !reduceMotion && !voiceOver && FoodLanguage.readsTypedMeals
     }
 
     private var examplePrompt: String {
         switch kind {
         case .water: return String(localized: "Say or type “2 glasses”",
-                                   comment: "Quick log field example, water. The quoted words are an example to say or type; the app reads them in Vietnamese too")
+                                   comment: "Quick log field example, water. The quoted words are an example to say or type; the app reads them in Vietnamese too. In another language it reads only digits and units: use one like “500 ml”")
         case .steps: return String(localized: "Say or type “walked 30 minutes”",
-                                   comment: "Quick log field example, walk. The quoted words are an example to say or type; the app reads them in Vietnamese too")
+                                   comment: "Quick log field example, walk. The quoted words are an example to say or type; the app reads them in Vietnamese too. In another language it reads only digits and units: use one like “30 min”")
         case .food: return String(localized: "What did you eat?", comment: "Quick log Food tab: the field for what was eaten")
         }
     }
@@ -559,51 +570,55 @@ private struct QuickLogContent: View {
                 Text(voice.transcript.isEmpty
                      ? (voice.state == .preparing ? String(localized: "Getting the mic ready…") : String(localized: "Listening…"))
                      : voice.transcript)
-                    .font(.ui(17, .semibold))
+                    .goalFont(17, .semibold)
                     .foregroundStyle(DS.silver)
                     .fixedSize(horizontal: false, vertical: true)
                     .accessibilityAddTraits(.updatesFrequently)
                 Text(pressBegan != nil && !stopsOnRelease
                      ? String(localized: "Let go when you're done.")
                      : String(localized: "Tap the mic when you're done."))
-                    .font(.ui(12.5))
-                    .foregroundStyle(DS.silver.opacity(0.6))
+                    .goalFont(13)
+                    .foregroundStyle(ProgressTone.text2)
             }
+            .frame(maxWidth: .infinity, alignment: .leading)
         } else if let note {
-            statusLine(note.text, symbol: note.filled ? "checkmark.circle" : "questionmark.circle")
-        } else if kind == .food, hasFoodWords {
+            statusLine(note.text, symbol: "questionmark.circle", isDone: note.filled)
+        } else if kind == .food, hasFoodWords, voice.state != .failed {
             // Words in: what they read as shows below, or a word on why
-            // nothing does (a mic that failed before is old news).
+            // nothing does. A mic that failed after them says so first.
             foodWordsStatus
         } else {
             switch voice.state {
             case .denied:
-                VStack(alignment: .leading, spacing: 2) {
+                VStack(alignment: .leading, spacing: 0) {
                     statusLine(String(localized: "Microphone access is off for MUSQ. Turn it on in Settings › MUSQ, or use the mic on your keyboard."),
                                symbol: "mic.slash")
                     Button {
                         if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) }
                     } label: {
                         Text("Open Settings")
-                            .font(.ui(13.5, .semibold))
+                            .goalFont(14, .semibold)
                             .foregroundStyle(DS.silver)
                             .frame(minHeight: 44)
                             .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
                 }
-            case .unavailable:
-                statusLine(String(localized: "Use the mic on your keyboard."), symbol: "keyboard")
             case .failed:
                 statusLine(String(localized: "MUSQ couldn't listen just now. Try again, or type it."), symbol: "exclamationmark.circle")
             default:
-                if kind == .food {
-                    foodHint
-                } else {
-                    statusLine(showsMic
-                               ? String(localized: "Hold the mic and say it, or type it. It's heard on your \(DS.deviceNoun), never recorded or sent, and you check it before it's logged.")
-                               : String(localized: "Type it, or tap the mic on your keyboard to say it. You check it before it's logged."),
-                               symbol: showsMic ? "mic" : "keyboard")
+                if kind == .food, !mealFoods.isEmpty {
+                    statusLine(String(localized: "Say or type another food, or log the meal below.",
+                                      comment: "Quick log Food tab: under the empty field, with foods already in the meal"))
+                } else if kind == .food, !FoodLanguage.readsTypedMeals {
+                    // Nothing that promises whole meals MUSQ couldn't read
+                    // (2026-12-15); a food's name still finds it.
+                    EmptyView()
+                } else if !showsMic {
+                    statusLine(String(localized: "Use the mic on your keyboard."))
+                } else if kind == .food {
+                    statusLine(String(localized: "Heard on your \(DS.deviceNoun), not recorded",
+                                      comment: "Quick log Food tab: one short line under the field with the mic; the device is iPhone or iPad. What's said is turned into words on the device itself and never recorded or sent"))
                 }
             }
         }
@@ -629,37 +644,25 @@ private struct QuickLogContent: View {
         }
     }
 
-    /// Under the empty Food field: what it takes. Once words are in, what
-    /// they read as shows below instead.
-    @ViewBuilder
-    private var foodHint: some View {
-        if phrase.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
-            if !mealFoods.isEmpty {
-                statusLine(String(localized: "Say or type another food, or log the meal below.",
-                                  comment: "Quick log Food tab: under the empty field, with foods already in the meal"),
-                           symbol: showsMic ? "mic" : "keyboard")
-            } else if showsMic {
-                statusLine(String(localized: "Hold the mic and say what you ate, or type it, like “2 eggs and a bowl of rice”. MUSQ finds each food and works out its calories and macros. It's heard on your \(DS.deviceNoun), never recorded or sent.",
-                                  comment: "Quick log Food tab: under the empty field, with the in-app mic. The quoted words are an example to say or type; the app reads them in Vietnamese too"),
-                           symbol: "mic")
-            } else {
-                statusLine(String(localized: "Type what you ate, or tap the mic on your keyboard to say it, like “2 eggs and a bowl of rice”. MUSQ finds each food and works out its calories and macros.",
-                                  comment: "Quick log Food tab: under the empty field, without the in-app mic. The quoted words are an example to say or type; the app reads them in Vietnamese too"),
-                           symbol: "keyboard")
+    /// One small line under the field; `isDone`: what was said is in the
+    /// form.
+    private func statusLine(_ text: String, symbol: String? = nil, isDone: Bool = false) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: 6) {
+            if isDone {
+                ProgressMark(kind: .reached, size: 14)
+            } else if let symbol {
+                Image(systemName: symbol)
+                    .font(.system(size: 13, weight: .semibold))
+                    .foregroundStyle(ProgressTone.text2)
+                    .accessibilityHidden(true)
             }
-        }
-    }
-
-    private func statusLine(_ text: String, symbol: String) -> some View {
-        Label {
             Text(text)
+                .goalFont(13)
+                .foregroundStyle(ProgressTone.text2)
+                .multilineTextAlignment(.leading)
                 .fixedSize(horizontal: false, vertical: true)
-        } icon: {
-            Image(systemName: symbol)
-                .accessibilityHidden(true)
         }
-        .font(.ui(13))
-        .foregroundStyle(DS.silver.opacity(0.65))
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     // MARK: Mic
@@ -696,7 +699,12 @@ private struct QuickLogContent: View {
         examplesDone = true
         wantsListening = true
         Task {
-            await voice.start(locale: VoiceInput.appLocale)
+            await voice.start(locale: VoiceInput.appLocale) {
+                // A call, an alarm or leaving the app cut the mic: what it
+                // heard is read as after a tap; nothing heard, nothing said.
+                wantsListening = false
+                Task { await finishListening(saysNothingHeard: false) }
+            }
             // Let go, or tapped off, while the mic was getting ready.
             if !wantsListening && voice.state == .listening { await finishListening() }
         }
@@ -739,7 +747,9 @@ private struct QuickLogContent: View {
 
     /// What was heard fills the field, after any words typed on the Food
     /// tab ("2 quả trứng" typed, "và một tô phở" said), and reads as done.
-    private func finishListening() async {
+    /// "Nothing heard" isn't said when iOS cut the mic, or took the finger
+    /// off it as the app left the screen.
+    private func finishListening(saysNothingHeard: Bool = true) async {
         guard !voice.isStopping else {
             // Another stop is reading what was heard.
             await voice.stop()
@@ -749,7 +759,9 @@ private struct QuickLogContent: View {
         let heard = voice.transcript.trimmingCharacters(in: .whitespacesAndNewlines)
         voice.reset()
         guard !heard.isEmpty else {
-            setNote(ReadNote(text: String(localized: "Nothing heard. Hold the mic while you speak, or type it."), filled: false))
+            if saysNothingHeard, UIApplication.shared.applicationState == .active {
+                setNote(ReadNote(text: String(localized: "Nothing heard. Hold the mic while you speak, or type it."), filled: false))
+            }
             return
         }
         let typed = phrase.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -790,9 +802,9 @@ private struct QuickLogContent: View {
         }
         let locale = foodLocale
         let normalized = QuickLogParser.normalize(text)
-        let walk = QuickLogParser.detect(normalized) == .steps
-        let plainWater = QuickLogParser.isPlainWater(normalized)
         let from = kind
+        let walk = QuickLogParser.detect(normalized) == .steps || (from == .steps && QuickLogParser.hasWalkAmount(text))
+        let plainWater = QuickLogParser.isPlainWater(normalized)
         Task {
             let meal = !walk && !plainWater
                 ? await Task.detached(priority: .userInitiated) { Self.namesMeal(text, locale: locale) }.value
@@ -842,7 +854,7 @@ private struct QuickLogContent: View {
     /// "chicken rice 650 kcal"). Off the main thread: the reader's index is
     /// built when the sheet opens, but may not be ready yet.
     nonisolated private static func namesMeal(_ text: String, locale: String) -> Bool {
-        FoodPhraseParser.parse(text, language: locale).contains {
+        FoodPhraseParser.parse(text, language: FoodLanguage.phraseLanguage(for: locale)).contains {
             ($0.match != nil && $0.match?.id != FoodPhraseParser.waterID) || $0.kcal != nil
         }
     }
@@ -887,8 +899,8 @@ private struct QuickLogContent: View {
                 return String(localized: "Read as a \(minutes)-minute walk. Check it, then tap Add walk.",
                               comment: "Quick log: the words filled in a walk in minutes; “Add walk” is the button under it")
             }
-            return String(localized: "Read as \(count.formatted()) steps. Check it, then tap Add walk.",
-                          comment: "Quick log: the words filled in a walk in steps; “Add walk” is the button under it")
+            return String(localized: "Read as \(count) steps. Check it, then tap Add walk.",
+                          comment: "Quick log: the words filled in a walk in steps, 1 or more (“Add walk” is the button under it): Read as 3,000 steps. Check it, then tap Add walk.")
         case .food:
             return readAsFood
         }
@@ -908,14 +920,14 @@ private struct QuickLogContent: View {
 
     // MARK: Water
 
-    /// The bottle shelf (2026-11-29, `WaterShelf`), the Water tab's first
-    /// section, above the say/type card: today's water in the big bottle
-    /// and the member's bottles, a tap logging one.
-    private var waterShelfSection: some View {
+    /// The member's bottles (2026-11-29, `WaterShelf`), a tap logging one;
+    /// any other amount (the slider, filled in by what's said or typed),
+    /// which can be saved as a bottle; and today's glasses.
+    @ViewBuilder
+    private var waterSections: some View {
         Section {
-            WaterShelf(drunk: daily.waterDrunk(on: Date()), target: daily.waterTarget, showsTarget: showsWaterTarget,
-                       onLog: { bottle, ml in
-                           addWater(ml, text: ml == bottle.ml ? WaterShelfText.added(bottle) : nil)
+            WaterShelf(onLog: { bottle, ml in
+                           addWater(ml, from: bottle, text: ml == bottle.ml ? WaterShelfText.added(bottle) : nil)
                        },
                        onEdit: { bottle in
                            open {
@@ -923,83 +935,99 @@ private struct QuickLogContent: View {
                                    ?? WaterBottleEdit.new(among: daily.waterBottles)
                            }
                        })
-                .padding(.vertical, 12)
-                .listRowBackground(DS.surface)
-        } footer: {
-            Text("Tap a bottle to log it. Press and hold one to log part of it, change it or make it the default.",
-                 comment: "Quick log water footer, under the member's bottles")
-                .font(.ui(12.5))
-                .foregroundStyle(DS.silver.opacity(0.55))
-        }
-    }
-
-    /// Under the shelf and the say/type card: any other amount (the slider,
-    /// filled in by what's said or typed), which can be saved as a bottle,
-    /// and today's glasses.
-    @ViewBuilder
-    private var waterSections: some View {
-        Section {
-            VStack(alignment: .leading, spacing: 14) {
-                HStack(alignment: .firstTextBaseline, spacing: 10) {
-                    Image(systemName: "drop.fill")
-                        .font(.system(size: 16, weight: .semibold))
-                        .foregroundStyle(TodayTone.water)
-                        .accessibilityHidden(true)
-                    let parts = Self.waterParts(waterMl)
-                    BigValue(value: parts.value, unit: parts.unit, size: 26)
-                }
-                waterSlider
-                WideButton(title: QuickLogText.addWater(waterMl), prominent: true, fontSize: 16, verticalPadding: 14,
-                           cornerRadius: 14) { addWater(waterMl) }
-                saveBottleRow
-            }
-            .padding(.vertical, 8)
-            .listRowBackground(DS.surface)
+                .sheetClearRow()
         } header: {
-            sectionHeader(String(localized: "OTHER AMOUNT", comment: "Quick log water: any amount on a slider, under the member's bottles"))
+            SheetHeading(WaterShelfText.section)
+        } footer: {
+            VStack(alignment: .leading, spacing: 4) {
+                if !showsWaterTarget {
+                    SheetNote(String(localized: "Ask your doctor how much to drink."))
+                }
+                SheetNote(String(localized: "Hold a bottle to log part of it or change it",
+                                 comment: "Quick log water: one short line under the member's bottles; pressing and holding one opens its menu"))
+            }
+            .listRowInsets(EdgeInsets(top: 2, leading: 8, bottom: 0, trailing: 8))
+        }
+        Section {
+            otherAmount
+                .listRowInsets(EdgeInsets())
+                .listRowBackground(DS.surfaceRaised)
+        } header: {
+            SheetHeading(String(localized: "Another amount", comment: "Quick log water: any amount on a slider, under the member's bottles"))
         }
         todayWaterSection
     }
 
-    private var waterSlider: some View {
-        let range = DailyStore.waterAmountRange
-        return Slider(value: Binding(get: { Double(min(max(waterMl, range.lowerBound), range.upperBound)) },
-                                     set: { waterMl = Int(($0 / 50).rounded()) * 50 }),
-                      in: Double(range.lowerBound)...Double(range.upperBound), step: 50) {
-            Text("Amount")
-        } minimumValueLabel: {
-            Text(DailyStore.litres(range.lowerBound))
-                .font(.ui(12, .medium))
-                .foregroundStyle(DS.silver.opacity(0.55))
-        } maximumValueLabel: {
-            Text(DailyStore.litres(range.upperBound))
-                .font(.ui(12, .medium))
-                .foregroundStyle(DS.silver.opacity(0.55))
+    private var otherAmount: some View {
+        // On a phone the button goes under them as soon as the text grows:
+        // beside it the amount and "Save bottle" would be cut.
+        let stacks = typeSize.isAccessibilitySize || typeSize >= .xLarge && !layout.isRegular
+        let arrangement = stacks ? AnyLayout(VStackLayout(alignment: .leading, spacing: 14))
+            : AnyLayout(HStackLayout(alignment: .center, spacing: 14))
+        let parts = WaterShelfText.parts(waterMl)
+        return arrangement {
+            VStack(alignment: .leading, spacing: 6) {
+                HStack(spacing: 12) {
+                    ProgressFigure(parts.value, small: " " + parts.unit)
+                        .text(size: 24 * typeSize.goalScale, small: 14.5 * typeSize.goalScale)
+                        .monospacedDigit()
+                        .lineLimit(1)
+                        .fixedSize()
+                    if savesAsBottle { saveBottleButton }
+                }
+                .frame(minHeight: 36)
+                SheetSlider(value: $waterMl, range: DailyStore.waterAmountRange, step: 50,
+                            title: String(localized: "Water amount"), spoken: DailyStore.litres(waterMl))
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            Button { addWater(waterMl) } label: {
+                HStack(spacing: 6) {
+                    Image(systemName: "plus")
+                        .font(.system(size: 14, weight: .bold))
+                    Text(String(localized: "Add"))
+                        .goalFont(16, .semibold)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.7)
+                }
+                .foregroundStyle(DS.ink)
+                .padding(.horizontal, 18)
+                .frame(maxWidth: stacks ? .infinity : nil, minHeight: 48)
+                .background(Capsule().fill(DS.silver))
+                .contentShape(Capsule())
+            }
+            .buttonStyle(ProgressPress())
+            .dsHover(.highlight, radius: 24)
+            .accessibilityLabel(QuickLogText.addWater(waterMl))
         }
-        .tint(DS.silver)
-        .accessibilityLabel(String(localized: "Water amount"))
-        .accessibilityValue(DailyStore.litres(waterMl))
+        .padding(EdgeInsets(top: 12, leading: 18, bottom: 12, trailing: 14))
     }
 
-    /// The slider's amount as a new bottle, in the editor, while no bottle
-    /// holds it and there's room for one (`WaterShelf` says when there isn't).
-    @ViewBuilder
-    private var saveBottleRow: some View {
-        if WaterBottle.editorSizes.contains(waterMl), daily.canAddBottle,
-           !daily.waterBottles.contains(where: { $0.ml == waterMl }) {
-            Button {
-                open { bottleEdit = WaterBottleEdit.new(ml: waterMl, among: daily.waterBottles) }
-            } label: {
-                Label(String(localized: "Save \(DailyStore.litres(waterMl)) as a bottle",
-                             comment: "Quick log water: opens the bottle editor with the slider's amount as a new bottle"),
-                      systemImage: "plus.circle")
-                    .font(.ui(13.5, .semibold))
-                    .foregroundStyle(DS.silver.opacity(0.8))
-                    .frame(minHeight: 44)
-                    .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
+    /// The slider's amount can be a bottle: no bottle holds it and there's
+    /// room for one (`WaterShelf` says when there isn't).
+    private var savesAsBottle: Bool {
+        WaterBottle.editorSizes.contains(waterMl) && daily.canAddBottle
+            && !daily.waterBottles.contains { $0.ml == waterMl }
+    }
+
+    private var saveBottleButton: some View {
+        Button {
+            open { bottleEdit = WaterBottleEdit.new(ml: waterMl, among: daily.waterBottles) }
+        } label: {
+            Text("Save bottle", comment: "Quick log water: a small button beside the amount on the slider; opens the bottle editor with that amount as a new bottle. Keep it short")
+                .goalFont(13, .semibold)
+                .foregroundStyle(DS.silver)
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+                .padding(.horizontal, 12)
+                .frame(minHeight: 30)
+                .background(Capsule().fill(ProgressTone.track))
+                .padding(.vertical, 7)
+                .contentShape(Rectangle())
+                .padding(.vertical, -7)
         }
+        .buttonStyle(ProgressPress())
+        .accessibilityLabel(String(localized: "Save \(DailyStore.litres(waterMl)) as a bottle",
+                                   comment: "Quick log water: opens the bottle editor with the slider's amount as a new bottle"))
     }
 
     private var todayWaterSection: some View {
@@ -1010,15 +1038,27 @@ private struct QuickLogContent: View {
                 emptyRow(String(localized: "No water logged yet today."))
             } else {
                 ForEach(entries) { entry in
-                    entryRow(DailyStore.litres(entry.ml), detail: time(entry.date), symbol: "drop.fill", tint: TodayTone.water)
-                        .swipeActions(edge: .trailing, allowsFullSwipe: true) {
-                            deleteButton { deleteWater(entry.id) }
+                    // The bottle it was logged with, as it's called now.
+                    let bottle = daily.waterBottles.first { $0.id == entry.bottleID }
+                    let parts = WaterShelfText.parts(entry.ml)
+                    LoggedRow(title: bottle?.displayName ?? QuickLogKind.water.tabTitle, detail: time(entry.date),
+                              figure: ProgressFigure(parts.value, small: " " + parts.unit)) {
+                        LoggedGlyph {
+                            if let bottle {
+                                WaterBottleGlyph(style: bottle.style).frame(width: 25, height: 25)
+                            } else {
+                                StyledSymbol(name: "drop.fill", size: 17)
+                            }
                         }
+                    }
+                    .sheetRow()
+                    .swipeActions(edge: .trailing, allowsFullSwipe: true) {
+                        deleteButton { deleteWater(entry.id) }
+                    }
                 }
             }
         } header: {
-            sectionHeader(String(localized: "TODAY", comment: "Quick log: today's entries"),
-                          trailing: drunk > 0 || showsWaterTarget ? waterTotal(drunk) : nil)
+            SheetHeading(String(localized: "Today"), end: drunk > 0 || showsWaterTarget ? waterTotal(drunk) : nil)
         }
     }
 
@@ -1035,22 +1075,13 @@ private struct QuickLogContent: View {
                       comment: "Water drunk today of the target: 1.25 L of 2.5 L")
     }
 
-    /// "750" "ml", "1.25" "L".
-    private static func waterParts(_ ml: Int) -> (value: String, unit: String) {
-        if ml < 1_000 {
-            return (ml.formatted(), String(localized: "ml", comment: "Unit: millilitres, beside a water amount (750 ml)"))
-        }
-        return ((Double(ml) / 1_000).formatted(.number.precision(.fractionLength(0...2))),
-                String(localized: "L", comment: "Unit: litres, beside a water amount (1.25 L)"))
-    }
-
     /// Logs water and offers its Undo; `text` in place of the toast's own
     /// words (a whole bottle: "Added Gym bottle · 750 ml").
-    private func addWater(_ ml: Int, clearsPhrase: Bool = true, text: String? = nil) {
+    private func addWater(_ ml: Int, from bottle: WaterBottle? = nil, clearsPhrase: Bool = true, text: String? = nil) {
         guard ml > 0 else { return }
         let now = Date()
         let before = Set(daily.entries(on: now).map(\.id))
-        withAnimation { daily.addWater(ml, at: now) }
+        withAnimation { daily.addWater(ml, from: bottle, at: now) }
         guard let added = daily.entries(on: now).first(where: { !before.contains($0.id) }) else { return }
         showAdded(LastAdd(target: .water(added.id),
                           text: text ?? String(localized: "Added \(DailyStore.litres(ml)) of water", comment: "Quick log toast")),
@@ -1067,27 +1098,19 @@ private struct QuickLogContent: View {
     @ViewBuilder
     private var walkSections: some View {
         Section {
-            VStack(alignment: .leading, spacing: 14) {
-                Text("For walks without your phone or Watch. Kept in MUSQ, not written to Apple Health.")
-                    .font(.ui(13.5))
-                    .foregroundStyle(DS.silver.opacity(0.7))
-                    .fixedSize(horizontal: false, vertical: true)
-                MonoSegmentedControl(options: walkOptions,
-                                     selection: Binding(get: { walkMode }, set: { switchWalkMode($0) }),
-                                     fontSize: 10.5, itemPaddingV: 8, fillsWidth: true)
-                walkValueRow
-                Text(walkPreview)
-                    .font(.ui(13.5, .semibold))
-                    .monospacedDigit()
-                    .foregroundStyle(DS.silver.opacity(0.75))
-                    .fixedSize(horizontal: false, vertical: true)
-                WideButton(title: String(localized: "Add walk"), prominent: true, fontSize: 16, verticalPadding: 14,
-                           cornerRadius: 14) { addWalk() }
-                    .disabled(walkToAdd == nil)
-                    .opacity(walkToAdd == nil ? 0.45 : 1)
+            VStack(spacing: 20) {
+                ProgressSwitch(options: walkOptions,
+                               selection: Binding(get: { walkMode }, set: { switchWalkMode($0) }), onCard: true)
+                walkAmount
+                SheetMainButton(title: String(localized: "Add walk"), isOn: walkToAdd != nil) { addWalk() }
             }
-            .padding(.vertical, 8)
-            .listRowBackground(DS.surface)
+            .padding(16)
+            .sensoryFeedback(.selection, trigger: walkTaps)
+            .listRowInsets(EdgeInsets())
+            .listRowBackground(DS.surfaceRaised)
+        } footer: {
+            SheetNote(String(localized: "For walks without your phone or Watch",
+                             comment: "Quick log walk: one short line under the walk to add. A phone or Watch carried along counts its own steps"))
         }
         todayWalkSection
     }
@@ -1106,35 +1129,81 @@ private struct QuickLogContent: View {
     }
 
     private var walkOptions: [(value: WalkMode, title: String)] {
-        [(.minutes, String(localized: "MINUTES", comment: "Quick log walk: entered in minutes; one of two segments, keep it short")),
-         (.steps, String(localized: "STEPS", comment: "Quick log walk: entered in steps; one of two segments, keep it short"))]
+        [(.minutes, String(localized: "Minutes", comment: "Quick log walk: entered in minutes; one of two choices side by side, keep it short")),
+         (.steps, String(localized: "Steps", comment: "Journey: an action's name"))]
     }
 
+    /// The minutes or steps, large, typed or stepped, and what they come to.
     @ViewBuilder
-    private var walkValueRow: some View {
-        HStack(spacing: 12) {
+    private var walkAmount: some View {
+        let amount = VStack(spacing: 5) {
             switch walkMode {
             case .minutes:
-                QuickNumberField(placeholder: "30", value: $walkMinutes, unit: String(localized: "min", comment: "Minutes, short"),
-                                 maxDigits: 3, fieldWidth: 64, focus: $focus, field: .walk,
-                                 accessibilityTitle: String(localized: "Minutes walked"))
-                Spacer(minLength: 8)
-                Stepper(String(localized: "Minutes walked"),
-                        value: Binding(get: { walkMinutes ?? 0 }, set: { walkMinutes = $0 }),
-                        in: 0...600, step: 5)
-                    .labelsHidden()
+                QuickBigNumberField(placeholder: "30", value: $walkMinutes, unit: String(localized: "min", comment: "Minutes, short"),
+                                    maxDigits: 3, focus: $focus, field: .walk,
+                                    accessibilityTitle: String(localized: "Minutes walked"))
             case .steps:
-                QuickNumberField(placeholder: "3000", value: $walkSteps, unit: String(localized: "steps", comment: "Unit after a step count"),
-                                 maxDigits: 6, fieldWidth: 84, focus: $focus, field: .walk,
-                                 accessibilityTitle: String(localized: "Steps walked"))
-                Spacer(minLength: 8)
-                Stepper(String(localized: "Steps walked"),
-                        value: Binding(get: { walkSteps ?? 0 }, set: { walkSteps = $0 }),
-                        in: 0...100_000, step: 500)
-                    .labelsHidden()
+                QuickBigNumberField(placeholder: "3000", value: $walkSteps, unit: String(localized: "steps", comment: "Unit after a step count"),
+                                    maxDigits: 6, focus: $focus, field: .walk,
+                                    accessibilityTitle: String(localized: "Steps walked"))
+            }
+            Text(walkPreview)
+                .goalFont(14, .medium, digits: true)
+                .foregroundStyle(ProgressTone.text2)
+                .multilineTextAlignment(.center)
+                .lineLimit(2)
+                .minimumScaleFactor(0.8)
+        }
+        .frame(maxWidth: .infinity)
+        if typeSize.isAccessibilitySize {
+            VStack(spacing: 16) {
+                amount
+                HStack(spacing: 32) {
+                    walkStep(-1)
+                    walkStep(1)
+                }
+            }
+        } else {
+            HStack(spacing: 6) {
+                walkStep(-1)
+                amount
+                walkStep(1)
             }
         }
     }
+
+    /// − and +: five minutes, or five hundred steps; held, it goes on.
+    private func walkStep(_ way: Int) -> some View {
+        let isOn = way < 0 ? walkNumber > 0 : walkNumber < walkLimit
+        return Button {
+            let step = walkMode == .minutes ? 5 : 500
+            let next = min(max(walkNumber + way * step, 0), walkLimit)
+            walkTaps += 1
+            withAnimation(reduceMotion ? nil : .snappy(duration: 0.2)) {
+                if walkMode == .minutes { walkMinutes = next } else { walkSteps = next }
+            }
+        } label: {
+            Image(systemName: way < 0 ? "minus" : "plus")
+                .font(.system(size: 18, weight: .semibold))
+                .foregroundStyle(DS.silver)
+                .frame(width: 48, height: 48)
+                .background(Circle().fill(ProgressTone.track))
+                .contentShape(Circle())
+        }
+        .buttonStyle(ProgressPress())
+        .buttonRepeatBehavior(.enabled)
+        .dsHover(.highlight, radius: 24)
+        .disabled(!isOn)
+        .opacity(isOn ? 1 : 0.4)
+        .accessibilityLabel(way < 0
+                            ? String(localized: "walk.less", defaultValue: "Less", comment: "VoiceOver: the − button beside the minutes or steps of a walk")
+                            : String(localized: "walk.more", defaultValue: "More", comment: "VoiceOver: the + button beside the minutes or steps of a walk"))
+        .accessibilityValue(walkMode == .minutes ? String(localized: "\(walkNumber) min")
+                            : String(localized: "\(walkNumber) steps", comment: "Steps today: 6,240 steps"))
+    }
+
+    private var walkNumber: Int { (walkMode == .minutes ? walkMinutes : walkSteps) ?? 0 }
+    private var walkLimit: Int { walkMode == .minutes ? 600 : 100_000 }
 
     /// The walk the Add button would log: its steps, and its minutes when it
     /// was given in minutes.
@@ -1158,15 +1227,15 @@ private struct QuickLogContent: View {
         switch walkMode {
         case .minutes:
             if let kcal {
-                return String(localized: "≈ \(walk.steps.formatted()) steps · ≈ \(kcal) kcal (estimate)",
-                              comment: "Quick log walk preview: ≈ 3,000 steps · ≈ 105 kcal (estimate)")
+                return String(localized: "≈ \(walk.steps) steps · \(kcal) kcal",
+                              comment: "Quick log walk, under the minutes: about how many steps they are (never 1) and their energy: ≈ 3,000 steps · 105 kcal")
             }
-            return String(localized: "≈ \(walk.steps.formatted()) steps", comment: "Quick log walk preview without a weight")
+            return String(localized: "≈ \(walk.steps) steps", comment: "Quick log walk preview without a weight: the steps of a walk typed in minutes (never 1): ≈ 3,000 steps")
         case .steps:
             let minutes = max(1, Int((Double(walk.steps) / Double(QuickLogReading.stepsPerMinute)).rounded()))
             if let kcal {
-                return String(localized: "≈ \(minutes) min · ≈ \(kcal) kcal (estimate)",
-                              comment: "Quick log walk preview: ≈ 30 min · ≈ 105 kcal (estimate)")
+                return String(localized: "≈ \(minutes) min · \(kcal) kcal",
+                              comment: "Quick log walk, under the steps: about how long they take and their energy: ≈ 30 min · 105 kcal")
             }
             return String(localized: "≈ \(minutes) min of walking", comment: "Quick log walk preview without a weight")
         }
@@ -1180,28 +1249,24 @@ private struct QuickLogContent: View {
                 emptyRow(String(localized: "No walks added today."))
             } else {
                 ForEach(entries) { entry in
-                    entryRow(walkTitle(entry), detail: time(entry.date), symbol: "figure.walk", tint: DS.silver)
-                        .swipeActions(edge: .trailing, allowsFullSwipe: true) {
-                            deleteButton { deleteWalk(entry.id) }
-                        }
+                    LoggedRow(title: walkTitle(entry),
+                              detail: String(localized: "\(time(entry.date)) · added by you",
+                                             comment: "Quick log walk: when a walk was logged, and that the member added it by hand (a phone or Watch didn't count it): 8:20 AM · added by you"),
+                              figure: ProgressFigure(String(localized: "\(entry.steps) steps", comment: "Steps today: 6,240 steps"))) {
+                        LoggedGlyph { StyledSymbol(name: "figure.walk", size: 18) }
+                    }
+                    .sheetRow()
+                    .swipeActions(edge: .trailing, allowsFullSwipe: true) {
+                        deleteButton { deleteWalk(entry.id) }
+                    }
                 }
             }
         } header: {
-            sectionHeader(String(localized: "TODAY", comment: "Quick log: today's entries"),
-                          trailing: total > 0 ? String(localized: "\(total.formatted()) steps", comment: "Steps today: 6,240 steps") : nil)
+            SheetHeading(String(localized: "Today"),
+                         end: total > 0 ? String(localized: "\(total) steps", comment: "Steps today: 6,240 steps") : nil)
         } footer: {
-            VStack(alignment: .leading, spacing: 6) {
-                if let kcal = walkingKcalToday {
-                    Text("About \(kcal) kcal from today's walking, an estimate from your steps, height and weight.",
-                         comment: "Shown only without Apple Health's active energy")
-                        .font(.ui(12.5, .semibold))
-                        .foregroundStyle(DS.silver.opacity(0.7))
-                }
-                Text("Walking energy is never added to your calorie target: your plan's daily activity already counts everyday walking.")
-                    .font(.ui(12.5))
-                    .foregroundStyle(DS.silver.opacity(0.55))
-            }
-            .fixedSize(horizontal: false, vertical: true)
+            SheetNote(String(localized: "Walks you add stay in MUSQ",
+                             comment: "Quick log walk: one short line under today's walks; they are never written to Apple Health"))
         }
     }
 
@@ -1210,19 +1275,12 @@ private struct QuickLogContent: View {
         (health.stepsToday ?? 0) + daily.manualSteps(on: Date())
     }
 
-    /// The day's walking energy, only when Apple Health has no active energy
-    /// for today (a Watch's own number is better), and only with a weight.
-    private var walkingKcalToday: Int? {
-        guard health.activeKcalToday == nil, let weightKg, stepsToday > 0 else { return nil }
-        let kcal = WalkSuggestion.walkingKcal(steps: stepsToday, heightCm: heightCm, weightKg: weightKg)
-        return kcal > 0 ? kcal : nil
-    }
-
+    /// "30-minute walk", or "Walk" for one given in steps.
     private func walkTitle(_ entry: StepsEntry) -> String {
-        if let minutes = entry.minutes {
-            return String(localized: "\(entry.steps.formatted()) steps · \(minutes) min", comment: "A walk added by hand: 3,000 steps · 30 min")
+        guard let minutes = entry.minutes else {
+            return String(localized: "Walk", comment: "Quick log walk: a walk of today's, given in steps")
         }
-        return String(localized: "\(entry.steps.formatted()) steps", comment: "Steps today: 6,240 steps")
+        return String(localized: "\(minutes)-minute walk", comment: "Quick log walk: a walk of today's, by its length: 30-minute walk")
     }
 
     private func addWalk() {
@@ -1233,7 +1291,7 @@ private struct QuickLogContent: View {
         withAnimation { daily.addSteps(walk.steps, minutes: walk.minutes, at: now) }
         guard let added = daily.stepEntries(on: now).first(where: { !before.contains($0.id) }) else { return }
         showAdded(LastAdd(target: .walk(added.id),
-                          text: String(localized: "Added \(walk.steps.formatted()) steps", comment: "Quick log toast")))
+                          text: String(localized: "Added \(walk.steps) steps", comment: "Quick log toast: the steps just added, 1 or more: Added 3,000 steps")))
     }
 
     private func deleteWalk(_ id: UUID) {
@@ -1243,9 +1301,10 @@ private struct QuickLogContent: View {
 
     // MARK: Food
 
-    /// The app's language ("vi" or "en"), for the food table's names and
+    /// The food code's language (`FoodLanguage.tag`: "vi" or "en", or
+    /// another with its own food names), for the food table's names and
     /// words.
-    private var foodLocale: String { AIService.appLocale }
+    private var foodLocale: String { FoodLanguage.tag }
 
     private var hasFoodWords: Bool {
         !phrase.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
@@ -1280,7 +1339,7 @@ private struct QuickLogContent: View {
             }
         }
         if !mealFoods.isEmpty { mealSection }
-        // My meals (2026-11-29, the owner's layout A): the saved meals as
+        // My meals (2026-11-29, the owner's "A · Thẻ ảnh"): the saved meals as
         // photo cards, a tap logging one, while nothing is typed, said or
         // being put together.
         if !hasFoodWords, mealFoods.isEmpty, !isListening {
@@ -1320,37 +1379,35 @@ private struct QuickLogContent: View {
                                   text: String(localized: "Logged \(logged.title)", comment: "Quick log toast: Logged Chicken rice")),
                           clearsPhrase: false)
             } label: {
-                HStack(spacing: 12) {
-                    Image(systemName: "arrow.counterclockwise")
-                        .font(.system(size: 14, weight: .bold))
-                        .foregroundStyle(FoodPalette.energyEnd)
-                        .frame(width: 34, height: 34)
-                        .background(Circle().fill(FoodPalette.energyEnd.opacity(0.14)))
-                    VStack(alignment: .leading, spacing: 2) {
+                HStack(spacing: 13) {
+                    LoggedGlyph {
+                        Image(systemName: "arrow.counterclockwise")
+                            .font(.system(size: 16, weight: .semibold))
+                    }
+                    VStack(alignment: .leading, spacing: 3) {
                         Text("Same as yesterday", comment: "Quick log: logs yesterday's breakfast (lunch, dinner, snack) again")
-                            .font(.ui(15, .semibold))
+                            .goalFont(16, .semibold)
                             .foregroundStyle(DS.silver)
-                        Text("\(meal.title) · \(meal.kcal.formatted()) kcal",
-                             comment: "Quick log: yesterday's meal to log again: Beef pho · 450 kcal")
-                            .font(.ui(12.5))
-                            .foregroundStyle(DS.silver.opacity(0.6))
+                        Text(hidesCalories ? meal.shownTitle
+                             : String(localized: "\(meal.title) · \(meal.kcal.formatted()) kcal",
+                                      comment: "Quick log: yesterday's meal to log again: Beef pho · 450 kcal"))
+                            .goalFont(13, .medium)
+                            .foregroundStyle(ProgressTone.text2)
                             .lineLimit(2)
                     }
+                    .multilineTextAlignment(.leading)
                     Spacer(minLength: 8)
-                    Text("Log", comment: "Quick log: the button that logs yesterday's meal again")
-                        .font(.ui(13.5, .semibold))
-                        .foregroundStyle(DS.ink)
-                        .padding(.horizontal, 14)
-                        .padding(.vertical, 7)
-                        .background(Capsule().fill(DS.silver))
+                    SheetPill(title: String(localized: "Log", comment: "Quick log: the button that logs yesterday's meal again"))
+                        .fixedSize()
                 }
-                .frame(minHeight: 48)
+                .padding(.vertical, 10)
+                .frame(minHeight: 66)
                 .contentShape(Rectangle())
             }
-            .buttonStyle(.plain)
+            .buttonStyle(ProgressPress())
             .accessibilityElement(children: .combine)
             .accessibilityHint(String(localized: "Logs yesterday's meal again", comment: "VoiceOver hint: Same as yesterday in the quick log"))
-            .listRowBackground(DS.surface)
+            .sheetRow(trailing: 14)
         }
     }
 
@@ -1362,14 +1419,13 @@ private struct QuickLogContent: View {
         Section {
             switch log {
             case .water(let ml):
-                waterRow(ml) { addWater(ml) }
-                    .listRowBackground(DS.surface)
+                linkRow(QuickLogText.addWaterSaid(ml), symbol: "drop.fill") { addWater(ml) }
             case .steps(let count, let minutes):
-                foodLinkRow(minutes.map { String(localized: "Fill in a \($0)-minute walk",
-                                                 comment: "Quick log Food tab: walk words typed; moves them to the Walk tab") }
-                                ?? String(localized: "Fill in \(count.formatted()) steps",
-                                          comment: "Quick log Food tab: steps typed; moves them to the Walk tab"),
-                            symbol: "figure.walk") {
+                linkRow(minutes.map { String(localized: "Fill in a \($0)-minute walk",
+                                             comment: "Quick log Food tab: walk words typed; moves them to the Walk tab") }
+                            ?? String(localized: "Fill in \(count) steps",
+                                      comment: "Quick log Food tab: steps typed, 1 or more; moves them to the Walk tab: Fill in 3,000 steps"),
+                        symbol: "figure.walk", opens: true) {
                     withAnimation(.easeOut(duration: 0.15)) { fill(log) }
                     setNote(ReadNote(text: filledText(log), filled: true))
                 }
@@ -1377,11 +1433,8 @@ private struct QuickLogContent: View {
                 EmptyView()
             }
         } footer: {
-            Text("Water and walks have tabs of their own; they don't go in a meal.",
-                 comment: "Quick log Food tab: under water or walk words typed there")
-                .font(.ui(12.5))
-                .foregroundStyle(DS.silver.opacity(0.55))
-                .fixedSize(horizontal: false, vertical: true)
+            SheetNote(String(localized: "Water and walks have tabs of their own; they don't go in a meal.",
+                             comment: "Quick log Food tab: under water or walk words typed there"))
         }
     }
 
@@ -1402,21 +1455,21 @@ private struct QuickLogContent: View {
                     add(MealReviewFood(entry: entry, locale: foodLocale))
                 } label: {
                     MealFoodResultLabel(entry: entry, locale: foodLocale)
-                        .padding(.vertical, 2)
+                        .padding(.vertical, 8)
                         .contentShape(Rectangle())
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(ProgressPress())
                 .accessibilityHint(String(localized: "Adds it to the meal", comment: "VoiceOver hint on a food in the meal scan's food search"))
-                .listRowBackground(DS.surface)
+                .sheetRow(leading: 16)
             }
             if hasMore {
-                foodLinkRow(String(localized: "More foods", comment: "Quick log food: opens the food search with the words typed"),
-                            symbol: "magnifyingglass") {
+                linkRow(String(localized: "More foods", comment: "Quick log food: opens the food search with the words typed"),
+                        symbol: "magnifyingglass", opens: true) {
                     open { foodSearch = QuickFoodSearch(request: MealFoodSearchRequest(query: query)) }
                 }
             }
-            foodLinkRow(String(localized: "Add “\(query)” by hand", comment: "Food search: type in a food the table hasn't got; the words searched"),
-                        symbol: "square.and.pencil") {
+            linkRow(String(localized: "Add “\(query)” by hand", comment: "Food search: type in a food the table hasn't got; the words searched"),
+                    symbol: "square.and.pencil", opens: true) {
                 open {
                     foodSearch = QuickFoodSearch(request: MealFoodSearchRequest(query: QuickFoodDraft.sentenceCased(query),
                                                                                 opensByHand: true))
@@ -1425,40 +1478,30 @@ private struct QuickLogContent: View {
             .accessibilityHint(String(localized: "Type its calories, and its grams and macros if you know them",
                                       comment: "VoiceOver hint on adding a food by hand"))
         } header: {
-            sectionHeader(String(localized: "MATCHING FOODS", comment: "Quick log food: the food table's matches for the name typed"))
+            SheetHeading(String(localized: "Matching foods", comment: "Quick log food: the heading over the food table's matches for the name typed"))
         }
     }
 
-    /// Water said on the Food tab: a tap logs it at once, as a water button
-    /// does (Undo is in the toast).
-    private func waterRow(_ ml: Int, action: @escaping () -> Void) -> some View {
+    /// A row that does one thing: logs the water said, opens the food
+    /// search or another tab.
+    private func linkRow(_ title: String, symbol: String, opens: Bool = false, action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            Label {
-                Text(QuickLogText.addWaterSaid(ml))
-                    .foregroundStyle(DS.silver.opacity(0.85))
-            } icon: {
-                Image(systemName: "drop.fill")
-                    .foregroundStyle(TodayTone.water)
-                    .accessibilityHidden(true)
+            HStack(spacing: 13) {
+                LoggedGlyph { StyledSymbol(name: symbol, size: 16) }
+                Text(verbatim: title)
+                    .goalFont(15.5, .semibold)
+                    .foregroundStyle(DS.silver)
+                    .multilineTextAlignment(.leading)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                if opens { ProgressChevron(size: 13) }
             }
-            .font(.ui(14, .semibold))
-            .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+            .padding(.vertical, 8)
+            .frame(minHeight: 60)
             .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
-    }
-
-    /// A row that opens something: More foods, Add by hand.
-    private func foodLinkRow(_ title: String, symbol: String, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            Label(title, systemImage: symbol)
-                .font(.ui(14, .semibold))
-                .foregroundStyle(DS.silver.opacity(0.8))
-                .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
-                .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .listRowBackground(DS.surface)
+        .buttonStyle(ProgressPress())
+        .sheetRow()
     }
 
     // MARK: Food: the foods read
@@ -1474,33 +1517,23 @@ private struct QuickLogContent: View {
                 draftRow(binding(for: draft))
                     // A food just read slides in after the one before it.
                     .arrives(order: arrivals[draft.id])
-                    .listRowBackground(DS.surface)
+                    .sheetRow(leading: 16, trailing: 12)
             }
             if let waterRead {
-                VStack(alignment: .leading, spacing: 2) {
-                    waterRow(waterRead.ml) { addWaterRead() }
-                    Text(String(localized: "Water is logged as water, not in the meal.",
-                                comment: "Quick log food: plain water read with foods is logged as water"))
-                        .font(.ui(12))
-                        .foregroundStyle(DS.silver.opacity(0.45))
-                        .fixedSize(horizontal: false, vertical: true)
-                        .padding(.bottom, 6)
-                }
-                .listRowBackground(DS.surface)
+                linkRow(QuickLogText.addWaterSaid(waterRead.ml), symbol: "drop.fill") { addWaterRead() }
+                    .accessibilityHint(String(localized: "Water is logged as water, not in the meal.",
+                                              comment: "Quick log food: plain water read with foods is logged as water"))
             }
             if !drafts.isEmpty {
-                WideButton(title: QuickLogText.addFoods(drafts.count), prominent: true, fontSize: 16, verticalPadding: 14,
-                           cornerRadius: 14) { addDrafts() }
-                    .disabled(!ready)
-                    .opacity(ready ? 1 : 0.45)
-                    .padding(.vertical, 4)
-                    .listRowBackground(DS.surface)
+                SheetMainButton(title: QuickLogText.addFoods(drafts.count), isOn: ready) { addDrafts() }
+                    .padding(.vertical, 14)
+                    .sheetRow(leading: 16)
             }
         } header: {
             // Their energy once every food has its calories: counting up
             // from 0 as the foods first arrive, landing with the last of
             // them, and on to each new total after.
-            sectionHeader(String(localized: "FOODS FOUND", comment: "Quick log food: the foods read from the words typed or said")) {
+            SheetHeading(title: String(localized: "Foods found", comment: "Quick log food: the heading over the foods read from the words typed or said")) {
                 if ready {
                     CountUpText(kcal, fromZero: !arrivals.isEmpty,
                                 delay: Double(max(arrivals.count - 1, 0)) * MotionKit.stagger + 0.1, duration: 0.7) { total in
@@ -1509,7 +1542,7 @@ private struct QuickLogContent: View {
                 }
             }
         } footer: {
-            Text(drafts.isEmpty
+            SheetNote(drafts.isEmpty
                  ? String(localized: "Water and walks have tabs of their own; they don't go in a meal.",
                           comment: "Quick log Food tab: under water or walk words typed there")
                  : drafts.contains(where: \.kcalOutOfRange)
@@ -1519,13 +1552,10 @@ private struct QuickLogContent: View {
                  ? String(localized: "Type the calories of a food MUSQ didn't find, or tap its arrows to pick one from the food table.",
                           comment: "Quick log food: under the foods read, one typed in by hand still needs its calories")
                  : drafts.contains(where: { $0.entry != nil })
-                 ? String(localized: "Worked out from MUSQ's food table at the amounts you said. Tap a food to change it; you can adjust the amounts next.",
-                          comment: "Quick log food: under the foods read, all ready to add")
+                 ? String(localized: "Estimates from MUSQ's food table. Tap a food to change it.",
+                          comment: "Quick log food: one short line under the foods read, all ready to add")
                  : String(localized: "These will be logged with the numbers you gave. Tap the arrows to pick a food from MUSQ's food table instead.",
                           comment: "Quick log food: under foods typed in by hand or said with their calories, all ready to add"))
-                .font(.ui(12.5))
-                .foregroundStyle(DS.silver.opacity(0.55))
-                .fixedSize(horizontal: false, vertical: true)
         }
     }
 
@@ -1562,7 +1592,7 @@ private struct QuickLogContent: View {
             HStack(alignment: .center, spacing: 6) {
                 TextField(String(localized: "Food name", comment: "Quick log food: the name of a food typed in by hand"),
                           text: draft.name)
-                    .font(.ui(15, .semibold))
+                    .goalFont(16, .semibold)
                     .foregroundStyle(DS.silver)
                     .textInputAutocapitalization(.sentences)
                     .focused($focus, equals: .draftName(value.id))
@@ -1570,9 +1600,7 @@ private struct QuickLogContent: View {
                     .onSubmit { focus = .draftKcal(value.id) }
                     .padding(.horizontal, 12)
                     .frame(minHeight: 44)
-                    .background(RoundedRectangle(cornerRadius: 11, style: .continuous).fill(DS.silver.opacity(0.06)))
-                    .overlay(RoundedRectangle(cornerRadius: 11, style: .continuous)
-                        .strokeBorder(DS.silver.opacity(isFocused ? 0.4 : 0.10), lineWidth: 1))
+                    .quickFieldGround(isFocused)
                 Menu {
                     draftMenu(value)
                 } label: {
@@ -1583,8 +1611,8 @@ private struct QuickLogContent: View {
                                            comment: "VoiceOver: the choices for a food read from the words, quick log; the food's name"))
             }
             Text(verbatim: value.caption)
-                .font(.ui(12))
-                .foregroundStyle(DS.silver.opacity(0.45))
+                .goalFont(13)
+                .foregroundStyle(ProgressTone.text2)
                 .fixedSize(horizontal: false, vertical: true)
             QuickNumberRow(title: String(localized: "Calories"), value: draft.kcal,
                            unit: String(localized: "kcal", comment: "Unit: kilocalories, beside a number field"),
@@ -1599,7 +1627,7 @@ private struct QuickLogContent: View {
                            accessibilityTitle: String(localized: "Grams of \(name)",
                                                       comment: "Meal scan: a food's exact grams, typed; the food's name"))
         }
-        .padding(.vertical, 6)
+        .padding(.vertical, 14)
     }
 
     /// What a food read could be instead: the parser's match and its next
@@ -1656,15 +1684,15 @@ private struct QuickLogContent: View {
                 ZStack(alignment: .topLeading) {
                     if mealTitle.isEmpty {
                         Text(defaultTitle)
-                            .font(.ui(20, .bold))
-                            .foregroundStyle(DS.silver.opacity(0.45))
+                            .goalFont(20, .bold)
+                            .foregroundStyle(ProgressTone.text3)
                             .fixedSize(horizontal: false, vertical: true)
                             .allowsHitTesting(false)
                             .accessibilityHidden(true)
                     }
                     TextField("", text: $mealTitle, axis: .vertical)
                         .lineLimit(1...3)
-                        .font(.ui(20, .bold))
+                        .goalFont(20, .bold)
                         .foregroundStyle(DS.silver)
                         .textInputAutocapitalization(.sentences)
                         .focused($focus, equals: .mealTitle)
@@ -1679,30 +1707,31 @@ private struct QuickLogContent: View {
                                                   comment: "VoiceOver hint on the name of a meal put together in the quick log; the name it takes from its foods"))
                 }
                 .frame(minHeight: 44)
-                Hairline(opacity: 0.07)
+                ProgressRule(inset: 0)
                 // Cards, as the scan's review (owner 2026-11-28: the plain
                 // rows' Add food was hard to see, foods ran together).
                 MealItemsEditor(foods: $mealFoods, locale: foodLocale, style: .card)
-                Hairline(opacity: 0.07)
-                HStack(spacing: 10) {
+                ProgressRule(inset: 0)
+                SideOrStack {
                     Text("Eaten", comment: "Meal editor: when the meal was eaten, before a date and time")
-                        .font(.ui(15, .semibold))
+                        .goalFont(16, .semibold)
                         .foregroundStyle(DS.silver)
                         .accessibilityHidden(true)
-                    Spacer(minLength: 8)
                     DatePicker(String(localized: "Eaten", comment: "Meal editor: when the meal was eaten, before a date and time"),
                                selection: Binding(get: { min(eatenAt ?? now, now) }, set: { eatenAt = $0 }),
                                in: ...now, displayedComponents: [.date, .hourAndMinute])
                         .datePickerStyle(.compact)
                         .labelsHidden()
                         .tint(DS.silver)
+                        // Larger, its two buttons run past the card.
+                        .dynamicTypeSize(...(layout.isRegular ? DynamicTypeSize.accessibility2 : .xLarge))
                 }
                 // Another day: the meal won't be in today's list.
                 if let eatenAt, !Calendar.current.isDate(eatenAt, inSameDayAs: now) {
                     Text(String(localized: "Logs on \(eatenAt.formatted(.dateTime.weekday(.abbreviated).day().month(.abbreviated))), not today.",
                                 comment: "Quick log: the meal put together was eaten on another day; the day: Logs on Sat, 21 Nov, not today."))
-                        .font(.ui(12.5))
-                        .foregroundStyle(DS.silver.opacity(0.6))
+                        .goalFont(13)
+                        .foregroundStyle(ProgressTone.text2)
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 // My meals (2026-11-29): logged and saved in one go; "In My
@@ -1710,8 +1739,8 @@ private struct QuickLogContent: View {
                 SavedMealAlsoSaveRow(isOn: $alsoSavesMeal,
                                      alreadySaved: SavedMealSuggestions.savedMeal(matching: mealFoods.map(\.logged),
                                                                                   in: daily.savedMeals))
-                WideButton(title: String(localized: "Log meal"), prominent: true, fontSize: 16, verticalPadding: 14,
-                           cornerRadius: 14) { logMeal() }
+                SheetMainButton(title: String(localized: "Log meal")) { logMeal() }
+                    .padding(.top, 4)
                     .confirmationDialog(String(localized: "Some foods found still need their calories",
                                                comment: "Quick log: Log meal tapped while foods read from the words wait for calories typed by hand"),
                                         isPresented: $confirmsLogWithout, titleVisibility: .visible) {
@@ -1722,10 +1751,11 @@ private struct QuickLogContent: View {
                         Button(String(localized: "Cancel"), role: .cancel) {}
                     }
             }
-            .padding(.vertical, 8)
-            .listRowBackground(DS.surface)
+            .padding(EdgeInsets(top: 12, leading: 16, bottom: 16, trailing: 16))
+            .listRowInsets(EdgeInsets())
+            .listRowBackground(DS.surfaceRaised)
         } header: {
-            sectionHeader(String(localized: "THIS MEAL", comment: "Quick log food: the meal being put together, not logged yet"))
+            SheetHeading(String(localized: "This meal", comment: "Quick log food: the heading over the meal being put together, not logged yet"))
         }
     }
 
@@ -1745,23 +1775,26 @@ private struct QuickLogContent: View {
                         focus = nil
                         open { editingMeal = meal }
                     } label: {
-                        QuickLogMealRow(meal: meal)
-                            .contentShape(Rectangle())
+                        MealListRow(meal: meal, showsEnergy: !hidesCalories)
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(ProgressPress())
                     .accessibilityHint(String(localized: "Opens it to change or delete", comment: "VoiceOver hint on a logged meal on Today"))
-                    .listRowBackground(DS.surface)
+                    .sheetRow()
                     .swipeActions(edge: .trailing, allowsFullSwipe: false) {
                         deleteButton { deleteMeal(meal.id) }
                     }
                 }
             }
         } header: {
-            sectionHeader(String(localized: "TODAY", comment: "Quick log: today's entries"),
-                          trailing: meals.isEmpty ? nil : String(localized: "\(eaten.kcal.formatted()) kcal",
-                                                                  comment: "Energy eaten today: 1,240 kcal"))
+            SheetHeading(String(localized: "Today"),
+                         end: meals.isEmpty ? nil
+                         : hidesCalories ? String(localized: "\(eaten.proteinG) g protein")
+                         : String(localized: "\(eaten.kcal.formatted()) kcal", comment: "Energy eaten today: 1,240 kcal"))
         }
     }
+
+    /// The member hides calorie numbers (Balance settings).
+    private var hidesCalories: Bool { BalanceSettings.shared.hidesCalories }
 
     // MARK: Food: actions
 
@@ -1897,11 +1930,13 @@ private struct QuickLogContent: View {
         case .foods:
             guard !drafts.isEmpty else { return waterRead.map { QuickLogText.addWaterSaid($0.ml) } }
             let kcal = drafts.compactMap { $0.food(locale: foodLocale)?.logged.kcal }.reduce(0, +)
-            let found = drafts.count == 1
-                ? String(localized: "1 food found", comment: "VoiceOver: one food read from the words")
-                : String(localized: "\(drafts.count) foods found", comment: "VoiceOver: the foods read from the words: 2 foods found")
-            guard drafts.allSatisfy(\.isReady) else { return found }
-            return String(localized: "\(found), \(kcal.formatted()) kcal", comment: "VoiceOver: 2 foods found, 155 kcal")
+            guard drafts.allSatisfy(\.isReady) else {
+                return String(localized: "\(drafts.count) foods found",
+                              comment: "VoiceOver: the foods read from the words: 1 food found, 2 foods found")
+            }
+            // One sentence, one key (2026-12-15).
+            return String(localized: "\(drafts.count) foods found, \(kcal.formatted()) kcal",
+                          comment: "VoiceOver: the foods read from the words and their energy, the number as the app writes it: 1 food found, 155 kcal; 2 foods found, 1,240 kcal")
         }
     }
 
@@ -1941,7 +1976,12 @@ private struct QuickLogContent: View {
     /// The words up to a food's, as typed now.
     private func wordsUpTo(_ food: ParsedFood) -> String {
         let words = phrase.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !food.phrase.isEmpty, let range = words.range(of: food.phrase) else { return words }
+        // The reader joins thousands: its "1200" may be typed "1 200".
+        let typed = NSRegularExpression.escapedPattern(for: food.phrase)
+            .replacingOccurrences(of: #"(\d)(?=\d{3}(?!\d))"#, with: "$1[ \u{00A0}\u{202F}'’]?", options: .regularExpression)
+        guard !food.phrase.isEmpty,
+              let range = words.range(of: food.phrase) ?? words.range(of: typed, options: .regularExpression)
+        else { return words }
         return String(words[..<range.upperBound])
     }
 
@@ -1987,7 +2027,7 @@ private struct QuickLogContent: View {
                          ? String(localized: "Added \(first.name) to the meal. Add more, or log it.",
                                   comment: "Quick log food: a food went into the meal; its name")
                          : String(localized: "Added \(foods.count) foods to the meal. Add more, or log it.",
-                                  comment: "Quick log food: the foods read went into the meal: Added 2 foods to the meal"),
+                                  comment: "Quick log food: the foods read went into the meal, 2 or more (one food says its name instead): Added 2 foods to the meal"),
                          filled: true))
     }
 
@@ -2100,61 +2140,14 @@ private struct QuickLogContent: View {
         date.formatted(date: .omitted, time: .shortened)
     }
 
-    private func sectionHeader(_ title: String, trailing: String? = nil) -> some View {
-        sectionHeader(title) {
-            if let trailing {
-                Text(trailing)
-            }
-        }
-    }
-
-    /// A section's mono title with what goes on its right (a total, a count
-    /// counting up) in the header's number style.
-    private func sectionHeader<Accessory: View>(_ title: String, @ViewBuilder accessory: () -> Accessory) -> some View {
-        HStack(alignment: .firstTextBaseline) {
-            Text(title)
-                .font(.mono(10.5, .semibold))
-                .trackingEm(0.10, size: 10.5)
-                .foregroundStyle(DS.silver.opacity(0.6))
-                .accessibilityAddTraits(.isHeader)
-            Spacer(minLength: 8)
-            accessory()
-                .font(.ui(13, .semibold))
-                .monospacedDigit()
-                .foregroundStyle(DS.silver.opacity(0.7))
-        }
-        .textCase(nil)
-    }
-
     private func emptyRow(_ text: String) -> some View {
         Text(text)
-            .font(.ui(14))
-            .foregroundStyle(DS.silver.opacity(0.6))
-            .padding(.vertical, 4)
-            .listRowBackground(DS.surface)
-    }
-
-    private func entryRow(_ title: String, detail: String, symbol: String, tint: Color) -> some View {
-        HStack(spacing: 12) {
-            Image(systemName: symbol)
-                .font(.system(size: 13, weight: .semibold))
-                .foregroundStyle(tint)
-                .frame(width: 28, height: 28)
-                .background(Circle().fill(tint.opacity(0.14)))
-                .accessibilityHidden(true)
-            Text(title)
-                .font(.ui(15.5, .semibold))
-                .monospacedDigit()
-                .foregroundStyle(DS.silver)
-            Spacer(minLength: 8)
-            Text(detail)
-                .font(.ui(13))
-                .monospacedDigit()
-                .foregroundStyle(DS.silver.opacity(0.6))
-        }
-        .padding(.vertical, 2)
-        .accessibilityElement(children: .combine)
-        .listRowBackground(DS.surface)
+            .goalFont(15)
+            .foregroundStyle(ProgressTone.text2)
+            .fixedSize(horizontal: false, vertical: true)
+            .padding(.vertical, 12)
+            .frame(maxWidth: .infinity, minHeight: 56, alignment: .leading)
+            .sheetRow(leading: 16)
     }
 
     private func deleteButton(_ action: @escaping () -> Void) -> some View {
@@ -2169,17 +2162,15 @@ private struct QuickLogContent: View {
     private var toast: some View {
         if let lastAdd {
             HStack(spacing: 8) {
-                Image(systemName: "checkmark")
-                    .font(.system(size: 12, weight: .bold))
-                    .accessibilityHidden(true)
+                ProgressMark(kind: .reached, size: 17)
                 Text(lastAdd.text)
-                    .font(.ui(13.5, .semibold))
+                    .goalFont(14, .semibold)
                     .lineLimit(2)
                 Button {
                     undo(lastAdd)
                 } label: {
                     Text("Undo")
-                        .font(.ui(13.5, .bold))
+                        .goalFont(14, .bold)
                         .foregroundStyle(DS.ink)
                         .padding(.horizontal, 10)
                         .padding(.vertical, 12)
@@ -2196,6 +2187,35 @@ private struct QuickLogContent: View {
             .padding(.bottom, 12)
             .accessibilityElement(children: .contain)
             .transition(.move(edge: .bottom).combined(with: .opacity))
+        }
+    }
+
+    /// Over a phone's number pad, which has no key to put it away. Not a
+    /// keyboard toolbar: its strip takes every tap across the screen, and a
+    /// button standing under it doesn't work (2026-12-24).
+    @ViewBuilder
+    private var hideKeyboard: some View {
+        if isTyping, focus?.isNumber == true {
+            HStack(spacing: 0) {
+                Spacer(minLength: 0)
+                Button { focus = nil } label: {
+                    Image(systemName: "keyboard.chevron.compact.down")
+                        .font(.system(size: 17, weight: .medium))
+                        .foregroundStyle(DS.silver)
+                        .frame(width: 44, height: 44)
+                        .background {
+                            Circle().fill(DS.surfaceRaised)
+                                .shadow(color: .black.opacity(0.12), radius: 8, y: 3)
+                        }
+                        .overlay(Circle().strokeBorder(ProgressTone.hairline, lineWidth: 1))
+                        .contentShape(Circle())
+                }
+                .buttonStyle(ProgressPress())
+                .accessibilityLabel(String(localized: "Hide keyboard"))
+            }
+            .padding(.trailing, cardInset)
+            .padding(.bottom, 10)
+            .transition(.opacity)
         }
     }
 
@@ -2289,7 +2309,8 @@ private struct LeftOutFood: Equatable {
 }
 
 /// The Food tab's words, and whether they're done (Return, the mic).
-private struct FoodWords: Hashable {
+/// (Named apart from `FoodWords`, a language's meal vocabulary, 2026-12-15.)
+private struct TypedFoodWords: Hashable {
     var text: String
     var submitted: Bool
 }

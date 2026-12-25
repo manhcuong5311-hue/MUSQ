@@ -64,9 +64,6 @@ struct TabBarView: View {
 
     @Binding var selection: AppTab
     var style: Style = .chrome
-    /// False where the screen places the ad itself (Today puts it above its
-    /// quick-log dock, so it never sits between two rows of buttons).
-    var showsAd: Bool = true
 
     @Environment(\.dsChrome) private var windowChrome
     /// The bar's big round button (2026-11-27), set up by the root; absent
@@ -86,18 +83,22 @@ struct TabBarView: View {
             // while neither is showing.
             VStack(spacing: 0) {
                 restRow
-                if showsAd { AdBanner() }
+                AdBanner()
             }
             .frame(maxWidth: .infinity)
             // No bar to hold it: the big button floats over the column's
             // trailing corner, just above the rest and the ad, and takes no
-            // height from the content.
+            // height from the content. The guide sits on a Group around the
+            // `if`: set inside it, the overlay never saw it, and the button
+            // hung below the window's edge, cut off (2026-12-23).
             .overlay(alignment: .topTrailing) {
-                if let primary {
-                    TabPrimarySlot(primary: primary, purchases: purchases)
-                        .alignmentGuide(.top) { $0[.bottom] + 12 }
-                        .padding(.trailing, 20)
+                Group {
+                    if let primary {
+                        TabPrimarySlot(primary: primary, purchases: purchases)
+                            .padding(.trailing, 20)
+                    }
                 }
+                .alignmentGuide(.top) { $0[.bottom] + 12 }
             }
             // My meals' toast rides above the rest and the ad.
             .savedMealsChromeAnchor()
@@ -108,7 +109,7 @@ struct TabBarView: View {
                 restRow
                 // Pinned to the tab bar, below the rest: the rest coming and
                 // going never slides the ad under a finger reaching for Skip.
-                if showsAd { AdBanner() }
+                AdBanner()
                 bar
             }
             .savedMealsChromeAnchor()
@@ -123,12 +124,11 @@ struct TabBarView: View {
     /// the see-through gap the owner asked to close under the ad ("đang
     /// hở"), only above it. Painted, the band runs solid from the rest
     /// card's top down to the bar, and Skip keeps its clear space above the
-    /// ad. No rest, no height, nothing drawn; Today, whose ad sits above its
-    /// dock instead (`showsAd` false), keeps the card floating.
+    /// ad. No rest, no height, nothing drawn.
     private var restRow: some View {
         RestTimerBar()
             .background {
-                if showsAd && ads?.showsBanner == true { DS.ink }
+                if ads?.showsBanner == true { DS.ink }
             }
     }
 
@@ -252,8 +252,11 @@ struct TabItemLabel: View {
                 Text(tab.title)
                     .font(.ui(10, isOn ? .semibold : .medium))
                     .foregroundStyle(isOn ? DS.silver : DS.silver.opacity(0.45))
+                    // "Allenamento" is as wide as the rail (64pt): the longest
+                    // names give a little, so none touches its edges.
                     .lineLimit(1)
-                    .fixedSize()
+                    .minimumScaleFactor(0.8)
+                    .frame(width: 56)
             }
         case .row:
             HStack(spacing: 12) {
@@ -339,12 +342,24 @@ final class TabPrimaryAction {
     /// with nothing saved yet).
     enum Request: Identifiable, Equatable {
         case scan, log, signIn, consent, saveMeal
+        /// The coach chat, a first paid action after a purchase (2026-12-16).
+        case coach
+        /// The evening's eating check-in, from its reminder (2026-12-24).
+        case checkIn
         var id: Self { self }
     }
 
     var request: Request?
+    /// The meal of the day the open sheet logs, from Today's next action
+    /// (2026-12-24); nil from the button itself, which goes by the time. It
+    /// lasts through the sign-in and consent sheets.
+    @ObservationIgnored private(set) var meal: MealSlot?
     /// Signed in or agreed in a gate sheet: the scan opens once it has closed.
     @ObservationIgnored var resumesScan = false
+    /// The action picked on the "is on" sheet after a purchase (2026-12-16,
+    /// `PurchaseNextStep`), opened once that sheet has closed, or once the
+    /// tabs are up when it was bought in onboarding.
+    @ObservationIgnored var afterPurchase: PaidAction?
 
     // My meals (2026-11-29, SavedMealsPopup.swift): the popup a hold on the
     // big button opens, the button's frame in the window it points at, the
@@ -366,7 +381,8 @@ final class TabPrimaryAction {
     }
 
     @MainActor
-    func tap(_ purchases: Purchases?) {
+    func tap(_ purchases: Purchases?, meal: MealSlot? = nil) {
+        self.meal = meal
         switch Self.mode(purchases) {
         case .log:
             request = .log
@@ -383,9 +399,54 @@ final class TabPrimaryAction {
     /// A gate sheet has closed: on to the scan if it was passed.
     @MainActor
     func resume(_ purchases: Purchases?) {
-        guard resumesScan else { return }
+        guard resumesScan else {
+            meal = nil
+            return
+        }
         resumesScan = false
-        tap(purchases)
+        tap(purchases, meal: meal)
+    }
+
+    /// Opens `afterPurchase` if the tier can still use it: the scan through
+    /// its gates (the meal consent first), or the coach chat.
+    @MainActor
+    func openAfterPurchase(_ purchases: Purchases?) {
+        guard let action = afterPurchase else { return }
+        afterPurchase = nil
+        guard request == nil else { return }
+        switch action {
+        case .mealScan:
+            if Self.mode(purchases) == .scan { tap(purchases) }
+        case .coach:
+            if CoachChat.isAvailable { request = .coach }
+        }
+    }
+}
+
+/// A fixed row at the foot of a tab, right above `TabBarView`, such as
+/// Friends' photo buttons. Beside the sidebar the Log button floats over the
+/// column's trailing corner, 20 to 74pt in, and would take the taps meant for
+/// the row's end: the row stops 12pt short of it (2026-12-23).
+private struct ClearOfLogButton: ViewModifier {
+    let rowWidth: CGFloat
+    let inset: CGFloat
+    let hasButton: Bool
+
+    @Environment(\.dsChrome) private var chrome
+    @Environment(\.dsLayout) private var layout
+
+    func body(content: Content) -> some View {
+        content.padding(.trailing, hasButton && chrome.isSidebar
+            ? max(0, 86 - inset - max(0, layout.containerWidth - rowWidth) / 2) : 0)
+    }
+}
+
+extension View {
+    /// For the content of a row centred in the column, at most `rowWidth`
+    /// wide with `inset` at its sides; goes inside both. `hasButton` is false
+    /// where the same row is shown in a sheet.
+    func clearOfLogButton(rowWidth: CGFloat, inset: CGFloat, hasButton: Bool = true) -> some View {
+        modifier(ClearOfLogButton(rowWidth: rowWidth, inset: inset, hasButton: hasButton))
     }
 }
 
@@ -433,9 +494,9 @@ private struct TabPrimarySlot: View {
         }
     }
 
-    /// It's a meal's time and it isn't logged yet: the food card's tile (or
-    /// its snack button) breathes, and so does this button, on every tab
-    /// (owner 2026-11-29), by the same rule (`MealSchedule.focus`).
+    /// It's a meal's time and it isn't logged yet: its place on Today's line
+    /// breathes, and so does this button, on every tab (owner 2026-11-29),
+    /// by the same rule (`MealSchedule.due`).
     private func isMealTime(at date: Date) -> Bool {
         guard let daily else { return false }
         var now = date
@@ -443,7 +504,7 @@ private struct TabPrimarySlot: View {
         // `-meal.clock HH:MM`, as the food card reads it.
         if let pretend = MealSchedule.pretendClock(on: now) { now = pretend }
         #endif
-        return MealSchedule.shared.focus(at: now, meals: daily.meals) != nil
+        return MealSchedule.shared.due(at: now, meals: daily.meals, line: daily.routine.line) != nil
     }
 
     /// May move now: motion allowed, the app active, and nothing over the

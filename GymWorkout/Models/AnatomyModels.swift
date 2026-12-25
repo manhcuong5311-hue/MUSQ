@@ -86,6 +86,16 @@ struct Exercise: Identifiable, Hashable {
         "\(category.title.uppercased()) · \(L10n.content(equipment)) · \(difficulty.title.uppercased())"
     }
 
+    /// `localizedMeta` in sentence case, for Train: "Pectoralis major · Barbell".
+    var sentenceMeta: String {
+        "\(L10n.sentenceCase(L10n.content(primaryMuscle))) · \(L10n.sentenceCase(L10n.content(equipment)))"
+    }
+
+    /// `trainerMeta` in sentence case, for Train: "Chest · Barbell · Beginner".
+    var sentenceTrainerMeta: String {
+        "\(category.title) · \(L10n.sentenceCase(L10n.content(equipment))) · \(difficulty.title)"
+    }
+
     /// Stable key for the replaceable render slot backing this row.
     var slotID: String {
         "lib-" + name.lowercased()
@@ -308,6 +318,11 @@ struct ModelFraming {
     var zoom: Float = 1
     /// Translation after scaling, in normalised units.
     var offset: SIMD3<Float> = .zero
+    /// How far from above the model is seen, in radians; 0 is level with it.
+    /// For poses on a mat (2026-12-23, the stretches), which hide their own
+    /// legs and arms from ground level. The model still turns about its own
+    /// vertical axis under the viewer's drag.
+    var pitch: Float = 0
 
     /// Upright lifts — squat, lunge. Seen from the front.
     static let standing = ModelFraming(

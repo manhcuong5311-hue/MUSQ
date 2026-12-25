@@ -117,8 +117,8 @@ enum HealthFormat {
     static func steps(_ value: Int) -> String { value.formatted() }
 
     /// "6.2K" ("6,2 N" in Vietnamese), "640" under a thousand, whole
-    /// thousands from 10,000 ("10K"): the dock's Walk button, where the full
-    /// number doesn't fit under the ring. Rounded down, so a count short of
+    /// thousands from 10,000 ("10K"), where the full number doesn't
+    /// fit. Rounded down, so a count short of
     /// the goal never reads as the goal. Written as the compact island
     /// writes them (`WidgetFormat.compactSteps`, 2026-11-30 review), so the
     /// two never disagree.
@@ -139,6 +139,16 @@ enum HealthFormat {
         if h == 0 { return String(localized: "\(m) min", comment: "Sleep length under an hour") }
         return m == 0 ? String(localized: "\(h) h", comment: "Sleep length in whole hours")
                       : String(localized: "\(h) h \(String(format: "%02d", m))", comment: "Sleep length: 7 h 05")
+    }
+
+    /// "7 h 12 min", for a figure with words after it: in "7 h 12/night" the
+    /// bare 12 reads as a rate of its own. Japanese, Korean and Chinese name
+    /// the minutes in `sleep` already.
+    static func sleepWithUnits(minutes: Int) -> String {
+        let h = minutes / 60, m = minutes % 60
+        guard h > 0, m > 0, !["ja", "ko", "zh"].contains(AppLanguage.code) else { return sleep(minutes: minutes) }
+        return String(localized: "\(h) h", comment: "Sleep length in whole hours") + " "
+            + String(localized: "\(m) min", comment: "Sleep length under an hour")
     }
 
     /// Spoken form for VoiceOver: "7 hours 12 minutes".

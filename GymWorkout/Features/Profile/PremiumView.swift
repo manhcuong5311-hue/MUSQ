@@ -23,6 +23,10 @@ struct PremiumView: View {
 
     @Environment(Purchases.self) private var purchases
     @Environment(\.dismiss) private var dismiss
+    /// Where a first paid action after a purchase can go (2026-12-16,
+    /// `PurchaseNextStep`), and RootView's opener for it.
+    @Environment(\.paidActionReach) private var reach
+    @Environment(TabPrimaryAction.self) private var primaryAction: TabPrimaryAction?
     /// The presenting window's layout. RootView's paywall sheet is attached
     /// outside its environment calls, so on iPad this can arrive compact
     /// over a regular window; the sheet's own measured size decides then.
@@ -526,7 +530,7 @@ struct PremiumView: View {
                          : String(localized: "Payment is charged to your Apple Account when you confirm."))
             parts.append(String(localized: "A subscription renews automatically until cancelled: cancel at least 24 hours before the end of the current period to stop the next renewal, which is charged within 24 hours before that. Manage or cancel it in Settings › Apple Account › Subscriptions."))
         }
-        return parts.joined(separator: " ")
+        return L10n.sentences(parts)
     }
 
     // MARK: - Premium and Pro
@@ -763,11 +767,16 @@ struct PremiumView: View {
     private func planDetail(_ option: PlanOption) -> String {
         switch option.kind {
         case .yearly:
-            if let trial = option.trial { return String(localized: "\(trial) free, then \(option.price)/year") }
+            if let trial = option.trial {
+                return String(localized: "\(trial) free, then \(option.price)/year", comment: "Paywall plan card: the free trial's length, a phrase (3 days, 1 month), then the yearly price")
+            }
             return String(localized: "Billed \(option.price) every year",
                           comment: "Paywall plan card: how a yearly plan without a free trial is billed, under its green price-a-month capsule, e.g. Billed $39.99 every year")
         case .monthly:
-            if let trial = option.trial { return String(localized: "\(trial) free, then \(option.price)/month") }
+            if let trial = option.trial {
+                return String(localized: "\(trial) free, then \(option.price)/month",
+                              comment: "Paywall plan card: the free trial's length, a phrase (3 days, 1 month), then the monthly price")
+            }
             return String(localized: "Billed monthly, cancel anytime")
         }
     }
@@ -849,10 +858,12 @@ struct PremiumView: View {
         let renews: String
         switch option.kind {
         case .yearly:
-            renews = option.trial.map { String(localized: "\($0) free, then \(option.price) a year until cancelled. Cancel anytime in Settings.") }
+            renews = option.trial.map { String(localized: "\($0) free, then \(option.price) a year until cancelled. Cancel anytime in Settings.",
+                                               comment: "Under the paywall button: the free trial's length, a phrase (3 days, 1 month), then the yearly price") }
                 ?? String(localized: "Renews at \(option.price) a year until cancelled. Cancel anytime in Settings.")
         case .monthly:
-            renews = option.trial.map { String(localized: "\($0) free, then \(option.price) a month until cancelled. Cancel anytime in Settings.") }
+            renews = option.trial.map { String(localized: "\($0) free, then \(option.price) a month until cancelled. Cancel anytime in Settings.",
+                                               comment: "Under the paywall button: the free trial's length, a phrase (3 days, 1 month), then the monthly price") }
                 ?? String(localized: "Renews at \(option.price) a month until cancelled. Cancel anytime in Settings.")
         }
         guard upgrading else { return renews }
@@ -861,7 +872,7 @@ struct PremiumView: View {
         let now = isSubscription
             ? String(localized: "Pro starts now, and Apple refunds the unused part of your Premium plan.")
             : String(localized: "Pro starts now. Your lifetime Premium stays yours.")
-        return now + " " + renews
+        return L10n.sentences([now, renews])
     }
 
     /// Names only the plans on offer, at the prices they show, as the
@@ -896,7 +907,7 @@ struct PremiumView: View {
             }
             parts.append(String(localized: "A subscription renews automatically until cancelled: cancel at least 24 hours before the end of the current period to stop the next renewal, which is charged within 24 hours before that. Manage or cancel it in Settings › Apple Account › Subscriptions."))
         }
-        return parts.joined(separator: " ")
+        return L10n.sentences(parts)
     }
 
     // MARK: - Active
@@ -929,6 +940,13 @@ struct PremiumView: View {
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.top, 8)
             }
+            // Just bought: sign in, then a first paid action, ahead of the
+            // list; Done steps back for them.
+            if showsNextStep {
+                PurchaseNextStep(actions: paidActions, hasMealScans: (purchases.tier.ai?.mealScansPerDay ?? 0) > 0,
+                                 onAction: follow)
+                    .padding(.top, 22)
+            }
 
             if layout.isRegular {
                 Group {
@@ -936,12 +954,12 @@ struct PremiumView: View {
                 }
                 .padding(.top, 24)
                 // Side by side under the tiles; Done alone when there's no
-                // subscription to manage.
+                // subscription to manage, or right after a purchase.
                 HStack(spacing: 10) {
-                    if isSubscription {
+                    if showsManage {
                         WideButton(title: String(localized: "Manage Subscription"), prominent: false) { manageSubscription() }
                     }
-                    WideButton(title: String(localized: "Done"), prominent: true) { dismiss() }
+                    WideButton(title: String(localized: "Done"), prominent: !showsNextStep) { dismiss() }
                         .modifier(PadShortcut(shortcut: .defaultAction))
                 }
                 .padding(.top, 26)
@@ -949,12 +967,12 @@ struct PremiumView: View {
                 benefits
                     .padding(.top, 22)
 
-                if isSubscription {
+                if showsManage {
                     WideButton(title: String(localized: "Manage Subscription"), prominent: false) { manageSubscription() }
                         .padding(.top, 24)
                 }
-                WideButton(title: String(localized: "Done"), prominent: true) { dismiss() }
-                    .padding(.top, isSubscription ? 10 : 24)
+                WideButton(title: String(localized: "Done"), prominent: !showsNextStep) { dismiss() }
+                    .padding(.top, showsManage ? 10 : 24)
             }
         }
         .padding(.top, 12)
@@ -1003,6 +1021,34 @@ struct PremiumView: View {
          Purchases.ProductID.proYearly, Purchases.ProductID.proMonthly].contains(purchases.activePlan ?? "")
     }
 
+    /// Not right after a purchase (2026-12-16, owner): Profile's ACTIVE
+    /// still opens this sheet with it.
+    private var showsManage: Bool { isSubscription && !gotPlanHere }
+
+    /// Bought or restored here, with the AI live: the sign-in while signed
+    /// out, then the paid actions, when there are any (`PurchaseNextStep`).
+    private var showsNextStep: Bool {
+        gotPlanHere && AIService.isLive && (!AccountService.shared.isSignedIn || !paidActions.isEmpty)
+    }
+
+    /// What the tier can use from where the sheet sits: Pro's meal scan
+    /// while today's scans last, and the coach for both tiers.
+    private var paidActions: [PaidAction] {
+        var actions: [PaidAction] = []
+        if TabPrimaryAction.mode(purchases) == .scan { actions.append(.mealScan) }
+        if CoachChat.isAvailable && purchases.isPremium { actions.append(.coach) }
+        switch reach {
+        case .app: return primaryAction == nil ? [] : actions
+        case .over(let feature): return actions.filter { $0 == feature }
+        case .none: return []
+        }
+    }
+
+    private func follow(_ action: PaidAction) {
+        if reach == .app { primaryAction?.afterPurchase = action }
+        dismiss()
+    }
+
     // MARK: - Prices
 
     // Every price on this sheet is a returned Product's displayPrice: the
@@ -1025,7 +1071,7 @@ struct PremiumView: View {
     /// The billed price stays the card's big number; this line gives the
     /// plan's terms, and the green capsule above it the price a month.
     private func yearlyDetail(_ yearly: Product) -> String {
-        if showsTrial { return String(localized: "\(trialLength) free, then \(yearly.displayPrice)/year") }
+        if showsTrial { return String(localized: "\(trialLength) free, then \(yearly.displayPrice)/year", comment: "Paywall plan card: the free trial's length, a phrase (3 days, 1 month), then the yearly price") }
         return String(localized: "Billed \(yearly.displayPrice) every year",
                       comment: "Paywall plan card: how a yearly plan without a free trial is billed, under its green price-a-month capsule, e.g. Billed $39.99 every year")
     }
@@ -1073,7 +1119,8 @@ struct PremiumView: View {
         switch product.id {
         case Purchases.ProductID.yearly:
             return showsTrial
-                ? String(localized: "\(trialLength) free, then \(product.displayPrice) a year until cancelled. Cancel anytime in Settings.")
+                ? String(localized: "\(trialLength) free, then \(product.displayPrice) a year until cancelled. Cancel anytime in Settings.",
+                         comment: "Under the paywall button: the free trial's length, a phrase (3 days, 1 month), then the yearly price")
                 : String(localized: "Renews at \(product.displayPrice) a year until cancelled. Cancel anytime in Settings.")
         default:
             return String(localized: "Renews at \(product.displayPrice) a month until cancelled. Cancel anytime in Settings.")
@@ -1667,7 +1714,7 @@ private struct TierTable: View {
             case .amount(_, _, let spoken): return spoken
             }
         }
-        let title = row.detail.map { "\(row.title), \($0)" } ?? row.title
+        let title = row.detail.map { L10n.labelList([row.title, $0]) } ?? row.title
         return String(localized: "\(title). Free: \(say(row.free)). Premium: \(say(row.premium)). Pro: \(say(row.pro)).",
                       comment: "VoiceOver, paywall table row")
     }

@@ -91,10 +91,12 @@ struct FriendDetailSheet: View {
                 .padding(.top, 28)
 
                 HStack(alignment: .top, spacing: 16) {
-                    stat("\(f.week.workouts)", f.week.workouts == 1
-                         ? String(localized: "workout this week", comment: "Friend detail: small label under the number 1, one workout this week")
-                         : String(localized: "workouts this week", comment: "Friend detail: small label under a big number: how many workouts this friend did this week"))
-                    stat("\(f.week.streak)", String(localized: "day streak"))
+                    // The labels take the number for their plural form; the
+                    // number itself is the big one above them.
+                    stat("\(f.week.workouts)", String(localized: "friendDetail.workoutsThisWeek", defaultValue: "\(f.week.workouts) workouts this week",
+                                                      comment: "Friend detail: small label under a big number: how many workouts this friend did this week. The number shows above, so the forms leave it out: workout this week, workouts this week"))
+                    stat("\(f.week.streak)", String(localized: "friendDetail.dayStreak", defaultValue: "\(f.week.streak) day streak",
+                                                    comment: "Friend detail: small label under a big number: the days of this friend's streak. The number shows above, so the forms leave it out: day streak"))
                     if let pct = f.week.goalPct {
                         stat("\(pct)%", String(localized: "goal progress", comment: "Friend detail: small label under a big percentage: how much of the friend's goal is already reached (62% done, not 62% left)"))
                     }

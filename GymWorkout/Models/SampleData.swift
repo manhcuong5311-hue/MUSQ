@@ -215,9 +215,29 @@ enum SampleData {
         Exercise(name: "Landmine Squat", category: .legs,
                  primaryMuscle: "QUADRICEPS", equipment: "LANDMINE",
                  difficulty: .beginner),
+        // Desktop "New" folder (2026-12-22), from the owner's Instagram photos of
+        // 12-20 and 12-21 (HIKSEMI BLENDER/Bai_moi_IG_20261220, _20261221 and
+        // _20261221B): 18 new exercises, here and below, and a stance of the
+        // Seated Leg Raise. This one leans back into the plate, the bar's end
+        // over one shoulder.
+        Exercise(name: "Landmine Hack Squat", category: .legs,
+                 primaryMuscle: "QUADRICEPS", equipment: "LANDMINE",
+                 difficulty: .intermediate),
         Exercise(name: "Belt Squat", category: .legs,
                  primaryMuscle: "QUADRICEPS", equipment: "BELT",
                  difficulty: .beginner),
+        // Desktop "New" folder (2026-12-22), on the lever belt squat machine of the
+        // Belt Squat: a Double-D handle held between the legs instead of the belt,
+        // the front leg on the deck, and one foot on a plate on the deck.
+        Exercise(name: "Belt Squat Machine Sumo Squat", category: .legs,
+                 primaryMuscle: "QUADS + GLUTES", equipment: "MACHINE",
+                 difficulty: .beginner),
+        Exercise(name: "Belt Squat Machine Split Squat", category: .legs,
+                 primaryMuscle: "QUADS + GLUTES", equipment: "MACHINE",
+                 difficulty: .intermediate),
+        Exercise(name: "Belt Squat Machine Step-Up", category: .legs,
+                 primaryMuscle: "QUADS + GLUTES", equipment: "MACHINE",
+                 difficulty: .intermediate),
         Exercise(name: "V-Squat", category: .legs,
                  primaryMuscle: "QUADRICEPS", equipment: "MACHINE",
                  difficulty: .intermediate),
@@ -334,6 +354,18 @@ enum SampleData {
         Exercise(name: "Step-Up Jump", category: .legs,
                  primaryMuscle: "QUADS + GLUTES", equipment: "PLYO BOX",
                  difficulty: .intermediate),
+        // Desktop "New" folder (2026-12-19), the owner's request of 12-18 (HIKSEMI
+        // BLENDER/Bai_moi_BucDoiChan_20261218): hands on hips, and a dumbbell in
+        // each hand as its Dumbbell stance, on a 20 cm step.
+        Exercise(name: "Alternating Step-Up Jump", category: .legs,
+                 primaryMuscle: "QUADS + GLUTES", equipment: "PLYO BOX",
+                 difficulty: .intermediate),
+        // Desktop "NEW" folder (2026-12-20), the owner's request of 12-20 (HIKSEMI
+        // BLENDER/Bai_moi_BucDoiChan_20261218/bai/04): sideways hops across a 20 cm
+        // step set lengthwise, hips hinged forward, arms swinging in turn.
+        Exercise(name: "Lateral Step Shuffle", category: .legs,
+                 primaryMuscle: "QUADS + GLUTES", equipment: "PLYO BOX",
+                 difficulty: .intermediate),
         // 497 Burpee (2026-11-09, Desktop "1-100" folder). The model lights the
         // quadriceps and chest bright; glutes off (the owner's 11-08 edit).
         Exercise(name: "Burpee", category: .legs,
@@ -358,6 +390,10 @@ enum SampleData {
                  primaryMuscle: "GASTROCNEMIUS", equipment: "DUMBBELL",
                  difficulty: .intermediate),
         Exercise(name: "Smith Machine Calf Raise", category: .legs,
+                 primaryMuscle: "GASTROCNEMIUS", equipment: "MACHINE",
+                 difficulty: .beginner),
+        // Desktop "New" folder (2026-12-22).
+        Exercise(name: "Belt Squat Machine Calf Raise", category: .legs,
                  primaryMuscle: "GASTROCNEMIUS", equipment: "MACHINE",
                  difficulty: .beginner),
         // From the drive's "401-500" folder (2026-10-04): calves.
@@ -567,10 +603,19 @@ enum SampleData {
         Exercise(name: "Single-Arm Lat Pulldown", category: .back,
                  primaryMuscle: "LATISSIMUS DORSI", equipment: "CABLE",
                  difficulty: .intermediate),
+        // Desktop "New" folder (2026-12-22): astride a bench turned to the pulley,
+        // the free arm round its back rest.
+        Exercise(name: "Bench-Supported Single-Arm Cable Pulldown", category: .back,
+                 primaryMuscle: "LATISSIMUS DORSI", equipment: "CABLE",
+                 difficulty: .intermediate),
         Exercise(name: "Kneeling Lat Pulldown", category: .back,
                  primaryMuscle: "LATISSIMUS DORSI", equipment: "CABLE",
                  difficulty: .intermediate),
         Exercise(name: "Rope Lat Pulldown", category: .back,
+                 primaryMuscle: "LATISSIMUS DORSI", equipment: "CABLE",
+                 difficulty: .intermediate),
+        // Desktop "New" folder (2026-12-22): seated on the floor at a cable tower.
+        Exercise(name: "Floor-Seated Rope Lat Pulldown", category: .back,
                  primaryMuscle: "LATISSIMUS DORSI", equipment: "CABLE",
                  difficulty: .intermediate),
         Exercise(name: "Machine Lat Pulldown", category: .back,
@@ -608,6 +653,10 @@ enum SampleData {
                  primaryMuscle: "MID-BACK", equipment: "CABLE",
                  difficulty: .beginner),
         Exercise(name: "High Cable Row", category: .back,
+                 primaryMuscle: "MID-BACK", equipment: "CABLE",
+                 difficulty: .beginner),
+        // Desktop "New" folder (2026-12-22): seated on the floor, leaning back.
+        Exercise(name: "Floor-Seated Rope High Row", category: .back,
                  primaryMuscle: "MID-BACK", equipment: "CABLE",
                  difficulty: .beginner),
         Exercise(name: "Standing Cable Row", category: .back,
@@ -816,6 +865,11 @@ enum SampleData {
                  difficulty: .intermediate),
         Exercise(name: "Lu Raise", category: .shoulders,
                  primaryMuscle: "LATERAL DELTOID", equipment: "DUMBBELL",
+                 difficulty: .intermediate),
+        // Desktop "New" folder (2026-12-18), from the owner's Instagram photos
+        // (lift E10; E10B is its Palms Forward stance).
+        Exercise(name: "Dumbbell Around the World", category: .shoulders,
+                 primaryMuscle: "ANT. + LAT. DELTOID", equipment: "DUMBBELL",
                  difficulty: .intermediate),
         Exercise(name: "Plate Front Raise", category: .shoulders,
                  primaryMuscle: "ANTERIOR DELTOID", equipment: "PLATE",
@@ -1132,6 +1186,33 @@ enum SampleData {
         Exercise(name: "Belt Squat Romanian Deadlift", category: .legs,
                  primaryMuscle: "HAMSTRINGS", equipment: "MACHINE",
                  difficulty: .intermediate),
+        // Desktop "New" folder (2026-12-22): hinges on the same machine, on a
+        // landmine, with a wall or a bench behind the lifter, and on a 20 cm step
+        // in the Smith machine.
+        Exercise(name: "Belt Squat Machine B-Stance Romanian Deadlift", category: .legs,
+                 primaryMuscle: "HAMSTRINGS", equipment: "MACHINE",
+                 difficulty: .intermediate),
+        Exercise(name: "Landmine Romanian Deadlift", category: .legs,
+                 primaryMuscle: "HAMSTRINGS", equipment: "LANDMINE",
+                 difficulty: .beginner),
+        Exercise(name: "Landmine Kickstand Romanian Deadlift", category: .legs,
+                 primaryMuscle: "HAMSTRINGS", equipment: "LANDMINE",
+                 difficulty: .intermediate),
+        Exercise(name: "Wall Romanian Deadlift", category: .legs,
+                 primaryMuscle: "HAMSTRINGS", equipment: "DUMBBELL",
+                 difficulty: .intermediate),
+        Exercise(name: "Bench-Supported Dumbbell Romanian Deadlift", category: .legs,
+                 primaryMuscle: "HAMSTRINGS", equipment: "DUMBBELL",
+                 difficulty: .beginner),
+        Exercise(name: "Smith Machine Deficit Stiff-Leg Deadlift", category: .legs,
+                 primaryMuscle: "HAMSTRINGS", equipment: "MACHINE",
+                 difficulty: .intermediate),
+        Exercise(name: "Smith Machine Deficit Deadlift", category: .legs,
+                 primaryMuscle: "GLUTES + HAMSTRINGS", equipment: "MACHINE",
+                 difficulty: .intermediate),
+        Exercise(name: "Smith Machine Deficit Sumo Deadlift", category: .legs,
+                 primaryMuscle: "GLUTES + HAMSTRINGS", equipment: "MACHINE",
+                 difficulty: .intermediate),
         Exercise(name: "Good Morning", category: .legs,
                  primaryMuscle: "HAMSTRINGS", equipment: "BARBELL",
                  difficulty: .intermediate),
@@ -1223,6 +1304,11 @@ enum SampleData {
                  difficulty: .beginner),
         Exercise(name: "Standing Hip Abduction", category: .legs,
                  primaryMuscle: "GLUTEUS MEDIUS", equipment: "BODYWEIGHT",
+                 difficulty: .beginner),
+        // Desktop "New" folder (2026-12-22): one hand on an incline bench, the
+        // dumbbell on the outside of the thigh.
+        Exercise(name: "Bench-Supported Dumbbell Hip Abduction", category: .legs,
+                 primaryMuscle: "GLUTEUS MEDIUS", equipment: "DUMBBELL",
                  difficulty: .beginner),
         Exercise(name: "Side-Lying Hip Abduction", category: .legs,
                  primaryMuscle: "GLUTEUS MEDIUS", equipment: "BODYWEIGHT",
@@ -1374,6 +1460,12 @@ enum SampleData {
         Exercise(name: "Captain's Chair Leg Raise", category: .core,
                  primaryMuscle: "RECTUS ABDOMINIS", equipment: "BODYWEIGHT",
                  difficulty: .beginner),
+        // Desktop "New" folder (2026-12-22): on the lat pulldown machine, back to
+        // the stack, the arms hooked round the thigh rollers; its Over Barbell
+        // stance carries the legs over an upright EZ bar from side to side.
+        Exercise(name: "Seated Leg Raise", category: .core,
+                 primaryMuscle: "RECTUS ABDOMINIS", equipment: "MACHINE",
+                 difficulty: .intermediate),
         Exercise(name: "Ab Wheel Rollout", category: .core,
                  primaryMuscle: "RECTUS ABDOMINIS", equipment: "AB WHEEL",
                  difficulty: .advanced),
@@ -2017,6 +2109,36 @@ enum SampleData {
         "Chest-Supported Lateral Raise (Feet on Floor)": chestSupportedLateralRaiseFeetFloorContent,
         "Belt Squat Romanian Deadlift": beltSquatRomanianDeadliftContent,
         "Decline Cable Triceps Extension": declineCableTricepsExtensionContent,
+        // Desktop "New" folder (2026-12-18): Dumbbell Around the World (E10). Its
+        // Palms Forward stance (E10B) shares this coaching: the same start grip,
+        // elbows, shoulder rise and timing; only the forearms turn differently.
+        "Dumbbell Around the World": dumbbellAroundTheWorldContent,
+        // Desktop "New" folder (2026-12-19): both stances light the same muscles
+        // and switch the legs the same way, so they share this coaching.
+        "Alternating Step-Up Jump": alternatingStepUpJumpContent,
+        // Desktop "NEW" folder (2026-12-20).
+        "Lateral Step Shuffle": lateralStepShuffleContent,
+        // Desktop "New" folder (2026-12-22); the last name is a stance's own
+        // coaching (`ExerciseStance.coaching`).
+        "Landmine Hack Squat": landmineHackSquatContent,
+        "Belt Squat Machine Sumo Squat": beltSquatMachineSumoSquatContent,
+        "Belt Squat Machine Split Squat": beltSquatMachineSplitSquatContent,
+        "Belt Squat Machine Step-Up": beltSquatMachineStepUpContent,
+        "Belt Squat Machine Calf Raise": beltSquatMachineCalfRaiseContent,
+        "Belt Squat Machine B-Stance Romanian Deadlift": beltSquatMachineBStanceRomanianDeadliftContent,
+        "Landmine Romanian Deadlift": landmineRomanianDeadliftContent,
+        "Landmine Kickstand Romanian Deadlift": landmineKickstandRomanianDeadliftContent,
+        "Wall Romanian Deadlift": wallRomanianDeadliftContent,
+        "Bench-Supported Dumbbell Romanian Deadlift": benchSupportedDumbbellRomanianDeadliftContent,
+        "Smith Machine Deficit Stiff-Leg Deadlift": smithMachineDeficitStiffLegDeadliftContent,
+        "Smith Machine Deficit Deadlift": smithMachineDeficitDeadliftContent,
+        "Smith Machine Deficit Sumo Deadlift": smithMachineDeficitSumoDeadliftContent,
+        "Bench-Supported Dumbbell Hip Abduction": benchSupportedDumbbellHipAbductionContent,
+        "Seated Leg Raise": seatedLegRaiseContent,
+        "Bench-Supported Single-Arm Cable Pulldown": benchSupportedSingleArmCablePulldownContent,
+        "Floor-Seated Rope Lat Pulldown": floorSeatedRopeLatPulldownContent,
+        "Floor-Seated Rope High Row": floorSeatedRopeHighRowContent,
+        "Seated Leg Raise (Over Barbell)": seatedLegRaiseOverBarbellContent,
     ]
 
     static func content(for exercise: Exercise) -> ExerciseContent? {
@@ -3179,6 +3301,77 @@ enum SampleData {
                                         framing: ModelFraming(yaw: -1.8, zoom: 0.862, offset: [0.009, -0.047, 0.038])),
         "Decline Cable Triceps Extension":     ExerciseModel(resource: "DeclineCableTricepsExtension",
                                         framing: ModelFraming(yaw: -2.1, zoom: 0.601, offset: [0.012, -0.060, 0.020])),
+        // Desktop "New" folder (2026-12-18): framed for the stance card it is
+        // always seen in (382 x 581, the picker and a two-line note above it),
+        // front-left like the Dumbbell Lateral Raise and the Lu Raise (yaw
+        // -0.25). `solve_pick.py` at aspect 382/581: body 0.734 [0.002, -0.037,
+        // -0.001], all 0.739, so body; the arms out at shoulder height set the
+        // width (at the plain 382 x 655 card it solves to 0.657). The first
+        // stance repeats this framing.
+        "Dumbbell Around the World":           ExerciseModel(resource: "DumbbellAroundTheWorld",
+                                        framing: ModelFraming(yaw: -0.25, zoom: 0.734, offset: [0.002, -0.037, -0.001])),
+        // Desktop "New" folder (2026-12-19): framed for its stance card (382 x
+        // 581). `solve_pick.py` at aspect 382/581 and yaw -1.0 (three-quarter
+        // from the left, the step in front): body 0.810 [0.022, 0.003, -0.034],
+        // all 0.858, so body; the Dumbbell model solves to the same. The first
+        // stance repeats this framing.
+        "Alternating Step-Up Jump":            ExerciseModel(resource: "AlternatingStepUpJump",
+                                        framing: ModelFraming(yaw: -1.0, zoom: 0.810, offset: [0.022, 0.003, -0.034])),
+        // Desktop "NEW" folder (2026-12-20): `solve_pick.py` at the card's
+        // aspect (382/655) and yaw -0.15, nearly face-on: body 0.848 [0.012,
+        // 0.023, -0.002], all 0.898, so body. The step stands lengthwise between
+        // the feet, so from the three-quarter view of the review videos (-0.7)
+        // it hid the right foot whenever that foot was on the floor (also at
+        // -0.4 and -0.3); at -0.15 both floor feet show and the step keeps its
+        // depth.
+        "Lateral Step Shuffle":                ExerciseModel(resource: "LateralStepShuffle",
+                                        framing: ModelFraming(yaw: -0.15, zoom: 0.848, offset: [0.012, 0.023, -0.002])),
+        // Desktop "New" folder (2026-12-22): `solve_pick.py` at the card's aspect
+        // (382/655), each from the side of the working limb; the views were
+        // compared on the lab simulator at the start and the deepest frame. The
+        // hinges are seen from the left, a little from behind; the Smith deficit
+        // lifts from front-left, between the posts of the rack; the Step-Up works
+        // the right leg, so from the right. The deck, the wall and the far end of
+        // the landmine bar may leave the card, the lifter never does.
+        "Landmine Hack Squat":                ExerciseModel(resource: "LandmineHackSquat",
+                                        framing: ModelFraming(yaw: -0.8, zoom: 0.937, offset: [0.008, 0.111, -0.008])),
+        "Belt Squat Machine Sumo Squat":      ExerciseModel(resource: "BeltSquatMachineSumoSquat",
+                                        framing: ModelFraming(yaw: -1.0, zoom: 0.874, offset: [-0.028, -0.061, 0.044])),
+        "Belt Squat Machine Split Squat":     ExerciseModel(resource: "BeltSquatMachineSplitSquat",
+                                        framing: ModelFraming(yaw: -1.2, zoom: 0.877, offset: [-0.033, -0.058, 0.086])),
+        "Belt Squat Machine Step-Up":         ExerciseModel(resource: "BeltSquatMachineStepUp",
+                                        framing: ModelFraming(yaw: 1.4, zoom: 0.795, offset: [0.026, -0.039, 0.149])),
+        "Belt Squat Machine Calf Raise":      ExerciseModel(resource: "BeltSquatMachineCalfRaise",
+                                        framing: ModelFraming(yaw: -1.9, zoom: 0.866, offset: [0.032, -0.065, 0.094])),
+        "Belt Squat Machine B-Stance Romanian Deadlift":
+            ExerciseModel(resource: "BeltSquatMachineBStanceRomanianDeadlift",
+                                        framing: ModelFraming(yaw: -1.8, zoom: 0.855, offset: [0.023, -0.083, 0.099])),
+        "Landmine Romanian Deadlift":         ExerciseModel(resource: "LandmineRomanianDeadlift",
+                                        framing: ModelFraming(yaw: -1.8, zoom: 0.887, offset: [0.008, 0.050, 0.036])),
+        "Landmine Kickstand Romanian Deadlift": ExerciseModel(resource: "LandmineKickstandRomanianDeadlift",
+                                        framing: ModelFraming(yaw: -1.8, zoom: 0.863, offset: [-0.009, 0.036, -0.038])),
+        "Wall Romanian Deadlift":             ExerciseModel(resource: "WallRomanianDeadlift",
+                                        framing: ModelFraming(yaw: -1.3, zoom: 0.823, offset: [0.005, 0.038, -0.017])),
+        "Bench-Supported Dumbbell Romanian Deadlift": ExerciseModel(resource: "BenchSupportedDumbbellRomanianDeadlift",
+                                        framing: ModelFraming(yaw: -1.2, zoom: 0.817, offset: [-0.013, 0.049, 0.034])),
+        "Smith Machine Deficit Stiff-Leg Deadlift": ExerciseModel(resource: "SmithMachineDeficitStiffLegDeadlift",
+                                        framing: ModelFraming(yaw: -0.6, zoom: 0.878, offset: [0.006, -0.056, -0.004])),
+        "Smith Machine Deficit Deadlift":     ExerciseModel(resource: "SmithMachineDeficitDeadlift",
+                                        framing: ModelFraming(yaw: -0.6, zoom: 0.877, offset: [-0.025, -0.057, 0.017])),
+        "Smith Machine Deficit Sumo Deadlift": ExerciseModel(resource: "SmithMachineDeficitSumoDeadlift",
+                                        framing: ModelFraming(yaw: -0.6, zoom: 0.873, offset: [-0.014, -0.047, 0.010])),
+        "Bench-Supported Dumbbell Hip Abduction": ExerciseModel(resource: "BenchSupportedDumbbellHipAbduction",
+                                        framing: ModelFraming(yaw: -0.4, zoom: 0.631, offset: [-0.033, 0.056, 0.014])),
+        // Framed for the stance card it is always seen in (382 x 581, the picker
+        // and a note above it); the first stance repeats this framing.
+        "Seated Leg Raise":                   ExerciseModel(resource: "SeatedLegRaise",
+                                        framing: ModelFraming(yaw: -0.8, zoom: 0.791, offset: [0.044, 0.070, -0.045])),
+        "Bench-Supported Single-Arm Cable Pulldown": ExerciseModel(resource: "BenchSupportedSingleArmCablePulldown",
+                                        framing: ModelFraming(yaw: -2.5, zoom: 0.93, offset: [-0.08, 0.003, -0.06])),
+        "Floor-Seated Rope Lat Pulldown":     ExerciseModel(resource: "FloorSeatedRopeLatPulldown",
+                                        framing: ModelFraming(yaw: -2.4, zoom: 0.929, offset: [-0.052, 0.165, -0.048])),
+        "Floor-Seated Rope High Row":         ExerciseModel(resource: "FloorSeatedRopeHighRow",
+                                        framing: ModelFraming(yaw: -2.3, zoom: 0.732, offset: [-0.006, 0.168, -0.007])),
     ]
 
     static func model(for exercise: Exercise) -> ExerciseModel? {
@@ -4306,6 +4499,81 @@ enum SampleData {
                 "Let the dumbbells hang straight down, palms facing in.",
                 "Keep the top edge of the pad at mid-chest, your head and shoulders above it."
                            ]),
+        ],
+        // Desktop "New" folder (2026-12-18): the owner's Instagram lift E10 and
+        // E10B, the same circle with the palms forward the whole way (the
+        // dumbbells upright at shoulder height and end to end overhead, wrists
+        // 0.34 m apart against 0.25). Both models light the same muscles,
+        // bright and dim, and start in the same grip, so the stance keeps the
+        // exercise's list, setup and coaching. Palms Forward solved like the
+        // base at the same yaw (body 0.734 [0.002, -0.037, -0.000], all 0.736
+        // at 382/581): the same framing, so the lifter stays put when the
+        // stance changes.
+        "Dumbbell Around the World": [
+            ExerciseStance(label: "Standard", model: ExerciseModel(resource: "DumbbellAroundTheWorld", framing: ModelFraming(yaw: -0.25, zoom: 0.734, offset: [0.002, -0.037, -0.001])),
+                           note: "Palms turn up at shoulder height and face each other overhead"),
+            ExerciseStance(label: "Palms Forward", model: ExerciseModel(resource: "DumbbellAroundTheWorldPalmsForward", framing: ModelFraming(yaw: -0.25, zoom: 0.734, offset: [0.002, -0.037, -0.001])),
+                           note: "Palms face forward all the way round, the dumbbell ends touching overhead"),
+        ],
+        // Desktop "New" folder (2026-12-19): the owner's two versions, hands on
+        // the hips and a dumbbell in each hand (HIKSEMI
+        // BLENDER/Bai_moi_BucDoiChan_20261218/bai/01, 02). The legs move the
+        // same way and the paint is the same, so only the setup's hands line
+        // differs. Both models solve to the same framing, so the lifter stays
+        // put when the stance changes.
+        "Alternating Step-Up Jump": [
+            ExerciseStance(label: "Bodyweight", model: ExerciseModel(resource: "AlternatingStepUpJump", framing: ModelFraming(yaw: -1.0, zoom: 0.810, offset: [0.022, 0.003, -0.034])),
+                           note: "Hands on the hips; jump and switch feet on a low step"),
+            ExerciseStance(label: "Dumbbell", model: ExerciseModel(resource: "AlternatingStepUpJumpDumbbell", framing: ModelFraming(yaw: -1.0, zoom: 0.810, offset: [0.022, 0.003, -0.034])),
+                           note: "A dumbbell in each hand, arms hanging by the sides",
+                           setup: [
+                "Set a low step, 20 to 30 cm high, in front of you and check that it will not slide.",
+                "Put one whole foot on the step and the other foot on the floor behind it, hip-width apart.",
+                "Hold a light dumbbell in each hand at your sides, palms facing in, chest up.",
+                "Jump and switch feet in the air, landing with the other foot on the step.",
+                "Land on the forefoot with soft knees and go straight into the next switch."
+                           ]),
+        ],
+        // Desktop "New" folder (2026-12-19 12:11): the owner's Cossack Squat
+        // holding one dumbbell upright by its top end with both hands, arms
+        // hanging in front (HIKSEMI BLENDER/Bai_moi_BucDoiChan_20261218/bai/03).
+        // Its legs, trunk and head are the base model's frame by frame (the
+        // body up to 14 mm higher where the master's shoe would sink) and the
+        // paint is the same, so only the setup's hands lines differ (the
+        // Dumbbell Sumo Squat's two). Both stances keep the base framing: at
+        // 382 x 655 the Dumbbell model solves to 0.674 against the base's
+        // 0.659, so it fits in the base's.
+        "Cossack Squat": [
+            ExerciseStance(label: "Bodyweight", model: ExerciseModel(resource: "CossackSquat", framing: ModelFraming(yaw: -0.3, zoom: 0.659, offset: [0.005, 0.04, -0.002])),
+                           note: "Hands clasped in front of the chest"),
+            ExerciseStance(label: "Dumbbell", model: ExerciseModel(resource: "CossackSquatDumbbell", framing: ModelFraming(yaw: -0.3, zoom: 0.659, offset: [0.005, 0.04, -0.002])),
+                           note: "One dumbbell held by its top end, arms hanging in front",
+                           setup: [
+                "Stand with your feet about twice shoulder-width apart.",
+                "Turn your toes out slightly.",
+                "Hold one dumbbell upright by its top end with both hands.",
+                "Let it hang at arm's length between your legs.",
+                "Brace your core, chest up, before shifting to one side."
+                           ]),
+        ],
+        // Desktop "New" folder (2026-12-22): the owner's variation of his Seated
+        // Leg Raise (HIKSEMI BLENDER/Bai_moi_IG_20261220/bai/03B). The seat, the
+        // trunk and the hooked arms are the same; the legs go over an upright EZ
+        // bar from one side to the other and back, so its rep lasts the whole
+        // 8-second clip and the obliques light up as brightly as the abs. It has
+        // its own coaching and its own framing: the legs need more room on
+        // both sides.
+        "Seated Leg Raise": [
+            ExerciseStance(label: "Standard", model: ExerciseModel(resource: "SeatedLegRaise", framing: ModelFraming(yaw: -0.8, zoom: 0.791, offset: [0.044, 0.070, -0.045])),
+                           note: "Straight legs rise and lower in front of you, the feet staying off the floor between reps"),
+            ExerciseStance(label: "Over Barbell", model: ExerciseModel(resource: "SeatedLegRaiseOverBarbell", framing: ModelFraming(yaw: -0.45, zoom: 0.882, offset: [0.107, 0.093, -0.052])),
+                           note: "An upright bar stands in front of you: the legs rise over its top, come down on the other side, then go back over",
+                           activation: [
+                MuscleActivation(name: "Rectus Abdominis", rank: .primary, fraction: 0.78),
+                MuscleActivation(name: "Obliques", rank: .primary, fraction: 0.74),
+                MuscleActivation(name: "Hip Flexors", rank: .secondary, fraction: 0.65)
+                           ],
+                           coaching: "Seated Leg Raise (Over Barbell)"),
         ],
     ]
 
@@ -27449,8 +27717,10 @@ enum SampleData {
                           labelPoint: CGPoint(x: 0.021, y: 0.443),
                           labelSide: .leading,
                           leaderLength: 40, joint: "pelvis"),
+            // y 0.18 (0.16 until 2026-12-19): on the stance card (581 pt)
+            // 0.16 ran under the muscles and key-tips buttons.
             CueAnnotation(cueID: "trail", label: "Other leg straight",
-                          labelPoint: CGPoint(x: 0.638, y: 0.16),
+                          labelPoint: CGPoint(x: 0.638, y: 0.18),
                           labelSide: .trailing,
                           leaderLength: 40, joint: "patella_straight"),
             CueAnnotation(cueID: "knee", label: "Knee over toes",
@@ -31331,7 +31601,7 @@ enum SampleData {
         cues: [
             TechniqueCue(
                 id: "band",
-                title: "Band Set-Up",
+                title: "Band Setup",
                 mistake: "Using a band so strong that you hang in it and barely lean, so the hamstrings are hardly loaded."
             ),
             TechniqueCue(
@@ -40923,7 +41193,7 @@ enum SampleData {
             ),
             TechniqueCue(
                 id: "stance",
-                title: "Set-Up",
+                title: "Setup",
                 mistake: "Standing so close to the pulley that the weight settles back onto the stack at the bottom of each hinge."
             )
         ],
@@ -45213,4 +45483,2183 @@ enum SampleData {
         ]
     )
     // END Desktop "New" folder (2026-12-14) content
+
+    // MARK: - Desktop "New" folder (2026-12-18)
+    //
+    // The owner's Instagram lift E10, built on the male master rig in HIKSEMI
+    // `BLENDER/Bai_moi_IG_20261128/bai/10` (10B is its Palms Forward stance)
+    // and exported by the owner 12-18 09:18 and 09:33.
+
+    /// Dumbbell Around the World. Measured on both models: knees 172°, elbows
+    /// fixed at 160°, trunk upright; the dumbbells start end to end in front of
+    /// the thighs, palms forward (underhand), and circle out about 10° in front
+    /// of the side plane to 169° overhead (1.5-2.25 s of each 4 s rep). The
+    /// shoulder joints stay level until the arms are past shoulder height
+    /// (+11.6 mm at 150°) and rise about 20 mm overhead as the shoulder blades
+    /// turn up with the arms, so the shrug line names shoulder height and its
+    /// ghost fades out before then. The Lu Raise's cues and comparison
+    /// otherwise; two pills differ: the path pill is the Dumbbell Lateral
+    /// Raise's "Arms slightly forward" (the arms pass 10° forward, and the
+    /// shoulder x-ray tip opened from this lift says the same), and the height
+    /// pill is the shorter "Arms overhead" (the layout note below says why).
+    /// Rows follow the paint: both delts bright (primary); the
+    /// trapezius and rhomboids dim, one Upper Trapezius row as on the Lu Raise.
+    /// Fractions are estimates from the Lu Raise (lateral 0.84, upper
+    /// trapezius 0.54) and the Y-Raise (anterior 0.50), the anterior a little
+    /// higher for the palms-up half; no EMG of this lift was found.
+    static let dumbbellAroundTheWorldContent = ExerciseContent(
+        // Laid out for the stance card (382 x 581) and checked offline on both
+        // models with label_space_1023/check_layout.py (clean, every 0.25 s),
+        // and again with the vi, es, pt-BR and ko pill sizes (the wider vi and
+        // pt-BR elbow pills clamp further right, the es one takes two lines).
+        // The hands sweep a circle from the thighs (y ~300 pt) out past the
+        // sides (x 32-356 pt) to overhead (knuckles at y 64 pt), so the only
+        // free room is the strip above the dumbbells and below the hips. The
+        // traps and height pills share the top strip: on the 355-pt phones
+        // (mini, SE) they stay 19 pt apart in every language and the height
+        // pill ends 5.7 pt short of the round buttons ("All the way overhead"
+        // at x 0.874 ran 9 pt into the traps pill there; pills.py's phones
+        // and check_layout.py on both models, 2026-12-18). The other three
+        // stack below the hips on the left, 0.10-0.11 apart so the two-line es
+        // and pt-BR pills keep their 4 pt on the iPhone SE. The Lu Raise's own
+        // points put the top pills on the fists overhead and crossed the
+        // elbow and height leaders.
+        annotations: [
+            CueAnnotation(cueID: "traps", label: "Shoulders down to start",
+                          labelPoint: CGPoint(x: 0.458, y: 0.05),
+                          leaderLength: 40, joint: "attachment_TrapeziusUpper_R"),
+            CueAnnotation(cueID: "elbow", label: "Arms long, elbows soft",
+                          labelPoint: CGPoint(x: 0.46, y: 0.62),
+                          leaderLength: 40, joint: "forearm_R"),
+            CueAnnotation(cueID: "torso", label: "Ribs down, no arching",
+                          labelPoint: CGPoint(x: 0.46, y: 0.72),
+                          leaderLength: 40, joint: "spine"),
+            CueAnnotation(cueID: "height", label: "Arms overhead",
+                          labelPoint: CGPoint(x: 0.86, y: 0.05),
+                          leaderLength: 40, joint: "hand_L"),
+            CueAnnotation(cueID: "path", label: "Arms slightly forward",
+                          labelPoint: CGPoint(x: 0.44, y: 0.83),
+                          leaderLength: 40, joint: "upper_arm_L.mid")
+        ],
+        cues: [
+            TechniqueCue(
+                id: "traps",
+                title: "Shoulder Position",
+                mistake: "Shrugging the shoulders up before the arms pass shoulder height."
+            ),
+            TechniqueCue(
+                id: "elbow",
+                title: "Elbow Bend",
+                mistake: "Bending the elbows as the dumbbells go overhead."
+            ),
+            TechniqueCue(
+                id: "torso",
+                title: "Torso Position",
+                mistake: "Leaning back and arching the lower back to get the dumbbells overhead."
+            ),
+            TechniqueCue(
+                id: "height",
+                title: "Range of Motion",
+                mistake: "Stopping at shoulder height, which leaves an ordinary lateral raise."
+            ),
+            TechniqueCue(
+                id: "path",
+                title: "Arm Path",
+                mistake: "Swinging the dumbbells forward, turning the top half into a front raise."
+            )
+        ],
+        activation: [
+            MuscleActivation(name: "Lateral Deltoid", rank: .primary, fraction: 0.82),
+            MuscleActivation(name: "Anterior Deltoid", rank: .primary, fraction: 0.55),
+            MuscleActivation(name: "Upper Trapezius", rank: .secondary, fraction: 0.54)
+        ],
+        stabilisers: ["lower trapezius", "rotator cuff", "core"],
+        setup: [
+            "Stand with your feet hip-width and your knees soft.",
+            "Hold the dumbbells end to end in front of your thighs, palms facing forward.",
+            "Keep a slight bend in the elbows.",
+            "Brace your core and set your shoulders down."
+        ],
+        comparison: FormComparisonCopy(
+            correctBadge: "CORRECT FORM",
+            mistakeBadge: "ARCHING BACK",
+            correctCue: "Ribs down, arms overhead",
+            mistakeCue: "Lower back arches to finish",
+            correctNote: "Holding the ribs down makes the shoulders carry the dumbbells through the whole overhead arc.",
+            mistakeNote: "Arching the back fakes the top of the range with the spine and loads the lower back."
+        ),
+        glows: [
+            .init(DS.activation.opacity(0.55), rx: 0.08, ry: 0.06, cx: 0.60, cy: 0.39),
+            .init(DS.activation.opacity(0.55), rx: 0.08, ry: 0.06, cx: 0.39, cy: 0.39),
+            .init(DS.activationSoft.opacity(0.30), rx: 0.07, ry: 0.03, cx: 0.50, cy: 0.36)
+        ]
+    )
+    // END Desktop "New" folder (2026-12-18) content
+
+    // MARK: - Desktop "New" folder (2026-12-19)
+    //
+    // The owner's request of 2026-12-18 ("bài cardio đặt bục trước mặt, đặt 1
+    // chân lên bục, nhảy lên đổi chân"), built on the male master rig in
+    // HIKSEMI `BLENDER/Bai_moi_BucDoiChan_20261218` and exported by the owner
+    // 12-19 09:27 and 09:29 at the tempo he picked on 12-19.
+
+    /// Alternating Step-Up Jump. Measured on both models: a 20 cm step (the
+    /// Step-Up's, 70 x 48 cm); one whole foot on it, the heel 4 cm in from its
+    /// back edge, the other on the floor 10 cm behind it, hip-width, toes out
+    /// 10°. Each switch takes 0.67 s: 0.375 s on the feet (forefeet first, both
+    /// heels down, the hips 7 cm lower, step knee 81-83°, floor knee 19-33°,
+    /// heels up to push) and 0.29 s in the air (the hips 9.4 cm up; the step
+    /// foot goes back over the edge before it drops, the floor foot rises
+    /// before it comes forward, both 15 mm or more clear of the edge). Trunk
+    /// leans 6°, 9° at the bottom. Hands rest on the hips (the 064D Reverse
+    /// Lunge pose, 3 cm higher), or hang at the sides with a dumbbell each.
+    /// Rows follow the paint: quadriceps and glutes bright (primary), calves,
+    /// hamstrings and hip flexors dim. Fractions are estimates from the
+    /// Step-Up Jump (quadriceps 0.82, gluteus maximus 0.64, gastrocnemius and
+    /// soleus 0.30, hamstrings 0.25), calves a little higher for the forefoot
+    /// landings on both legs; no EMG of this lift was found. Technique: ACE
+    /// "Alternate Leg Push-Off", JMU Strength & Conditioning "Alternating
+    /// Step-Up Jumps" (switch in the air, land softly, repeat at once).
+    static let alternatingStepUpJumpContent = ExerciseContent(
+        // Laid out for the stance card (382 x 581) and checked offline on both
+        // models with label_space_1023/check_layout.py, every 0.25 s and every
+        // frame of the first two switches, with `_front` / `_back` resolved by
+        // the leading foot as the app does. The lifter faces left, the step
+        // fills the bottom left, so the chest, front knee and step-foot pills
+        // sit on the left and the back-leg pills on the right. One transient
+        // is left: for ~0.1 s in the air, when the feet pass and the front
+        // foot becomes the other one, the step-foot leader runs through the
+        // landing dot.
+        annotations: [
+            CueAnnotation(cueID: "chest", label: "Chest up",
+                          labelPoint: CGPoint(x: 0.40, y: 0.30),
+                          leaderLength: 40, joint: "chest"),
+            CueAnnotation(cueID: "knee", label: "Knee over toes",
+                          labelPoint: CGPoint(x: 0.24, y: 0.40),
+                          leaderLength: 40, joint: "patella_front"),
+            CueAnnotation(cueID: "foot", label: "Whole foot flat",
+                          labelPoint: CGPoint(x: 0.21, y: 0.62),
+                          leaderLength: 40, joint: "toe_front"),
+            CueAnnotation(cueID: "soft", label: "Soft knees",
+                          labelPoint: CGPoint(x: 0.78, y: 0.66),
+                          labelSide: .trailing,
+                          leaderLength: 40, joint: "patella_back"),
+            CueAnnotation(cueID: "land", label: "Land on the forefoot",
+                          labelPoint: CGPoint(x: 0.63, y: 0.87),
+                          labelSide: .trailing,
+                          leaderLength: 40, joint: "foot_back")
+        ],
+        cues: [
+            TechniqueCue(
+                id: "chest",
+                title: "Chest Position",
+                mistake: "Folding forward at the waist and looking down at the step."
+            ),
+            TechniqueCue(
+                id: "knee",
+                title: "Knee Alignment",
+                mistake: "Letting the knee on the step cave in toward the other leg as you land."
+            ),
+            TechniqueCue(
+                id: "foot",
+                title: "Foot Position",
+                mistake: "Landing on the toes with the heel hanging off the back of the step."
+            ),
+            TechniqueCue(
+                id: "soft",
+                title: "Knee Bend",
+                mistake: "Landing on straight, stiff legs, so the jolt goes into the knees."
+            ),
+            TechniqueCue(
+                id: "land",
+                title: "Landing",
+                mistake: "Landing heel first, so every switch lands with a thud."
+            )
+        ],
+        activation: [
+            MuscleActivation(name: "Quadriceps", rank: .primary, fraction: 0.80),
+            MuscleActivation(name: "Gluteus Maximus", rank: .primary, fraction: 0.62),
+            MuscleActivation(name: "Gastrocnemius", rank: .secondary, fraction: 0.35),
+            MuscleActivation(name: "Soleus", rank: .secondary, fraction: 0.32),
+            MuscleActivation(name: "Hip Flexors", rank: .secondary, fraction: 0.30),
+            MuscleActivation(name: "Hamstrings", rank: .secondary, fraction: 0.25)
+        ],
+        stabilisers: ["core", "gluteus medius", "adductors", "tibialis anterior"],
+        setup: [
+            "Set a low step, 20 to 30 cm high, in front of you and check that it will not slide.",
+            "Put one whole foot on the step and the other foot on the floor behind it, hip-width apart.",
+            "Rest your hands on your hips, chest up, leaning a little forward.",
+            "Jump and switch feet in the air, landing with the other foot on the step.",
+            "Land on the forefoot with soft knees and go straight into the next switch."
+        ],
+        comparison: FormComparisonCopy(
+            correctBadge: "CORRECT FORM",
+            mistakeBadge: "STIFF-LEG LANDING",
+            correctCue: "Knees bend as you land",
+            mistakeCue: "Catches it on a locked knee",
+            correctNote: "Land on the forefoot and let the knees and hips bend as the feet touch, so the step leg and the floor leg share the landing and each switch stays light.",
+            mistakeNote: "Landing on straight legs stops the drop at once, so the jolt goes into the knees and hips instead of being taken by the muscles."
+        ),
+        glows: [
+            .init(DS.activation.opacity(0.55), rx: 0.07, ry: 0.07, cx: 0.42, cy: 0.53),
+            .init(DS.activation.opacity(0.55), rx: 0.06, ry: 0.05, cx: 0.58, cy: 0.49),
+            .init(DS.activation.opacity(0.50), rx: 0.09, ry: 0.04, cx: 0.50, cy: 0.49),
+            .init(DS.activationSoft.opacity(0.30), rx: 0.04, ry: 0.06, cx: 0.45, cy: 0.66),
+            .init(DS.activationSoft.opacity(0.28), rx: 0.03, ry: 0.04, cx: 0.62, cy: 0.70),
+            .init(DS.activationSoft.opacity(0.30), rx: 0.06, ry: 0.07, cx: 0.60, cy: 0.56)
+        ]
+    )
+    // END Desktop "New" folder (2026-12-19) content
+
+    // MARK: - Desktop "NEW" folder (2026-12-20)
+    //
+    // The owner's request of 2026-12-20 ("bài nhảy đổi chân như này, để bục
+    // dọc, gập hông dổ người ra trước 1 chút"), built on the male master rig in
+    // HIKSEMI `BLENDER/Bai_moi_BucDoiChan_20261218` (bài 04, version 2 with the
+    // arms in turn, picked 12-20) and exported by the owner 12-20 16:47.
+
+    /// Lateral Step Shuffle. Measured on the model: the Step-Up's 20 cm step
+    /// (48 x 70 cm) set lengthwise, its long side pointing forward; one foot on
+    /// it 7 cm off its centre line (8 cm in from the side edge), the other on
+    /// the floor 9 cm out from the other side, the ankles 40 cm apart. Each hop
+    /// takes 0.67 s and carries the hips 24 cm sideways: the step foot goes down
+    /// to the floor on the far side as the floor foot comes up onto the step.
+    /// 0.42 s on the floor foot, 0.29 s on the step foot, 0.25 s with both in
+    /// the air (the hips 7 cm up); the leading foot lands a frame before the
+    /// other, both on the forefoot. Step knee 85-92°, floor knee 12-36°. The
+    /// trunk hinges 25-33° at the hips, back flat. The arms swing in turn like
+    /// a run, the right arm forward while the left foot is on the step. Rows
+    /// follow the paint: quadriceps and glutes bright (primary), calves,
+    /// hamstrings and adductors dim. Fractions are estimates from the
+    /// Alternating Step-Up Jump, the hamstrings a little higher for the hinge
+    /// and the adductors added for the sideways push; no EMG of this drill.
+    /// The pills point at fixed legs, the right on the left of the card and the
+    /// left on the right: the step leg changes sides every hop, and pills that
+    /// followed it would jump across the card in the air. The feet sweep most
+    /// of the card's width, so one long foot pill fits below them, above the
+    /// muscle legend, and the right foot's is the short "Light feet" beside it.
+    static let lateralStepShuffleContent = ExerciseContent(
+        annotations: [
+            CueAnnotation(cueID: "back", label: "Flat back",
+                          labelPoint: CGPoint(x: 0.77, y: 0.27),
+                          labelSide: .trailing,
+                          leaderLength: 40, joint: "chest"),
+            CueAnnotation(cueID: "knee", label: "Knee over toes",
+                          labelPoint: CGPoint(x: 0.68, y: 0.47),
+                          labelSide: .trailing,
+                          leaderLength: 40, joint: "patella_L"),
+            CueAnnotation(cueID: "foot", label: "Whole foot on the step",
+                          labelPoint: CGPoint(x: 0.555, y: 0.885),
+                          leaderLength: 40, joint: "toe_L"),
+            CueAnnotation(cueID: "soft", label: "Soft knees",
+                          labelPoint: CGPoint(x: 0.25, y: 0.50),
+                          leaderLength: 40, joint: "patella_R"),
+            CueAnnotation(cueID: "land", label: "Light feet",
+                          labelPoint: CGPoint(x: 0.25, y: 0.74),
+                          leaderLength: 40, joint: "foot_R")
+        ],
+        cues: [
+            TechniqueCue(
+                id: "back",
+                title: "Back Position",
+                mistake: "Rounding the back and dropping the head to watch the step."
+            ),
+            TechniqueCue(
+                id: "knee",
+                title: "Knee Alignment",
+                mistake: "Letting the knees cave in toward each other as you land."
+            ),
+            TechniqueCue(
+                id: "foot",
+                title: "Foot Position",
+                mistake: "Landing with part of the foot hanging over the side of the step."
+            ),
+            TechniqueCue(
+                id: "soft",
+                title: "Knee Bend",
+                mistake: "Landing on straight, stiff legs, so the jolt goes into the knees."
+            ),
+            TechniqueCue(
+                id: "land",
+                title: "Landing",
+                mistake: "Landing heel first, so every switch lands with a thud."
+            )
+        ],
+        activation: [
+            MuscleActivation(name: "Quadriceps", rank: .primary, fraction: 0.78),
+            MuscleActivation(name: "Gluteus Maximus", rank: .primary, fraction: 0.66),
+            MuscleActivation(name: "Gastrocnemius", rank: .secondary, fraction: 0.36),
+            MuscleActivation(name: "Soleus", rank: .secondary, fraction: 0.32),
+            MuscleActivation(name: "Hamstrings", rank: .secondary, fraction: 0.32),
+            MuscleActivation(name: "Adductors", rank: .secondary, fraction: 0.28)
+        ],
+        stabilisers: ["core", "gluteus medius", "erector spinae", "tibialis anterior"],
+        setup: [
+            "Set a low step, 20 to 30 cm high, with its long side pointing forward, and check that it will not slide.",
+            "Stand beside it with one whole foot on the step and the other on the floor, feet a little wider than the hips.",
+            "Push the hips back and lean the chest forward a little, back flat.",
+            "Hop sideways over the step: the step foot lands on the floor on the far side as the other foot lands on the step.",
+            "Land on the forefeet with soft knees, swing the arms in turn and hop straight back the other way."
+        ],
+        comparison: FormComparisonCopy(
+            correctBadge: "CORRECT FORM",
+            mistakeBadge: "STIFF-LEG LANDING",
+            correctCue: "Knees bend as you land",
+            mistakeCue: "Catches it on a locked knee",
+            correctNote: "Land on the forefoot and let the knees and hips bend as the feet touch, so the step leg and the floor leg share the landing and each switch stays light.",
+            mistakeNote: "Landing on straight legs stops the drop at once, so the jolt goes into the knees and hips instead of being taken by the muscles."
+        ),
+        glows: [
+            .init(DS.activation.opacity(0.55), rx: 0.06, ry: 0.07, cx: 0.54, cy: 0.55),
+            .init(DS.activation.opacity(0.55), rx: 0.06, ry: 0.07, cx: 0.35, cy: 0.57),
+            .init(DS.activation.opacity(0.50), rx: 0.09, ry: 0.04, cx: 0.46, cy: 0.49),
+            .init(DS.activationSoft.opacity(0.30), rx: 0.03, ry: 0.05, cx: 0.57, cy: 0.66),
+            .init(DS.activationSoft.opacity(0.30), rx: 0.03, ry: 0.05, cx: 0.30, cy: 0.72)
+        ]
+    )
+    // END Desktop "NEW" folder (2026-12-20) content
+
+    // MARK: - Desktop "New" folder (2026-12-22)
+
+    // The owner's lifts from the Instagram photos of 12-20 and 12-21, exported
+    // on 12-22 (HIKSEMI BLENDER/Bai_moi_IG_20261220, _20261221, _20261221B; each
+    // folder's README_VI.md has the measurements). Cues, labels and ghosts were
+    // written against the app's own models, on pictures of every lift at the
+    // start, the middle and the deepest frame of the rep.
+
+    // Back to the landmine: the plate rests on the upper back, the bar runs
+    // over the right shoulder (anchor 2 m behind) and both hands hold its end
+    // in front of the chin. He leans back into it like the pad of a hack squat:
+    // trunk 20° back at the top, 4° back at the bottom, feet 38 cm ahead of the
+    // hips, ankles 30 cm apart, toes about 16° out. Knees 9° to 133°, hips down
+    // 53 cm and well below the knees, knees over the ball of the foot, heels
+    // down. Male rig built from the photos of round 20261221 no. 07. Technique:
+    // Onnit (lean back into the bar, feet a little in front, as deep as the
+    // lower back stays flat), StrengthLog, Yourhouse Fitness (knees over the
+    // toes, both hands on the bar).
+    static let landmineHackSquatContent = ExerciseContent(
+        annotations: [
+            CueAnnotation(cueID: "lean", label: "Lean back",
+                          labelPoint: CGPoint(x: 0.33, y: 0.37),
+                          leaderLength: 40, joint: "chest"),
+            CueAnnotation(cueID: "feet", label: "Feet out in front",
+                          labelPoint: CGPoint(x: 0.6, y: 0.8),
+                          labelSide: .trailing,
+                          leaderLength: 40, joint: "foot_L"),
+            CueAnnotation(cueID: "knee", label: "Knees out",
+                          labelPoint: CGPoint(x: 0.73, y: 0.69),
+                          labelSide: .trailing,
+                          leaderLength: 40, joint: "patella_L"),
+            CueAnnotation(cueID: "depth", label: "Sit deep",
+                          labelPoint: CGPoint(x: 0.26, y: 0.46),
+                          leaderLength: 40, joint: "thigh_R.mid"),
+            CueAnnotation(cueID: "hands", label: "Both hands on the bar",
+                          labelPoint: CGPoint(x: 0.5, y: 0.125),
+                          leaderLength: 40, joint: "hand_L")
+        ],
+        cues: [
+            TechniqueCue(
+                id: "lean",
+                title: "Torso Lean",
+                mistake: "Folding forward at the hips as you sink, so the back comes off the plate and the lower back takes the load."
+            ),
+            TechniqueCue(
+                id: "feet",
+                title: "Foot Position",
+                mistake: "Standing with the feet straight under the hips, so the knees travel far past the toes and the heels peel up at the bottom."
+            ),
+            TechniqueCue(
+                id: "knee",
+                title: "Knee Tracking",
+                mistake: "The knees caving inward toward each other at the bottom or on the way up."
+            ),
+            TechniqueCue(
+                id: "depth",
+                title: "Depth",
+                mistake: "Stopping high, the hips still above the knees and the thighs still sloping down."
+            ),
+            TechniqueCue(
+                id: "hands",
+                title: "Hand Position",
+                mistake: "Holding on with one hand, so the end of the bar can roll off the shoulder."
+            )
+        ],
+        activation: [
+            // Paint: the quadriceps bright, the three glutes dim. No EMG study
+            // of a landmine hack squat was found: the values are estimates from
+            // the machine it copies, the Hack Squat (Stances) (quadriceps 0.88)
+            // and the Vertical Hack Squat (0.89), with the gluteus maximus a
+            // little lower (0.46 against 0.50 and 0.44) because its paint is
+            // dim. The bar and plate hold the trunk up, so no back row: the
+            // trunk works less in a hack squat than in a back squat at the same
+            // relative load (Clark et al. 2019, J Strength Cond Res 33 Suppl
+            // 1:S60-S69).
+            MuscleActivation(name: "Quadriceps", rank: .primary, fraction: 0.88),
+            MuscleActivation(name: "Gluteus Maximus", rank: .secondary, fraction: 0.46)
+        ],
+        stabilisers: ["adductors", "hamstrings", "calves", "core"],
+        setup: [
+            "Set one end of a barbell in a landmine or a corner and load the other end.",
+            "Lift the loaded end, turn your back to the landmine and rest the bar on one shoulder, the plate against your upper back.",
+            "Hold the end of the bar with both hands, close in front of your chin.",
+            "Walk your feet out in front of you, a little wider than your hips, toes slightly out, and lean back into the plate.",
+            "Brace with your legs almost straight; after the last rep, walk your feet back under you and lower the bar off your shoulder."
+        ],
+        comparison: FormComparisonCopy(
+            correctBadge: "CORRECT FORM",
+            mistakeBadge: "BACK OFF THE PLATE",
+            correctCue: "Back leans into the plate",
+            mistakeCue: "Trunk folds forward off the plate",
+            correctNote: "Leaning back into the plate lets the bar hold your trunk up, so your thighs do the lifting.",
+            mistakeNote: "Folding forward leaves the bar hanging on one shoulder, and the lower back has to hold the trunk up."
+        ),
+        glows: [
+            .init(DS.activation.opacity(0.55), rx: 0.16, ry: 0.07, cx: 0.55, cy: 0.63),
+            .init(DS.activationSoft.opacity(0.30), rx: 0.08, ry: 0.06, cx: 0.67, cy: 0.58)
+        ]
+    )
+
+    // One foot on each platform of a lever belt-squat machine, no belt: both
+    // hands hold a double-D handle clipped to the chain, arms long between the
+    // legs. Ankles 62 cm apart, toes about 22° out, thighs 18° to 38° out.
+    // Trunk 15° to 34° forward, knees 17° to 112°, hips down 43 cm until the
+    // thighs are level (hip joint 0.70 m, knee 0.69 m high), knees over the
+    // ball of the foot, heels down, the handle dropping 51 cm. Male rig built
+    // from the photos of round 20261221 no. 05. Technique: the Dumbbell Sumo
+    // Squat; wide stance: McCaw and Melrose 1999, Paoli et al. 2009.
+    static let beltSquatMachineSumoSquatContent = ExerciseContent(
+        annotations: [
+            CueAnnotation(cueID: "knee", label: "Knees out",
+                          labelPoint: CGPoint(x: 0.745, y: 0.74),
+                          labelSide: .trailing,
+                          leaderLength: 40, joint: "patella_L"),
+            CueAnnotation(cueID: "depth", label: "Thighs level",
+                          labelPoint: CGPoint(x: 0.74, y: 0.52),
+                          labelSide: .trailing,
+                          leaderLength: 40, joint: "thigh_L.mid"),
+            CueAnnotation(cueID: "torso", label: "Chest up",
+                          labelPoint: CGPoint(x: 0.72, y: 0.29),
+                          labelSide: .trailing,
+                          leaderLength: 40, joint: "support_PectoralisMajor_Abdominal_L"),
+            CueAnnotation(cueID: "stance", label: "Toes out",
+                          labelPoint: CGPoint(x: 0.74, y: 0.83),
+                          labelSide: .trailing,
+                          leaderLength: 40, joint: "foot_L"),
+            CueAnnotation(cueID: "hold", label: "Arms long",
+                          labelPoint: CGPoint(x: 0.72, y: 0.41),
+                          labelSide: .trailing,
+                          leaderLength: 40, joint: "hand_L")
+        ],
+        cues: [
+            TechniqueCue(
+                id: "knee",
+                title: "Knee Tracking",
+                mistake: "The knees caving in toward each other as you sink or stand."
+            ),
+            TechniqueCue(
+                id: "depth",
+                title: "Depth",
+                mistake: "Stopping at a quarter or half squat, the hips staying high."
+            ),
+            TechniqueCue(
+                id: "torso",
+                title: "Torso Position",
+                mistake: "The back rounding and the chest dropping forward at the bottom."
+            ),
+            TechniqueCue(
+                id: "stance",
+                title: "Stance",
+                mistake: "Standing wide with the toes pointing straight ahead, so the knees cannot follow the feet."
+            ),
+            TechniqueCue(
+                id: "hold",
+                title: "Arm Position",
+                mistake: "Bending the elbows to pull the weight up."
+            )
+        ],
+        activation: [
+            // Paint: the adductors with the gracilis, the three glutes and the
+            // sartorius (the Hip Flexors row) bright, the quadriceps dim, as on
+            // the Dumbbell Sumo Squat, whose values are used: the load hangs
+            // from the hands between the legs in both. A wider stance raised
+            // gluteus maximus and adductor activity and left the quadriceps
+            // unchanged (McCaw and Melrose 1999, Med Sci Sports Exerc
+            // 31:428-436; gluteus maximus also Paoli et al. 2009, J Strength
+            // Cond Res 23:246-250). No EMG study of this lift was found: the
+            // values are estimates.
+            MuscleActivation(name: "Gluteus Maximus", rank: .primary, fraction: 0.58),
+            MuscleActivation(name: "Adductors", rank: .primary, fraction: 0.44),
+            MuscleActivation(name: "Hip Flexors", rank: .primary, fraction: 0.40),
+            MuscleActivation(name: "Quadriceps", rank: .secondary, fraction: 0.85)
+        ],
+        stabilisers: ["hamstrings", "calves", "forearms", "core"],
+        setup: [
+            "Load the belt squat machine and clip a double-D handle to its chain in place of the belt.",
+            "Stand on the platforms facing the machine, feet well wider than your shoulders, toes turned out.",
+            "Take the handle with both hands, palms facing each other, and stand up with it, arms long.",
+            "Brace your core and lift your chest."
+        ],
+        comparison: FormComparisonCopy(
+            correctBadge: "CORRECT FORM",
+            mistakeBadge: "KNEES CAVING IN",
+            correctCue: "Knees out over the toes",
+            mistakeCue: "Knees collapse inward",
+            correctNote: "Knees pushed out over the toes keep the thighs open, so the glutes and inner thighs work through the whole squat.",
+            mistakeNote: "When the knees cave in, the inner thighs and glutes lose their stretch and the knee joints twist under the load."
+        ),
+        glows: [
+            .init(DS.activation.opacity(0.55), rx: 0.20, ry: 0.07, cx: 0.53, cy: 0.60),
+            .init(DS.activationSoft.opacity(0.30), rx: 0.10, ry: 0.06, cx: 0.54, cy: 0.58)
+        ]
+    )
+
+    // Split squat sideways on a belt squat machine, the belt's chain between
+    // the legs (Instagram photo, round 2026-12-21 no. 02). Left foot flat in
+    // front, right toes on the other deck 64 cm behind. Down at 2.17 s: left
+    // knee 22 to 88 deg, thigh level, shin within 10 deg of vertical, trunk 15
+    // to 23 deg forward, hips 1.10 to 0.74 m, right knee 11 cm above the deck.
+    // Right hand on the front end of the arch, left hand on the hip. Cues after
+    // the Split Squat, Dumbbell and Bulgarian Split Squat.
+    static let beltSquatMachineSplitSquatContent = ExerciseContent(
+        annotations: [
+            CueAnnotation(cueID: "heel", label: "Front heel down",
+                          labelPoint: CGPoint(x: 0.45, y: 0.85),
+                          labelSide: .trailing,
+                          leaderLength: 40, joint: "foot_L"),
+            CueAnnotation(cueID: "knee", label: "Knee tracks toes",
+                          labelPoint: CGPoint(x: 0.347, y: 0.572),
+                          leaderLength: 40, joint: "patella_L"),
+            CueAnnotation(cueID: "depth", label: "Thigh to level",
+                          labelPoint: CGPoint(x: 0.39, y: 0.49),
+                          leaderLength: 40, joint: "thigh_L.mid"),
+            CueAnnotation(cueID: "torso", label: "Chest up",
+                          labelPoint: CGPoint(x: 0.76, y: 0.4),
+                          labelSide: .trailing,
+                          leaderLength: 40, joint: "chest"),
+            CueAnnotation(cueID: "hand", label: "Light grip",
+                          labelPoint: CGPoint(x: 0.24, y: 0.19),
+                          leaderLength: 40, joint: "hand_R")
+        ],
+        cues: [
+            TechniqueCue(
+                id: "heel",
+                title: "Front Foot",
+                mistake: "The front heel lifting as you push back up, the weight rolling onto the toes."
+            ),
+            TechniqueCue(
+                id: "knee",
+                title: "Knee Tracking",
+                mistake: "The front knee caving inward toward the back leg at the bottom or on the way up."
+            ),
+            TechniqueCue(
+                id: "depth",
+                title: "Depth",
+                mistake: "Stopping halfway, with the hips well above the knee."
+            ),
+            TechniqueCue(
+                id: "torso",
+                title: "Torso Position",
+                mistake: "The chest folding forward over the front thigh at the bottom of the rep."
+            ),
+            TechniqueCue(
+                id: "hand",
+                title: "Balance Hand",
+                mistake: "Pulling on the rail to get out of the bottom, so the arm does part of the leg's work."
+            )
+        ],
+        activation: [
+            // Paint: quadriceps and the three glutes of the front (left) leg
+            // bright, its hamstrings dim. Values start from the Split Squat
+            // (0.86, 0.62, 0.40, 0.40; Mausehund et al. 2019, J Strength Cond
+            // Res 33 Suppl 1:S85-S94: gluteus medius 46 and biceps femoris 62 %
+            // MVIC in a barbell split squat). With the load on the hips instead
+            // of the back the hip works a little less: belt squats gave less
+            // gluteus maximus activity than back squats in Evans et al. 2019
+            // (0.69-0.71 against 0.84-0.86) and Joseph et al. 2020 (J Hum Kinet
+            // 72), no difference in Gulick et al. 2015. No EMG of a belt split
+            // squat was found, so all four are estimates.
+            MuscleActivation(name: "Quadriceps", rank: .primary, fraction: 0.84),
+            MuscleActivation(name: "Gluteus Maximus", rank: .primary, fraction: 0.60),
+            MuscleActivation(name: "Gluteus Medius", rank: .primary, fraction: 0.40),
+            MuscleActivation(name: "Hamstrings", rank: .secondary, fraction: 0.34)
+        ],
+        stabilisers: ["adductors", "calves", "core"],
+        setup: [
+            "Load the belt squat machine and fasten the belt around your hips.",
+            "Stand sideways on the platforms, the rail beside you, and clip the belt to the chain between your legs.",
+            "Set the foot farther from the rail flat on the platform in front and the ball of the other foot on the one behind.",
+            "Hold the rail lightly with the near hand and rest the other hand on your hip.",
+            "Stand up to lift the weight and brace your trunk before you start down."
+        ],
+        comparison: FormComparisonCopy(
+            correctBadge: "CORRECT FORM",
+            mistakeBadge: "FRONT HEEL LIFTING",
+            correctCue: "Whole front foot planted",
+            mistakeCue: "Front heel lifts, knee shoots forward",
+            correctNote: "A flat front foot with the shin near vertical keeps the load on the front leg's quads and glutes.",
+            mistakeNote: "When the front heel lifts, balance shifts onto the toes and the knee takes a sharp, unstable load."
+        ),
+        glows: [
+            .init(DS.activation.opacity(0.55), rx: 0.12, ry: 0.06, cx: 0.41, cy: 0.58),
+            .init(DS.activationSoft.opacity(0.30), rx: 0.07, ry: 0.06, cx: 0.56, cy: 0.54)
+        ]
+    )
+
+    // Step-up on a belt squat machine, a D-handle on the chain in one hand, no
+    // belt (Instagram photo, round 2026-12-21 no. 01). Starts at the bottom:
+    // right foot on a bumper plate 31 cm up, left toes on the floor behind. Up
+    // at 1.5-1.67 s: right knee 82 to 9 deg, trunk 56 to 22 deg forward (never
+    // upright, so no cue asks for it), hips 0.94 to 1.22 m; the left foot
+    // leaves the floor by 0.75 s and hangs behind. Left arm straight, right
+    // hand on the arch (elbow 42-55 deg). Cues after the Step-Up and Barbell
+    // Step-Up.
+    static let beltSquatMachineStepUpContent = ExerciseContent(
+        annotations: [
+            CueAnnotation(cueID: "drive", label: "Back leg doesn't push",
+                          labelPoint: CGPoint(x: 0.29, y: 0.845),
+                          labelSide: .trailing,
+                          leaderLength: 40, joint: "foot_L"),
+            CueAnnotation(cueID: "knee", label: "Knee tracks toes",
+                          labelPoint: CGPoint(x: 0.56, y: 0.69),
+                          labelSide: .trailing,
+                          leaderLength: 40, joint: "patella_R"),
+            CueAnnotation(cueID: "torso", label: "Flat back",
+                          labelPoint: CGPoint(x: 0.46, y: 0.235),
+                          leaderLength: 40, joint: "chest"),
+            CueAnnotation(cueID: "top", label: "Drive the hips up",
+                          labelPoint: CGPoint(x: 0.36, y: 0.32),
+                          leaderLength: 40, joint: "pelvis"),
+            CueAnnotation(cueID: "hand", label: "Light grip",
+                          labelPoint: CGPoint(x: 0.979, y: 0.44),
+                          leaderLength: 40, joint: "hand_R")
+        ],
+        cues: [
+            TechniqueCue(
+                id: "drive",
+                title: "Back Foot",
+                mistake: "Bending the back knee to spring off the floor, which turns the step into a jump."
+            ),
+            TechniqueCue(
+                id: "knee",
+                title: "Knee Tracking",
+                mistake: "The knee caving inward as you drive up."
+            ),
+            TechniqueCue(
+                id: "torso",
+                title: "Spine Position",
+                mistake: "Rounding the lower back to reach the handle or to heave the weight up."
+            ),
+            TechniqueCue(
+                id: "top",
+                title: "Top of the Rep",
+                mistake: "Stopping with the working knee still well bent, so the hips never get all the way up."
+            ),
+            TechniqueCue(
+                id: "hand",
+                title: "Balance Hand",
+                mistake: "Leaning on the support and pushing down on it to help lift the body."
+            )
+        ],
+        activation: [
+            // Paint: quadriceps and the three glutes of the working (right) leg
+            // bright, its hamstrings dim. Values start from the Step-Up (0.82,
+            // 0.64, 0.44, 0.25) and move toward the hip: the trunk leans 56 deg
+            // at the bottom, and a forward lean raised gluteus maximus and
+            // biceps femoris activity in a lunge (Farrokhi et al. 2008, J
+            // Orthop Sports Phys Ther 38:403-409); loaded step-ups top the
+            // gluteus maximus list of Neto et al. 2020 (J Sports Sci Med
+            // 19:195-203, after Simenz et al. 2012). Gluteus medius a little up
+            // for the load in the hand opposite the working leg (Stastny et al.
+            // 2015, J Strength Cond Res 29:3177-3187: more than with the load
+            // on the same side, in walking lunges). No EMG of a step-up on a
+            // belt squat machine was found, so all four are estimates.
+            MuscleActivation(name: "Quadriceps", rank: .primary, fraction: 0.80),
+            MuscleActivation(name: "Gluteus Maximus", rank: .primary, fraction: 0.74),
+            MuscleActivation(name: "Gluteus Medius", rank: .primary, fraction: 0.48),
+            MuscleActivation(name: "Hamstrings", rank: .secondary, fraction: 0.30)
+        ],
+        stabilisers: ["erector spinae", "obliques", "adductors", "forearms"],
+        setup: [
+            "Load the belt squat machine and clip a single D-handle to its chain in place of the belt.",
+            "Lay a bumper plate flat on one of the platforms for extra height.",
+            "Stand on the floor behind that platform, facing the rail, and set your whole working foot flat on the plate.",
+            "Take the handle in the hand opposite the working leg and rest the other hand on the rail in front.",
+            "Lean forward over the working foot with a flat back, the loaded arm straight and the back foot on its toes."
+        ],
+        comparison: FormComparisonCopy(
+            correctBadge: "CORRECT FORM",
+            mistakeBadge: "BACK FOOT PUSHING",
+            correctCue: "Top leg lifts you",
+            mistakeCue: "Back foot bounces off the floor",
+            correctNote: "Letting the top leg do all the lifting keeps the work in that leg's quads and glutes.",
+            mistakeNote: "A push from the back foot makes the step easier by moving the work to the leg that is not meant to be training."
+        ),
+        glows: [
+            .init(DS.activation.opacity(0.55), rx: 0.14, ry: 0.12, cx: 0.50, cy: 0.55),
+            .init(DS.activationSoft.opacity(0.30), rx: 0.10, ry: 0.10, cx: 0.50, cy: 0.45)
+        ]
+    )
+
+    // Standing calf raise on a belt squat machine, the belt on its chain
+    // (Instagram photo, round 2026-12-21 no. 04). Starts at the bottom, balls
+    // of the feet on the decks' back edge, heels 13 deg below level. Up at
+    // 1.5-1.67 s to 42 deg above, a short hold, slowly down. Knees fixed at 7
+    // deg, trunk 27 to 31 deg forward, hips straight up 11 cm, hands on the
+    // arch (elbows 8-18 deg). Cues after the Standing, Donkey and Single-Leg
+    // Calf Raise.
+    static let beltSquatMachineCalfRaiseContent = ExerciseContent(
+        annotations: [
+            CueAnnotation(cueID: "top", label: "Heels up high",
+                          labelPoint: CGPoint(x: 0.625, y: 0.745),
+                          leaderLength: 40, joint: "foot_R"),
+            CueAnnotation(cueID: "bottom", label: "Heels below the edge",
+                          labelPoint: CGPoint(x: 0.62, y: 0.868),
+                          leaderLength: 40, joint: "foot_L"),
+            CueAnnotation(cueID: "knees", label: "Knees straight",
+                          labelPoint: CGPoint(x: 0.61, y: 0.59),
+                          leaderLength: 40, joint: "patella_L"),
+            CueAnnotation(cueID: "hips", label: "Hips over the feet",
+                          labelPoint: CGPoint(x: 0.59, y: 0.49),
+                          leaderLength: 40, joint: "pelvis"),
+            CueAnnotation(cueID: "tempo", label: "Pause, lower slowly",
+                          labelPoint: CGPoint(x: 0.638, y: 0.667),
+                          leaderLength: 40, joint: "shin_L.mid")
+        ],
+        cues: [
+            TechniqueCue(
+                id: "top",
+                title: "Top of the Rep",
+                mistake: "Stopping with the heels only partway up, the ankles never fully pointed."
+            ),
+            TechniqueCue(
+                id: "bottom",
+                title: "Bottom of the Rep",
+                mistake: "Turning each rep around with the heels level with the platform or higher."
+            ),
+            TechniqueCue(
+                id: "knees",
+                title: "Straight Knees",
+                mistake: "Bending the knees at the bottom to dip and drive the weight up with the thighs."
+            ),
+            TechniqueCue(
+                id: "hips",
+                title: "Hip Position",
+                mistake: "Pushing the hips back behind the feet, so you hang on the rail."
+            ),
+            TechniqueCue(
+                id: "tempo",
+                title: "Tempo",
+                mistake: "Dropping fast into the bottom and bouncing straight back up."
+            )
+        ],
+        activation: [
+            // Paint: gastrocnemius and soleus of both legs bright; hamstrings
+            // and the rest of the lower leg (fibularis longus, tibialis
+            // posterior, tibialis anterior, long toe extensor) dim. Values as
+            // on the Standing and Single-Leg Calf Raise. The fibularis longus
+            // and tibialis posterior point the foot and work in heel raises
+            // (Kulig et al. 2004, Med Sci Sports Exerc 36:862-867; Akuzawa et
+            // al. 2017, Phys Ther Sport 28:23-28), so they have rows; the
+            // tibialis anterior and the toe extensor pull the foot up and did
+            // not gain activity in Kulig's heel raises, so, as on those two
+            // lifts, they have none. No EMG of a calf raise on a belt squat
+            // machine was found; the dim rows are estimates.
+            MuscleActivation(name: "Gastrocnemius", rank: .primary, fraction: 0.86),
+            MuscleActivation(name: "Soleus", rank: .primary, fraction: 0.66),
+            MuscleActivation(name: "Fibularis Longus", rank: .secondary, fraction: 0.30),
+            MuscleActivation(name: "Tibialis Posterior", rank: .secondary, fraction: 0.25),
+            MuscleActivation(name: "Hamstrings", rank: .secondary, fraction: 0.20)
+        ],
+        stabilisers: ["toe flexors", "core"],
+        setup: [
+            "Load the belt squat machine, fasten the belt around your hips and clip it to the chain.",
+            "Hold the rail in front of you with both hands, arms almost straight.",
+            "Set the balls of your feet on the back edge of the platforms, hip-width apart, heels hanging off.",
+            "Straighten your knees without locking them.",
+            "Lean forward from the hips with a flat back and let your heels sink below the edge."
+        ],
+        comparison: FormComparisonCopy(
+            correctBadge: "CORRECT FORM",
+            mistakeBadge: "KNEES DIPPING",
+            correctCue: "Straight knees, ankles move",
+            mistakeCue: "Knees dip to bounce the load",
+            correctNote: "With the knees held straight, the ankles do all the moving and the gastrocnemius works at the length where it contributes most.",
+            mistakeNote: "Dipping at the knees brings the thighs into the lift and shortens the gastrocnemius, so the calves do less of each rep."
+        ),
+        glows: [
+            .init(DS.activation.opacity(0.55), rx: 0.04, ry: 0.07, cx: 0.53, cy: 0.67),
+            .init(DS.activationSoft.opacity(0.32), rx: 0.04, ry: 0.07, cx: 0.49, cy: 0.66)
+        ]
+    )
+
+    // Stands on the two decks (25 cm high) of a lever belt-squat machine, the
+    // machine in front, no belt: a short straight bar hangs on the lever's
+    // chain, both hands overhand just outside the legs. The left leg works,
+    // foot flat; the right foot is the kickstand, ankle 18 cm behind, heel up.
+    // Trunk 3° to 71° at 2.33 s, front knee 20° to 42°, front shin near
+    // vertical, wrists 1.18 to 0.70 m high. Arms and chain hang straight down
+    // at the bottom, the bar about 15 cm in front of the shin (1 to 2 cm in the
+    // two-leg Belt Squat Romanian Deadlift), so the pill says the arms hang,
+    // not that the bar touches the leg. Round 20261221 no. 03 (fit.aysh). Cues:
+    // robertsontrainingsystems.com kickstand RDL, siblings B-Stance and Belt
+    // Squat Romanian Deadlift.
+    static let beltSquatMachineBStanceRomanianDeadliftContent = ExerciseContent(
+        annotations: [
+            CueAnnotation(cueID: "front", label: "Weight on front foot",
+                          labelPoint: CGPoint(x: 0.385, y: 0.782),
+                          leaderLength: 40, joint: "foot_L.mid"),
+            CueAnnotation(cueID: "hinge", label: "Hips back",
+                          labelPoint: CGPoint(x: 0.77, y: 0.345),
+                          labelSide: .trailing,
+                          leaderLength: 40, joint: "pelvis"),
+            CueAnnotation(cueID: "back", label: "Flat back",
+                          labelPoint: CGPoint(x: 0.71, y: 0.27),
+                          labelSide: .trailing,
+                          leaderLength: 40, joint: "chest"),
+            CueAnnotation(cueID: "path", label: "Arms hang",
+                          labelPoint: CGPoint(x: 0.325, y: 0.62),
+                          leaderLength: 40, joint: "hand_L"),
+            CueAnnotation(cueID: "lockout", label: "Stand tall",
+                          labelPoint: CGPoint(x: 0.71, y: 0.2),
+                          labelSide: .trailing,
+                          leaderLength: 40, joint: "scapula_R")
+        ],
+        cues: [
+            TechniqueCue(
+                id: "front",
+                title: "Front Leg Works",
+                mistake: "The back heel dropping and the back leg pushing, so the weight spreads across both feet."
+            ),
+            TechniqueCue(
+                id: "hinge",
+                title: "Hip Hinge",
+                mistake: "Bending both knees and sinking straight down, the chest staying upright."
+            ),
+            TechniqueCue(
+                id: "back",
+                title: "Spine Position",
+                mistake: "Rounding the upper back and dropping the head to get the weight lower."
+            ),
+            TechniqueCue(
+                id: "path",
+                title: "Bar Path",
+                mistake: "Letting the bar swing out in front as the chest lowers, pulling you onto the toes."
+            ),
+            TechniqueCue(
+                id: "lockout",
+                title: "Lockout",
+                mistake: "Leaning back past upright at the top, the hips pushed forward ahead of the shoulders."
+            )
+        ],
+        activation: [
+            // Paint: hamstrings and glutes of the front leg and the erector
+            // spinae of both sides bright, the front leg's adductors dim.
+            // Values of the B-Stance Romanian Deadlift, the erectors lowered
+            // toward the Belt Squat Romanian Deadlift, the two-leg version on
+            // the same machine. No study of a B-stance RDL or of this machine
+            // was found: the fractions are estimates.
+            MuscleActivation(name: "Hamstrings", rank: .primary, fraction: 0.84),
+            MuscleActivation(name: "Gluteus Maximus", rank: .primary, fraction: 0.76),
+            MuscleActivation(name: "Gluteus Medius", rank: .primary, fraction: 0.60),
+            MuscleActivation(name: "Erector Spinae", rank: .primary, fraction: 0.44),
+            MuscleActivation(name: "Adductors", rank: .secondary, fraction: 0.25)
+        ],
+        stabilisers: ["obliques", "forearms", "core"],
+        setup: [
+            "Load the belt squat machine and clip a short straight bar to its chain in place of the belt.",
+            "Stand on the platforms facing the machine, feet hip-width.",
+            "Grip the bar overhand just outside your legs and stand up with it.",
+            "Step one foot back until its toes are level with the front heel, then lift the back heel.",
+            "Put your weight on the whole front foot, soften that knee and brace."
+        ],
+        comparison: FormComparisonCopy(
+            correctBadge: "CORRECT FORM",
+            mistakeBadge: "BACK FOOT TAKES OVER",
+            correctCue: "Front foot works, back foot light",
+            mistakeCue: "Weight spread over both feet",
+            correctNote: "With the back foot just steadying you, the front leg's hamstrings and glute do nearly all the lifting.",
+            mistakeNote: "When the back heel drops and that leg pushes, the load spreads over both legs and the rep becomes an ordinary split-stance RDL."
+        ),
+        glows: [
+            .init(DS.activation.opacity(0.55), rx: 0.10, ry: 0.08, cx: 0.65, cy: 0.58),
+            .init(DS.activationSoft.opacity(0.30), rx: 0.07, ry: 0.05, cx: 0.67, cy: 0.48)
+        ]
+    )
+
+    // Faces the landmine, its anchor 2.1 m in front, both hands clasped one
+    // over the other round the end of the sleeve, elbows 6° to 10°. Trunk 17°
+    // forward at the top (it never stands fully upright: the hips stay 7 cm
+    // behind the ankles) to 70° at 2.0 to 2.33 s, knees 20° to 42°, shins 6° to
+    // 0°, wrists 0.89 to 0.50 m high and 16 to 5 cm in front of the ankles;
+    // ankles 23 cm apart, toes 5° out. The bar's end can only turn about its
+    // anchor, so at any height its distance is fixed: it hangs away from the
+    // legs when the FEET stand too far back, which is what that cue says. Put
+    // down, the part he grips lies 2 to 3 cm in front of the ankles, between
+    // the feet: hence step 2. Round 20261221 no. 08 (workit.app). Cues:
+    // landmine RDL guides of bodybuildingmealplan.com and gxmmat.us (foot
+    // placement, no leaning back at the top, no squatting), adapt-hub.com (bar
+    // centered between the feet, no bar drifting away) and
+    // powrpersonaltraining.com (knees not locked), sibling Belt Squat Romanian
+    // Deadlift.
+    static let landmineRomanianDeadliftContent = ExerciseContent(
+        annotations: [
+            CueAnnotation(cueID: "back", label: "Flat back",
+                          labelPoint: CGPoint(x: 0.66, y: 0.29),
+                          labelSide: .trailing,
+                          leaderLength: 40, joint: "chest"),
+            CueAnnotation(cueID: "hinge", label: "Hips back",
+                          labelPoint: CGPoint(x: 0.735, y: 0.365),
+                          labelSide: .trailing,
+                          leaderLength: 40, joint: "pelvis"),
+            CueAnnotation(cueID: "bar", label: "Bar close to the legs",
+                          labelPoint: CGPoint(x: 0.385, y: 0.79),
+                          leaderLength: 40, joint: "CTRL_finger_middle_01_L"),
+            CueAnnotation(cueID: "knee", label: "Soft knees",
+                          labelPoint: CGPoint(x: 0.69, y: 0.665),
+                          labelSide: .trailing,
+                          leaderLength: 40, joint: "patella_L"),
+            CueAnnotation(cueID: "lockout", label: "No backward lean",
+                          labelPoint: CGPoint(x: 0.632, y: 0.212),
+                          labelSide: .trailing,
+                          leaderLength: 40, joint: "scapula_R")
+        ],
+        cues: [
+            TechniqueCue(
+                id: "back",
+                title: "Spine Position",
+                mistake: "Rounding the upper back and dropping the head to get the weight lower."
+            ),
+            TechniqueCue(
+                id: "hinge",
+                title: "Hip Hinge",
+                mistake: "Bending the knees and sinking the hips, which turns the rep into a squat and slackens the stretch."
+            ),
+            TechniqueCue(
+                id: "bar",
+                title: "Foot Position",
+                mistake: "Standing too far back, so the bar hangs out over the toes and the arms reach forward to it."
+            ),
+            TechniqueCue(
+                id: "knee",
+                title: "Knee Angle",
+                mistake: "Locking the knees straight at the bottom of the rep."
+            ),
+            TechniqueCue(
+                id: "lockout",
+                title: "Lockout",
+                mistake: "Leaning back past upright at the top, the hips pushed forward ahead of the shoulders."
+            )
+        ],
+        activation: [
+            // Paint: hamstrings, the three glutes and the erector spinae
+            // bright, adductors and gracilis dim. Rows and values of the Belt
+            // Squat Romanian Deadlift (same paint, same trunk and knee angles),
+            // the erectors a little higher because the bar stays 16 cm in front
+            // of the ankles at the top, so they are never unloaded. RDL order
+            // after Lee et al. 2018, J Exerc Sci Fit 16:87 (biceps femoris
+            // above gluteus maximus). No study of the landmine version was
+            // found: the fractions are estimates.
+            MuscleActivation(name: "Hamstrings", rank: .primary, fraction: 0.82),
+            MuscleActivation(name: "Gluteus Maximus", rank: .primary, fraction: 0.66),
+            MuscleActivation(name: "Erector Spinae", rank: .primary, fraction: 0.40),
+            MuscleActivation(name: "Adductors", rank: .secondary, fraction: 0.36)
+        ],
+        stabilisers: ["lats", "forearms", "core"],
+        setup: [
+            "Set one end of a barbell in a landmine or a corner and load the other end.",
+            "Stand facing the landmine, feet hip-width, with the end of the bar between your feet.",
+            "Clasp the end of the bar, one hand over the other, and stand up with it, arms long.",
+            "Unlock your knees, lean slightly forward from the hips and brace."
+        ],
+        comparison: FormComparisonCopy(
+            correctBadge: "CORRECT FORM",
+            mistakeBadge: "TURNS INTO A SQUAT",
+            correctCue: "Hips hinge back, knees bend",
+            mistakeCue: "Hips sink, knees take over",
+            correctNote: "Sending your hips back while your knees bend keeps your hamstrings loaded through a full stretch, which is the point of the lift.",
+            mistakeNote: "Sinking your hips down instead of sending them back turns the RDL into a shallow squat, moving the load off your hamstrings and onto your quads."
+        ),
+        glows: [
+            .init(DS.activation.opacity(0.55), rx: 0.13, ry: 0.10, cx: 0.60, cy: 0.58),
+            .init(DS.activationSoft.opacity(0.30), rx: 0.08, ry: 0.06, cx: 0.60, cy: 0.45)
+        ]
+    )
+
+    // Stands side-on to the landmine, its anchor 2.2 m to his right, the bar's
+    // end in the right hand only, the left hand on the hip. The left leg works,
+    // whole foot flat; the right foot is the kickstand: ball and toes down,
+    // heel up, ankle 20 cm behind, its toes 5 cm behind the front heel. Trunk
+    // 0° to 70° at 1.83 s, front knee 20° to 42°, front shin 10° to 0°, hips 30
+    // cm back, right wrist 0.94 to 0.47 m high; both shoulders stay at the same
+    // height and depth, so the trunk never twists. Round 20261220 no. 01
+    // (davidoteyfit), body of the B-Stance Romanian Deadlift. Cues:
+    // trainheroic.com single-leg landmine RDL (stand side-on, hips square,
+    // press into the outside leg), robertsontrainingsystems.com kickstand RDL
+    // (stay on the back toes, back heel not down).
+    static let landmineKickstandRomanianDeadliftContent = ExerciseContent(
+        annotations: [
+            CueAnnotation(cueID: "front", label: "Weight on front foot",
+                          labelPoint: CGPoint(x: 0.385, y: 0.782),
+                          leaderLength: 40, joint: "foot_L.mid"),
+            CueAnnotation(cueID: "hinge", label: "Hips back",
+                          labelPoint: CGPoint(x: 0.77, y: 0.335),
+                          labelSide: .trailing,
+                          leaderLength: 40, joint: "pelvis"),
+            CueAnnotation(cueID: "back", label: "Flat back",
+                          labelPoint: CGPoint(x: 0.7, y: 0.27),
+                          labelSide: .trailing,
+                          leaderLength: 40, joint: "support_LatissimusDorsi_L"),
+            CueAnnotation(cueID: "twist", label: "No twisting",
+                          labelPoint: CGPoint(x: 0.7, y: 0.205),
+                          labelSide: .trailing,
+                          leaderLength: 40, joint: "scapula_L"),
+            CueAnnotation(cueID: "stance", label: "Back toes by front heel",
+                          labelPoint: CGPoint(x: 0.655, y: 0.87),
+                          leaderLength: 40, joint: "toe_R")
+        ],
+        cues: [
+            TechniqueCue(
+                id: "front",
+                title: "Front Leg Works",
+                mistake: "The back heel dropping and the back leg pushing, so the weight spreads across both feet."
+            ),
+            TechniqueCue(
+                id: "hinge",
+                title: "Hip Hinge",
+                mistake: "Bending both knees and sinking straight down, the chest staying upright."
+            ),
+            TechniqueCue(
+                id: "back",
+                title: "Spine Position",
+                mistake: "Rounding the upper back and dropping the head to get the weight lower."
+            ),
+            TechniqueCue(
+                id: "twist",
+                title: "Anti-Rotation",
+                mistake: "Letting the bar pull the loaded shoulder down, so the trunk twists toward the bar."
+            ),
+            TechniqueCue(
+                id: "stance",
+                title: "Kickstand Foot",
+                mistake: "Stepping the back foot far behind like a lunge."
+            )
+        ],
+        activation: [
+            // Paint: hamstrings and glutes of the front leg and the erector
+            // spinae of both sides bright, the front leg's adductors dim.
+            // Values of the B-Stance Romanian Deadlift, moved by what a load in
+            // the hand opposite the working leg does: in single-leg RDLs it
+            // raised both glutes and lowered the adductor longus against a
+            // same-side load (Mo et al. 2023, Front Physiol 14:1264604). No
+            // study of a kickstand or landmine RDL was found: the fractions are
+            // estimates.
+            MuscleActivation(name: "Hamstrings", rank: .primary, fraction: 0.84),
+            MuscleActivation(name: "Gluteus Maximus", rank: .primary, fraction: 0.80),
+            MuscleActivation(name: "Gluteus Medius", rank: .primary, fraction: 0.64),
+            MuscleActivation(name: "Erector Spinae", rank: .primary, fraction: 0.50),
+            MuscleActivation(name: "Adductors", rank: .secondary, fraction: 0.22)
+        ],
+        stabilisers: ["obliques", "forearms", "core"],
+        setup: [
+            "Set one end of a barbell in a landmine or a corner and load the other end.",
+            "Stand side-on to the landmine, feet hip-width, and pick up the end of the bar with the hand nearest the landmine.",
+            "Step the foot on the same side back until its toes are level with the front heel, then lift the back heel.",
+            "Rest the free hand on your hip and square your hips and shoulders.",
+            "Put your weight on the whole front foot, soften that knee and brace."
+        ],
+        comparison: FormComparisonCopy(
+            correctBadge: "CORRECT FORM",
+            mistakeBadge: "BACK FOOT TAKES OVER",
+            correctCue: "Front foot works, back foot light",
+            mistakeCue: "Weight spread over both feet",
+            correctNote: "With the back foot just steadying you, the front leg's hamstrings and glute do nearly all the lifting.",
+            mistakeNote: "When the back heel drops and that leg pushes, the load spreads over both legs and the rep becomes an ordinary split-stance RDL."
+        ),
+        glows: [
+            .init(DS.activation.opacity(0.55), rx: 0.10, ry: 0.08, cx: 0.65, cy: 0.58),
+            .init(DS.activationSoft.opacity(0.30), rx: 0.07, ry: 0.05, cx: 0.67, cy: 0.48)
+        ]
+    )
+
+    // Back to a wall 65 cm behind the standing ankle. The left leg stands and
+    // works, foot flat, toes 5° out; the right sole is flat on the wall, its
+    // ankle 58 cm up, toes straight down, that knee 100° to 132°. A dumbbell in
+    // each hand, palms to the thighs, arms hanging straight under the shoulders
+    // (at the bottom 27 cm in front of the ankle, so not close to the leg).
+    // Both feet stay put: the standing one flat, the other only resting on the
+    // wall. Trunk 0° to 70° at 1.83 s, standing knee 20° to 42°, shin 10° to
+    // 7°, hips 21 cm back, to 4 cm from the wall. Round 20261220 no. 02
+    // (kateriina_fitness); the owner had the toes on the wall turned from 28°
+    // out to straight down. Cues: Wall Reference Single Leg Deadlift page
+    // (about 60 cm from the wall, rear foot on it, hips to the wall, weight on
+    // the front leg), Grant Lofty on the wall-assisted RDL (key mistake:
+    // pushing off the back leg, which is only there for balance), thrivept.net
+    // (glutes toward the wall), coaching pages on the single-leg RDL (free foot
+    // pointing down keeps the hips level, the free hip must not roll up).
+    static let wallRomanianDeadliftContent = ExerciseContent(
+        annotations: [
+            CueAnnotation(cueID: "hinge", label: "Hips back",
+                          labelPoint: CGPoint(x: 0.67, y: 0.32),
+                          labelSide: .trailing,
+                          leaderLength: 40, joint: "pelvis"),
+            CueAnnotation(cueID: "foot", label: "Standing foot flat",
+                          labelPoint: CGPoint(x: 0.47, y: 0.862),
+                          leaderLength: 40, joint: "foot_L.mid"),
+            CueAnnotation(cueID: "back", label: "Flat back",
+                          labelPoint: CGPoint(x: 0.66, y: 0.225),
+                          labelSide: .trailing,
+                          leaderLength: 40, joint: "support_LatissimusDorsi_L"),
+            CueAnnotation(cueID: "square", label: "Toes point down",
+                          labelPoint: CGPoint(x: 0.68, y: 0.745),
+                          labelSide: .trailing,
+                          leaderLength: 40, joint: "toe_R"),
+            CueAnnotation(cueID: "knee", label: "Soft knee",
+                          labelPoint: CGPoint(x: 0.455, y: 0.757),
+                          leaderLength: 40, joint: "patella_L")
+        ],
+        cues: [
+            TechniqueCue(
+                id: "hinge",
+                title: "Hip Hinge",
+                mistake: "The hips staying over the standing foot as the chest tips forward, so they never reach back toward the wall."
+            ),
+            TechniqueCue(
+                id: "foot",
+                title: "Standing Foot",
+                mistake: "Pushing off the wall with the back foot, so your weight rocks onto the toes of the standing foot."
+            ),
+            TechniqueCue(
+                id: "back",
+                title: "Spine Position",
+                mistake: "Rounding the upper back and dropping the head to get the weight lower."
+            ),
+            TechniqueCue(
+                id: "square",
+                title: "Level Hips",
+                mistake: "The hip of the back leg rolling open, the knee swinging out to the side and the toes turning out on the wall."
+            ),
+            TechniqueCue(
+                id: "knee",
+                title: "Standing Knee",
+                mistake: "The standing knee bending deeply as the chest lowers, the hips sinking toward the floor."
+            )
+        ],
+        activation: [
+            // Paint: hamstrings and glutes of the standing leg and the erector
+            // spinae of both sides bright, that leg's adductors dim. Values of
+            // the B-Stance Romanian Deadlift, the closest sibling: one working
+            // leg, the other only steadying, a dumbbell in each hand.
+            // Single-leg against two-leg deadlifts, on the way up: gluteus
+            // medius 78 against 59 %, biceps femoris 82 against 74 % of maximum
+            // (Diamant et al. 2021, Int J Exerc Sci 14:187). No study of the
+            // wall version was found: the fractions are estimates.
+            MuscleActivation(name: "Hamstrings", rank: .primary, fraction: 0.84),
+            MuscleActivation(name: "Gluteus Maximus", rank: .primary, fraction: 0.76),
+            MuscleActivation(name: "Gluteus Medius", rank: .primary, fraction: 0.60),
+            MuscleActivation(name: "Erector Spinae", rank: .primary, fraction: 0.50),
+            MuscleActivation(name: "Adductors", rank: .secondary, fraction: 0.25)
+        ],
+        stabilisers: ["obliques", "forearms", "core"],
+        setup: [
+            "Stand with your back to a wall, about a step in front of it, a dumbbell in each hand.",
+            "Bend one knee and put the sole of that foot flat on the wall at knee height, toes pointing down.",
+            "Put your weight on the whole standing foot; the wall only helps you balance.",
+            "Hold the dumbbells overhand in front of your thighs.",
+            "Soften the standing knee, square your hips to the front and brace."
+        ],
+        comparison: FormComparisonCopy(
+            correctBadge: "CORRECT FORM",
+            mistakeBadge: "TURNS INTO A SQUAT",
+            correctCue: "Hips reach back toward the wall",
+            mistakeCue: "Hips sink toward the floor",
+            correctNote: "Sending your hips back toward the wall with the standing knee only slightly bent stretches that leg's hamstrings and glute under load, which is the point of the lift.",
+            mistakeNote: "Sinking your hips down instead of sending them back turns the RDL into a shallow squat, moving the load off your hamstrings and onto your quads."
+        ),
+        glows: [
+            .init(DS.activation.opacity(0.55), rx: 0.10, ry: 0.08, cx: 0.65, cy: 0.58),
+            .init(DS.activationSoft.opacity(0.30), rx: 0.07, ry: 0.05, cx: 0.67, cy: 0.48)
+        ]
+    )
+
+    // A flat bench stands crosswise right behind him and both calves rest
+    // against its long side the whole rep (pad top 46 cm, knees 48 cm high), so
+    // the shins stand still (2° to 1°) and only the hips travel, from 11 to 32
+    // cm behind the ankles, over the bench. Trunk 13° to 75° at 2.33 s, knees
+    // 18° to 50°, feet 24 cm apart, flat, toes 5° out. A dumbbell in each hand
+    // in front of the thighs, overhand (the knuckles run from left to right),
+    // arms hanging straight; wrists 0.90 to 0.38 m high. It starts and ends
+    // leaning 13° forward, so the lockout pill says no backward lean, not stand
+    // tall. No locked-knee cue: with the calves on the pad straight knees would
+    // keep the hips from going back at all. Round 20261221B no. 01
+    // (jamie.corso.21). Cues: nothing published on calves against a bench was
+    // found; NASM (shins as vertical as possible) and ACE (hips back without
+    // the knees drifting forward) RDL pages, sibling Dumbbell Romanian
+    // Deadlift.
+    static let benchSupportedDumbbellRomanianDeadliftContent = ExerciseContent(
+        annotations: [
+            CueAnnotation(cueID: "calves", label: "Calves against the bench",
+                          labelPoint: CGPoint(x: 0.6, y: 0.735),
+                          labelSide: .trailing,
+                          leaderLength: 40, joint: "shin_L.mid"),
+            CueAnnotation(cueID: "hinge", label: "Hips back",
+                          labelPoint: CGPoint(x: 0.67, y: 0.365),
+                          labelSide: .trailing,
+                          leaderLength: 40, joint: "pelvis"),
+            CueAnnotation(cueID: "back", label: "Flat back",
+                          labelPoint: CGPoint(x: 0.61, y: 0.29),
+                          labelSide: .trailing,
+                          leaderLength: 40, joint: "chest"),
+            CueAnnotation(cueID: "feet", label: "Weight on mid-foot",
+                          labelPoint: CGPoint(x: 0.4, y: 0.865),
+                          leaderLength: 40, joint: "foot_L.mid"),
+            CueAnnotation(cueID: "lockout", label: "No backward lean",
+                          labelPoint: CGPoint(x: 0.57, y: 0.212),
+                          labelSide: .trailing,
+                          leaderLength: 40, joint: "upper_arm_L")
+        ],
+        cues: [
+            TechniqueCue(
+                id: "calves",
+                title: "Bench Contact",
+                mistake: "The calves coming off the bench as the knees slide forward, which turns the hinge into a squat."
+            ),
+            TechniqueCue(
+                id: "hinge",
+                title: "Hip Hinge",
+                mistake: "Turning the rep into a toe-touch by bending only at the waist."
+            ),
+            TechniqueCue(
+                id: "back",
+                title: "Spine Position",
+                mistake: "Rounding the upper back and dropping the head to get the weight lower."
+            ),
+            TechniqueCue(
+                id: "feet",
+                title: "Balance",
+                mistake: "Leaning back on the bench so it takes your weight, the toes lifting off the floor."
+            ),
+            TechniqueCue(
+                id: "lockout",
+                title: "Lockout",
+                mistake: "Leaning back past upright at the top, the hips pushed forward ahead of the shoulders."
+            )
+        ],
+        activation: [
+            // Paint: hamstrings and the three glutes bright, adductors and
+            // erector spinae dim, hence the erectors as a secondary row. Values
+            // of the Dumbbell Romanian Deadlift for hamstrings, glutes and
+            // erectors, the adductors of the two-leg RDLs with dim adductor
+            // paint. RDL order after Lee et al. 2018, J Exerc Sci Fit 16:87
+            // (biceps femoris above gluteus maximus). No study of the
+            // bench-supported version was found: the fractions are estimates.
+            MuscleActivation(name: "Hamstrings", rank: .primary, fraction: 0.84),
+            MuscleActivation(name: "Gluteus Maximus", rank: .primary, fraction: 0.70),
+            MuscleActivation(name: "Erector Spinae", rank: .secondary, fraction: 0.50),
+            MuscleActivation(name: "Adductors", rank: .secondary, fraction: 0.36)
+        ],
+        stabilisers: ["lats", "forearms", "core"],
+        setup: [
+            "Set a flat bench behind you with its long side toward you, secured so it cannot slide.",
+            "Take a dumbbell in each hand and step back until both calves rest against the long side of the pad, feet hip-width.",
+            "Hold the dumbbells overhand in front of your thighs.",
+            "Unlock your knees, lean slightly forward from the hips and brace."
+        ],
+        comparison: FormComparisonCopy(
+            correctBadge: "CORRECT FORM",
+            mistakeBadge: "TURNS INTO A SQUAT",
+            correctCue: "Hips hinge back, knees bend",
+            mistakeCue: "Hips sink, knees take over",
+            correctNote: "Sending your hips back while your knees bend keeps your hamstrings loaded through a full stretch, which is the point of the lift.",
+            mistakeNote: "Sinking your hips down instead of sending them back turns the RDL into a shallow squat, moving the load off your hamstrings and onto your quads."
+        ),
+        glows: [
+            .init(DS.activation.opacity(0.55), rx: 0.16, ry: 0.12, cx: 0.52, cy: 0.55),
+            .init(DS.activationSoft.opacity(0.30), rx: 0.12, ry: 0.10, cx: 0.50, cy: 0.45)
+        ]
+    )
+
+    // Standing on a 20 cm step (104 x 43 cm) inside a Smith machine, the bar
+    // lowered from the upper thighs to about 10 cm below the knee joint and
+    // stood back up. Trunk 4° to 73° forward, knees 12° to 34°, shins vertical,
+    // hips 18 cm back, feet hip-width, overhand grip outside the legs, back
+    // flat. The bar drops 44 cm straight down its rails, over the middle of the
+    // foot (55% of the shoe from the heel). Male rig built from the photos of
+    // round 20261221B no. 03. Technique: ExRx (Smith stiff-leg deadlift on a
+    // platform, knees kept slightly bent), BarBend (Smith machine deadlift:
+    // stop where the hips stop going back; deficit deadlift: a low platform).
+    static let smithMachineDeficitStiffLegDeadliftContent = ExerciseContent(
+        annotations: [
+            CueAnnotation(cueID: "back", label: "Flat back",
+                          labelPoint: CGPoint(x: 0.77, y: 0.28),
+                          labelSide: .trailing,
+                          leaderLength: 40, joint: "chest"),
+            CueAnnotation(cueID: "hinge", label: "Hips back",
+                          labelPoint: CGPoint(x: 0.77, y: 0.36),
+                          labelSide: .trailing,
+                          leaderLength: 40, joint: "thigh_L"),
+            CueAnnotation(cueID: "feet", label: "Feet under the bar",
+                          labelPoint: CGPoint(x: 0.47, y: 0.868),
+                          leaderLength: 40, joint: "foot_R"),
+            CueAnnotation(cueID: "knee", label: "Soft knees",
+                          labelPoint: CGPoint(x: 0.72, y: 0.735),
+                          labelSide: .trailing,
+                          leaderLength: 40, joint: "patella_L"),
+            CueAnnotation(cueID: "lats", label: "Grip & lats tight",
+                          labelPoint: CGPoint(x: 0.712, y: 0.198),
+                          labelSide: .trailing,
+                          leaderLength: 40, joint: "scapula_L")
+        ],
+        cues: [
+            TechniqueCue(
+                id: "back",
+                title: "Spine Position",
+                mistake: "Relaxing the core because the rail feels stable, letting the lower back round at the bottom."
+            ),
+            TechniqueCue(
+                id: "hinge",
+                title: "Hip Hinge",
+                mistake: "Bending the knees and sinking under the bar, which turns the rep into a squat."
+            ),
+            TechniqueCue(
+                id: "feet",
+                title: "Foot Position",
+                mistake: "Standing too far back, so the bar hangs out over the toes and the arms reach forward to it."
+            ),
+            TechniqueCue(
+                id: "knee",
+                title: "Knee Angle",
+                mistake: "Locking the knees straight at the bottom of the rep."
+            ),
+            TechniqueCue(
+                id: "lats",
+                title: "Grip & Lats",
+                mistake: "Gripping loosely with relaxed shoulders, so the bar drags the shoulders forward and the upper back rounds as the hips go back."
+            )
+        ],
+        activation: [
+            // Paint: the hamstrings bright, the three glutes and the erector
+            // spinae dim, so the hamstrings are the one primary row. Values
+            // start from the Stiff-Leg Deadlift (0.88, 0.58, 0.58). The gluteus
+            // maximus goes up to 0.62: at 80% 1RM a Romanian deadlift from a 15
+            // cm step drew more gluteus maximus, semitendinosus and longissimus
+            // than from the floor (Coratella et al. 2022, Int J Environ Res
+            // Public Health 19:1903). No EMG study of a deficit stiff-leg
+            // deadlift in a Smith machine was found: the values are estimates.
+            MuscleActivation(name: "Hamstrings", rank: .primary, fraction: 0.88),
+            MuscleActivation(name: "Gluteus Maximus", rank: .secondary, fraction: 0.62),
+            MuscleActivation(name: "Erector Spinae", rank: .secondary, fraction: 0.58)
+        ],
+        stabilisers: ["quadriceps", "lats", "forearms", "core"],
+        setup: [
+            "Place a low, stable step inside the Smith machine, under the bar.",
+            "Hook the bar just below hip height as you stand on the step, with the safety stops just below the lowest point of your rep.",
+            "Stand on the step with your feet hip-width apart and under the bar.",
+            "Grip it overhand just outside your thighs and stand tall with the knees soft.",
+            "Brace and twist the bar off the hooks; after the last rep, hook it again before you step down."
+        ],
+        comparison: FormComparisonCopy(
+            correctBadge: "CORRECT FORM",
+            mistakeBadge: "ROUNDED LOWER BACK",
+            correctCue: "Flat back, hips back",
+            mistakeCue: "Lower back rounds at the bottom",
+            correctNote: "A braced, flat back keeps the bend at the hips, so the hamstrings take the stretch and the back muscles only hold the trunk still.",
+            mistakeNote: "Rounding the back to chase depth moves the load from the hamstrings onto the spine and shortens the useful stretch."
+        ),
+        glows: [
+            .init(DS.activation.opacity(0.55), rx: 0.13, ry: 0.09, cx: 0.57, cy: 0.57),
+            .init(DS.activationSoft.opacity(0.30), rx: 0.08, ry: 0.06, cx: 0.57, cy: 0.41)
+        ]
+    )
+
+    // The same 20 cm step inside the Smith machine, the bar lowered from the
+    // upper thighs to mid-shin and stood back up (not pulled from the floor).
+    // Trunk 4° to 69° forward, knees 11° to 60°, shins vertical, hips 33 cm
+    // back and 22 cm down, feet hip-width, overhand grip outside the legs, back
+    // flat. The bar drops 57 cm straight down its rails, over the middle of the
+    // foot (58% of the shoe from the heel). Male rig built from the photos of
+    // round 20261221B no. 04. Technique: BarBend (Smith machine deadlift;
+    // deficit deadlift: a low platform, finish standing tall), FitnessVolt
+    // (deficit deadlift: no more height once the lower back rounds, hips and
+    // shoulders rising together).
+    static let smithMachineDeficitDeadliftContent = ExerciseContent(
+        annotations: [
+            CueAnnotation(cueID: "back", label: "Flat back",
+                          labelPoint: CGPoint(x: 0.72, y: 0.282),
+                          labelSide: .trailing,
+                          leaderLength: 40, joint: "chest"),
+            CueAnnotation(cueID: "hips", label: "Rise together",
+                          labelPoint: CGPoint(x: 0.71, y: 0.45),
+                          labelSide: .trailing,
+                          leaderLength: 40, joint: "thigh_L"),
+            CueAnnotation(cueID: "feet", label: "Feet under the bar",
+                          labelPoint: CGPoint(x: 0.43, y: 0.868),
+                          leaderLength: 40, joint: "foot_R"),
+            CueAnnotation(cueID: "lats", label: "Grip & lats tight",
+                          labelPoint: CGPoint(x: 0.67, y: 0.198),
+                          labelSide: .trailing,
+                          leaderLength: 40, joint: "scapula_L"),
+            CueAnnotation(cueID: "lockout", label: "Stand tall",
+                          labelPoint: CGPoint(x: 0.72, y: 0.366),
+                          labelSide: .trailing,
+                          leaderLength: 40, joint: "spine")
+        ],
+        cues: [
+            TechniqueCue(
+                id: "back",
+                title: "Spine Position",
+                mistake: "Relaxing the core because the rail feels stable, letting the lower back round at the bottom."
+            ),
+            TechniqueCue(
+                id: "hips",
+                title: "Hip Drive",
+                mistake: "Hips rising faster than the chest, turning the pull into a stiff-legged good morning."
+            ),
+            TechniqueCue(
+                id: "feet",
+                title: "Foot Position",
+                mistake: "Standing too far back, so the bar hangs out over the toes and the arms reach forward to it."
+            ),
+            TechniqueCue(
+                id: "lats",
+                title: "Grip & Lats",
+                mistake: "Gripping loosely with relaxed shoulders, so the bar drags the shoulders forward and the upper back rounds as the hips go back."
+            ),
+            TechniqueCue(
+                id: "lockout",
+                title: "Lockout",
+                mistake: "Leaning back at the top, the hips pushed forward past the shoulders."
+            )
+        ],
+        activation: [
+            // Paint: the hamstrings and the three glutes bright, the erector
+            // spinae dim. No EMG study of a deficit deadlift in a Smith machine
+            // was found: the values are estimates between the Smith Machine
+            // Romanian Deadlift (hamstrings 0.84, gluteus maximus 0.68, erector
+            // spinae 0.38), which it hinges like, and the Deficit Deadlift
+            // (0.56, 0.84, 0.82), whose knee bend it shares. A 15 cm step
+            // raised gluteus maximus and semitendinosus activity in the
+            // Romanian deadlift (Coratella et al. 2022, Int J Environ Res
+            // Public Health 19:1903). The quadriceps are unlit, so they have no
+            // row; at this knee bend they do more than a stabiliser, so they
+            // are not listed as one either.
+            MuscleActivation(name: "Gluteus Maximus", rank: .primary, fraction: 0.78),
+            MuscleActivation(name: "Hamstrings", rank: .primary, fraction: 0.74),
+            MuscleActivation(name: "Erector Spinae", rank: .secondary, fraction: 0.56)
+        ],
+        stabilisers: ["lats", "forearms", "core"],
+        setup: [
+            "Place a low, stable step inside the Smith machine, under the bar.",
+            "Hook the bar just below hip height as you stand on the step, with the safety stops just below the lowest point of your rep.",
+            "Stand on the step with your feet hip-width apart and under the bar.",
+            "Grip it overhand just outside your thighs and stand tall with the knees soft.",
+            "Brace and twist the bar off the hooks; after the last rep, hook it again before you step down."
+        ],
+        comparison: FormComparisonCopy(
+            correctBadge: "CORRECT FORM",
+            mistakeBadge: "ROUNDED LOWER BACK",
+            correctCue: "Flat back at the bottom",
+            mistakeCue: "Lower back rounds at the bottom",
+            correctNote: "A braced, flat back lets the hips and legs carry the load through the extra depth the step gives.",
+            mistakeNote: "When the back rounds, the depth comes from the spine instead of the hips, and the lumbar discs take the load."
+        ),
+        glows: [
+            .init(DS.activation.opacity(0.55), rx: 0.13, ry: 0.09, cx: 0.57, cy: 0.57),
+            .init(DS.activationSoft.opacity(0.30), rx: 0.08, ry: 0.06, cx: 0.57, cy: 0.41)
+        ]
+    )
+
+    // The same 20 cm step inside the Smith machine in a wide stance: ankles 51
+    // cm apart, toes about 24° out, hands (21 cm apart) inside the knees. The
+    // bar is lowered from the upper thighs to mid-shin and stood back up. Trunk
+    // 4° to 66° forward, knees 11° to 64° and opening from 38 to 54 cm apart,
+    // thighs 13° to 24° out, shins vertical, hips 30 cm back, back flat. The
+    // bar drops 55 cm straight down its rails, over the ball of the foot. Male
+    // rig built from the photos of round 20261221B no. 05. Technique: the Sumo
+    // Deadlift (Escamilla et al. 2002), Smith and deficit points as in the
+    // Smith Machine Deficit Deadlift.
+    static let smithMachineDeficitSumoDeadliftContent = ExerciseContent(
+        annotations: [
+            CueAnnotation(cueID: "knees", label: "Knees out",
+                          labelPoint: CGPoint(x: 0.755, y: 0.66),
+                          labelSide: .trailing,
+                          leaderLength: 40, joint: "patella_L"),
+            CueAnnotation(cueID: "back", label: "Flat back",
+                          labelPoint: CGPoint(x: 0.72, y: 0.28),
+                          labelSide: .trailing,
+                          leaderLength: 40, joint: "chest"),
+            CueAnnotation(cueID: "hips", label: "Rise together",
+                          labelPoint: CGPoint(x: 0.715, y: 0.355),
+                          labelSide: .trailing,
+                          leaderLength: 40, joint: "thigh_L"),
+            CueAnnotation(cueID: "feet", label: "Toes out",
+                          labelPoint: CGPoint(x: 0.36, y: 0.868),
+                          leaderLength: 40, joint: "foot_R"),
+            CueAnnotation(cueID: "lats", label: "Grip & lats tight",
+                          labelPoint: CGPoint(x: 0.67, y: 0.198),
+                          labelSide: .trailing,
+                          leaderLength: 40, joint: "scapula_L")
+        ],
+        cues: [
+            TechniqueCue(
+                id: "knees",
+                title: "Knee Tracking",
+                mistake: "The knees caving in toward each other as you sink or stand."
+            ),
+            TechniqueCue(
+                id: "back",
+                title: "Spine Position",
+                mistake: "Relaxing the core because the rail feels stable, letting the lower back round at the bottom."
+            ),
+            TechniqueCue(
+                id: "hips",
+                title: "Hip Drive",
+                mistake: "Hips rising faster than the chest, turning the pull into a stiff-legged good morning."
+            ),
+            TechniqueCue(
+                id: "feet",
+                title: "Stance",
+                mistake: "Standing wide with the toes pointing straight ahead, so the knees cannot follow the feet."
+            ),
+            TechniqueCue(
+                id: "lats",
+                title: "Grip & Lats",
+                mistake: "Gripping loosely with relaxed shoulders, so the bar drags the shoulders forward and the upper back rounds as the hips go back."
+            )
+        ],
+        activation: [
+            // Paint: the hamstrings, the three glutes and the adductors with
+            // the gracilis bright, the erector spinae dim. No EMG study of a
+            // sumo deadlift in a Smith machine was found: the values are
+            // estimates from the Sumo Deadlift (gluteus maximus 0.84,
+            // hamstrings 0.66, adductors 0.60, erector spinae 0.82), the
+            // erector spinae lower because its paint is dim and the rails
+            // steady the bar. Sumo and conventional pulls drew similar gluteus
+            // maximus and hamstring activity (Escamilla et al. 2002, Med Sci
+            // Sports Exerc 34:682-688). The quadriceps are unlit, so they have
+            // no row; at this knee bend they do more than a stabiliser, so they
+            // are not listed as one either.
+            MuscleActivation(name: "Gluteus Maximus", rank: .primary, fraction: 0.80),
+            MuscleActivation(name: "Hamstrings", rank: .primary, fraction: 0.68),
+            MuscleActivation(name: "Adductors", rank: .primary, fraction: 0.60),
+            MuscleActivation(name: "Erector Spinae", rank: .secondary, fraction: 0.56)
+        ],
+        stabilisers: ["lats", "forearms", "core"],
+        setup: [
+            "Place a low, stable step inside the Smith machine, under the bar.",
+            "Hook the bar just below hip height as you stand on the step, with the safety stops just below the lowest point of your rep.",
+            "Stand on the step, feet wider than your shoulders and under the bar, toes turned out.",
+            "Grip the bar overhand, hands closer together than your knees, and stand tall with the knees soft.",
+            "Brace and twist the bar off the hooks; after the last rep, hook it again before you step down."
+        ],
+        comparison: FormComparisonCopy(
+            correctBadge: "CORRECT FORM",
+            mistakeBadge: "KNEES CAVING IN",
+            correctCue: "Knees out over the toes",
+            mistakeCue: "Knees collapse inward",
+            correctNote: "Knees pushed out over the toes keep the hips open, so the glutes and inner thighs help drive the bar up.",
+            mistakeNote: "Caving knees stall the hips, twist the knee joints and let the chest fall forward."
+        ),
+        glows: [
+            .init(DS.activation.opacity(0.55), rx: 0.13, ry: 0.09, cx: 0.57, cy: 0.57),
+            .init(DS.activationSoft.opacity(0.30), rx: 0.08, ry: 0.06, cx: 0.57, cy: 0.41)
+        ]
+    )
+
+    // Standing hip abduction on an incline bench, a dumbbell on the thigh
+    // (Instagram photo, round 2026-12-21B no. 02). The back pad stands at 30
+    // deg and rises in front of him on his right; right hand on its top end,
+    // elbow bent about 62 deg. The left knee opens from 58 to 16 deg as the leg
+    // lifts at 1.5 s: thigh 74 deg from vertical, 25 deg in front of straight
+    // sideways, held to 2.25 s. The trunk (48 to 41 deg forward) drifts 12 deg
+    // toward the bench and the pelvis tips 11 deg: the cue says steady, not
+    // still, and none asks for level hips. After the Standing Hip Abduction;
+    // OncoLink, PureGym, Fitness Volt.
+    static let benchSupportedDumbbellHipAbductionContent = ExerciseContent(
+        annotations: [
+            CueAnnotation(cueID: "lift", label: "Out to the side",
+                          labelPoint: CGPoint(x: 0.68, y: 0.74),
+                          labelSide: .trailing,
+                          leaderLength: 40, joint: "foot_L"),
+            CueAnnotation(cueID: "torso", label: "Torso steady",
+                          labelPoint: CGPoint(x: 0.47, y: 0.115),
+                          labelSide: .trailing,
+                          leaderLength: 40, joint: "chest"),
+            CueAnnotation(cueID: "weight", label: "Dumbbell on thigh",
+                          labelPoint: CGPoint(x: 0.64, y: 0.2),
+                          labelSide: .trailing,
+                          leaderLength: 40, joint: "hand_L"),
+            CueAnnotation(cueID: "support", label: "Support arm firm",
+                          labelPoint: CGPoint(x: 0.03, y: 0.2),
+                          labelSide: .trailing,
+                          leaderLength: 40, joint: "forearm_R"),
+            CueAnnotation(cueID: "tempo", label: "Pause, lower slowly",
+                          labelPoint: CGPoint(x: 0.44, y: 0.81),
+                          labelSide: .trailing,
+                          leaderLength: 40, joint: "shin_L.mid")
+        ],
+        cues: [
+            TechniqueCue(
+                id: "lift",
+                title: "Range of Motion",
+                mistake: "Stopping with the leg only halfway out, before the point where the glutes work hardest."
+            ),
+            TechniqueCue(
+                id: "torso",
+                title: "Torso Position",
+                mistake: "Rocking the upper body far over toward the bench to swing the leg higher."
+            ),
+            TechniqueCue(
+                id: "weight",
+                title: "Dumbbell Position",
+                mistake: "Lifting the dumbbell off the thigh with the arm as the leg rises."
+            ),
+            TechniqueCue(
+                id: "support",
+                title: "Support Arm",
+                mistake: "Letting the supporting arm give way and dropping your weight onto the bench."
+            ),
+            TechniqueCue(
+                id: "tempo",
+                title: "Tempo",
+                mistake: "Letting the leg drop back down instead of lowering it slowly."
+            )
+        ],
+        activation: [
+            // Paint: the three glutes of the working (left) leg bright, nothing
+            // dim. Rows and order as on the Side-Lying Hip Abduction (0.86,
+            // 0.58, 0.50) with the gluteus maximus moved up: the hip works
+            // bent, and in Fujisawa et al. 2014 (J Phys Ther Sci, PMC3944285)
+            // abduction at 80 % effort raised the upper gluteus maximus from 30
+            // % MVC with the hip straight to 52-60 % at 40-60 deg of hip
+            // flexion, level with the gluteus medius (54-55 %), which did not
+            // change. No EMG of this lift was found, and the gluteus minimus
+            // cannot be read from the skin, so all three are estimates.
+            MuscleActivation(name: "Gluteus Medius", rank: .primary, fraction: 0.82),
+            MuscleActivation(name: "Gluteus Maximus", rank: .primary, fraction: 0.60),
+            MuscleActivation(name: "Gluteus Minimus", rank: .primary, fraction: 0.56)
+        ],
+        stabilisers: ["standing-leg gluteus medius", "obliques", "erector spinae"],
+        setup: [
+            "Set an incline bench to about 30°.",
+            "Stand alongside the bench, looking toward its raised end, the standing leg on the bench side.",
+            "Rest the near hand on the top end of the back pad, elbow bent, and hold a dumbbell in the other hand.",
+            "Hinge forward from the hips with a flat back and rest the dumbbell on the outside of the working thigh.",
+            "Keep the standing knee soft, bend the working knee and set the working foot on its toes beside the standing foot."
+        ],
+        comparison: FormComparisonCopy(
+            correctBadge: "CORRECT FORM",
+            mistakeBadge: "TRUNK ROCKING",
+            correctCue: "Steady trunk, leg lifts from the hip",
+            mistakeCue: "Trunk rocks toward the bench, leg swings up",
+            correctNote: "With the trunk steady, the glutes lift the leg and the dumbbell on their own, and they work hardest as the thigh nears level.",
+            mistakeNote: "Rocking toward the bench lifts the foot higher, but the extra height comes from the waist and pelvis, not the hip."
+        ),
+        glows: [
+            .init(DS.activation.opacity(0.55), rx: 0.05, ry: 0.06, cx: 0.61, cy: 0.40),
+            .init(DS.activationSoft.opacity(0.30), rx: 0.04, ry: 0.05, cx: 0.37, cy: 0.41)
+        ]
+    )
+
+    // He sits the wrong way round on a lat pulldown station, back to the stack:
+    // trunk 45° back against the thigh rollers (-45.1 to -43.5°, still), upper
+    // arms over and behind the rollers, forearms under them, hands on the rear
+    // edge of the seat (elbows 68°, still). Legs together, knees 11.5° all
+    // through, toes pointed: 30° below level (ankles 0.17 m, nothing touches
+    // the floor) to 45° above it (ankles 1.17 m, toes 1.32 m, the height of his
+    // eyes) in 1.5 s, 0.3 s hold, down in 1.7 s, 0.5 s rest; hip flexion 23 to
+    // 97°. At the top the lumbar joint rounds about 10° under a still chest.
+    // Model: no. 03 of Bai_moi_IG_20261220. Technique (still trunk, no swing,
+    // no arch as the legs come down, slow lowering) after the hanging,
+    // captain's chair and lying leg raise already in the app and Cleveland
+    // Clinic's How To Do Leg Lifts (lower back stays put, slow both ways, heels
+    // hover over the floor).
+    static let seatedLegRaiseContent = ExerciseContent(
+        annotations: [
+            CueAnnotation(cueID: "torso", label: "Back on the pads",
+                          labelPoint: CGPoint(x: 0.97, y: 0.745),
+                          leaderLength: 40, joint: "scapula_L"),
+            CueAnnotation(cueID: "back", label: "Ribs down, no arch",
+                          labelPoint: CGPoint(x: 0.57, y: 0.85),
+                          labelSide: .trailing,
+                          leaderLength: 40, joint: "chest"),
+            CueAnnotation(cueID: "legs", label: "Knees straight",
+                          labelPoint: CGPoint(x: 0.46, y: 0.17),
+                          labelSide: .trailing,
+                          leaderLength: 40, joint: "patella_L"),
+            CueAnnotation(cueID: "height", label: "Feet to eye level",
+                          labelPoint: CGPoint(x: 0.37, y: 0.11),
+                          leaderLength: 40, joint: "foot_L"),
+            CueAnnotation(cueID: "control", label: "Lower slowly",
+                          labelPoint: CGPoint(x: 0.33, y: 0.84),
+                          leaderLength: 40, joint: "shin_L.mid")
+        ],
+        cues: [
+            TechniqueCue(
+                id: "torso",
+                title: "Upper Body",
+                mistake: "Rocking forward off the pads and back again to swing the legs up."
+            ),
+            TechniqueCue(
+                id: "back",
+                title: "Lower Back",
+                mistake: "Letting the lower back arch as the legs come down low."
+            ),
+            TechniqueCue(
+                id: "legs",
+                title: "Straight Legs",
+                mistake: "Bending the knees as the legs rise to make the lift easier."
+            ),
+            TechniqueCue(
+                id: "height",
+                title: "Top Position",
+                mistake: "Turning back down with the legs only halfway up."
+            ),
+            TechniqueCue(
+                id: "control",
+                title: "Lowering",
+                mistake: "Dropping the legs until the heels hit the floor, then bouncing them back up."
+            )
+        ],
+        activation: [
+            // Paint: rectus abdominis bright; obliques and sartorius (= Hip
+            // Flexors) dim, and the ranks follow it (hip flexors stay a dim
+            // helper on lifts that raise the legs from the hip, core round
+            // 2026-11-09). No study of this seated version was found, so the
+            // fractions are estimates between the app's Captain's Chair (0.82 /
+            // 0.80 / 0.66) and Lying Leg Raise (0.72 / 0.65 / 0.45). They rest
+            // on: hanging straight-leg raise, rectus abdominis above 130 % and
+            // external oblique 88 % MVC (McGill, Andersen & Cannon 2015, J
+            // Sports Sci 33:419-426); captain's chair raise with bent knees,
+            // 212 % (rectus abdominis) and 310 % (obliques) of a crunch
+            // (Francis, ACE 2001); a lying leg raise works the hip flexors
+            // harder than a sit-up (iliopsoas 17.6 against 13.2 %, rectus
+            // femoris 21.7 against 10.8 % MVIC), though its rectus abdominis
+            // stayed at about 21 % there (Kim & Lee 2016, J Phys Ther Sci
+            // 28:491-494).
+            MuscleActivation(name: "Rectus Abdominis", rank: .primary, fraction: 0.78),
+            MuscleActivation(name: "Hip Flexors", rank: .secondary, fraction: 0.65),
+            MuscleActivation(name: "Obliques", rank: .secondary, fraction: 0.52)
+        ],
+        stabilisers: ["transverse abdominis", "quadriceps", "shoulders"],
+        setup: [
+            "Sit on a lat pulldown seat with your back to the weight stack.",
+            "Lean back against the thigh pads and hook your arms over and behind them.",
+            "Bring your hands under the pads and grip the edge of the seat behind you.",
+            "Straighten your legs, feet together, toes pointed, heels just off the floor.",
+            "Brace your abs before the first rep."
+        ],
+        comparison: FormComparisonCopy(
+            correctBadge: "CORRECT FORM",
+            mistakeBadge: "SWINGING",
+            correctCue: "Slow, still torso",
+            mistakeCue: "Legs swing up with momentum",
+            correctNote: "With the back held against the pads, the abs and hip flexors have to lift the legs on their own.",
+            mistakeNote: "Each rock of the trunk throws the legs up, so the abs and hip flexors do less of the lift."
+        ),
+        glows: [
+            .init(DS.activation.opacity(0.55), rx: 0.12, ry: 0.10, cx: 0.50, cy: 0.50),
+            .init(DS.activationSoft.opacity(0.30), rx: 0.10, ry: 0.08, cx: 0.50, cy: 0.42)
+        ]
+    )
+
+    // The seat, the hook and the still trunk of the Standard stance (chest and
+    // arms move 0.1 mm at most), with a fixed EZ bar 1.08 m high standing on
+    // the floor straight ahead, 0.8 m from the hips. Legs together, knees
+    // 11.5°, 30° below level on his left (ankles 0.18 m), over the bar at 2.0 s
+    // (47° above level, ankles 1.19 m, toes 1.34 m), 30° below level on his
+    // right at 3.75 s, 0.5 s rest, and back over it at 6.0 s: one cycle is 8 s.
+    // The pelvis turns 4 to 9° with the legs, the legs clear the bar by 5 cm
+    // and the shoes the floor by 8.
+    // Model: no. 03B of Bai_moi_IG_20261220. Technique (legs straight and
+    // together, still trunk, slow on both sides) after the Standard stance and
+    // seated leg lift-overs.
+    static let seatedLegRaiseOverBarbellContent = ExerciseContent(
+        annotations: [
+            CueAnnotation(cueID: "clear", label: "Legs over the bar",
+                          labelPoint: CGPoint(x: 0.4, y: 0.115),
+                          leaderLength: 40, joint: "foot_L"),
+            CueAnnotation(cueID: "torso", label: "Torso still",
+                          labelPoint: CGPoint(x: 0.864, y: 0.135),
+                          leaderLength: 40, joint: "scapula_L"),
+            CueAnnotation(cueID: "back", label: "Ribs down",
+                          labelPoint: CGPoint(x: 0.979, y: 0.87),
+                          leaderLength: 40, joint: "support_TeresMinor_L"),
+            CueAnnotation(cueID: "legs", label: "Knees straight",
+                          labelPoint: CGPoint(x: 0.693, y: 0.87),
+                          leaderLength: 40, joint: "patella_L"),
+            CueAnnotation(cueID: "control", label: "Lower slowly",
+                          labelPoint: CGPoint(x: 0.333, y: 0.84),
+                          leaderLength: 40, joint: "foot_R")
+        ],
+        cues: [
+            TechniqueCue(
+                id: "clear",
+                title: "Leg Path",
+                mistake: "Letting the legs part to pass the bar one at a time instead of lifting both over it."
+            ),
+            TechniqueCue(
+                id: "torso",
+                title: "Upper Body",
+                mistake: "Rocking the trunk from side to side to swing the legs over the bar."
+            ),
+            TechniqueCue(
+                id: "back",
+                title: "Lower Back",
+                mistake: "Letting the lower back arch as the legs come down low."
+            ),
+            TechniqueCue(
+                id: "legs",
+                title: "Straight Legs",
+                mistake: "Bending the knees and tucking them in as the legs come up."
+            ),
+            TechniqueCue(
+                id: "control",
+                title: "Lowering",
+                mistake: "Dropping the legs until the heels hit the floor, then bouncing them back up."
+            )
+        ],
+        activation: [
+            // Paint: rectus abdominis and obliques bright, sartorius (= Hip
+            // Flexors) dim. The obliques stand above the Standard stance (0.52)
+            // because the legs travel to both sides and the trunk has to hold
+            // still against them; the other two rows are the Standard stance's.
+            // No study of a leg raise over a bar from side to side was found,
+            // so the fractions are estimates: hanging straight-leg raise,
+            // rectus abdominis above 130 % and external oblique 88 % MVC
+            // (McGill, Andersen & Cannon 2015, J Sports Sci 33:419-426); a
+            // lying leg raise works the hip flexors harder than a sit-up
+            // (iliopsoas 17.6 against 13.2 %, rectus femoris 21.7 against 10.8
+            // % MVIC), though its rectus abdominis stayed at about 21 % there
+            // (Kim & Lee 2016, J Phys Ther Sci 28:491-494).
+            MuscleActivation(name: "Rectus Abdominis", rank: .primary, fraction: 0.78),
+            MuscleActivation(name: "Obliques", rank: .primary, fraction: 0.74),
+            MuscleActivation(name: "Hip Flexors", rank: .secondary, fraction: 0.65)
+        ],
+        stabilisers: ["transverse abdominis", "quadriceps", "shoulders"],
+        setup: [
+            "Stand a fixed-weight EZ bar upright in front of a lat pulldown seat, as far out as your ankles will reach.",
+            "Sit with your back to the weight stack, lean back against the thigh pads and hook your arms over and behind them.",
+            "Bring your hands under the pads and grip the edge of the seat behind you.",
+            "Hold your straight legs together, low on one side of the bar, heels just off the floor.",
+            "Brace your abs before the first rep."
+        ],
+        comparison: FormComparisonCopy(
+            correctBadge: "CORRECT FORM",
+            mistakeBadge: "ONE LEG AT A TIME",
+            correctCue: "Both legs over the bar together",
+            mistakeCue: "Legs part to get around the bar",
+            correctNote: "Lifting both straight legs over the bar at once keeps their full weight on the abs and obliques.",
+            mistakeNote: "When the legs cross one at a time, the abs and obliques never have to lift both of them over the bar at once."
+        ),
+        glows: [
+            .init(DS.activation.opacity(0.55), rx: 0.12, ry: 0.10, cx: 0.50, cy: 0.50),
+            .init(DS.activationSoft.opacity(0.30), rx: 0.10, ry: 0.08, cx: 0.50, cy: 0.42)
+        ]
+    )
+
+    // He sits astride an incline bench turned toward the station, chest about
+    // 19 cm from its 70° back pad: trunk 3.6° forward, thighs 38° out, knees
+    // bent 67°, feet flat and 71 cm apart, the right forearm laid across the
+    // front of the pad with the fingers over its edge on the working side (that
+    // hand does not move). The high pulley is 1.28 m ahead of him and 45 cm to
+    // the working side. Left arm: elbow 19° with the hand high and in front,
+    // the palm in and about 30° down, to 125° beside the hip at 1.67 s. The
+    // shoulder blade drops 4 cm and draws 3 cm back and 3 cm in, the trunk
+    // bends 12° to the left (neck 7.7 cm sideways, left shoulder 8 cm below the
+    // right), the palm turns to 90 % up.
+    // Model: no. 06 of Bai_moi_IG_20261221; the side bend and the turning palm
+    // are part of the movement. Technique: BarBend's single-arm lat pulldown
+    // (shoulder away from the ear, elbow down to the side, a small crunch
+    // toward it at the end, the trunk not twisted) and Athlean-X's incline
+    // version (shoulder blade first, elbow straight down toward the hip, no
+    // body weight in the pull).
+    static let benchSupportedSingleArmCablePulldownContent = ExerciseContent(
+        annotations: [
+            CueAnnotation(cueID: "scapula", label: "Shoulder down",
+                          labelPoint: CGPoint(x: 0.44, y: 0.13),
+                          labelSide: .trailing,
+                          leaderLength: 40, joint: "upper_arm_L"),
+            CueAnnotation(cueID: "elbow", label: "Elbow to the hip",
+                          labelPoint: CGPoint(x: 0.335, y: 0.485),
+                          leaderLength: 40, joint: "forearm_L"),
+            CueAnnotation(cueID: "body", label: "No twist",
+                          labelPoint: CGPoint(x: 0.98, y: 0.2),
+                          leaderLength: 40, joint: "upper_arm_R"),
+            CueAnnotation(cueID: "side", label: "Ribs to the hip",
+                          labelPoint: CGPoint(x: 0.35, y: 0.612),
+                          leaderLength: 40, joint: "thigh_L"),
+            CueAnnotation(cueID: "grip", label: "Turn the palm up",
+                          labelPoint: CGPoint(x: 0.352, y: 0.13),
+                          leaderLength: 40, joint: "hand_L")
+        ],
+        cues: [
+            TechniqueCue(
+                id: "scapula",
+                title: "Shoulder Position",
+                mistake: "Shrugging the shoulder up toward the ear as the pull starts."
+            ),
+            TechniqueCue(
+                id: "elbow",
+                title: "Elbow Path",
+                mistake: "Letting the elbow flare out to the side."
+            ),
+            TechniqueCue(
+                id: "body",
+                title: "Anti-Rotation",
+                mistake: "Twisting the torso open to heave the handle down."
+            ),
+            TechniqueCue(
+                id: "side",
+                title: "Side Bend",
+                mistake: "Leaning away from the working arm at the bottom, so the elbow stops short of the hip."
+            ),
+            TechniqueCue(
+                id: "grip",
+                title: "Grip and Turn",
+                mistake: "Curling the wrist in toward the forearm at the finish instead of turning the palm up."
+            )
+        ],
+        activation: [
+            // Paint, left side only: latissimus dorsi bright; obliques,
+            // posterior deltoid, biceps, rhomboids, trapezius, forearm and
+            // rotator cuff dim. No study of this bench-supported version was
+            // found, so the fractions are estimates: the app's Single-Arm Lat
+            // Pulldown (lats 0.88, biceps and trapezius 0.46, rotator cuff
+            // 0.40, posterior deltoid and forearms 0.30), the posterior deltoid
+            // a little higher because the pull starts in front of the body, not
+            // straight overhead (hand 44 cm ahead of the shoulder and 29 cm
+            // above it), so part of it is a row; the rhomboids level with the
+            // rotator cuff because they are lit too, and the obliques added for
+            // the side bend toward the working arm.
+            MuscleActivation(name: "Latissimus Dorsi", rank: .primary, fraction: 0.88),
+            MuscleActivation(name: "Biceps Brachii", rank: .secondary, fraction: 0.46),
+            MuscleActivation(name: "Trapezius", rank: .secondary, fraction: 0.46),
+            MuscleActivation(name: "Obliques", rank: .secondary, fraction: 0.42),
+            MuscleActivation(name: "Rotator Cuff", rank: .secondary, fraction: 0.40),
+            MuscleActivation(name: "Rhomboids", rank: .secondary, fraction: 0.40),
+            MuscleActivation(name: "Posterior Deltoid", rank: .secondary, fraction: 0.36),
+            MuscleActivation(name: "Forearms", rank: .secondary, fraction: 0.30)
+        ],
+        stabilisers: ["core", "triceps"],
+        setup: [
+            "Attach a single D-handle to the high pulley.",
+            "Set a bench to a steep incline and place it with the back pad on the high pulley side.",
+            "Take the handle in one hand and straddle the seat facing the back pad, trunk upright, feet wide and flat on the floor.",
+            "Lay your free arm across the back pad and hold its edge on the working side.",
+            "Let the cable draw the working arm long toward the pulley, palm facing in and slightly down."
+        ],
+        comparison: FormComparisonCopy(
+            correctBadge: "CORRECT FORM",
+            mistakeBadge: "TORSO TWISTING",
+            correctCue: "Free arm holds on, elbow to hip",
+            mistakeCue: "Torso twists to pull",
+            correctNote: "Holding the pad with the free arm keeps your trunk from twisting, so one lat pulls the handle all the way down.",
+            mistakeNote: "Twisting toward the handle swaps lat work for a rotation of the trunk."
+        ),
+        glows: [
+            .init(DS.activation.opacity(0.58), rx: 0.14, ry: 0.09, cx: 0.57, cy: 0.49),
+            .init(DS.activationSoft.opacity(0.32), rx: 0.09, ry: 0.07, cx: 0.58, cy: 0.37)
+        ]
+    )
+
+    // He sits on a low pad (8 cm) on the floor in front of a cable tower, knees
+    // bent 76°, feet flat and 39 cm apart, the hips on the pad all through.
+    // Rope on the high pulley, one end in each hand, palms facing each other.
+    // Long arms with the trunk 9° forward (elbows 13°, hands 1.11 m high), to
+    // 5° back at 1.83 s: elbows bent 141° and down beside the ribs, hands
+    // beside the upper chest 9 cm below the shoulders, rope ends apart; the
+    // shoulder blades draw 2.5 cm back and in.
+    // Model: no. 06 of Bai_moi_IG_20261221B. Technique after the Rope and
+    // Kneeling Lat Pulldown already in the app; there is no thigh pad here, so
+    // with too much weight the hips leave the pad.
+    static let floorSeatedRopeLatPulldownContent = ExerciseContent(
+        annotations: [
+            CueAnnotation(cueID: "scapula", label: "Shoulders down",
+                          labelPoint: CGPoint(x: 0.97, y: 0.2),
+                          leaderLength: 40, joint: "upper_arm_R"),
+            CueAnnotation(cueID: "elbow", label: "Elbows down",
+                          labelPoint: CGPoint(x: 0.362, y: 0.55),
+                          leaderLength: 40, joint: "forearm_L"),
+            CueAnnotation(cueID: "torso", label: "Slight lean back",
+                          labelPoint: CGPoint(x: 0.67, y: 0.81),
+                          labelSide: .trailing,
+                          leaderLength: 40, joint: "spine"),
+            CueAnnotation(cueID: "rope", label: "Rope to chest",
+                          labelPoint: CGPoint(x: 0.48, y: 0.135),
+                          labelSide: .trailing,
+                          leaderLength: 40, joint: "hand_L"),
+            CueAnnotation(cueID: "hips", label: "Hips stay put",
+                          labelPoint: CGPoint(x: 0.43, y: 0.815),
+                          leaderLength: 40, joint: "thigh_L")
+        ],
+        cues: [
+            TechniqueCue(
+                id: "scapula",
+                title: "Shoulder Position",
+                mistake: "Shrugging the shoulders up toward the ears as the pull starts."
+            ),
+            TechniqueCue(
+                id: "elbow",
+                title: "Elbow Path",
+                mistake: "Flaring the elbows out to the sides as the rope comes down."
+            ),
+            TechniqueCue(
+                id: "torso",
+                title: "Torso Position",
+                mistake: "Rocking back further on every rep to swing the weight down."
+            ),
+            TechniqueCue(
+                id: "rope",
+                title: "Rope Path",
+                mistake: "Stopping with the hands at the face, short of the chest."
+            ),
+            TechniqueCue(
+                id: "hips",
+                title: "Sitting Position",
+                mistake: "Hips lifting off the pad as the weight gets heavy."
+            )
+        ],
+        activation: [
+            // Paint: latissimus dorsi bright; biceps, forearms, posterior
+            // deltoid, rotator cuff, rhomboids and trapezius dim. No study of a
+            // floor-seated pulldown was found, so the fractions are estimates:
+            // the app's Rope Lat Pulldown (0.86 / 0.52 / 0.46 / 0.46 / 0.40 /
+            // 0.30), taken over unchanged because the rope is the same and the
+            // elbow path nearly so (27 cm below the shoulder at the bottom in
+            // both), and the rhomboids added because they are lit. Among four
+            // pulldown attachments the rope drew the posterior deltoid harder
+            // than a cambered bar (by 8 % MVIC), with no consistent difference
+            // in the lats (Lu et al. 2026, J Sports Sci Med 25:934-949).
+            MuscleActivation(name: "Latissimus Dorsi", rank: .primary, fraction: 0.86),
+            MuscleActivation(name: "Rotator Cuff", rank: .secondary, fraction: 0.52),
+            MuscleActivation(name: "Biceps Brachii", rank: .secondary, fraction: 0.46),
+            MuscleActivation(name: "Trapezius", rank: .secondary, fraction: 0.46),
+            MuscleActivation(name: "Posterior Deltoid", rank: .secondary, fraction: 0.40),
+            MuscleActivation(name: "Rhomboids", rank: .secondary, fraction: 0.40),
+            MuscleActivation(name: "Forearms", rank: .secondary, fraction: 0.30)
+        ],
+        stabilisers: ["core", "triceps"],
+        setup: [
+            "Attach a rope to the high pulley.",
+            "Lay a low pad on the floor in front of the cable station.",
+            "Hold each end of the rope, palms facing each other.",
+            "Sit down on the pad facing the station, knees bent, feet flat on the floor.",
+            "Start with the rope drawing your arms long overhead, your trunk tipped slightly forward and your core braced."
+        ],
+        comparison: FormComparisonCopy(
+            correctBadge: "CORRECT FORM",
+            mistakeBadge: "ROCKING BACK",
+            correctCue: "Slight lean back, elbows drive down",
+            mistakeCue: "Rocking back each rep",
+            correctNote: "A slight lean back gives the rope a clear path to the chest, and the lats draw the elbows down to the ribs.",
+            mistakeNote: "Rocking back each rep turns the pulldown into a row with momentum."
+        ),
+        glows: [
+            .init(DS.activation.opacity(0.58), rx: 0.14, ry: 0.09, cx: 0.58, cy: 0.54),
+            .init(DS.activationSoft.opacity(0.32), rx: 0.09, ry: 0.07, cx: 0.58, cy: 0.43)
+        ]
+    )
+
+    // The pad, the tower and the rope of the Floor-Seated Rope Lat Pulldown,
+    // but the trunk leans back 39 to 41° and stays there, head in line; knees
+    // bent 76°, feet flat. Long arms (elbows 9°) to elbows bent 135° at 1.83 s,
+    // 19 cm further out than the shoulders and 9 cm behind them; the hands end
+    // beside the upper chest, 15 cm below the shoulders, and the shoulder
+    // blades draw 4 cm back and 4 cm together. At that lean the long arms stand
+    // at right angles to the trunk: a row for the shoulder, not a pulldown.
+    // Model: no. 07 of Bai_moi_IG_20261221B. Technique (shoulder blades
+    // together, elbows out, rope to the upper chest, no rocking) after the Face
+    // Pull, High Cable Row and Wide-Grip Seated Cable Row already in the app.
+    static let floorSeatedRopeHighRowContent = ExerciseContent(
+        annotations: [
+            CueAnnotation(cueID: "scapula", label: "Squeeze shoulder blades",
+                          labelPoint: CGPoint(x: 0.97, y: 0.2),
+                          leaderLength: 40, joint: "scapula_R"),
+            CueAnnotation(cueID: "lean", label: "Hold the lean",
+                          labelPoint: CGPoint(x: 0.64, y: 0.73),
+                          labelSide: .trailing,
+                          leaderLength: 40, joint: "chest"),
+            CueAnnotation(cueID: "elbow", label: "Elbows out",
+                          labelPoint: CGPoint(x: 0.395, y: 0.485),
+                          leaderLength: 40, joint: "forearm_L"),
+            CueAnnotation(cueID: "rope", label: "Rope to chest",
+                          labelPoint: CGPoint(x: 0.37, y: 0.275),
+                          leaderLength: 40, joint: "hand_L"),
+            CueAnnotation(cueID: "feet", label: "Feet flat, knees bent",
+                          labelPoint: CGPoint(x: 0.42, y: 0.785),
+                          leaderLength: 40, joint: "patella_L")
+        ],
+        cues: [
+            TechniqueCue(
+                id: "scapula",
+                title: "Shoulder Blades",
+                mistake: "Letting the shoulders round forward instead of pulling the shoulder blades back."
+            ),
+            TechniqueCue(
+                id: "lean",
+                title: "Torso Position",
+                mistake: "Sitting up as the arms straighten, then rocking back to swing the rope in."
+            ),
+            TechniqueCue(
+                id: "elbow",
+                title: "Elbow Path",
+                mistake: "Tucking the elbows in to the sides."
+            ),
+            TechniqueCue(
+                id: "rope",
+                title: "Rope Path",
+                mistake: "Pulling the rope down to the stomach, so the lats take over from the upper back."
+            ),
+            TechniqueCue(
+                id: "feet",
+                title: "Leg Position",
+                mistake: "Legs straight out or feet lifting, so the cable drags the body along the floor."
+            )
+        ],
+        activation: [
+            // Paint: rhomboids and the whole trapezius bright; posterior
+            // deltoid, rotator cuff, latissimus dorsi, biceps and forearms dim,
+            // and the ranks follow it. No study of this version was found, so
+            // the fractions are estimates beside the app's Wide-Grip Seated
+            // Cable Row (middle trapezius 0.84, posterior deltoid 0.74,
+            // rhomboids 0.72, rotator cuff 0.60) and High Cable Row (0.65 /
+            // 0.72 / 0.65 / 0.60); the posterior deltoid and the rotator cuff
+            // stand below both because they are only dim here. They rest on:
+            // rows with the arms 30 and 60° out (here about 45°), upper
+            // trapezius 98 and 131 %, middle trapezius 97 and 110 %, posterior
+            // deltoid 84 and 99 %, lats 43 to 53 and 36 to 42 % MVIC
+            // (Vasconcelos et al. 2023, Int J Strength Cond 3(1)); inverted
+            // rows, posterior deltoid, lats and biceps above 61 % MVIC (Youdas
+            // et al. 2016, J Strength Cond Res 30:1933-1941).
+            MuscleActivation(name: "Trapezius", rank: .primary, fraction: 0.80),
+            MuscleActivation(name: "Rhomboids", rank: .primary, fraction: 0.72),
+            MuscleActivation(name: "Posterior Deltoid", rank: .secondary, fraction: 0.64),
+            MuscleActivation(name: "Rotator Cuff", rank: .secondary, fraction: 0.55),
+            MuscleActivation(name: "Latissimus Dorsi", rank: .secondary, fraction: 0.50),
+            MuscleActivation(name: "Biceps Brachii", rank: .secondary, fraction: 0.45),
+            MuscleActivation(name: "Forearms", rank: .secondary, fraction: 0.30)
+        ],
+        stabilisers: ["erector spinae", "core"],
+        setup: [
+            "Attach a rope to the high pulley.",
+            "Lay a low pad on the floor in front of the cable station.",
+            "Hold each end of the rope, palms facing each other.",
+            "Sit down on the pad facing the station, knees bent, feet flat on the floor.",
+            "Lean your trunk well back with the spine straight, arms long toward the pulley, and brace to hold that lean."
+        ],
+        comparison: FormComparisonCopy(
+            correctBadge: "CORRECT FORM",
+            mistakeBadge: "LOSING THE LEAN",
+            correctCue: "Steady lean, upper back pulls",
+            mistakeCue: "Sitting up, then rocking back",
+            correctNote: "With the lean held still, the upper back has to pull the rope in on its own.",
+            mistakeNote: "Sitting up and rocking back swings the rope in with your body weight, so the upper back does less of the work."
+        ),
+        glows: [
+            .init(DS.activation.opacity(0.58), rx: 0.14, ry: 0.09, cx: 0.73, cy: 0.44),
+            .init(DS.activationSoft.opacity(0.28), rx: 0.07, ry: 0.06, cx: 0.55, cy: 0.34)
+        ]
+    )
+
+    // END Desktop "New" folder (2026-12-22) content
 }

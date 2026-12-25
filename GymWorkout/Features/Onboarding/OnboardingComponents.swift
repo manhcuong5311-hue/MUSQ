@@ -154,6 +154,9 @@ struct OptionCard: View {
     var badge: String? = nil
     var isSelected: Bool
     var multi = false
+    /// Train's sizes, sentence case (`TrainType`) and white cards, on the
+    /// schedule sheet.
+    var isEvenType = false
     var action: () -> Void
 
     @Environment(\.dsLayout) private var layout
@@ -174,32 +177,39 @@ struct OptionCard: View {
                             RoundedRectangle(cornerRadius: layout.value(12, 14), style: .continuous)
                                 .fill(isSelected ? DS.silver : DS.silver.opacity(0.07))
                         )
+                        // A checkmark symbol reads as "selected" in VoiceOver
+                        // whether or not the card is.
+                        .accessibilityHidden(true)
                 }
                 VStack(alignment: .leading, spacing: layout.value(3, 4)) {
-                    HStack(spacing: 7) {
-                        Text(title)
-                            .font(.ui(layout.value(15.5, 17), .semibold))
-                            .foregroundStyle(DS.silver)
-                            .multilineTextAlignment(.leading)
-                            .fixedSize(horizontal: false, vertical: true)
-                        if let badge {
-                            Text(badge)
-                                .font(.mono(badgeSize, .semibold))
-                                .trackingEm(0.08, size: badgeSize)
-                                .foregroundStyle(DS.silver.opacity(0.75))
-                                .padding(.horizontal, 6)
-                                .padding(.vertical, 3)
-                                .background(Capsule().fill(DS.silver.opacity(0.08)))
-                                .fixedSize()
+                    if isEvenType {
+                        evenLines
+                    } else {
+                        HStack(spacing: 7) {
+                            Text(title)
+                                .font(.ui(layout.value(15.5, 17), .semibold))
+                                .foregroundStyle(DS.silver)
+                                .multilineTextAlignment(.leading)
+                                .fixedSize(horizontal: false, vertical: true)
+                            if let badge {
+                                Text(badge)
+                                    .font(.mono(badgeSize, .semibold))
+                                    .trackingEm(0.08, size: badgeSize)
+                                    .foregroundStyle(DS.silver.opacity(0.75))
+                                    .padding(.horizontal, 6)
+                                    .padding(.vertical, 3)
+                                    .background(Capsule().fill(DS.silver.opacity(0.08)))
+                                    .fixedSize()
+                            }
                         }
-                    }
-                    if let detail {
-                        Text(detail)
-                            .font(.ui(detailSize))
-                            .cssLineHeight(detailSize, 1.4)
-                            .foregroundStyle(DS.silver.opacity(0.55))
-                            .fixedSize(horizontal: false, vertical: true)
-                            .multilineTextAlignment(.leading)
+                        if let detail {
+                            Text(detail)
+                                .font(.ui(detailSize))
+                                .cssLineHeight(detailSize, 1.4)
+                                .foregroundStyle(DS.silver.opacity(0.55))
+                                .fixedSize(horizontal: false, vertical: true)
+                                .multilineTextAlignment(.leading)
+                        }
                     }
                 }
                 Spacer(minLength: 4)
@@ -207,11 +217,12 @@ struct OptionCard: View {
                                         : (isSelected ? "checkmark.circle.fill" : "circle"))
                     .font(.system(size: layout.value(20, 22)))
                     .foregroundStyle(DS.silver.opacity(isSelected ? 1 : 0.25))
+                    .accessibilityHidden(true)
             }
             .padding(layout.value(14, 16))
             .background(
                 RoundedRectangle(cornerRadius: radius, style: .continuous)
-                    .fill(DS.surfaceAlt)
+                    .fill(isEvenType ? DS.surfaceRaised : DS.surfaceAlt)
             )
             .overlay(
                 RoundedRectangle(cornerRadius: radius, style: .continuous)
@@ -223,6 +234,37 @@ struct OptionCard: View {
         .dsHover(.highlight, radius: radius)
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(isSelected ? .isSelected : [])
+    }
+
+    /// The name with its tag beside it, under it where they don't fit.
+    @ViewBuilder private var evenLines: some View {
+        let name = Text(title)
+            .trainFont(.title)
+            .foregroundStyle(DS.silver)
+            .multilineTextAlignment(.leading)
+        if let badge {
+            let tag = Text(badge)
+                .trainFont(.small, .semibold)
+                .foregroundStyle(DS.silver)
+                .padding(.horizontal, 8)
+                .padding(.vertical, 2)
+                .background(Capsule().fill(DS.silver.opacity(0.08)))
+                .fixedSize()
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 7) { name.fixedSize(); tag }
+                VStack(alignment: .leading, spacing: 4) { name.fixedSize(horizontal: false, vertical: true); tag }
+            }
+        } else {
+            name.fixedSize(horizontal: false, vertical: true)
+        }
+        if let detail {
+            Text(detail)
+                .trainFont(.detail)
+                .lineSpacing(2)
+                .foregroundStyle(ProgressTone.text2)
+                .fixedSize(horizontal: false, vertical: true)
+                .multilineTextAlignment(.leading)
+        }
     }
 }
 

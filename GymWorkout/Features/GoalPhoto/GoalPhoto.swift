@@ -773,8 +773,8 @@ struct GoalPhotoSheet: View {
             }
             if let left = redo?.budget.left, left > 0 {
                 // Not happy with it: the same photo and look again, free.
-                WideButton(title: left == 1 ? String(localized: "Try again (1 left)", comment: "Goal photo result: makes the photo again for free; one free try left")
-                                            : String(localized: "Try again (\(left) left)", comment: "Goal photo result: makes the photo again for free; the number is the free tries left"),
+                WideButton(title: String(localized: "Try again (\(left) left)",
+                                         comment: "Goal photo result: makes the photo again for free; the number is the free tries left, 1 or more: Try again (1 left)"),
                            prominent: false, fontSize: 15, verticalPadding: 13) { generate(isRedo: true) }
                     .accessibilityHint(String(localized: "Makes this goal photo again with the same photo and look. It doesn't use a goal photo."))
             }
@@ -942,8 +942,8 @@ struct GoalPhotoSheet: View {
             return String(localized: "That was your free goal photo. Premium makes \(GoalPhotoAllowance.premium) a year, Pro up to \(GoalPhotoAllowance.pro).")
         }
         if purchases.isPro {
-            return remaining == 1 ? String(localized: "1 goal photo left this year")
-                : String(localized: "\(remaining) goal photos left this year")
+            return String(localized: "\(remaining) goal photos left this year",
+                          comment: "Goal photos left this year on Pro, 0 or more: 1 goal photo left this year")
         }
         return remaining == 0
             ? String(localized: "That's this year's goal photos on Premium. Pro makes up to \(GoalPhotoAllowance.pro) a year.")

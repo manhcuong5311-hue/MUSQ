@@ -132,6 +132,7 @@ struct TodayLiveActivity: Widget {
                         .musqNumber(15, theme.style == .minimal ? .medium : .bold)
                         .foregroundStyle(theme.islandKcal)
                         .lineLimit(1)
+                        .minimumScaleFactor(0.85)   // "1,4 mil" (es, pt-BR) is wider than the slot
                         .frame(maxWidth: 44, alignment: .trailing)
                         .privacySensitive()
                         .padding(.trailing, 2)
@@ -294,7 +295,9 @@ struct TodayLockScreenView: View {
                              detail: L("of \(WidgetFormat.number(state.kcalTarget))"), color: theme.cardKcal,
                              sensitive: true)
                         stat(title: L("Meals"), value: "\(state.mealsCount)",
-                             detail: state.mealsCount == 1 ? L("meal") : L("meals"), color: theme.cardPrimary)
+                             detail: String(localized: "widget.today.mealsUnit", defaultValue: "\(state.mealsCount) meals",
+                                            comment: "Live Activity: the small word under the number of meals logged today. The number isn't in it; it only picks the form: meal, meals"),
+                             color: theme.cardPrimary)
                     }
                     HStack(spacing: 5) {
                         Image(systemName: state.lineIcon(isNewDay: isNewDay))
@@ -460,7 +463,7 @@ struct TodayStepsLockScreenView: View {
                             .musqNumber(28, theme.numberWeight)
                             .foregroundStyle(theme.cardPrimary)
                             .contentTransition(.numericText(value: Double(state.steps ?? 0)))
-                        Text(L("steps"))
+                        Text(state.steps.map { WidgetFormat.stepsUnit($0) } ?? L("steps"))
                             .font(.system(size: 14, weight: .semibold, design: .rounded))
                             .foregroundStyle(theme.cardSecondary)
                     }
@@ -504,7 +507,7 @@ extension TodayActivityAttributes.ContentState {
     func stepsLeftText(isNewDay: Bool) -> String {
         if isNewDay || steps == nil { return L("New day") }
         if stepsReached { return L("Goal reached") }
-        return L("\(WidgetFormat.steps(stepsLeft ?? 0)) to go")
+        return L("\(stepsLeft ?? 0) to go")
     }
 
     /// "as of 14:05": when MUSQ last read Apple Health; nil on a new day.

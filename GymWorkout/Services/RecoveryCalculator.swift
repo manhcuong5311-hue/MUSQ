@@ -149,22 +149,6 @@ struct RecoveryCalculator {
         return result
     }
 
-    /// The days each group had a session of its own: a load that counts on
-    /// one of the parts its sessions mainly work, from exercises logged under
-    /// the group. Rows on a back day load the rear delts, but that isn't a
-    /// shoulder session. Oldest first.
-    func trainingDays(from sessions: [WorkoutSession], now: Date = Date()) -> [(day: Date, groups: Set<MuscleGroup>)] {
-        var byDay: [Date: Set<MuscleGroup>] = [:]
-        for (part, days) in dayLoads(from: sessions, now: now, ownGroupOnly: true)
-        where ExerciseCatalog.mainParts(of: part.group).contains(part) {
-            for (day, load) in days
-            where settings.kind(directSets: load.direct, indirectSets: load.indirect)?.counts == true {
-                byDay[day, default: []].insert(part.group)
-            }
-        }
-        return byDay.sorted { $0.key < $1.key }.map { (day: $0.key, groups: $0.value) }
-    }
-
     /// One day's load on one part: effective sets as a primary mover and as
     /// a helper, the last set, and the exercises that loaded it.
     private struct DayLoad {
@@ -174,17 +158,13 @@ struct RecoveryCalculator {
         var exercises: [String] = []
     }
 
-    /// Every completed set up to `now`, added up per part and day. With
-    /// `ownGroupOnly`, an exercise only counts toward the parts of the group
-    /// it was logged under.
-    private func dayLoads(from sessions: [WorkoutSession], now: Date,
-                          ownGroupOnly: Bool = false) -> [MusclePart: [Date: DayLoad]] {
+    /// Every completed set up to `now`, added up per part and day.
+    private func dayLoads(from sessions: [WorkoutSession], now: Date) -> [MusclePart: [Date: DayLoad]] {
         let calendar = Calendar.current
         var perDay: [MusclePart: [Date: DayLoad]] = [:]
         for session in sessions {
             for exercise in session.exercises {
                 let contributions = Self.partContributions(of: exercise)
-                    .filter { !ownGroupOnly || $0.part.group == exercise.group }
                 for set in exercise.sets where set.isCompleted {
                     let at = set.completedAt ?? session.day
                     guard at <= now else { continue }

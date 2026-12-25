@@ -136,6 +136,23 @@ struct BodyMapCanvas: View {
     static func idle(_ region: BodyRegion) -> Color {
         DS.silver.opacity(region.isMuscle ? 0.13 : 0.06)
     }
+
+    /// The muscle at a point of a canvas `height` tall and framed at
+    /// `aspect`: the one drawn there, else the nearest within a finger's
+    /// width, as the shapes are thin.
+    static func region(at point: CGPoint, height: CGFloat, side: BodySide) -> BodyRegion? {
+        let box = BodyMapPaths.contentBox, unit = box.height / max(height, 1)
+        let shapes = BodyMapShapes.regions(side).filter { $0.0.isMuscle }
+        for reach in [CGFloat(0), 6, 12] {
+            for turn in 0..<(reach == 0 ? 1 : 8) {
+                let angle = CGFloat(turn) * .pi / 4
+                let spot = CGPoint(x: (point.x + reach * cos(angle)) * unit + box.minX,
+                                   y: (point.y + reach * sin(angle)) * unit + box.minY)
+                if let hit = shapes.last(where: { $0.1.contains(spot) }) { return hit.0 }
+            }
+        }
+        return nil
+    }
 }
 
 /// One view of the body, with the given muscles lit by rank.
@@ -183,11 +200,27 @@ struct BodyMapFigure: View {
         return a.fraction >= b.fraction
     }
 
+    /// "Front of body: Pectoralis Major, primary; Anterior Deltoid, secondary".
     private func accessibilityText(_ lit: [BodyRegion: MuscleActivation]) -> String {
         let names = muscles.filter { m in lit.values.contains { $0.id == m.id } }
-            .map { "\($0.name.localizedContent), \($0.rank.title.lowercased())" }
+            .map { L10n.labelList([$0.name.localizedContent, Self.spokenRank($0.rank)]) }
         let view = side == .front ? String(localized: "Front of body") : String(localized: "Back of body")
-        return names.isEmpty ? view : "\(view): " + names.joined(separator: "; ")
+        return names.isEmpty ? view
+            : String(localized: "\(view): \(names.joined(separator: "; "))",
+                     comment: "VoiceOver on the muscle map: the view, then its muscles with their rank: Front of body: Pectoralis Major, primary; Anterior Deltoid, secondary")
+    }
+
+    /// The rank after a muscle's name, as VoiceOver reads the map: its own
+    /// key rather than the tag's word lower-cased in code.
+    private static func spokenRank(_ rank: ActivationRank) -> String {
+        switch rank {
+        case .primary:
+            return String(localized: "bodyMap.rank.primary", defaultValue: "primary",
+                          comment: "VoiceOver on the muscle map, after a muscle's name: Pectoralis Major, primary")
+        case .secondary:
+            return String(localized: "bodyMap.rank.secondary", defaultValue: "secondary",
+                          comment: "VoiceOver on the muscle map, after a muscle's name: Anterior Deltoid, secondary")
+        }
     }
 }
 
@@ -210,12 +243,15 @@ struct BodyMapPair: View {
     /// Outline width in points; nil picks 1.0 for a tall figure, else the
     /// canvas's own 0.75.
     var lineWidth: CGFloat? = nil
+    /// On Train the captions are in the tab's own type (`TrainKit`).
+    var isEvenType = false
 
-    init(source: Source, figureHeight: CGFloat, showsCaptions: Bool = true, lineWidth: CGFloat? = nil) {
+    init(source: Source, figureHeight: CGFloat, showsCaptions: Bool = true, lineWidth: CGFloat? = nil, isEvenType: Bool = false) {
         self.source = source
         self.figureHeight = figureHeight
         self.showsCaptions = showsCaptions
         self.lineWidth = lineWidth
+        self.isEvenType = isEvenType
     }
 
     var body: some View {
@@ -224,7 +260,12 @@ struct BodyMapPair: View {
                 VStack(spacing: 8) {
                     figure(side)
                         .frame(width: figureHeight * BodyMapCanvas.aspect, height: figureHeight)
-                    if showsCaptions {
+                    if showsCaptions, isEvenType {
+                        Text(L10n.sentenceCase(side.title))
+                            .trainFont(.small)
+                            .foregroundStyle(ProgressTone.text3)
+                            .accessibilityHidden(true)
+                    } else if showsCaptions {
                         Text(side.title)
                             .font(.mono(9.5, .semibold))
                             .trackingEm(0.10, size: 9.5)

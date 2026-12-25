@@ -96,12 +96,13 @@ struct PillarInsight: Hashable {
     let text: String
 }
 
-/// One tip: a dot in the tone's colour, `lead` in bold, then `rest`.
+/// One tip: a dot in the tone's colour, then one sentence from one catalog
+/// key whose bold part leads it (`**…**` in the key, 2026-12-15: a
+/// translator sees the whole sentence and can move the bold part).
 struct PillarTip: Identifiable, Hashable {
     let id: String
     let tone: PillarBand
-    let lead: String
-    let rest: String
+    let text: AttributedString
 }
 
 /// A chart point, one a day (the day's start); nil where nothing was
@@ -150,13 +151,13 @@ struct PillarSeries: Identifiable, Hashable {
         case .score:
             return "\(whole)%"
         case .sets:
-            return whole == 1 ? String(localized: "1 set") : String(localized: "\(whole) sets", comment: "Pillar chart: completed sets")
+            return String(localized: "\(whole) sets", comment: "Pillar chart: completed sets")
         case .volume:
             return "\(whole.formatted())\u{00A0}\(unit)"
         case .minutes, .spread:
             return String(localized: "\(whole) min", comment: "Pillar chart: minutes")
         case .calories:
-            return String(localized: "\(whole.formatted()) kcal", comment: "Pillar chart: calories eaten, 1,820 kcal")
+            return String(localized: "\(whole) kcal", comment: "Pillar chart: calories eaten, 1,820 kcal")
         case .protein:
             return String(localized: "\(whole) g", comment: "Pillar chart: grams of protein")
         case .water:
@@ -196,8 +197,9 @@ struct PillarBucket: Identifiable, Hashable {
     /// "Short · under 5 h 45".
     let label: String
     let count: Int
-    /// The noun for `count`: "nights", "day", "groups".
-    let unit: String
+    /// `count` with its noun from one plural key: "3 nights", "1 day",
+    /// "4 groups".
+    let text: String
 }
 
 /// A timeline row.
@@ -260,19 +262,19 @@ struct PillarPage: Hashable {
     var coachLines: [String] { coach.components(separatedBy: "\n") }
 }
 
-/// The Today card's one line under its three rings: `lead` in bold, then
-/// `rest`; a tap opens `pillar`'s page.
-struct PillarCoachLine: Hashable {
-    let pillar: BalancePillar
-    /// "Sleep is holding you back."
-    let lead: String
-    /// "2 short nights in a row: go easy today, lights out by 21:30."
-    let rest: String
-    /// The line speaks of the week, not a pillar (a paused week): a tap
-    /// opens the Balance sheet, where Resume is, rather than a page.
-    var opensBalance = false
-
-    var text: String { "\(lead) \(rest)" }
+/// VoiceOver text made of parts read with a pause between them (2026-12-15).
+enum VoiceOverText {
+    /// "Sleep. Not tracked": the parts, none ending in its own full stop,
+    /// joined two at a time by the catalog key "%@. %@", so a language can
+    /// use its own full stop ("。" in Japanese).
+    static func pauses(_ parts: [String]) -> String {
+        guard var joined = parts.first else { return "" }
+        for part in parts.dropFirst() {
+            joined = String(localized: "\(joined). \(part)",
+                            comment: "VoiceOver: two parts read with a pause between, e.g. 'Sleep. Not tracked' (no full stop at the end). Use the language's full stop")
+        }
+        return joined
+    }
 }
 
 // MARK: - Pages
@@ -333,7 +335,7 @@ enum PillarPages {
         let cal = input.calendar
         let today = cal.startOfDay(for: input.now)
         guard let first = earliestDay(pillar, input: input) else { return [.month] }
-        let span = (cal.dateComponents([.day], from: first, to: today).day ?? 0) + 1
+        let span = cal.days(from: first, to: today) + 1
         var ranges: [PillarRange] = [.month]
         if span > PillarRange.month.rawValue { ranges.append(.quarter) }
         if span > PillarRange.quarter.rawValue { ranges.append(.half) }
@@ -416,71 +418,27 @@ enum PillarPages {
         }
     }
 
-    /// The Today card's line under its rings: about the weakest scored
-    /// pillar (ties go sleep, then eat, then train, as Balance's lever
-    /// does), or, while every scored pillar is good, an invitation to the
-    /// one not tracked yet; in a paused week, that it's paused (a tap opens
-    /// the Balance sheet). Nil with nothing scored and nothing to invite.
-    @MainActor
-    static func todayCoach(_ balance: Balance, input: BalanceInputs) -> (pillar: BalancePillar, text: String)? {
-        todayCoachLine(balance, input: input).map { ($0.pillar, $0.text) }
-    }
-
-    /// `todayCoach` with its bold lead apart.
-    @MainActor
-    static func todayCoachLine(_ balance: Balance, input: BalanceInputs) -> PillarCoachLine? {
-        // A paused week names no pillar to work on, as Balance's card holds
-        // its lever back: the line says the week is left out, and a tap
-        // opens the Balance sheet, where Resume is (the card's header
-        // already says "Paused").
-        if balance.paused {
-            return PillarCoachLine(pillar: .train,
-                                   lead: String(localized: "This week is paused.", comment: "Train page coach line, first sentence"),
-                                   rest: String(localized: "It's left out of your Balance. Resume it in the details.",
-                                                comment: "Today, Overview card, after the bold part 'This week is paused.': the details are the Balance sheet"),
-                                   opensBalance: true)
-        }
-        let weakest = balance.scored.min { a, b in
-            (a.score ?? 0, a.pillar.tieOrder) < (b.score ?? 0, b.pillar.tieOrder)
-        }
-        let invite = invitation(balance, input: input)
-        if let invite, weakest.map({ PillarBand(score: $0.score) == .good }) ?? true { return invite }
-        guard let weakest else { return nil }
-        let context = PillarContext(input, balance: balance)
-        let band = PillarBand(score: weakest.score)
-        if band == .good {
-            let all = balance.scored.count == 3
-            return PillarCoachLine(pillar: weakest.pillar,
-                                   lead: all ? String(localized: "All three on track.", comment: "Today, Overview card: every pillar is good")
-                                             : String(localized: "On track.", comment: "Today, Overview card: the scored pillars are good"),
-                                   rest: String(localized: "Keep the same rhythm.", comment: "Today, Overview card: every pillar is good"))
-        }
-        let lead: String
-        switch (weakest.pillar, band == .low) {
-        case (.train, true): lead = String(localized: "Training is holding you back.", comment: "Today, Overview card: Train is the weakest, low score")
-        case (.train, false): lead = String(localized: "Training needs attention.", comment: "Today, Overview card: Train is the weakest, middle score")
-        case (.eat, true): lead = String(localized: "Eating is holding you back.", comment: "Today, Overview card: Eat is the weakest, low score")
-        case (.eat, false): lead = String(localized: "Eating needs attention.", comment: "Today, Overview card: Eat is the weakest, middle score")
-        case (.sleep, true): lead = String(localized: "Sleep is holding you back.", comment: "Today, Overview card: Sleep is the weakest, low score")
-        case (.sleep, false): lead = String(localized: "Sleep needs attention.", comment: "Today, Overview card: Sleep is the weakest, middle score")
-        }
-        let rest: String
-        switch weakest.pillar {
-        case .train: rest = trainTodayLine(TrainFacts(context))
-        case .eat: rest = eatTodayLine(EatFacts(context), context)
-        case .sleep: rest = sleepTodayLine(SleepFacts(context), context)
-        }
-        return PillarCoachLine(pillar: weakest.pillar, lead: lead, rest: rest)
-    }
-
     /// The word in a pillar page's ring: its band's word once scored; with
-    /// no score, what Today's Overview card says under the same ring
+    /// no score, what Balance's sheet says of the same pillar
     /// ("Paused this week", "2 of 4 days", "Off in Settings", "Not
     /// tracked", `BalanceKit.caption`), so the words don't change with the
     /// tap.
     static func ringWord(_ score: PillarScore, paused: Bool) -> String {
         guard score.score != nil else { return BalanceKit.caption(score, paused: paused) }
         return word(score.pillar, band: PillarBand(score: score.score))
+    }
+
+    /// Sleep's word. Steady nights a little under the line score 65 and up
+    /// too, but "Well rested" would argue with their bars, which all miss it:
+    /// "Almost there" until the average night is long enough (2026-12-23).
+    static func sleepWord(band: PillarBand, underLine: Bool) -> String {
+        band == .good && underLine ? ProgressWords.almost : word(.sleep, band: band)
+    }
+
+    /// Every word the ring can say in a band, for the page's info sheet.
+    static func words(_ pillar: BalancePillar, band: PillarBand) -> String {
+        let word = word(pillar, band: band)
+        return pillar == .sleep && band == .good ? L10n.labelList([ProgressWords.almost, word]) : word
     }
 
     /// The word in a pillar's ring for its band.
@@ -535,25 +493,25 @@ private struct PillarContext {
     var goal: FitnessGoal? { input.plan?.effectiveGoal ?? input.profile?.goal }
 
     /// "Today", "Yesterday", a weekday this week ("Thursday"), else the
-    /// date ("22 Nov").
-    func dayLabel(_ day: Date) -> String {
-        let days = cal.dateComponents([.day], from: cal.startOfDay(for: day), to: today).day ?? 0
+    /// date ("22 Nov"). `asLabel` where the day opens a line or is a
+    /// title's own part ("Chest · Thursday"), beside "Today" and
+    /// "Yesterday": a language that writes weekdays in lower case puts
+    /// its capital on there ("Jueves"); inside a sentence it stays "jueves".
+    func dayLabel(_ day: Date, asLabel: Bool = false) -> String {
+        let days = daysAgo(day)
+        let weekday = Date.FormatStyle.dateTime.weekday(.wide)
         switch days {
         case 0: return String(localized: "Today", comment: "Pillar page: a day in the timeline")
         case 1: return String(localized: "Yesterday", comment: "Pillar page: a day in the timeline")
-        case 2..<7: return day.formatted(.dateTime.weekday(.wide))
+        case 2..<7: return day.formatted(asLabel ? weekday.sentenceStart : weekday)
         default: return day.formatted(.dateTime.day().month(.abbreviated))
         }
     }
 
-    /// `dayLabel` inside a sentence: "today", "yesterday", "Thursday".
-    func dayInSentence(_ day: Date) -> String {
-        switch cal.dateComponents([.day], from: cal.startOfDay(for: day), to: today).day ?? 0 {
-        case 0: return String(localized: "today", comment: "Pillar page: today, inside a sentence")
-        case 1: return String(localized: "yesterday", comment: "Pillar page: yesterday, inside a sentence")
-        default: return dayLabel(day)
-        }
-    }
+    /// Whole days from `day` to today: 0 today, 1 yesterday. A sentence
+    /// that names its day picks a key of its own by this (2026-12-15), so
+    /// "today" and "yesterday" are never words put into another sentence.
+    func daysAgo(_ day: Date) -> Int { cal.days(from: day, to: today) }
 
     /// A time of day as the locale writes it: "22:38", "10:38 PM".
     func clock(_ date: Date) -> String { date.formatted(date: .omitted, time: .shortened) }
@@ -887,7 +845,8 @@ private struct SleepFacts {
     /// The length that earns full credit, minutes.
     let full: Int
     let goal: Int
-    /// The window's nights as the score counts them, oldest first.
+    /// The window's nights as shown, oldest first: those the score counts,
+    /// and a night logged by hand that it leaves out.
     let nights: [Night]
     let average: Int?
     let reached: Int
@@ -959,6 +918,10 @@ private struct SleepFacts {
                     nights.append(Night(day: day, minutes: estimate.band.minutes, source: .estimate(estimate.band)))
                 }
                 credits.append(0.9 * BalanceScore.sleepCredit(Double(estimate.band.minutes), full: full))
+            } else if let minutes = BalanceScore.loggedNight(on: day, input) {
+                // Shown, as on the Progress tab; with "Ask how I slept" off
+                // the score leaves it out.
+                nights.append(Night(day: day, minutes: minutes, source: .log))
             }
         }
         self.nights = nights
@@ -986,15 +949,14 @@ private struct SleepFacts {
             }
             return nil
         }
-        let yesterday = cal.date(byAdding: .day, value: -1, to: c.today) ?? c.today
+        let yesterday = cal.startOfDay(-1, from: c.today)
         lastNight = night(on: c.today)
         nightBefore = night(on: yesterday)
         var streak = 0
         var day = lastNight == nil ? yesterday : c.today
         while streak < 14, let found = night(on: day), Double(found.minutes) < full {
             streak += 1
-            guard let previous = cal.date(byAdding: .day, value: -1, to: day) else { break }
-            day = previous
+            day = cal.startOfDay(-1, from: day)
         }
         shortStreak = streak
 
@@ -1027,9 +989,10 @@ private extension PillarPages {
 
     static func setsText(_ value: Double) -> String { BalanceScore.setsText(value) }
 
-    /// "1 set", "12 sets".
+    /// "1 set", "12 sets", where the count stands alone (a timeline row's
+    /// " · " parts); a sentence takes the count into its own key.
     static func setCount(_ count: Int) -> String {
-        count == 1 ? String(localized: "1 set") : String(localized: "\(count) sets", comment: "Pillar chart: completed sets")
+        String(localized: "\(count) sets", comment: "Pillar chart: completed sets")
     }
 
     static func trainCoach(_ f: TrainFacts) -> [String] {
@@ -1049,21 +1012,18 @@ private extension PillarPages {
         case .showingUp:
             if f.band == .good {
                 return [String(localized: "A good week so far.", comment: "Train page coach line, first sentence"),
-                        f.left == 1 ? String(localized: "1 more workout makes \(f.goal).", comment: "Train page coach line: one workout left to the weekly goal")
-                                    : String(localized: "\(f.left) more workouts make \(f.goal).", comment: "Train page coach line: workouts left to the weekly goal")]
+                        String(localized: "\(f.left) more workouts make \(f.goal).", comment: "Train page coach line: workouts left to the weekly goal")]
             }
             if f.band == .low {
                 if f.trained == 0 {
                     return [String(localized: "No workouts in the last 7 days.", comment: "Train page coach line, first sentence"),
                             String(localized: "One short session restarts it.", comment: "Train page coach line, second sentence")]
                 }
-                return [f.trained == 1 ? String(localized: "1 workout in the last 7 days.", comment: "Train page coach line, first sentence")
-                                       : String(localized: "\(f.trained) workouts in the last 7 days.", comment: "Train page coach line, first sentence"),
+                return [String(localized: "\(f.trained) workouts in the last 7 days.", comment: "Train page coach line, first sentence"),
                         String(localized: "One more session lifts it most.", comment: "Train page coach line, second sentence")]
             }
             return [String(localized: "\(f.trained) of \(f.goal) workouts this week.", comment: "Train page coach line, first sentence"),
-                    f.left == 1 ? String(localized: "1 more reaches your goal.", comment: "Train page coach line: one workout left")
-                                : String(localized: "\(f.left) more reach your goal.", comment: "Train page coach line: workouts left")]
+                    String(localized: "\(f.left) more reach your goal.", comment: "Train page coach line: workouts left")]
         case .coverage:
             guard let lagging = f.lagging else {
                 return [String(localized: "Training is on track.", comment: "Train page coach line, first sentence"), rest]
@@ -1170,114 +1130,133 @@ private extension PillarPages {
         }
         let target = Int(f.target)
         if f.weak == .showingUp || f.inWindow.isEmpty {
-            var text = String(localized: "Workouts are 60% of this score, so each session lifts it most.", comment: "Train page insight")
+            var sentences = [String(localized: "Workouts are 60% of this score, so each session lifts it most.", comment: "Train page insight")]
             if let last = f.recent.first {
-                text += " " + String(localized: "Your last one was \(c.dayInSentence(last.day)): \(groupsText(last.groups)), \(setCount(last.sets)).",
-                                     comment: "Train page insight: the last workout's day (today, yesterday, Thursday), muscle groups and sets")
+                // A key for each day word: "today" and "yesterday" stay
+                // inside their sentence.
+                let groups = groupsText(last.groups)
+                switch c.daysAgo(last.day) {
+                case 0:
+                    sentences.append(String(localized: "Your last one was today: \(groups), \(last.sets) sets.",
+                                            comment: "Train page insight: the last workout was today; its muscle groups and sets"))
+                case 1:
+                    sentences.append(String(localized: "Your last one was yesterday: \(groups), \(last.sets) sets.",
+                                            comment: "Train page insight: the last workout was yesterday; its muscle groups and sets"))
+                default:
+                    sentences.append(String(localized: "Your last one was \(c.dayLabel(last.day)): \(groups), \(last.sets) sets.",
+                                            comment: "Train page insight: the last workout's day (a weekday such as Thursday, or a date such as 22 Nov), muscle groups and sets"))
+                }
             }
             if !f.next.isEmpty {
-                text += " " + String(localized: "Next planned: \(dayList(f.next, c)).", comment: "Train page insight: the next planned training days")
+                sentences.append(String(localized: "Next planned: \(dayList(f.next, c)).", comment: "Train page insight: the next planned training days"))
             }
             return PillarInsight(symbol: "dumbbell.fill",
-                                 title: String(localized: "Showing up counts most", comment: "Train page insight title"), text: text)
+                                 title: String(localized: "Showing up counts most", comment: "Train page insight title"),
+                                 text: L10n.sentences(sentences))
         }
         // Most muscles short: which, and when to catch up.
         if f.weak == .coverage, f.band != .good, !f.groups.isEmpty {
             let behind = f.groups.filter { f.setsOf($0) < f.target }.sorted { f.setsOf($0) < f.setsOf($1) }.prefix(3)
             let list = behind.map { "\($0.title) \(setsText(f.setsOf($0)))" }.formatted(.list(type: .and))
-            var text = String(localized: "Each muscle in your split aims for \(target) sets a week, and \(f.reached) of \(f.groups.count) are there. Furthest behind: \(list).",
-                              comment: "Train page insight: the weekly set target, muscle groups at it, then the furthest behind with their sets")
-            text += " " + (f.next.isEmpty
-                ? String(localized: "A few sets for each in your next sessions catches them up.", comment: "Train page insight")
-                : f.next.count == 1
-                ? String(localized: "Your next session, \(dayList(f.next, c)), is the chance to catch up.",
-                         comment: "Train page insight: the only planned training day left")
-                : String(localized: "Your next sessions, \(dayList(f.next, c)), are the chance to catch up.",
-                         comment: "Train page insight: the next planned training days"))
+            let first = String(localized: "Each muscle in your split aims for \(target) sets a week, and \(f.reached) of \(f.groups.count) are there. Furthest behind: \(list).",
+                               comment: "Train page insight: the weekly set target, muscle groups at it, then the furthest behind with their sets")
+            let next: String
+            if f.next.isEmpty {
+                next = String(localized: "A few sets for each in your next sessions catches them up.", comment: "Train page insight")
+            } else if f.next.count == 1 {
+                // The one day left: today has a key of its own.
+                next = c.daysAgo(f.next[0]) == 0
+                    ? String(localized: "Your next session, today, is the chance to catch up.",
+                             comment: "Train page insight: the only planned training day left is today")
+                    : String(localized: "Your next session, \(dayList(f.next, c)), is the chance to catch up.",
+                             comment: "Train page insight: the only planned training day left, a weekday such as Thursday")
+            } else {
+                next = String(localized: "Your next sessions, \(dayList(f.next, c)), are the chance to catch up.",
+                              comment: "Train page insight: the next planned training days, a list such as today and Thursday")
+            }
             return PillarInsight(symbol: "checklist",
-                                 title: String(localized: "Sets for each muscle", comment: "Train page insight title"), text: text)
+                                 title: String(localized: "Sets for each muscle", comment: "Train page insight title"),
+                                 text: L10n.sentences([first, next]))
         }
         // The window's biggest session, and what's left.
         guard let best = f.inWindow.max(by: { $0.sets < $1.sets }) else { return nil }
-        var text = best.volume > 0
-            ? String(localized: "\(setCount(best.sets)) and \(c.unit.total(best.volume)) lifted.",
+        let session = best.volume > 0
+            ? String(localized: "\(best.sets) sets and \(c.unit.total(best.volume)) lifted.",
                      comment: "Train page insight: a session's sets (12 sets) and volume (4,893 kg)")
-            : String(localized: "\(setCount(best.sets)) done.", comment: "Train page insight: a session's sets (12 sets)")
+            : String(localized: "\(best.sets) sets done.", comment: "Train page insight: a session's sets (12 sets done.)")
+        let left: String
         if let lagging = f.lagging {
             let need = Int((f.target - f.setsOf(lagging)).rounded(.up))
-            text += " " + (need <= 6
+            left = need <= 6
                 ? String(localized: "\(lagging.title): \(setsText(f.setsOf(lagging))) of \(target) sets this week. \(need) more next session gets it there.",
                          comment: "Train page insight: the muscle group furthest behind, its sets, the target and the sets it still needs")
                 : String(localized: "\(lagging.title): \(setsText(f.setsOf(lagging))) of \(target) sets this week. 3 or 4 in each of your next sessions gets it there.",
-                         comment: "Train page insight: the muscle group furthest behind, its sets and the target"))
+                         comment: "Train page insight: the muscle group furthest behind, its sets and the target")
         } else {
-            text += " " + String(localized: "Every muscle in your split has \(target)+ sets this week. Past about 20, more doesn't add more.",
-                                 comment: "Train page insight: all muscle groups reached the weekly target")
+            left = String(localized: "Every muscle in your split has \(target)+ sets this week. Past about 20, more doesn't add more.",
+                          comment: "Train page insight: all muscle groups reached the weekly target")
         }
         return PillarInsight(symbol: "dumbbell.fill",
-                             title: "\(groupsText(best.groups)) · \(c.dayLabel(best.day))",
-                             text: text)
+                             title: "\(groupsText(best.groups)) · \(c.dayLabel(best.day, asLabel: true))",
+                             text: L10n.sentences([session, left]))
     }
 
     static func trainTips(_ f: TrainFacts, _ c: PillarContext) -> [PillarTip] {
         guard f.everTrained else {
             return [PillarTip(id: "days", tone: .untracked,
-                              lead: String(localized: "Pick 2 or 3 days a week", comment: "Train tip, bold part"),
-                              rest: String(localized: "you can keep, and put them in your plan.", comment: "Train tip, after the bold part")),
+                              text: AttributedString(localized: "**Pick 2 or 3 days a week** you can keep, and put them in your plan.",
+                                                     comment: "Train tip: one sentence, the part in ** is shown bold")),
                     PillarTip(id: "start", tone: .untracked,
-                              lead: String(localized: "Start light:", comment: "Train tip, bold part"),
-                              rest: String(localized: "6 to 8 sets in a first session is plenty.", comment: "Train tip, after the bold part"))]
+                              text: AttributedString(localized: "**Start light:** 6 to 8 sets in a first session is plenty.",
+                                                     comment: "Train tip: one sentence, the part in ** is shown bold"))]
         }
+        let restTip = AttributedString(localized: "**Rest counts too:** muscles grow between sessions.",
+                                       comment: "Train tip: one sentence, the part in ** is shown bold")
         // A paused week has no score, so its tips' dots stay grey.
         guard f.score != nil else {
-            return [PillarTip(id: "rest", tone: .untracked,
-                              lead: String(localized: "Rest counts too:", comment: "Train tip, bold part"),
-                              rest: String(localized: "muscles grow between sessions.", comment: "Train tip, after the bold part")),
+            return [PillarTip(id: "rest", tone: .untracked, text: restTip),
                     PillarTip(id: "return", tone: .untracked,
-                              lead: String(localized: "Coming back:", comment: "Train tip, bold part"),
-                              rest: String(localized: "start a little lighter than you left off.", comment: "Train tip, after the bold part"))]
+                              text: AttributedString(localized: "**Coming back:** start a little lighter than you left off.",
+                                                     comment: "Train tip: one sentence, the part in ** is shown bold"))]
         }
         let target = Int(f.target)
         var sessions: PillarTip?
         if f.left > 0 {
-            let lead = f.left == 1 ? String(localized: "1 more workout", comment: "Train tip, bold part")
-                : String(localized: "\(f.left) more workouts", comment: "Train tip, bold part")
-            let rest = f.next.isEmpty
-                ? String(localized: "for your \(f.goal) this week.", comment: "Train tip, after the bold part '2 more workouts': the weekly workout goal")
-                : String(localized: "for your \(f.goal) this week: \(dayList(f.next, c)).",
-                         comment: "Train tip, after the bold part '2 more workouts': the weekly goal, then the next planned days")
-            sessions = PillarTip(id: "sessions", tone: Double(f.trained) / Double(max(1, f.goal)) >= 0.5 ? .warning : .low, lead: lead, rest: rest)
+            let text = f.next.isEmpty
+                ? AttributedString(localized: "**\(f.left) more workouts** for your \(f.goal) this week.",
+                                   comment: "Train tip: workouts left this week (in **, shown bold), then the weekly workout goal")
+                : AttributedString(localized: "**\(f.left) more workouts** for your \(f.goal) this week: \(dayList(f.next, c)).",
+                                   comment: "Train tip: workouts left this week (in **, shown bold), the weekly goal, then the next planned days")
+            sessions = PillarTip(id: "sessions", tone: Double(f.trained) / Double(max(1, f.goal)) >= 0.5 ? .warning : .low, text: text)
         }
         var lagging: PillarTip?
         if let group = f.lagging {
             let need = Int((f.target - f.setsOf(group)).rounded(.up))
+            let sets = setsText(f.setsOf(group))
             lagging = PillarTip(id: "lagging", tone: f.setsOf(group) >= f.target / 2 ? .warning : .low,
-                                lead: String(localized: "\(group.title) \(setsText(f.setsOf(group)))/\(target) sets:",
-                                             comment: "Train tip, bold part: the muscle group furthest behind, its sets of the target"),
-                                rest: need <= 6
-                                    ? String(localized: "add \(need) next session.", comment: "Train tip, after the bold part: sets to add")
-                                    : String(localized: "add 3 or 4 in each of your next sessions.", comment: "Train tip, after the bold part"))
+                                text: need <= 6
+                                    ? AttributedString(localized: "**\(group.title) \(sets)/\(target) sets:** add \(need) next session.",
+                                                       comment: "Train tip: the muscle group furthest behind and its sets of the target (in **, shown bold), then the sets to add")
+                                    : AttributedString(localized: "**\(group.title) \(sets)/\(target) sets:** add 3 or 4 in each of your next sessions.",
+                                                       comment: "Train tip: the muscle group furthest behind and its sets of the target (in **, shown bold)"))
         }
         var tips = (f.weak == .coverage ? [lagging, sessions] : [sessions, lagging]).compactMap { $0 }
         if let heavy = f.heaviest {
             tips.append(PillarTip(id: "volume", tone: .warning,
-                                  lead: String(localized: "\(heavy.title), \(setsText(f.setsOf(heavy))) sets:",
-                                               comment: "Train tip, bold part: a muscle group past 20 sets this week"),
-                                  rest: String(localized: "past about 20 a week, more doesn't add more.", comment: "Train tip, after the bold part")))
+                                  text: AttributedString(localized: "**\(heavy.title), \(setsText(f.setsOf(heavy))) sets:** past about 20 a week, more doesn't add more.",
+                                                         comment: "Train tip: a muscle group past 20 sets this week (in **, shown bold)")))
         } else if f.band == .good || tips.count < 2 {
             tips.append(PillarTip(id: "volume", tone: .good,
-                                  lead: String(localized: "Stay under 20 sets", comment: "Train tip, bold part"),
-                                  rest: String(localized: "for each muscle a week: more isn't better.", comment: "Train tip, after the bold part")))
+                                  text: AttributedString(localized: "**Stay under 20 sets** for each muscle a week: more isn't better.",
+                                                         comment: "Train tip: one sentence, the part in ** is shown bold")))
         }
         if tips.count < 2 {
-            tips.append(PillarTip(id: "rest", tone: .good,
-                                  lead: String(localized: "Rest counts too:", comment: "Train tip, bold part"),
-                                  rest: String(localized: "muscles grow between sessions.", comment: "Train tip, after the bold part")))
+            tips.append(PillarTip(id: "rest", tone: .good, text: restTip))
         }
         if !f.goalSet, tips.count < 3 {
             tips.append(PillarTip(id: "plan", tone: .warning,
-                                  lead: String(localized: "Set your training days", comment: "Train tip, bold part"),
-                                  rest: String(localized: "in your plan, so the goal is yours, not 3.", comment: "Train tip, after the bold part")))
+                                  text: AttributedString(localized: "**Set your training days** in your plan, so the goal is yours, not 3.",
+                                                         comment: "Train tip: one sentence, the part in ** is shown bold")))
         }
         return Array(tips.prefix(3))
     }
@@ -1296,14 +1275,12 @@ private extension PillarPages {
                      ? String(localized: "Workouts: \(f.trained) of \(f.goal) planned days.", comment: "AI question line, Train page")
                      : String(localized: "Workouts: \(f.trained) (no training days set; the goal counts as \(f.goal)).", comment: "AI question line, Train page"))
         if !f.groups.isEmpty {
-            var line = String(localized: "Muscles at \(Int(f.target))+ sets this week: \(f.reached) of \(f.groups.count).",
+            let line = String(localized: "Muscles at \(Int(f.target))+ sets this week: \(f.reached) of \(f.groups.count).",
                               comment: "AI question line, Train page")
             let behind = f.groups.filter { f.setsOf($0) < f.target }.sorted { f.setsOf($0) < f.setsOf($1) }.prefix(4)
-            if !behind.isEmpty {
-                line += " " + String(localized: "Behind: \(behind.map { "\($0.title) \(setsText(f.setsOf($0)))" }.joined(separator: ", ")).",
-                                     comment: "AI question line, Train page: muscle groups under target with their sets")
-            }
-            lines.append(line)
+            let names = L10n.labelList(behind.map { "\($0.title) \(setsText(f.setsOf($0)))" })
+            lines.append(L10n.sentences([line, behind.isEmpty ? nil
+                : String(localized: "Behind: \(names).", comment: "AI question line, Train page: muscle groups under target with their sets")]))
         }
         if !f.inWindow.isEmpty {
             let sessions = f.inWindow.prefix(5).map { s -> String in
@@ -1322,7 +1299,7 @@ private extension PillarPages {
         var records = 0
         for session in f.recent {
             let last = session.session.exercises.flatMap(\.completedSets).compactMap(\.completedAt).max() ?? session.day
-            var detail = [c.dayLabel(session.day), setCount(session.sets)]
+            var detail = [c.dayLabel(session.day, asLabel: true), setCount(session.sets)]
             if session.volume > 0 { detail.append(c.unit.total(session.volume)) }
             if let minutes = session.minutes {
                 detail.append(String(localized: "~\(minutes) min", comment: "Train timeline: a session's estimated length"))
@@ -1334,7 +1311,7 @@ private extension PillarPages {
             records += 1
             events.append(PillarEvent(id: "record-\(record.id)", symbol: "trophy.fill",
                                       title: String(localized: "New record · \(record.name)", comment: "Train timeline: a personal record and the exercise"),
-                                      detail: "\(c.dayLabel(session.day)) · \(record.detail)", date: record.date))
+                                      detail: "\(c.dayLabel(session.day, asLabel: true)) · \(record.detail)", date: record.date))
         }
         return events.sorted { $0.date > $1.date }
     }
@@ -1361,18 +1338,6 @@ private extension PillarPages {
             }
         }
         return best.map { ($0.id, $0.name, $0.detail, $0.date) }
-    }
-
-    static func trainTodayLine(_ f: TrainFacts) -> String {
-        if f.weak == .coverage, let lagging = f.lagging {
-            return String(localized: "\(lagging.title): \(setsText(f.setsOf(lagging))) of \(Int(f.target)) sets. Add a few next session.",
-                          comment: "Today, Overview card, after the bold part: the muscle group furthest behind")
-        }
-        if f.left > 0 {
-            return String(localized: "\(f.trained) of \(f.goal) workouts this week: \(f.left) more to go.",
-                          comment: "Today, Overview card, after the bold part: workouts this week")
-        }
-        return String(localized: "Training is on track. Rest counts too.")
     }
 }
 
@@ -1417,8 +1382,7 @@ private extension PillarPages {
         case .needsMore(let have, let need):
             let left = need - have
             return [String(localized: "\(have) of \(need) days logged.", comment: "Eat page coach line: days logged of the 4 the score needs"),
-                    left == 1 ? String(localized: "1 more day shows your score.", comment: "Eat page coach line, second sentence")
-                              : String(localized: "\(left) more days show your score.", comment: "Eat page coach line, second sentence")]
+                    String(localized: "\(left) more days show your score.", comment: "Eat page coach line, second sentence")]
         case .scored:
             break
         }
@@ -1435,11 +1399,14 @@ private extension PillarPages {
         }
         switch f.weakest {
         case .protein:
-            let short = f.proteinStreak >= 2
-                ? String(localized: "protein was short \(f.proteinStreak) days in a row.", comment: "Eat page coach line, after 'Calories are fine, but'")
-                : String(localized: "protein hit only \(f.proteinHits) of \(f.proteinDays) days.", comment: "Eat page coach line, after 'Calories are fine, but'")
             if calorieOK {
-                return [String(localized: "Calories are fine, but", comment: "Eat page coach line, first line; the second goes on with protein"), short]
+                // One sentence over the coach line's two lines: one key, its
+                // line break inside.
+                return [f.proteinStreak >= 2
+                    ? String(localized: "Calories are fine, but\nprotein was short \(f.proteinStreak) days in a row.",
+                             comment: "Eat page coach line over two lines: keep the line break (\\n) between the two parts")
+                    : String(localized: "Calories are fine, but\nprotein hit only \(f.proteinHits) of \(f.proteinDays) days.",
+                             comment: "Eat page coach line over two lines: keep the line break (\\n) between the two parts")]
             }
             let first = f.proteinStreak >= 2
                 ? String(localized: "Protein was short \(f.proteinStreak) days in a row.", comment: "Eat page coach line, first sentence")
@@ -1461,7 +1428,7 @@ private extension PillarPages {
                     return [first, String(localized: "Finish your plan for a daily target.",
                                           comment: "Eat page coach line, second sentence: no nutrition plan yet (Today's 'Finish your plan')")]
                 }
-                return [first, String(localized: "Aim for about \(Int(plan.calories).formatted()) kcal a day.", comment: "Eat page coach line: the plan's daily calories")]
+                return [first, String(localized: "Aim for about \(Int(plan.calories)) kcal a day.", comment: "Eat page coach line: the plan's daily calories")]
             }
         case .water:
             return [String(localized: "Food is close to plan.", comment: "Eat page coach line, first sentence"),
@@ -1532,11 +1499,11 @@ private extension PillarPages {
                 stats.append(PillarStat(id: "calories", symbol: "flame.fill",
                                         label: String(localized: "Calories", comment: "Eat page card label"),
                                         value: eaten.formatted(), unit: "/ \(target.formatted())",
-                                        note: String(localized: "plan \(target.formatted())", comment: "Eat page card note: the plan's calories"),
+                                        note: String(localized: "plan \(target)", comment: "Eat page card note: the plan's calories"),
                                         tone: Double(eaten) > 1.3 * plan.calories ? .low : .warning,
-                                        status: String(localized: "\(over.formatted()) over", comment: "Eat page card status: kcal over the plan"),
+                                        status: String(localized: "\(over) over", comment: "Eat page card status: kcal over the plan"),
                                         trend: .up,
-                                        spokenStatus: String(localized: "\(over.formatted()) kcal over plan", comment: "Eat page card, VoiceOver: kcal over the plan today")))
+                                        spokenStatus: String(localized: "\(over) kcal over plan", comment: "Eat page card, VoiceOver: kcal over the plan today")))
             } else {
                 // Under the plan: fine while the day is still going, not
                 // once most of it has passed with little logged.
@@ -1550,7 +1517,7 @@ private extension PillarPages {
                 stats.append(PillarStat(id: "calories", symbol: "flame.fill",
                                         label: String(localized: "Calories", comment: "Eat page card label"),
                                         value: eaten.formatted(), unit: "/ \(target.formatted())",
-                                        note: left > 0 ? String(localized: "\(left.formatted()) kcal left", comment: "Eat page card note: calories left today")
+                                        note: left > 0 ? String(localized: "\(left) kcal left", comment: "Eat page card note: calories left today")
                                             : String(localized: "plan reached", comment: "Eat page card note"),
                                         tone: tone, status: status, trend: tone == .good ? .steady : .down,
                                         spokenStatus: tone == .good ? nil
@@ -1631,8 +1598,8 @@ private extension PillarPages {
                     : String(localized: "Protein hit \(f.proteinHits) of \(f.proteinDays) days this week.", comment: "Eat page insight")
                 return PillarInsight(symbol: "bolt.fill",
                                      title: String(localized: "Add protein to each meal", comment: "Eat page insight title"),
-                                     text: week + " " + String(localized: "A protein source at each meal helps most: eggs, chicken breast, fish, tofu, Greek yogurt. Finish your plan for a daily target in grams.",
-                                                               comment: "Eat page insight, no nutrition plan yet (Today's 'Finish your plan')"))
+                                     text: L10n.sentences([week, String(localized: "A protein source at each meal helps most: eggs, chicken breast, fish, tofu, Greek yogurt. Finish your plan for a daily target in grams.",
+                                                                        comment: "Eat page insight, no nutrition plan yet (Today's 'Finish your plan')")]))
             }
             let target = grams(plan.protein)
             let title: String
@@ -1642,20 +1609,20 @@ private extension PillarPages {
             case .dinner?: title = String(localized: "Add protein to dinner", comment: "Eat page insight title")
             default: title = String(localized: "Add protein to each meal", comment: "Eat page insight title")
             }
-            var text = f.todayProtein.map {
+            var sentences = [f.todayProtein.map {
                 String(localized: "Today you've had \($0) g of protein; your plan is about \(target) g.",
                        comment: "Eat page insight: protein eaten today and the plan's")
-            } ?? String(localized: "Your plan is about \(target) g of protein a day.", comment: "Eat page insight")
+            } ?? String(localized: "Your plan is about \(target) g of protein a day.", comment: "Eat page insight")]
             if f.proteinStreak >= 2 {
-                text += " " + (f.proteinShortG.map {
+                sentences.append(f.proteinShortG.map {
                     String(localized: "The last \(f.proteinStreak) days were each about \($0) g short.", comment: "Eat page insight")
                 } ?? String(localized: "The last \(f.proteinStreak) days were short.", comment: "Eat page insight"))
             } else if f.proteinDays > 0 {
-                text += " " + String(localized: "Protein hit \(f.proteinHits) of \(f.proteinDays) days this week.", comment: "Eat page insight")
+                sentences.append(String(localized: "Protein hit \(f.proteinHits) of \(f.proteinDays) days this week.", comment: "Eat page insight"))
             }
             let gap = f.todayProtein.map { target - $0 } ?? f.proteinShortG ?? target / 4
-            text += " " + proteinFood(max(0, gap))
-            return PillarInsight(symbol: "bolt.fill", title: title, text: text)
+            sentences.append(proteinFood(max(0, gap)))
+            return PillarInsight(symbol: "bolt.fill", title: title, text: L10n.sentences(sentences))
         case .calories:
             guard let plan = f.plan else {
                 return PillarInsight(symbol: "flame.fill",
@@ -1663,16 +1630,18 @@ private extension PillarPages {
                                      text: String(localized: "Your check-ins said eating was about right \(f.calorieGood) of \(f.calorieDays) days. Finish your plan for a daily calorie target, and logged meals count too.",
                                                   comment: "Eat page insight, no nutrition plan yet (Today's 'Finish your plan'): days the check-in said About right"))
             }
-            let kcal = Int(plan.calories).formatted()
-            var text = String(localized: "Your plan is about \(kcal) kcal a day, and a day within about 10% of it counts in full: \(f.calorieGood) of \(f.calorieDays) days were.",
+            let kcal = Int(plan.calories)
+            let text = String(localized: "Your plan is about \(kcal) kcal a day, and a day within about 10% of it counts in full: \(f.calorieGood) of \(f.calorieDays) days were.",
                               comment: "Eat page insight: the plan's calories, then days about right")
+            let over: String?
             switch f.over {
-            case true?: text += " " + String(localized: "Most days were over: a smaller dinner is the easy fix.", comment: "Eat page insight")
-            case false?: text += " " + String(localized: "Most days were under: too little slows recovery and costs muscle.", comment: "Eat page insight")
-            case nil: break
+            case true?: over = String(localized: "Most days were over: a smaller dinner is the easy fix.", comment: "Eat page insight")
+            case false?: over = String(localized: "Most days were under: too little slows recovery and costs muscle.", comment: "Eat page insight")
+            case nil: over = nil
             }
             return PillarInsight(symbol: "flame.fill",
-                                 title: String(localized: "Eat close to your plan", comment: "Eat page insight title"), text: text)
+                                 title: String(localized: "Eat close to your plan", comment: "Eat page insight title"),
+                                 text: L10n.sentences([text, over]))
         case .water:
             return PillarInsight(symbol: "drop.fill",
                                  title: String(localized: "A few more glasses", comment: "Eat page insight title"),
@@ -1681,30 +1650,30 @@ private extension PillarPages {
         case nil:
             break
         }
-        var text = ""
+        var sentences: [String] = []
         if f.proteinDays > 0 {
-            text = String(localized: "Protein hit \(f.proteinHits) of \(f.proteinDays) days this week.", comment: "Eat page insight")
+            sentences.append(String(localized: "Protein hit \(f.proteinHits) of \(f.proteinDays) days this week.", comment: "Eat page insight"))
         }
         if f.calorieDays > 0 {
-            text += (text.isEmpty ? "" : " ") + String(localized: "Calories were about right \(f.calorieGood) of \(f.calorieDays) days.", comment: "Eat page insight")
+            sentences.append(String(localized: "Calories were about right \(f.calorieGood) of \(f.calorieDays) days.", comment: "Eat page insight"))
         }
-        text += (text.isEmpty ? "" : " ") + String(localized: "Keep logging, so the score keeps following what you eat.", comment: "Eat page insight")
+        sentences.append(String(localized: "Keep logging, so the score keeps following what you eat.", comment: "Eat page insight"))
         return PillarInsight(symbol: "fork.knife",
-                             title: String(localized: "Eating is on plan", comment: "Eat page insight title"), text: text)
+                             title: String(localized: "Eating is on plan", comment: "Eat page insight title"), text: L10n.sentences(sentences))
     }
 
     static func eatTips(_ f: EatFacts, _ c: PillarContext) -> [PillarTip] {
         let checkIn = PillarTip(id: "checkin", tone: .untracked,
-                                lead: String(localized: "Check in tonight:", comment: "Eat tip, bold part"),
-                                rest: String(localized: "two taps for protein and portions.", comment: "Eat tip, after the bold part"))
+                                text: AttributedString(localized: "**Check in tonight:** two taps for protein and portions.",
+                                                       comment: "Eat tip: one sentence, the part in ** is shown bold"))
         let scan = PillarTip(id: "scan", tone: .untracked,
-                             lead: String(localized: "Or scan a meal:", comment: "Eat tip, bold part"),
-                             rest: String(localized: "it fills in calories and protein for you.", comment: "Eat tip, after the bold part"))
+                             text: AttributedString(localized: "**Or scan a meal:** it fills in calories and protein for you.",
+                                                    comment: "Eat tip: one sentence, the part in ** is shown bold"))
         switch f.status {
         case .off:
             return [PillarTip(id: "off", tone: .untracked,
-                              lead: String(localized: "Eat is off:", comment: "Eat tip, bold part"),
-                              rest: String(localized: "turn it on in Settings › Balance to get tips here.", comment: "Pillar tip. Settings › Balance names MUSQ's own screens")),
+                              text: AttributedString(localized: "**Eat is off:** turn it on in Settings › Balance to get tips here.",
+                                                     comment: "Eat tip: one sentence, the part in ** is shown bold. Settings › Balance names MUSQ's own screens")),
                     scan]
         case .notTracked, .needsMore:
             return [checkIn, scan]
@@ -1714,29 +1683,29 @@ private extension PillarPages {
         var byPart: [BalanceScore.EatPart: PillarTip] = [:]
         if !f.kidney, f.proteinDays > 0, f.proteinHits < f.proteinDays {
             byPart[.protein] = PillarTip(id: "protein", tone: f.band == .good ? .warning : f.band,
-                                         lead: String(localized: "One protein source each meal:", comment: "Eat tip, bold part"),
-                                         rest: String(localized: "eggs, chicken breast, fish, tofu, Greek yogurt.", comment: "Eat tip, after the bold part"))
+                                         text: AttributedString(localized: "**One protein source each meal:** eggs, chicken breast, fish, tofu, Greek yogurt.",
+                                                                comment: "Eat tip: one sentence, the part in ** is shown bold"))
         }
         if !f.hidesCalories, f.calorieDays > 0 {
             if f.calorieGood * 2 >= f.calorieDays && f.weakest != .calories {
                 byPart[.calories] = PillarTip(id: "calories", tone: .good,
-                                              lead: String(localized: "Calories are on plan:", comment: "Eat tip, bold part"),
-                                              rest: String(localized: "keep your portions.", comment: "Eat tip, after the bold part"))
+                                              text: AttributedString(localized: "**Calories are on plan:** keep your portions.",
+                                                                     comment: "Eat tip: one sentence, the part in ** is shown bold"))
             } else {
                 let tone: PillarBand = f.band == .good ? .warning : f.band
                 switch f.over {
                 case true?:
                     byPart[.calories] = PillarTip(id: "calories", tone: tone,
-                                                  lead: String(localized: "A smaller dinner:", comment: "Eat tip, bold part"),
-                                                  rest: String(localized: "most days were over the plan.", comment: "Eat tip, after the bold part"))
+                                                  text: AttributedString(localized: "**A smaller dinner:** most days were over the plan.",
+                                                                         comment: "Eat tip: one sentence, the part in ** is shown bold"))
                 case false?:
                     byPart[.calories] = PillarTip(id: "calories", tone: tone,
-                                                  lead: String(localized: "Don't skip meals:", comment: "Eat tip, bold part"),
-                                                  rest: String(localized: "most days were under the plan.", comment: "Eat tip, after the bold part"))
+                                                  text: AttributedString(localized: "**Don't skip meals:** most days were under the plan.",
+                                                                         comment: "Eat tip: one sentence, the part in ** is shown bold"))
                 case nil:
                     byPart[.calories] = PillarTip(id: "calories", tone: tone,
-                                                  lead: String(localized: "Log every meal for 3 days:", comment: "Eat tip, bold part"),
-                                                  rest: String(localized: "a scan shows where the calories go.", comment: "Eat tip, after the bold part"))
+                                                  text: AttributedString(localized: "**Log every meal for 3 days:** a scan shows where the calories go.",
+                                                                         comment: "Eat tip: one sentence, the part in ** is shown bold"))
                 }
             }
         }
@@ -1745,24 +1714,23 @@ private extension PillarPages {
             if left > 0 {
                 let glasses = max(1, Int((Double(left) / 250).rounded(.up)))
                 let afternoon = BalanceScore.clock(17, 0, c.input)
-                let lead = glasses == 1 ? String(localized: "1 more glass of water", comment: "Eat tip, bold part")
-                    : String(localized: "\(glasses) more glasses of water", comment: "Eat tip, bold part")
                 let hour = c.cal.component(.hour, from: c.input.now)
                 if hour >= 20 {
                     // Not a litre before bed: tomorrow instead.
                     byPart[.water] = PillarTip(id: "water", tone: .warning,
-                                               lead: String(localized: "Water tomorrow:", comment: "Eat tip, bold part"),
-                                               rest: String(localized: "a glass with each meal and one in the afternoon.", comment: "Eat tip, after the bold part"))
+                                               text: AttributedString(localized: "**Water tomorrow:** a glass with each meal and one in the afternoon.",
+                                                                      comment: "Eat tip: one sentence, the part in ** is shown bold"))
                 } else {
-                    let rest = hour < 17
-                        ? String(localized: "before \(afternoon) (\(left) ml to go).", comment: "Eat tip, after the bold part: a time of day, then the water left")
-                        : String(localized: "this evening (\(left) ml to go).", comment: "Eat tip, after the bold part: the water left")
-                    byPart[.water] = PillarTip(id: "water", tone: .warning, lead: lead, rest: rest)
+                    byPart[.water] = PillarTip(id: "water", tone: .warning, text: hour < 17
+                        ? AttributedString(localized: "**\(glasses) more glasses of water** before \(afternoon) (\(left) ml to go).",
+                                           comment: "Eat tip: glasses of water left (in **, shown bold), a time of day, then the water left in ml")
+                        : AttributedString(localized: "**\(glasses) more glasses of water** this evening (\(left) ml to go).",
+                                           comment: "Eat tip: glasses of water left (in **, shown bold), then the water left in ml"))
                 }
             } else {
                 byPart[.water] = PillarTip(id: "water", tone: .good,
-                                           lead: String(localized: "Water done for today:", comment: "Eat tip, bold part"),
-                                           rest: String(localized: "keep the same glasses tomorrow.", comment: "Eat tip, after the bold part"))
+                                           text: AttributedString(localized: "**Water done for today:** keep the same glasses tomorrow.",
+                                                                  comment: "Eat tip: one sentence, the part in ** is shown bold"))
             }
         }
         // Weakest part first, then the rest in the score's order.
@@ -1789,11 +1757,11 @@ private extension PillarPages {
         if let goal = c.goal { lines.append(String(localized: "Goal: \(goal.title).", comment: "AI question line")) }
         if let plan = f.plan {
             var plans: [String] = []
-            if !f.hidesCalories { plans.append(String(localized: "\(Int(plan.calories).formatted()) kcal", comment: "AI question, Eat page: the plan's calories")) }
+            if !f.hidesCalories { plans.append(String(localized: "\(Int(plan.calories)) kcal", comment: "AI question, Eat page: the plan's calories")) }
             if !f.kidney { plans.append(String(localized: "\(grams(plan.protein)) g protein", comment: "AI question, Eat page: the plan's protein")) }
             if f.waterCounts { plans.append(String(localized: "\(DailyStore.litres(f.waterTarget)) water", comment: "AI question, Eat page: the water target")) }
             if !plans.isEmpty {
-                lines.append(String(localized: "My plan a day: \(plans.joined(separator: ", ")).", comment: "AI question line, Eat page"))
+                lines.append(String(localized: "My plan a day: \(L10n.labelList(plans)).", comment: "AI question line, Eat page"))
             }
         }
         var week: [String] = []
@@ -1802,10 +1770,10 @@ private extension PillarPages {
         if f.waterDays > 0 { week.append(String(localized: "water target \(f.waterGood) of \(f.waterDays) days", comment: "AI question, Eat page")) }
         if !week.isEmpty { lines.append(String(localized: "This week: \(week.joined(separator: "; ")).", comment: "AI question line, Eat page")) }
         var today: [String] = []
-        if !f.todayMeals.isEmpty && !f.hidesCalories { today.append(String(localized: "\(f.todayKcal.formatted()) kcal", comment: "AI question, Eat page: eaten today")) }
+        if !f.todayMeals.isEmpty && !f.hidesCalories { today.append(String(localized: "\(f.todayKcal) kcal", comment: "AI question, Eat page: eaten today")) }
         if let protein = f.todayProtein, !f.kidney { today.append(String(localized: "\(protein) g protein", comment: "AI question, Eat page: eaten today")) }
         if f.waterCounts && f.todayWater > 0 { today.append(String(localized: "\(DailyStore.litres(f.todayWater)) water", comment: "AI question, Eat page: drunk today")) }
-        if !today.isEmpty { lines.append(String(localized: "Today so far: \(today.joined(separator: ", ")).", comment: "AI question line, Eat page")) }
+        if !today.isEmpty { lines.append(String(localized: "Today so far: \(L10n.labelList(today)).", comment: "AI question line, Eat page")) }
         lines.append(String(localized: "What should I change first, and what could I eat today to fix it?",
                             comment: "AI question, Eat page: the question itself"))
         return String(lines.joined(separator: "\n").prefix(1_900))
@@ -1815,7 +1783,7 @@ private extension PillarPages {
         var events: [PillarEvent] = f.todayMeals.map { meal -> PillarEvent in
             let name = meal.title.trimmingCharacters(in: .whitespaces)
             var detail = [c.clock(meal.date)]
-            if !f.hidesCalories { detail.append(String(localized: "\(meal.kcal.formatted()) kcal", comment: "Eat timeline: a meal's calories")) }
+            if !f.hidesCalories { detail.append(String(localized: "\(meal.kcal) kcal", comment: "Eat timeline: a meal's calories")) }
             if !f.kidney, meal.carriesMacros || meal.proteinG > 0 {
                 detail.append(String(localized: "\(meal.proteinG) g protein", comment: "Eat timeline: a meal's protein"))
             }
@@ -1844,36 +1812,6 @@ private extension PillarPages {
         }
         return events.sorted { $0.date < $1.date }
     }
-
-    static func eatTodayLine(_ f: EatFacts, _ c: PillarContext) -> String {
-        switch f.weakest {
-        case .protein:
-            if f.proteinStreak >= 2 {
-                return String(localized: "Protein short \(f.proteinStreak) days in a row: add some to your next meal.",
-                              comment: "Today, Overview card, after the bold part")
-            }
-            guard let plan = f.plan else {
-                return String(localized: "Protein hit \(f.proteinHits) of \(f.proteinDays) days: a protein source at each meal helps most.",
-                              comment: "Today, Overview card, after the bold part; no nutrition plan yet")
-            }
-            return String(localized: "Protein hit \(f.proteinHits) of \(f.proteinDays) days: aim for \(grams(plan.protein)) g today.",
-                          comment: "Today, Overview card, after the bold part")
-        case .calories:
-            guard let plan = f.plan else {
-                return String(localized: "Calories off \(f.calorieDays - f.calorieGood) of \(f.calorieDays) days: finish your plan for a daily target.",
-                              comment: "Today, Overview card, after the bold part; no nutrition plan yet (Today's 'Finish your plan')")
-            }
-            return String(localized: "Calories off \(f.calorieDays - f.calorieGood) of \(f.calorieDays) days: aim for about \(Int(plan.calories).formatted()) kcal.",
-                          comment: "Today, Overview card, after the bold part")
-        case .water:
-            let left = max(0, f.waterTarget - f.todayWater)
-            return left > 0
-                ? String(localized: "\(left) ml of water to go today.", comment: "Today, Overview card, after the bold part")
-                : String(localized: "Water is done today: keep it up.", comment: "Today, Overview card, after the bold part")
-        case nil:
-            return String(localized: "Check in this evening.")
-        }
-    }
 }
 
 // MARK: - Sleep page
@@ -1881,9 +1819,9 @@ private extension PillarPages {
 private extension PillarPages {
 
     static func sleepPage(_ f: SleepFacts, _ c: PillarContext) -> PillarPage {
-        let bandWord = PillarPages.word(.sleep, band: f.band)
+        let bandWord = PillarPages.sleepWord(band: f.band, underLine: (f.average ?? 0) < f.full)
         return PillarPage(pillar: .sleep, score: f.score, status: f.status, band: f.band,
-                          word: PillarPages.ringWord(c.balance.sleep, paused: c.balance.paused),
+                          word: f.score == nil ? PillarPages.ringWord(c.balance.sleep, paused: c.balance.paused) : bandWord,
                           coach: sleepCoach(f, c).joined(separator: "\n"), meta: sleepMeta(f, c), stats: sleepStats(f),
                           insight: sleepInsight(f, c), tipsLabel: f.band.rangeLabel, tips: sleepTips(f, c),
                           askQuestion: sleepQuestion(f, c, word: bandWord, includeSleep: false), timeline: sleepTimeline(f, c),
@@ -1921,8 +1859,7 @@ private extension PillarPages {
         case .needsMore(let have, let need):
             let left = need - have
             return [String(localized: "\(have) of \(need) nights so far.", comment: "Sleep page coach line: nights of the 4 the score needs"),
-                    left == 1 ? String(localized: "1 more night shows your score.", comment: "Sleep page coach line, second sentence")
-                              : String(localized: "\(left) more nights show your score.", comment: "Sleep page coach line, second sentence")]
+                    String(localized: "\(left) more nights show your score.", comment: "Sleep page coach line, second sentence")]
         case .scored:
             break
         }
@@ -1934,7 +1871,12 @@ private extension PillarPages {
             return [String(localized: "You slept short \(f.shortStreak) nights in a row.", comment: "Sleep page coach line, first sentence"),
                     String(localized: "Go easy in training today.", comment: "Sleep page coach line, second sentence")]
         case .good:
-            let overall = String(localized: "A good week overall.", comment: "Sleep page coach line, first sentence")
+            // Under the line on average, the nights' own length opens: no
+            // "good week" over bars that all miss it.
+            let underLine = (f.average ?? 0) < f.full
+            let nightly = String(localized: "\(average) a night this week.", comment: "Sleep page coach line: the average night, 6 h 26")
+            let overall = underLine ? nightly
+                : String(localized: "A good week overall.", comment: "Sleep page coach line, first sentence")
             if f.shortStreak >= 2 {
                 return [overall, String(localized: "The last \(f.shortStreak) nights were short: lights out by \(bed).",
                                         comment: "Sleep page coach line: short nights in a row, then the suggested bedtime")]
@@ -1944,12 +1886,11 @@ private extension PillarPages {
                                         comment: "Sleep page coach line: the suggested bedtime")]
             }
             if f.weak == .regularity, (f.regularity ?? 1) < 1 {
-                return [String(localized: "Long enough sleep.", comment: "Sleep page coach line, first sentence"),
+                return [underLine ? nightly : String(localized: "Long enough sleep.", comment: "Sleep page coach line, first sentence"),
                         String(localized: "Your bedtime moves about \(spread) min.", comment: "Sleep page coach line: the spread of sleep midpoints")]
             }
-            if (f.average ?? 0) < f.full {
-                return [String(localized: "\(average) a night this week.", comment: "Sleep page coach line: the average night, 6 h 26"),
-                        String(localized: "A little earlier tonight: lights out by \(bed).", comment: "Sleep page coach line: the suggested bedtime")]
+            if underLine {
+                return [nightly, String(localized: "A little earlier tonight: lights out by \(bed).", comment: "Sleep page coach line: the suggested bedtime")]
             }
             let second: String
             if f.reminderOn {
@@ -2068,9 +2009,9 @@ private extension PillarPages {
                 : String(localized: "Connect Apple Health to read your Watch or iPhone sleep, or log each night from Today.", comment: "Sleep page insight")
             return PillarInsight(symbol: "moon.fill",
                                  title: String(localized: "Track a few nights", comment: "Sleep page insight title"),
-                                 text: first + " " + (f.returning
+                                 text: L10n.sentences([first, f.returning
                                      ? String(localized: "4 nights in a week give a score.", comment: "Sleep page insight, for someone who has tracked nights before")
-                                     : String(localized: "4 nights in a week give your first score.", comment: "Sleep page insight")))
+                                     : String(localized: "4 nights in a week give your first score.", comment: "Sleep page insight")]))
         case .scored:
             break
         }
@@ -2082,118 +2023,119 @@ private extension PillarPages {
                                  text: String(localized: "The middle of your sleep moves about \(Int(spread.rounded())) min from night to night; within 30 min, weekends too, is steady. Lights out near \(bed) every night is the easiest fix.",
                                               comment: "Sleep page insight: the spread of sleep midpoints, then the suggested bedtime"))
         }
-        var text: String
+        var sentences: [String] = []
         if let night = f.lastNight, case .estimate(let band) = night.source {
             // "Slept about…": the band, never a length to the minute.
-            text = String(localized: "Last night (your estimate): \(SleepEstimateSheet.title(band)).",
-                          comment: "Sleep page insight: last night from the user's own 'Slept about…' answer, a band such as 6–7 h or Under 6 h")
+            sentences.append(String(localized: "Last night (your estimate): \(SleepEstimateSheet.title(band)).",
+                                    comment: "Sleep page insight: last night from the user's own 'Slept about…' answer, a band such as 6–7 h or Under 6 h"))
         } else if let night = f.lastNight {
             if let before = f.nightBefore, before.isExact, abs(night.minutes - before.minutes) >= 10 {
                 let change = length(abs(night.minutes - before.minutes))
-                text = night.minutes < before.minutes
+                sentences.append(night.minutes < before.minutes
                     ? String(localized: "Last night you slept \(length(night.minutes)), \(change) less than the night before.", comment: "Sleep page insight")
-                    : String(localized: "Last night you slept \(length(night.minutes)), \(change) more than the night before.", comment: "Sleep page insight")
+                    : String(localized: "Last night you slept \(length(night.minutes)), \(change) more than the night before.", comment: "Sleep page insight"))
             } else {
-                text = String(localized: "Last night you slept \(length(night.minutes)).", comment: "Sleep page insight")
+                sentences.append(String(localized: "Last night you slept \(length(night.minutes)).", comment: "Sleep page insight"))
             }
         } else {
             let average = f.average.map { length($0) } ?? ""
-            text = String(localized: "You slept \(average) a night this week.", comment: "Sleep page insight: the average night")
+            sentences.append(String(localized: "You slept \(average) a night this week.", comment: "Sleep page insight: the average night"))
         }
         if f.band == .good {
-            text += " " + String(localized: "\(f.reached) of \(f.nights.count) nights reached \(length(f.full)) or more.", comment: "Sleep page insight")
+            sentences.append(String(localized: "\(f.reached) of \(f.nights.count) nights reached \(length(f.full)) or more.", comment: "Sleep page insight"))
         }
         if let wake = wakeText(f, c) {
-            text += " " + String(localized: "You usually wake at \(wake), so lights out by \(bed) gets you \(goal).",
-                                 comment: "Sleep page insight: the usual wake time, the suggested bedtime and the sleep goal")
+            sentences.append(String(localized: "You usually wake at \(wake), so lights out by \(bed) gets you \(goal).",
+                                    comment: "Sleep page insight: the usual wake time, the suggested bedtime and the sleep goal"))
         } else {
-            text += " " + String(localized: "Lights out by \(bed) gets you \(goal).", comment: "Sleep page insight: the suggested bedtime and the sleep goal")
+            sentences.append(String(localized: "Lights out by \(bed) gets you \(goal).", comment: "Sleep page insight: the suggested bedtime and the sleep goal"))
         }
         if f.cutting, (f.average ?? 999) < 390 {
             // Nedeltcheva 2010 (and Lamon 2021): short sleep in a deficit
             // shifts the loss from fat to lean mass. The source stays here,
             // not in the copy (owner 2026-11-03: no research notes in what
             // the user reads).
-            text += " " + String(localized: "In a cut, short sleep shifts the loss from fat to muscle.",
-                                 comment: "Sleep page insight: why short sleep matters while losing fat")
+            sentences.append(String(localized: "In a cut, short sleep shifts the loss from fat to muscle.",
+                                    comment: "Sleep page insight: why short sleep matters while losing fat"))
         }
         let title = f.band == .low ? String(localized: "Sleep is the key right now", comment: "Sleep page insight title, low score")
             : f.enough ? String(localized: "Your sleep is working", comment: "Sleep page insight title, nights long enough")
             : String(localized: "A little more sleep", comment: "Sleep page insight title, nights a bit short")
-        return PillarInsight(symbol: "moon.fill", title: title, text: text)
+        return PillarInsight(symbol: "moon.fill", title: title, text: L10n.sentences(sentences))
     }
 
     static func sleepTips(_ f: SleepFacts, _ c: PillarContext) -> [PillarTip] {
         switch f.status {
         case .off:
             return [PillarTip(id: "off", tone: .untracked,
-                              lead: String(localized: "Sleep is off:", comment: "Sleep tip, bold part"),
-                              rest: String(localized: "turn it on in Settings › Balance to get tips here.", comment: "Pillar tip. Settings › Balance names MUSQ's own screens")),
+                              text: AttributedString(localized: "**Sleep is off:** turn it on in Settings › Balance to get tips here.",
+                                                     comment: "Sleep tip: one sentence, the part in ** is shown bold. Settings › Balance names MUSQ's own screens")),
                     PillarTip(id: "log", tone: .untracked,
-                              lead: String(localized: "You can still log nights", comment: "Sleep tip, bold part"),
-                              rest: String(localized: "from Today's sleep button.", comment: "Sleep tip, after the bold part"))]
+                              text: AttributedString(localized: "**You can still log nights** from Today.",
+                                                     comment: "Sleep tip: one sentence, the part in ** is shown bold"))]
         case .notTracked, .needsMore:
             let health = f.healthAvailable && !f.healthConnected
                 ? PillarTip(id: "health", tone: .untracked,
-                            lead: String(localized: "Connect Apple Health", comment: "Sleep tip, bold part"),
-                            rest: String(localized: "to read your Watch or iPhone sleep.", comment: "Sleep tip, after the bold part"))
+                            text: AttributedString(localized: "**Connect Apple Health** to read your Watch or iPhone sleep.",
+                                                   comment: "Sleep tip: one sentence, the part in ** is shown bold"))
                 : PillarTip(id: "health", tone: .untracked,
-                            lead: String(localized: "Wear your Watch to bed", comment: "Sleep tip, bold part"),
-                            rest: String(localized: "so Apple Health records the night.", comment: "Sleep tip, after the bold part"))
+                            text: AttributedString(localized: "**Wear your Watch to bed** so Apple Health records the night.",
+                                                   comment: "Sleep tip: one sentence, the part in ** is shown bold"))
             return [health, PillarTip(id: "log", tone: .untracked,
-                                      lead: String(localized: "Or log each night", comment: "Sleep tip, bold part"),
-                                      rest: String(localized: "from Today's sleep button in the morning.", comment: "Sleep tip, after the bold part"))]
+                                      text: AttributedString(localized: "**Or log each night** from Today in the morning.",
+                                                             comment: "Sleep tip: one sentence, the part in ** is shown bold"))]
         case .scored:
             break
         }
         let bed = bedtimeText(f, c)
         let lightsOut: PillarTip = {
-            let lead = String(localized: "Lights out by \(bed)", comment: "Sleep tip, bold part: the suggested bedtime")
-            let rest = wakeText(f, c).map {
-                String(localized: "tonight: you usually wake at \($0).", comment: "Sleep tip, after the bold part: the usual wake time")
-            } ?? String(localized: "tonight for \(length(max(f.goal, 420))) of sleep.", comment: "Sleep tip, after the bold part: the sleep goal")
-            return PillarTip(id: "bedtime", tone: f.band == .low ? .low : .warning, lead: lead, rest: rest)
+            let text = wakeText(f, c).map {
+                AttributedString(localized: "**Lights out by \(bed)** tonight: you usually wake at \($0).",
+                                 comment: "Sleep tip: the suggested bedtime (in **, shown bold), then the usual wake time")
+            } ?? AttributedString(localized: "**Lights out by \(bed)** tonight for \(length(max(f.goal, 420))) of sleep.",
+                                  comment: "Sleep tip: the suggested bedtime (in **, shown bold), then the sleep goal")
+            return PillarTip(id: "bedtime", tone: f.band == .low ? .low : .warning, text: text)
         }()
         let steady: PillarTip = {
             if let spread = f.spread, spread <= 30 {
                 return PillarTip(id: "regular", tone: .good,
-                                 lead: String(localized: "Steady bedtimes:", comment: "Sleep tip, bold part"),
-                                 rest: String(localized: "the middle of your sleep moves only \(Int(spread.rounded())) min.", comment: "Sleep tip, after the bold part"))
+                                 text: AttributedString(localized: "**Steady bedtimes:** the middle of your sleep moves only \(Int(spread.rounded())) min.",
+                                                        comment: "Sleep tip: one sentence, the part in ** is shown bold"))
             }
             return PillarTip(id: "regular", tone: .warning,
-                             lead: String(localized: "Same bedtime every night:", comment: "Sleep tip, bold part"),
-                             rest: String(localized: "within 30 min, weekends too.", comment: "Sleep tip, after the bold part"))
+                             text: AttributedString(localized: "**Same bedtime every night:** within 30 min, weekends too.",
+                                                    comment: "Sleep tip: one sentence, the part in ** is shown bold"))
         }()
         // Caffeine's half-life is about 5 hours: none in the 7 or 8 before bed.
         let cutoffMinutes = ((f.bedtime.hour * 60 + f.bedtime.minute - 450) % 1_440 + 1_440) % 1_440 / 60 * 60
         let coffee = PillarTip(id: "coffee", tone: .warning,
-                               lead: String(localized: "No coffee after \(BalanceScore.clock(cutoffMinutes / 60, 0, c.input))",
-                                            comment: "Sleep tip, bold part: a time of day"),
-                               rest: String(localized: "and screens off 30 min before bed.", comment: "Sleep tip, after the bold part"))
+                               text: AttributedString(localized: "**No coffee after \(BalanceScore.clock(cutoffMinutes / 60, 0, c.input))** and screens off 30 min before bed.",
+                                                      comment: "Sleep tip: a time of day (in **, shown bold), then the rest of the sentence"))
         switch f.band {
         case .low:
             let easy = PillarTip(id: "training", tone: .warning,
-                                 lead: String(localized: "Go easy in training today:", comment: "Sleep tip, bold part"),
-                                 rest: String(localized: "1 or 2 fewer sets, longer rests between sets.", comment: "Sleep tip, after the bold part"))
+                                 text: AttributedString(localized: "**Go easy in training today:** 1 or 2 fewer sets, longer rests between sets.",
+                                                        comment: "Sleep tip: one sentence, the part in ** is shown bold"))
             return f.weak == .regularity ? [steady, lightsOut, easy] : [lightsOut, easy, coffee]
         case .warning:
             return f.weak == .regularity ? [steady, lightsOut, coffee] : [lightsOut, steady, coffee]
         default:
             var tips: [PillarTip] = []
             if f.enough {
-                let lead = usualBedText(f, c).map {
-                    String(localized: "Keep your \($0) bedtime:", comment: "Sleep tip, bold part: when the user usually falls asleep")
-                } ?? String(localized: "Keep the same routine:", comment: "Sleep tip, bold part")
-                tips.append(PillarTip(id: "bedtime", tone: .good, lead: lead,
-                                      rest: String(localized: "it's working.", comment: "Sleep tip, after the bold part")))
+                let text = usualBedText(f, c).map {
+                    AttributedString(localized: "**Keep your \($0) bedtime:** it's working.",
+                                     comment: "Sleep tip: when the user usually falls asleep (in **, shown bold), then the rest of the sentence")
+                } ?? AttributedString(localized: "**Keep the same routine:** it's working.",
+                                      comment: "Sleep tip: one sentence, the part in ** is shown bold")
+                tips.append(PillarTip(id: "bedtime", tone: .good, text: text))
             } else {
                 tips.append(lightsOut)
             }
             tips.append(steady)
             if !f.reminderOn {
                 tips.append(PillarTip(id: "reminder", tone: .good,
-                                      lead: String(localized: "A wind-down reminder", comment: "Sleep tip, bold part"),
-                                      rest: String(localized: "keeps the habit easy.", comment: "Sleep tip, after the bold part")))
+                                      text: AttributedString(localized: "**A wind-down reminder** keeps the habit easy.",
+                                                             comment: "Sleep tip: one sentence, the part in ** is shown bold")))
             } else if !f.enough {
                 tips.append(coffee)
             }
@@ -2211,12 +2153,11 @@ private extension PillarPages {
                                     comment: "AI question line, Sleep page: the score and its word"))
             }
             if let average = f.average {
-                var line = String(localized: "Average \(length(average)) a night; \(f.reached) of \(f.nights.count) nights \(length(f.full))+.",
+                let line = String(localized: "Average \(length(average)) a night; \(f.reached) of \(f.nights.count) nights \(length(f.full))+.",
                                   comment: "AI question line, Sleep page")
-                if let spread = f.spread {
-                    line += " " + String(localized: "Bedtime spread \(Int(spread.rounded())) min.", comment: "AI question line, Sleep page")
-                }
-                lines.append(line)
+                lines.append(L10n.sentences([line, f.spread.map {
+                    String(localized: "Bedtime spread \(Int($0.rounded())) min.", comment: "AI question line, Sleep page")
+                }]))
             }
             if let night = f.lastNight {
                 switch night.source {
@@ -2236,7 +2177,7 @@ private extension PillarPages {
         var goals: [String] = []
         if let goal = c.goal { goals.append(String(localized: "Goal: \(goal.title).", comment: "AI question line")) }
         goals.append(String(localized: "Sleep goal: \(length(f.goal)).", comment: "AI question line, Sleep page"))
-        lines.append(goals.joined(separator: " "))
+        lines.append(L10n.sentences(goals))
         if !includeSleep { lines.append(String(localized: "Sleep numbers: not shared.", comment: "AI question line, Sleep page")) }
         lines.append(String(localized: "What should I change first to sleep longer and keep a steadier bedtime?",
                             comment: "AI question, Sleep page: the question itself"))
@@ -2257,7 +2198,7 @@ private extension PillarPages {
         let byDay = Dictionary(input.nights.map { ($0.day, $0) }, uniquingKeysWith: { _, last in last })
         var staged: AppleHealth.SleepNight?
         for offset in 0..<7 where events.count < 3 {
-            guard let day = c.cal.date(byAdding: .day, value: -offset, to: c.today) else { continue }
+            let day = c.cal.startOfDay(-offset, from: c.today)
             let morning = c.cal.date(bySettingHour: 7, minute: 0, second: 0, of: day) ?? day
             if let night = byDay[day] {
                 events.append(PillarEvent(id: "night-\(Int(day.timeIntervalSince1970))", symbol: "bed.double.fill",
@@ -2283,61 +2224,6 @@ private extension PillarPages {
                                       date: night.end.addingTimeInterval(-1)))
         }
         return events.sorted { $0.date > $1.date }
-    }
-
-    static func sleepTodayLine(_ f: SleepFacts, _ c: PillarContext) -> String {
-        let bed = bedtimeText(f, c)
-        if f.shortStreak >= 2 {
-            return String(localized: "\(f.shortStreak) short nights in a row: go easy today, lights out by \(bed).",
-                          comment: "Today, Overview card, after the bold part")
-        }
-        if f.weak == .regularity, let spread = f.spread {
-            return String(localized: "Your bedtime moves about \(Int(spread.rounded())) min: aim for the same time tonight.",
-                          comment: "Today, Overview card, after the bold part")
-        }
-        let average = f.average.map { length($0) } ?? ""
-        return String(localized: "\(average) a night this week: lights out by \(bed) tonight.",
-                      comment: "Today, Overview card, after the bold part: the average night, then the suggested bedtime")
-    }
-
-    /// An invitation to a pillar not scored yet: Sleep, then Eat, then
-    /// Train, as Balance's action invites them.
-    static func invitation(_ balance: Balance, input: BalanceInputs) -> PillarCoachLine? {
-        let sleep = balance.sleep, eat = balance.eat
-        if input.settings.scoresSleep {
-            switch sleep.status {
-            case .notTracked:
-                return PillarCoachLine(pillar: .sleep,
-                                       lead: String(localized: "Add sleep.", comment: "Today, Overview card: Sleep isn't tracked yet"),
-                                       rest: input.healthAvailable && !input.healthConnected
-                                           ? String(localized: "Connect Apple Health to see all three.", comment: "Today, Overview card")
-                                           : String(localized: "Log last night to see all three.", comment: "Today, Overview card"))
-            case .needsMore(let have, let need):
-                return PillarCoachLine(pillar: .sleep,
-                                       lead: String(localized: "Sleep: \(have) of \(need) nights.", comment: "Today, Overview card: nights logged of the 4 needed"),
-                                       rest: String(localized: "Log each night to see your score.", comment: "Today, Overview card"))
-            default: break
-            }
-        }
-        if BalanceScore.eatScorable(input) {
-            switch eat.status {
-            case .notTracked:
-                return PillarCoachLine(pillar: .eat,
-                                       lead: String(localized: "Add eating.", comment: "Today, Overview card: Eat isn't tracked yet"),
-                                       rest: String(localized: "Check in tonight: two taps.", comment: "Eat page coach line, second sentence"))
-            case .needsMore(let have, let need):
-                return PillarCoachLine(pillar: .eat,
-                                       lead: String(localized: "Eat: \(have) of \(need) days.", comment: "Today, Overview card: days logged of the 4 needed"),
-                                       rest: String(localized: "Check in tonight to see your score.", comment: "Today, Overview card"))
-            default: break
-            }
-        }
-        if !input.sessions.contains(where: \.hasCompletedSets) {
-            return PillarCoachLine(pillar: .train,
-                                   lead: String(localized: "Add training.", comment: "Today, Overview card: no workout logged yet"),
-                                   rest: String(localized: "Log your first workout.", comment: "Today, Overview card"))
-        }
-        return nil
     }
 }
 
@@ -2605,14 +2491,13 @@ private extension PillarPages {
 
     enum CountNoun { case days, nights, workouts }
 
+    /// The " · " part after the average: "1 day", "30 nights", one plural
+    /// key each.
     static func countText(_ n: Int, _ noun: CountNoun) -> String {
         switch noun {
-        case .days: return n == 1 ? String(localized: "1 day", comment: "Pillar chart summary: how many days the average covers")
-            : String(localized: "\(n) days", comment: "Pillar chart summary: how many days the average covers")
-        case .nights: return n == 1 ? String(localized: "1 night", comment: "Pillar chart summary: how many nights the average covers")
-            : String(localized: "\(n) nights", comment: "Pillar chart summary: how many nights the average covers")
-        case .workouts: return n == 1 ? String(localized: "1 workout", comment: "Pillar chart summary: how many workouts the average covers")
-            : String(localized: "\(n) workouts", comment: "Pillar chart summary: how many workouts the average covers")
+        case .days: return String(localized: "\(n) days", comment: "Pillar chart summary: how many days the average covers")
+        case .nights: return String(localized: "\(n) nights", comment: "Pillar chart summary: how many nights the average covers")
+        case .workouts: return String(localized: "\(n) workouts", comment: "Pillar chart summary: how many workouts the average covers")
         }
     }
 
@@ -2764,14 +2649,28 @@ private extension PillarPages {
 
     // MARK: Breakdown
 
-    static func bucket(_ tone: PillarBand, _ label: String, _ count: Int, singular: String, plural: String) -> PillarBucket {
+    /// What a breakdown counts: its noun comes with the count, from one
+    /// plural key ("1 night", "3 nights").
+    enum BucketNoun { case nights, days, groups }
+
+    static func bucket(_ tone: PillarBand, _ label: String, _ count: Int, _ noun: BucketNoun) -> PillarBucket {
         let id: String
         switch tone {
         case .low: id = "low"
         case .warning: id = "warning"
         default: id = "good"
         }
-        return PillarBucket(id: id, tone: tone, label: label, count: count, unit: count == 1 ? singular : plural)
+        let text: String
+        switch noun {
+        case .nights: text = String(localized: "\(count) nights", comment: "Sleep page breakdown: a count of nights")
+        case .days: text = String(localized: "\(count) days", comment: "Eat page breakdown: a count of days")
+        case .groups:
+            // A key of its own: "%lld groups" elsewhere is "nhóm cơ" in
+            // Vietnamese, the breakdown's is the shorter "nhóm".
+            text = String(localized: "pillar.bucket.groups", defaultValue: "\(count) groups",
+                          comment: "Train page breakdown: a count of muscle groups")
+        }
+        return PillarBucket(id: id, tone: tone, label: label, count: count, text: text)
     }
 
     static func sleepBuckets(_ input: BalanceInputs, span: PillarSpan) -> [PillarBucket] {
@@ -2783,15 +2682,13 @@ private extension PillarPages {
             guard let minutes = days.minutes(day, estimates: input.settings.estimatesSleep) else { continue }
             counts[minutes >= full ? 2 : minutes >= half ? 1 : 0] += 1
         }
-        let night = String(localized: "night", comment: "Sleep page breakdown: after the count of 1 night")
-        let nights = String(localized: "nights", comment: "Sleep page breakdown: after a count of nights")
         return [bucket(.low, String(localized: "Short · under \(length(half))", comment: "Sleep page breakdown: nights under 5 h 45"),
-                       counts[0], singular: night, plural: nights),
+                       counts[0], .nights),
                 bucket(.warning, String(localized: "A bit short · \(length(half)) – \(length(full - 1))",
                                         comment: "Sleep page breakdown: nights from 5 h 45 to 6 h 59"),
-                       counts[1], singular: night, plural: nights),
+                       counts[1], .nights),
                 bucket(.good, String(localized: "Enough · \(length(full))+", comment: "Sleep page breakdown: nights of 7 h or more"),
-                       counts[2], singular: night, plural: nights)]
+                       counts[2], .nights)]
     }
 
     static func eatBuckets(_ input: BalanceInputs, span: PillarSpan) -> [PillarBucket] {
@@ -2806,30 +2703,28 @@ private extension PillarPages {
                 counts[value >= 0.9 ? 2 : value >= 0.5 ? 1 : 0] += 1
             }
         }
-        let one = String(localized: "day", comment: "Eat page breakdown: after the count of 1 day")
-        let many = String(localized: "days", comment: "Eat page breakdown: after a count of days")
         if kidney {
-            return [bucket(.low, String(localized: "Way off · 20%+ from plan", comment: "Eat page breakdown: calorie days"), counts[0], singular: one, plural: many),
-                    bucket(.warning, String(localized: "A bit off · 12–20%", comment: "Eat page breakdown: calorie days"), counts[1], singular: one, plural: many),
-                    bucket(.good, String(localized: "About right · within 12%", comment: "Eat page breakdown: calorie days"), counts[2], singular: one, plural: many)]
+            return [bucket(.low, String(localized: "Way off · 20%+ from plan", comment: "Eat page breakdown: calorie days"), counts[0], .days),
+                    bucket(.warning, String(localized: "A bit off · 12–20%", comment: "Eat page breakdown: calorie days"), counts[1], .days),
+                    bucket(.good, String(localized: "About right · within 12%", comment: "Eat page breakdown: calorie days"), counts[2], .days)]
         }
         // A protein day is a hit from 90% of its target, the target being
         // 90% of the plan, as Balance counts it.
         guard let plan = input.plan else {
-            return [bucket(.low, String(localized: "Short", comment: "Eat page breakdown: protein days"), counts[0], singular: one, plural: many),
+            return [bucket(.low, String(localized: "Short", comment: "Eat page breakdown: protein days"), counts[0], .days),
                     // A key of its own: the plain "Close" is the button.
                     bucket(.warning, String(localized: "pillar.bucket.close", defaultValue: "Close",
                                             comment: "Eat page breakdown: protein days close to the target, the check-in's Close answer (not the Close button)"),
-                           counts[1], singular: one, plural: many),
-                    bucket(.good, String(localized: "Hit", comment: "Eat page breakdown: protein days"), counts[2], singular: one, plural: many)]
+                           counts[1], .days),
+                    bucket(.good, String(localized: "Hit", comment: "Eat page breakdown: protein days"), counts[2], .days)]
         }
         let hit = Int((0.81 * plan.protein).rounded()), close = Int((0.45 * plan.protein).rounded())
         return [bucket(.low, String(localized: "Short · under \(close) g", comment: "Eat page breakdown: protein days under 67 g"),
-                       counts[0], singular: one, plural: many),
+                       counts[0], .days),
                 bucket(.warning, String(localized: "Close · \(close)–\(hit - 1) g", comment: "Eat page breakdown: protein days from 67 to 120 g"),
-                       counts[1], singular: one, plural: many),
+                       counts[1], .days),
                 bucket(.good, String(localized: "Hit · \(hit) g+", comment: "Eat page breakdown: protein days from 121 g"),
-                       counts[2], singular: one, plural: many)]
+                       counts[2], .days)]
     }
 
     static func trainBuckets(_ input: BalanceInputs, endingAt: Date) -> [PillarBucket] {
@@ -2846,8 +2741,8 @@ private extension PillarPages {
             sets = facts.sets
             target = facts.target
         } else {
-            let windowEnd = cal.date(byAdding: .day, value: 1, to: end) ?? end
-            let windowStart = cal.date(byAdding: .day, value: -7, to: windowEnd) ?? end
+            let windowEnd = cal.startOfDay(1, from: end)
+            let windowStart = cal.startOfDay(-7, from: windowEnd)
             sets = MuscleActivityCalculator().effectiveSets(from: input.sessions, start: windowStart, end: windowEnd)
         }
         var counts = [0, 0, 0]
@@ -2856,14 +2751,12 @@ private extension PillarPages {
             counts[done >= target ? 2 : done >= target / 2 ? 1 : 0] += 1
         }
         let half = Int((target / 2).rounded(.up)), full = Int(target)
-        let one = String(localized: "group", comment: "Train page breakdown: after the count of 1 muscle group")
-        let many = String(localized: "groups", comment: "Train page breakdown: after a count of muscle groups")
         return [bucket(.low, String(localized: "Short · under \(half) sets", comment: "Train page breakdown: muscle groups under half the target"),
-                       counts[0], singular: one, plural: many),
+                       counts[0], .groups),
                 bucket(.warning, String(localized: "Close · \(half)–\(full - 1) sets", comment: "Train page breakdown: muscle groups from half the target"),
-                       counts[1], singular: one, plural: many),
+                       counts[1], .groups),
                 bucket(.good, String(localized: "At target · \(full)+ sets", comment: "Train page breakdown: muscle groups at the target"),
-                       counts[2], singular: one, plural: many)]
+                       counts[2], .groups)]
     }
 }
 
@@ -2928,9 +2821,8 @@ extension PillarPages {
     /// `BalanceScore.current` would have scored them (paused weeks alike).
     private static func reference(_ pillar: BalancePillar, input: BalanceInputs, day: Date) -> Int? {
         let cal = input.calendar
-        guard let end = cal.date(byAdding: .day, value: 1, to: day),
-              let start = cal.date(byAdding: .day, value: -7, to: end) else { return nil }
-        let window = DateInterval(start: start, end: end)
+        let end = cal.startOfDay(1, from: day)
+        let window = DateInterval(start: cal.startOfDay(-7, from: end), end: end)
         let days = BalanceScore.dayStarts(window, cal)
         let pausedDays = Set(days.filter { input.daily.isPaused(week: $0) })
         let paused = input.daily.isPaused(week: day) || days.count - pausedDays.count < 4
@@ -2959,9 +2851,6 @@ extension PillarPages {
         let today = input.calendar.startOfDay(for: input.now)
         var out: [String] = []
         let balance = BalanceScore.current(input)
-        if let line = todayCoachLine(balance, input: input) {
-            out.append("TODAY [\(line.pillar)] \(line.lead) | \(line.rest)")
-        }
         for pillar in BalancePillar.allCases {
             let page = page(pillar, input: input, store: store, health: health)
             out.append("==== \(pillar) score \(String(describing: page.score)) \(page.band) '\(page.word)' status \(page.status)")
@@ -2972,7 +2861,7 @@ extension PillarPages {
             }
             if let insight = page.insight { out.append("insight [\(insight.symbol)] \(insight.title): \(insight.text)") }
             out.append("tips (\(page.tipsLabel)):")
-            for tip in page.tips { out.append("  (\(tip.tone)) \(tip.lead) \(tip.rest)") }
+            for tip in page.tips { out.append("  (\(tip.tone)) \(String(tip.text.characters))") }
             out.append("ask: \(page.askQuestion.replacingOccurrences(of: "\n", with: " / "))")
             if let ask = page.askQuestionWithSleep { out.append("ask+sleep: \(ask.replacingOccurrences(of: "\n", with: " / "))") }
             for event in page.timeline {
@@ -2986,7 +2875,7 @@ extension PillarPages {
             let quarter = series(pillar, input: input, range: .quarter, endingAt: today).first
             out.append("3M score: \(quarter?.summary ?? "") range \(quarter?.rangeText ?? "nil")")
             out.append("breakdown '\(bucketsTitle(pillar, input: input, range: .month, endingAt: today))': "
-                       + buckets(pillar, input: input, range: .month, endingAt: today).map { "\($0.label) \($0.count) \($0.unit)" }.joined(separator: " | "))
+                       + buckets(pillar, input: input, range: .month, endingAt: today).map { "\($0.label) \($0.text)" }.joined(separator: " | "))
         }
         let clock = ContinuousClock()
         for pillar in BalancePillar.allCases {

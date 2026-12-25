@@ -75,6 +75,10 @@ struct Exercise3DView: View {
     @State private var inspectorRequests = 0
     /// The x-ray demo a cue opened, full screen.
     @State private var xray: XRayDemo?
+    /// The Setup's tip rows ask here (2026-12-18), so the tip's offer, its
+    /// paywall and the lesson hang on the root: on iPad the Setup section
+    /// leaves the tree when the window turns (`FoundationsTipAsk`).
+    @State private var tipAsk = FoundationsTipAsk()
 
     private enum SheetKind { case muscles, cue }
     private enum InspectorTab: Hashable { case cues, setup, muscles }
@@ -159,6 +163,8 @@ struct Exercise3DView: View {
         .fullScreenCover(item: $xray) { demo in
             XRayDemoView(demo: demo, exerciseName: exercise.name)
         }
+        .environment(\.foundationsTipAsk, tipAsk)
+        .modifier(FoundationsTipOpener(tip: $tipAsk.tip))
         .toolbar(.hidden, for: .navigationBar)
         .navigationBarBackButtonHidden()
         .onAppear {
@@ -176,7 +182,11 @@ struct Exercise3DView: View {
             cueID = content.cues.first?.id ?? ""
         }
         .onChange(of: isPresented) { _, presented in popped = !presented }
-        .onDisappear(perform: gestureClose)
+        .onDisappear {
+            // The name stops before an ad can open (2026-12-15).
+            NameSpeaker.shared.stop()
+            gestureClose()
+        }
     }
 
     /// Opened out of its row with a zoom (2026-11-29, `MotionKit`), the
@@ -197,7 +207,11 @@ struct Exercise3DView: View {
             DS.ink.ignoresSafeArea()
 
             VStack(spacing: 0) {
+                // The speaker at the end of the meta line reaches below the
+                // header: drawn over what follows, so all its 44 pt answer
+                // the thumb.
                 header
+                    .zIndex(SpeakNameButton.isShown ? 1 : 0)
 
                 if stances.count > 1 {
                     // Kept in the layout but hidden under a mistake, whose
@@ -220,8 +234,8 @@ struct Exercise3DView: View {
             if let content {
                 SetupDrawer(steps: content.setup.map { L10n.content($0) }, isExpanded: $setupExpanded,
                             accessory: AnyView(addToTodayButton),
-                            lead: Foundations.lesson(forExercise: exercise.name) == nil ? nil
-                                : AnyView(FoundationsBaseMoveLine(exercise: exercise.name)))
+                            lead: FoundationsSetupLead.shows(exercise.name, stance: currentStance?.coaching)
+                                ? AnyView(FoundationsSetupLead(exercise: exercise.name, stance: currentStance?.coaching)) : nil)
                     .frame(maxHeight: .infinity, alignment: .bottom)
             }
 
@@ -302,6 +316,7 @@ struct Exercise3DView: View {
 
     private func back() {
         leftByBack = true
+        NameSpeaker.shared.stop()
         dismiss()
         ads.moment(.exerciseClosed)
     }
@@ -309,8 +324,27 @@ struct Exercise3DView: View {
     private func addToToday() {
         let alreadyThere = store.isInToday(exercise.name)
         guard let group = store.addToToday(exerciseNamed: exercise.name) else { return }
-        showToast(alreadyThere ? String(localized: "Already in today's \(group.title) workout")
+        showToast(alreadyThere ? Self.alreadyInToday(group)
                                : String(localized: "Added to today · \(group.title)"))
+    }
+
+    /// One whole sentence per group (2026-12-15), so each language can
+    /// word it, and case the group, its own way.
+    private static func alreadyInToday(_ group: MuscleGroup) -> String {
+        switch group {
+        case .chest: String(localized: "Already in today's Chest workout", comment: "Toast: the exercise is already in today's chest workout")
+        case .back: String(localized: "Already in today's Back workout", comment: "Toast: the exercise is already in today's back workout")
+        case .shoulders: String(localized: "Already in today's Shoulders workout", comment: "Toast: the exercise is already in today's shoulders workout")
+        case .biceps: String(localized: "Already in today's Biceps workout", comment: "Toast: the exercise is already in today's biceps workout")
+        case .triceps: String(localized: "Already in today's Triceps workout", comment: "Toast: the exercise is already in today's triceps workout")
+        case .forearms: String(localized: "Already in today's Forearms workout", comment: "Toast: the exercise is already in today's forearms workout")
+        case .abs: String(localized: "Already in today's Abs & Core workout", comment: "Toast: the exercise is already in today's abs and core workout")
+        case .glutes: String(localized: "Already in today's Glutes workout", comment: "Toast: the exercise is already in today's glutes workout")
+        case .quads: String(localized: "Already in today's Quads workout", comment: "Toast: the exercise is already in today's quads workout")
+        case .hamstrings: String(localized: "Already in today's Hamstrings workout", comment: "Toast: the exercise is already in today's hamstrings workout")
+        case .calves: String(localized: "Already in today's Calves workout", comment: "Toast: the exercise is already in today's calves workout")
+        case .adductors: String(localized: "Already in today's Adductors workout", comment: "Toast: the exercise is already in today's adductors workout")
+        }
     }
 
     private func showToast(_ text: String) {
@@ -338,7 +372,12 @@ struct Exercise3DView: View {
                     .tracking(-0.25)
                     .foregroundStyle(DS.silver)
                     .lineLimit(1)
+                    // The longest names (45 letters since 2026-12-22) shrink to
+                    // fit instead of losing the words that tell them apart. The
+                    // very longest needs 0.64 on a 375 pt wide phone.
+                    .minimumScaleFactor(0.6)
                 MetaLine(text: exercise.trainerMeta)
+                    .speakerAtEnd(name: exercise.name)
                     .padding(.top, 3)
             }
             .layoutPriority(1)
@@ -507,6 +546,7 @@ struct Exercise3DView: View {
             )
             TrackedCallout(
                 text: annotation.label.localizedContent,
+                english: annotation.label,
                 labelPoint: label,
                 labelSide: annotation.labelSide,
                 dot: dotPoint(annotation, label: label),
@@ -803,8 +843,12 @@ struct Exercise3DView: View {
                     .tracking(-0.35)
                     .foregroundStyle(DS.silver)
                     .lineLimit(1)
+                    // The longest name needs 0.63 beside the German button on a
+                    // portrait iPad mini.
+                    .minimumScaleFactor(0.6)
                 MetaLine(text: exercise.trainerMeta)
                     .lineLimit(1)
+                    .speakerAtEnd(name: exercise.name)
                     .padding(.top, 4)
             }
             .layoutPriority(1)
@@ -861,6 +905,8 @@ struct Exercise3DView: View {
                 Text(inToday ? "In Today" : "Add to Today")
                     .font(.ui(14, .semibold))
             }
+            // One line, always: a long exercise name beside it shrinks first.
+            .fixedSize(horizontal: true, vertical: false)
             .foregroundStyle(inToday ? DS.silver : DS.ink)
             .padding(.horizontal, 16)
             .frame(height: 40)
@@ -1108,11 +1154,14 @@ struct Exercise3DView: View {
 
     private func setupSection(_ content: ExerciseContent) -> some View {
         VStack(alignment: .leading, spacing: 0) {
-            SectionEyebrow(text: content.setup.count == 1 ? "SETUP · 1 STEP" : "SETUP · \(content.setup.count) STEPS")
+            // One key, its English one/other forms in the catalog (2026-12-15).
+            SectionEyebrow(text: String(localized: "SETUP · \(content.setup.count) STEPS",
+                                        comment: "iPad exercise page: eyebrow over the setup steps, e.g. SETUP · 4 STEPS"))
             SetupStepList(steps: content.setup.map { L10n.content($0) })
                 .padding(.top, 14)
-            // The Foundations lesson this exercise is built on (2026-12-15).
-            FoundationsBaseMoveLine(exercise: exercise.name)
+            // The Foundations lesson this exercise is built on (2026-12-15),
+            // then any tip outside the course that lists it (2026-12-18).
+            FoundationsSetupLead(exercise: exercise.name, stance: currentStance?.coaching)
                 .padding(.top, 16)
         }
         .frame(maxWidth: .infinity, alignment: .leading)

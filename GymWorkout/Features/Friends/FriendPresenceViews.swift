@@ -93,8 +93,16 @@ enum FriendPresenceText {
         let parts = common.isEmpty ? nil : BodyPart.text(common)
         if calendar.isDateInToday(day) {
             if people.allSatisfy({ $0.phase == .done }) {
-                return parts.map { String(localized: "\(who) trained \($0) today", comment: "Friends who finished the same body part today: Alex and Minh trained legs today") }
-                    ?? String(localized: "\(who) trained today", comment: "Friends who finished a workout today: Alex and Minh trained today")
+                // One friend and several are their own keys, as below: the
+                // verb follows the number in many languages.
+                if one {
+                    return parts.map { String(localized: "friends.presence.trainedPartToday.one", defaultValue: "\(who) trained \($0) today",
+                                              comment: "One friend who finished the same body part today: Alex trained legs today") }
+                        ?? String(localized: "friends.presence.trainedToday.one", defaultValue: "\(who) trained today",
+                                  comment: "One friend who finished a workout today: Alex trained today")
+                }
+                return parts.map { String(localized: "\(who) trained \($0) today", comment: "Several friends who finished the same body part today: Alex and Minh trained legs today") }
+                    ?? String(localized: "\(who) trained today", comment: "Several friends who finished a workout today: Alex and Minh trained today")
             }
             if one {
                 return parts.map { String(localized: "\(who) trains \($0) today too", comment: "One friend, then the body part the member trains today as well: Alex trains legs today too") }
@@ -103,7 +111,11 @@ enum FriendPresenceText {
             return parts.map { String(localized: "\(who) train \($0) today too", comment: "Several friends, then the body part the member trains today as well: Alex and Minh train legs today too") }
                 ?? String(localized: "\(who) train today too", comment: "Several friends who train today, as the member does")
         }
-        let weekday = day.formatted(.dateTime.weekday(.wide)).capitalizedFirst
+        // The weekday opens the line: the date format puts the capital on
+        // where the language wants one ("Friday", "Thứ Sáu").
+        var style = Date.FormatStyle.dateTime.weekday(.wide)
+        style.capitalizationContext = .beginningOfSentence
+        let weekday = day.formatted(style)
         if one {
             return parts.map { String(localized: "\(weekday): \(who) trains \($0) too", comment: "A day ahead, one friend, the body part both train: Friday: Alex trains legs too") }
                 ?? String(localized: "\(weekday): \(who) trains too", comment: "A day ahead, one friend who trains then as well: Friday: Alex trains too")
@@ -134,20 +146,15 @@ enum FriendPresenceText {
 
     /// Under a friend's name in the bubble: "Legs · Barbell Back Squat".
     static func detail(_ presence: FriendPresence) -> String {
-        let parts = BodyPart.text(BodyPart.of(presence.groups)).capitalizedFirst
+        let parts = BodyPart.label(BodyPart.of(presence.groups))
         if presence.phase == .training, let exercise = presence.exercise { return "\(parts) · \(exercise)" }
         return parts
     }
 
     /// VoiceOver, for a tag: "Alex, training now; Minh, later today".
     static func accessibility(_ people: [FriendPresence]) -> String {
-        people.map { "\(shortName($0.friend)), \(phase($0.phase))" }.joined(separator: "; ")
+        people.map { L10n.labelList([shortName($0.friend), phase($0.phase)]) }.joined(separator: "; ")
     }
-}
-
-extension String {
-    /// A sentence's capital: "thứ sáu" → "Thứ sáu".
-    var capitalizedFirst: String { prefix(1).uppercased() + dropFirst() }
 }
 
 // MARK: - One avatar

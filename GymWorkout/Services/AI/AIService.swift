@@ -78,6 +78,13 @@ nonisolated struct AIChatContext: Codable, Hashable, Sendable {
 nonisolated struct AIChatReply: Codable, Hashable, Sendable {
     var reply: String
     var remainingToday: Int
+    /// True when OpenAI's content filter stopped the answer: `reply` is then
+    /// the server's fixed sentence, which the app shows in its own words
+    /// (`CoachChat.filteredReply`). Since 2026-12-15; nil from an older server.
+    var filtered: Bool?
+    /// The language the server wrote the reply in (a tag the app sent, or
+    /// "en" for one it doesn't write). Since 2026-12-15.
+    var language: String?
 }
 
 nonisolated enum AIServiceError: Error, Equatable, Sendable {
@@ -367,7 +374,9 @@ final class AIService {
                                      as: AIChatReply.self, timeout: 100)
     }
 
-    func scanMeal(_ photo: UIImage, note: String?, locale: String = AIService.appLocale) async throws -> MealScan {
+    /// `locale`: the app's language tag, which the names, portions and title
+    /// come back in (English for one the server doesn't write).
+    func scanMeal(_ photo: UIImage, note: String?, locale: String = AppLanguage.tag) async throws -> MealScan {
         remainingAfterFailure["scanMeal"] = nil
         guard Consent.meal.isGiven else { throw AIServiceError.consentNeeded }
         guard let image = await Self.upload(photo, maxSide: 1280, quality: 0.8) else { throw AIServiceError.server("photo") }
@@ -637,10 +646,9 @@ final class AIService {
 
     // MARK: Helpers
 
-    /// "vi" when the app runs in Vietnamese, else "en".
-    nonisolated static var appLocale: String {
-        Bundle.main.preferredLocalizations.first?.hasPrefix("vi") == true ? "vi" : "en"
-    }
+    // The app's language for the server is `AppLanguage.tag` since
+    // 2026-12-15 (it was "vi" or "en" here); the food code's own language
+    // is `FoodLanguage.tag`.
 
     /// The goal photo's upload: upright, scaled to fit 1536 px, then trimmed
     /// (centred) to sides in multiples of 16, so the server can ask for the
@@ -695,6 +703,9 @@ final class AIService {
 private nonisolated struct ChatRequest: Encodable, Sendable {
     var messages: [AIChatMessage]
     var context: AIChatContext?
+    /// The app's language as a BCP-47 tag ("en", "vi", "pt-BR"; 2026-12-15,
+    /// before that only "en" or "vi"). The server answers in it, or in
+    /// English for one it doesn't write (functions/src/input.ts `language`).
     var locale: String
     var timeZone: String
     /// The App Store gives this device a plan (see `chat`).
@@ -704,6 +715,7 @@ private nonisolated struct ChatRequest: Encodable, Sendable {
 private nonisolated struct MealRequest: Encodable, Sendable {
     var image: String
     var note: String?
+    /// A BCP-47 tag, as `ChatRequest.locale`.
     var locale: String
     var timeZone: String
 }

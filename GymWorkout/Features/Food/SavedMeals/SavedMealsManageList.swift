@@ -153,7 +153,7 @@ struct SavedMealsManageList: View {
                             .font(.ui(15, .semibold))
                             .foregroundStyle(DS.silver)
                             .lineLimit(2)
-                        Text(([SavedMealText.detail(meal, locale: AIService.appLocale)] + [meal.slot?.title].compactMap { $0 })
+                        Text(([SavedMealText.detail(meal, locale: FoodLanguage.tag)] + [meal.slot?.title].compactMap { $0 })
                             .joined(separator: " · "))
                             .font(.ui(12.5))
                             .monospacedDigit()

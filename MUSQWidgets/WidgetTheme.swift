@@ -13,8 +13,8 @@
 //  Steps (2026-11-30) draw in the member's own steps colour in bold and
 //  glass — teal (the default), lime or aqua, picked in the app and shared
 //  as `StepsHue` — at the shades the app uses on dark, since the island and
-//  these cards are always dark: one steps colour on Today, the dock, the
-//  island and the Lock Screen. None is the workout's orange (bold); glass's
+//  these cards are always dark: one steps colour on the island and the
+//  Lock Screen. None is the workout's orange (bold); glass's
 //  green accent never sits beside them (the steps layouts don't draw it,
 //  and a running workout ends the Today activity). Minimal stays monochrome.
 //
@@ -489,6 +489,14 @@ enum WidgetFormat {
     /// the app writes them: a count never has decimals to mistake.
     static func steps(_ n: Int) -> String { n.formatted() }
 
+    /// The word beside a step count shown on its own ("6,240" then
+    /// "steps", "1" then "step"). It takes the count, which only picks the
+    /// plural form (2026-12-15).
+    static func stepsUnit(_ n: Int) -> String {
+        String(localized: "widget.stepsUnit", defaultValue: "\(n) steps",
+               comment: "Widgets: the small word beside a step count that shows on its own. The number isn't in it; it only picks the form: step, steps")
+    }
+
     /// "1.4K" / "1,4 N" for the compact island: keeps it narrow.
     static func compact(_ n: Int) -> String {
         guard abs(n) >= 1000 else { return "\(n)" }
@@ -553,11 +561,16 @@ enum WidgetFormat {
         if let tomorrow = cal.date(byAdding: .day, value: 1, to: now), cal.isDate(day, inSameDayAs: tomorrow) {
             return L("Tomorrow")
         }
-        return day.formatted(.dateTime.weekday(.wide))
+        // On its own on a line, or after " · ": the date format puts on the
+        // capital a language wants there ("Friday", "Viernes").
+        var style = Date.FormatStyle.dateTime.weekday(.wide)
+        style.capitalizationContext = .standalone
+        return day.formatted(style)
     }
 
+    /// "1 meal", "3 meals": the forms are in the catalog.
     static func meals(_ n: Int) -> String {
-        n == 1 ? L("1 meal") : L("\(n) meals")
+        L("\(n) meals")
     }
 }
 

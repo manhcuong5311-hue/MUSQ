@@ -24,11 +24,24 @@
 //  language without on-device dictation reports `.unavailable` (the
 //  keyboard's mic), never English heard as Vietnamese.
 //
+//  2026-12-15: the mic shares the audio session with the voice that says
+//  an exercise's name (`NameSpeaker`), through `AudioSessionGate`, which
+//  now holds the one-at-a-time turn: a start stops the name and claims
+//  the session before setting it up for recording. A language after
+//  English and Vietnamese is heard in the device's region when dictation
+//  has that pair, else in the language's home region (`appLocale`).
+//
+//  2026-12-24: iOS can cut the mic while it listens: a call, an alarm or
+//  Siri, the app leaving the screen, a headset plugged in or out. Nothing
+//  is heard from then on, so the screen that started it is told (`onCut`)
+//  and stops as after a tap, instead of saying "Listening…" to no one.
+//
 
 import AVFoundation
 import Foundation
 import Observation
 import Speech
+import UIKit
 
 @Observable
 final class VoiceInput {
@@ -62,12 +75,8 @@ final class VoiceInput {
     /// The start whose words fill `transcript`; a start that was stopped
     /// while getting ready never writes there.
     @ObservationIgnored private var liveAttempt = 0
-
-    /// Whether a mic setup or teardown is running, app-wide, and who waits
-    /// for it: they run one at a time, so a late teardown never switches
-    /// off the audio session a newer start has just turned on.
-    private static var audioBusy = false
-    private static var audioWaiters: [CheckedContinuation<Void, Never>] = []
+    /// What the screen does when iOS cuts the mic, until it's stopped.
+    @ObservationIgnored private var onCut: (() -> Void)?
 
     /// Whether the in-app mic can work on this iOS.
     static var isSupported: Bool {
@@ -77,31 +86,67 @@ final class VoiceInput {
 
     /// The language MUSQ itself shows, for words that go into its own text
     /// (a meal scan's note is read in it): Vietnamese as vi-VN and English
-    /// as en-US, whatever the device's region; the device's own locale
-    /// otherwise (2026-11-22).
+    /// as en-US, whatever the device's region (2026-11-22). Another
+    /// language (2026-12-15) in the device's region, es-MX for Spanish in
+    /// Mexico, unless that region writes it another way (zh-Hant on a phone
+    /// set to China); `start` takes the language's home region (es-ES,
+    /// zh-TW) when dictation lacks the pair. Never the device's own
+    /// language when it isn't MUSQ's.
     static var appLocale: Locale {
         let language = Bundle.main.preferredLocalizations.first ?? ""
         if language.hasPrefix("vi") { return Locale(identifier: "vi-VN") }
         if language.hasPrefix("en") { return Locale(identifier: "en-US") }
-        return .current
+        return regionalLocale(tag: AppLanguage.tag, region: Locale.current.region)
     }
 
-    /// Starts listening; `transcript` fills as words arrive.
-    func start(locale: Locale = .current) async {
+    /// `tag`'s language in `region` (es in MX → es-MX), or in the
+    /// language's home region when that region writes it another way (zh-Hant
+    /// in CN → zh-TW) or there is none.
+    private static func regionalLocale(tag: String, region: Locale.Region?) -> Locale {
+        let language = Locale.Language(identifier: tag)
+        guard let code = language.languageCode else { return Locale(identifier: tag) }
+        let script = Locale.Language(identifier: language.maximalIdentifier).script
+        if let region,
+           Locale.Language(identifier: Locale.Language(languageCode: code, region: region).maximalIdentifier).script == script {
+            return Locale(identifier: "\(code.identifier)-\(region.identifier)")
+        }
+        return homeLocale(of: Locale(identifier: tag)) ?? Locale(identifier: tag)
+    }
+
+    /// A locale's language in its home region: es-MX → es-ES, zh-HK →
+    /// zh-TW, pt-PT → pt-BR, vi-VN stays. Nil for a code that is no
+    /// language.
+    private static func homeLocale(of locale: Locale) -> Locale? {
+        guard let code = locale.language.languageCode else { return nil }
+        let full = Locale.Language(identifier: locale.language.maximalIdentifier)
+        // An unknown code fills in as another language's.
+        guard full.languageCode == code else { return nil }
+        let home = Locale.Language(identifier: Locale.Language(languageCode: code, script: full.script).maximalIdentifier)
+        guard let region = home.region else { return nil }
+        return Locale(identifier: "\(code.identifier)-\(region.identifier)")
+    }
+
+    /// Starts listening; `transcript` fills as words arrive. `onCut` is
+    /// called, once, if iOS cuts the mic while it listens: the screen stops
+    /// it then (`stop`), which keeps what was heard.
+    func start(locale: Locale = .current, onCut: @escaping () -> Void) async {
         guard state != .listening, state != .preparing, !isStopping else { return }
         transcript = ""
         finished = ""
         guard Self.isSupported else { state = .unavailable; return }
         attempt += 1
         let mine = attempt
+        self.onCut = onCut
         state = .preparing
         guard await AVAudioApplication.requestRecordPermission() else {
             if attempt == mine { state = .denied }
             return
         }
         guard #available(iOS 26.0, *) else { state = .unavailable; return }
-        await Self.takeAudioTurn()
-        defer { Self.endAudioTurn() }
+        // An exercise's name being said stops: the session becomes the mic's.
+        NameSpeaker.shared.stop()
+        await AudioSessionGate.takeTurn()
+        defer { AudioSessionGate.endTurn() }
         // Stopped while asking or waiting: never turn the mic on.
         guard attempt == mine else { return }
         do {
@@ -135,14 +180,32 @@ final class VoiceInput {
             return
         }
         attempt += 1
+        onCut = nil
         let action = stopAction
         stopAction = nil
         if let action {
             isStopping = true
+            // The app may be leaving the screen: a moment more to run, so
+            // the last words are in and the mic is let go before it sleeps.
+            let app = UIApplication.shared
+            var assertion = UIBackgroundTaskIdentifier.invalid
+            func end() {
+                guard assertion != .invalid else { return }
+                app.endBackgroundTask(assertion)
+                assertion = .invalid
+            }
+            assertion = app.beginBackgroundTask(withName: "Voice") { MainActor.assumeIsolated { end() } }
+            defer { end() }
+            let results = resultsTask
             let letGo = Task {
-                await Self.takeAudioTurn()
+                await AudioSessionGate.takeTurn()
                 await action()
-                Self.endAudioTurn()
+                // The last words can still be on their way to `transcript`.
+                // Results that never end (no sound came) get a moment only.
+                let enough = Task { try await Task.sleep(for: .milliseconds(300)); results?.cancel() }
+                await results?.value
+                enough.cancel()
+                AudioSessionGate.endTurn()
             }
             stopping = letGo
             await letGo.value
@@ -172,18 +235,44 @@ final class VoiceInput {
     }
     #endif
 
-    /// Waits until no other mic setup or teardown is running.
-    private static func takeAudioTurn() async {
-        guard audioBusy else { audioBusy = true; return }
-        await withCheckedContinuation { audioWaiters.append($0) }
+    /// Tells `wasCut` when iOS takes the mic from `attempt`: a call, an
+    /// alarm or Siri has the sound, the app left the screen, iOS's own audio
+    /// started over, or the engine stopped itself as its input changed (a
+    /// headset). The word is only passed on here, for the main actor's next
+    /// turn: the engine's notice waits for its block, on the queue that
+    /// stopping the engine waits for.
+    private func watchForCut(engine: AVAudioEngine, attempt: Int) -> [any NSObjectProtocol] {
+        let center = NotificationCenter.default
+        let cut: @MainActor () -> Void = { [weak self] in self?.wasCut(attempt) }
+        // Still running, it hears on: a notice from before it started.
+        let changed: @MainActor () -> Void = { [weak engine] in if engine?.isRunning == false { cut() } }
+        return [
+            center.addObserver(forName: AVAudioSession.interruptionNotification, object: nil, queue: nil) { notice in
+                let type = notice.userInfo?[AVAudioSessionInterruptionTypeKey] as? UInt
+                if type == AVAudioSession.InterruptionType.began.rawValue { Task { @MainActor in cut() } }
+            },
+            center.addObserver(forName: UIApplication.didEnterBackgroundNotification, object: nil, queue: nil) { _ in
+                Task { @MainActor in cut() }
+            },
+            center.addObserver(forName: AVAudioSession.mediaServicesWereResetNotification, object: nil, queue: nil) { _ in
+                Task { @MainActor in cut() }
+            },
+            center.addObserver(forName: .AVAudioEngineConfigurationChange, object: engine, queue: nil) { _ in
+                Task { @MainActor in changed() }
+            },
+        ]
     }
 
-    /// Hands the turn to the next one waiting, if any.
-    private static func endAudioTurn() {
-        if audioWaiters.isEmpty { audioBusy = false } else { audioWaiters.removeFirst().resume() }
+    /// The mic of `attempt` was cut, or its dictation ended by itself: the
+    /// screen is told, once. A mic that's off, being stopped or not on yet
+    /// changes nothing.
+    private func wasCut(_ attempt: Int) {
+        guard self.attempt == attempt, state == .listening, let onCut else { return }
+        self.onCut = nil
+        onCut()
     }
 
-    private enum VoiceError: Error { case unsupportedLocale, noFormat, stopped }
+    private enum VoiceError: Error { case unsupportedLocale, noFormat, inBackground, stopped }
 
     /// Turns the mic on for `attempt` and returns what turns it off. If any
     /// step fails, what was already set up is let go before the error is
@@ -199,6 +288,12 @@ final class VoiceInput {
         var match = await DictationTranscriber.supportedLocale(equivalentTo: locale)
         if match == nil, locale.language.languageCode == .english {
             match = await DictationTranscriber.supportedLocale(equivalentTo: Locale(identifier: "en-US"))
+        }
+        // Another language without dictation in the device's region
+        // ("ja-US", 2026-12-15): its home region ("ja-JP"), never English.
+        if match == nil, locale.language.languageCode != .english,
+           let home = Self.homeLocale(of: locale), home.region != locale.region {
+            match = await DictationTranscriber.supportedLocale(equivalentTo: home)
         }
         guard let supported = match else { throw VoiceError.unsupportedLocale }
         try stillWanted()
@@ -218,9 +313,19 @@ final class VoiceInput {
         let engine = AVAudioEngine()
         var isActive = false
         var isTapped = false
+        var claim = 0
+        var watching: [any NSObjectProtocol] = []
         do {
             try await analyzer.start(inputSequence: inputs)
             try stillWanted()
+            // The app left meanwhile: the mic never comes on out of sight.
+            guard UIApplication.shared.applicationState != .background else { throw VoiceError.inBackground }
+            // The session is the mic's from here: a name said while the
+            // model downloaded stops, and its late "done" never switches
+            // the session off.
+            NameSpeaker.shared.stop()
+            claim = AudioSessionGate.claim(.mic)
+            watching = watchForCut(engine: engine, attempt: attempt)
             try session.setCategory(.record, mode: .measurement, options: .duckOthers)
             try session.setActive(true, options: .notifyOthersOnDeactivation)
             isActive = true
@@ -238,11 +343,17 @@ final class VoiceInput {
         } catch {
             // The mic busy in a call, a route change: let go of all of it,
             // so the analyzer stops and other apps' audio isn't left ducked.
+            watching.forEach(NotificationCenter.default.removeObserver)
             engine.stop()
             if isTapped { engine.inputNode.removeTap(onBus: 0) }
             continuation.finish()
             await analyzer.cancelAndFinishNow()
-            if isActive { try? session.setActive(false, options: .notifyOthersOnDeactivation) }
+            // Also once the mic has claimed the session but couldn't turn
+            // it on (review fix 2026-12-16): a name may have left it on,
+            // ducking music, and after the claim that name never switches
+            // it off.
+            if isActive || claim != 0 { try? session.setActive(false, options: .notifyOthersOnDeactivation) }
+            _ = AudioSessionGate.release(claim)
             throw error
         }
 
@@ -261,9 +372,14 @@ final class VoiceInput {
                     }
                 }
             } catch {}
+            // Over by itself, not by a stop: nothing more is heard.
+            self?.wasCut(attempt)
         }
         let node = engine.inputNode
+        let micClaim = claim
+        let watchers = watching
         return {
+            watchers.forEach(NotificationCenter.default.removeObserver)
             engine.stop()
             node.removeTap(onBus: 0)
             continuation.finish()
@@ -273,6 +389,7 @@ final class VoiceInput {
                 await analyzer.cancelAndFinishNow()
             }
             try? session.setActive(false, options: .notifyOthersOnDeactivation)
+            _ = AudioSessionGate.release(micClaim)
         }
     }
 

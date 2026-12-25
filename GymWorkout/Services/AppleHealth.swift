@@ -336,13 +336,12 @@ final class AppleHealth {
         // can't be read, and an empty read now would wipe today's numbers.
         guard UIApplication.shared.isProtectedDataAvailable else { return }
         let today = calendar.startOfDay(for: Date())
-        guard let from = calendar.date(byAdding: .day, value: -29, to: today),
-              let tomorrow = calendar.date(byAdding: .day, value: 1, to: today) else { return }
+        let from = calendar.startOfDay(-29, from: today), tomorrow = calendar.startOfDay(1, from: today)
         async let steps = dailySums(.stepCount, unit: .count(), from: from, to: tomorrow)
         async let distance = dailySums(.distanceWalkingRunning, unit: .meterUnit(with: .kilo), from: today, to: tomorrow)
         async let energy = dailySums(.activeEnergyBurned, unit: .kilocalorie(), from: today, to: tomorrow)
-        async let sleep = sleepNights(from: calendar.date(byAdding: .day, value: -83, to: today) ?? from, to: tomorrow)
-        async let gym = stepsInSessions(since: calendar.date(byAdding: .day, value: -(MeasuredActivity.windowDays + 1), to: today) ?? from)
+        async let sleep = sleepNights(from: calendar.startOfDay(-83, from: today), to: tomorrow)
+        async let gym = stepsInSessions(since: calendar.startOfDay(-(MeasuredActivity.windowDays + 1), from: today))
         let (stepDays, distanceDays, energyDays, sleepNights, gymDays) = await (steps, distance, energy, sleep, gym)
 
         // A failed query keeps today's last numbers (the Lock Screen shows
@@ -389,16 +388,19 @@ final class AppleHealth {
     private func dailySums(_ id: HKQuantityTypeIdentifier, unit: HKUnit, from: Date, to: Date) async -> [Day]? {
         let type = HKQuantityType(id)
         let predicate = HKQuery.predicateForSamples(withStart: from, end: to)
+        // Every day is cut at the anchor's clock time, so never at the 01:00
+        // of a day whose midnight the clocks skip (CalendarDays.swift).
+        let anchor = calendar.component(.hour, from: from) == 0 ? from : to
         let descriptor = HKStatisticsCollectionQueryDescriptor(
             predicate: .quantitySample(type: type, predicate: predicate),
             options: .cumulativeSum,
-            anchorDate: from,
+            anchorDate: anchor,
             intervalComponents: DateComponents(day: 1))
         guard let collection = try? await descriptor.result(for: store) else { return nil }
         var days: [Day] = []
-        collection.enumerateStatistics(from: from, to: to) { statistics, _ in
+        collection.enumerateStatistics(from: from, to: to) { [calendar] statistics, _ in
             if let sum = statistics.sumQuantity() {
-                days.append(Day(day: statistics.startDate, value: sum.doubleValue(for: unit)))
+                days.append(Day(day: calendar.startOfDay(for: statistics.startDate), value: sum.doubleValue(for: unit)))
             }
         }
         return days
@@ -659,7 +661,7 @@ final class AppleHealth {
         let extra = manualSteps()
         guard !extra.isEmpty else { return dailySteps }
         let today = calendar.startOfDay(for: Date())
-        let start = calendar.date(byAdding: .day, value: -29, to: today) ?? today
+        let start = calendar.startOfDay(-29, from: today)
         var byDay = Dictionary(uniqueKeysWithValues: dailySteps.map { ($0.day, $0.value) })
         for (day, steps) in extra where day >= start && day <= today { byDay[day, default: 0] += steps }
         return byDay.keys.sorted().map { Day(day: $0, value: byDay[$0] ?? 0) }
@@ -718,7 +720,7 @@ final class AppleHealth {
     /// Steps a day over complete days in the last `days`.
     func averageSteps(days: Int) -> Int? {
         let today = calendar.startOfDay(for: Date())
-        guard let start = calendar.date(byAdding: .day, value: -days, to: today) else { return nil }
+        let start = calendar.startOfDay(-days, from: today)
         let values = completeSteps.filter { $0.day >= start }.map(\.value)
         return values.isEmpty ? nil : Int((values.reduce(0, +) / Double(values.count)).rounded())
     }
@@ -726,7 +728,7 @@ final class AppleHealth {
     /// Asleep minutes a night over the last `days` nights with data.
     func averageSleep(days: Int) -> Int? {
         let today = calendar.startOfDay(for: Date())
-        guard let start = calendar.date(byAdding: .day, value: -(days - 1), to: today) else { return nil }
+        let start = calendar.startOfDay(-(days - 1), from: today)
         let values = nights.filter { $0.day >= start && $0.day <= today }.map(\.asleepMinutes)
         return values.isEmpty ? nil : values.reduce(0, +) / values.count
     }
@@ -828,7 +830,7 @@ struct MeasuredActivity: Hashable {
     init?(days: [AppleHealth.Day], excluding: [Date: Double] = [:], previous: DailyActivity?,
           calendar: Calendar = .current, now: Date = Date()) {
         let today = calendar.startOfDay(for: now)
-        guard let start = calendar.date(byAdding: .day, value: -Self.windowDays, to: today) else { return nil }
+        let start = calendar.startOfDay(-Self.windowDays, from: today)
         // The phone-left-at-home check uses the whole day's count.
         let counted = days.filter { $0.day >= start && $0.day < today && $0.value >= Self.minimumSteps }
         guard counted.count >= Self.minimumDays else { return nil }

@@ -111,9 +111,12 @@ nonisolated enum NudgeKind: String, CaseIterable, Identifiable, Sendable {
 }
 
 /// Where a tapped notification sends the user. `food` is Today with the meal
-/// logger in reach; `progress` is the Progress tab.
+/// log open, `checkIn` with the evening's eating check-in (2026-12-24);
+/// `progress` is the Progress tab, `recap` its page on the
+/// weight lifted, which Sunday's notification tells (the front page once
+/// another week has begun, `NudgePlanner.recapIsThisWeek`).
 nonisolated enum NudgeRoute: String, Sendable {
-    case today, train, food, progress
+    case today, train, food, checkIn, progress, recap
     /// A friend's nudge (FriendsInbox, ids "friends.nudge.").
     case friends
 }
@@ -147,7 +150,7 @@ final class NudgeRouter {
     private static func route(forIdentifier id: String) -> NudgeRoute? {
         if id.hasPrefix("friends.") { return .friends }
         if id.hasPrefix("nudge.") || id.hasPrefix("goal.") { return .today }
-        if id.hasPrefix("balance.checkin") { return .food }
+        if id.hasPrefix("balance.checkin") { return .checkIn }
         return nil
     }
 }
@@ -200,6 +203,11 @@ struct NudgeInputs {
     var meals: [MealEntry]
     var weights: [WeightEntry]
     var waterTarget: Int
+    /// Not where the amount is a doctor's (a heart or kidney condition),
+    /// unless the member set a target of their own.
+    var waterCounts = true
+    /// Today's list: nothing taken off it is asked for (2026-12-24).
+    var routine = DayRoutine()
     /// When the member usually wakes and sleeps, weekdays and weekends apart
     /// (`MealSchedule`): each day's meal nudges, evening nudge and quiet
     /// hours follow that day's times.
@@ -214,7 +222,14 @@ struct NudgeInputs {
         meals = daily.meals
         weights = daily.weights
         waterTarget = daily.waterTarget
+        waterCounts = Self.waterCounts(profile, ownTarget: daily.waterTargetOverride)
+        routine = daily.routine
         pattern = MealSchedule.shared.pattern
+    }
+
+    private static func waterCounts(_ profile: UserProfile?, ownTarget: Int?) -> Bool {
+        guard ownTarget == nil, let health = profile?.health else { return true }
+        return !health.has(.heartDisease) && !health.has(.kidneyDisease)
     }
 
     /// The times of the waking day that starts on `day`.
@@ -237,6 +252,7 @@ struct NudgeInputs {
             var weights: [WeightEntry]
             var meals: [MealEntry]?
             var waterTargetOverride: Int?
+            var routine: DayRoutine?
         }
         // The stores' own decoders are private; both save dates as ISO 8601.
         let decoder = JSONDecoder()
@@ -250,11 +266,14 @@ struct NudgeInputs {
         // The wake and bed times the last refresh kept (never a Health
         // reading), or the defaults (also after a move to another time
         // zone the app hasn't seen yet).
-        return NudgeInputs(sessions: workouts.sessions, profile: profile, experience: workouts.experience,
-                           unit: workouts.unit ?? .kg, water: daily?.water ?? [], meals: daily?.meals ?? [],
-                           weights: daily?.weights ?? [],
-                           waterTarget: daily?.waterTargetOverride ?? DailyStore.waterTarget(for: profile),
-                           pattern: MealSchedule.saved())
+        var inputs = NudgeInputs(sessions: workouts.sessions, profile: profile, experience: workouts.experience,
+                                 unit: workouts.unit ?? .kg, water: daily?.water ?? [], meals: daily?.meals ?? [],
+                                 weights: daily?.weights ?? [],
+                                 waterTarget: daily?.waterTargetOverride ?? DailyStore.waterTarget(for: profile),
+                                 pattern: MealSchedule.saved())
+        inputs.waterCounts = waterCounts(profile, ownTarget: daily?.waterTargetOverride)
+        inputs.routine = daily?.routine ?? DayRoutine()
+        return inputs
     }
 
     init(sessions: [WorkoutSession], profile: UserProfile?, experience: TrainingExperience, unit: WeightUnit,
@@ -400,7 +419,7 @@ enum NudgePlanner {
     /// The median start of recent sessions (first completed set), in minutes
     /// of the day; 18:00 with fewer than three.
     static func usualStartMinutes(_ sessions: [WorkoutSession], before day: Date, calendar: Calendar) -> Int {
-        let from = calendar.date(byAdding: .day, value: -60, to: day) ?? day
+        let from = calendar.startOfDay(-60, from: day)
         let starts = sessions.filter { $0.day >= from && $0.day < day }.compactMap { session -> Int? in
             guard let first = session.exercises.flatMap(\.completedSets).compactMap(\.completedAt).min() else {
                 return nil
@@ -420,6 +439,7 @@ enum NudgePlanner {
     // APNs (ActivityKit push-to-start token + a server) — out of scope; for
     // now the activity starts in the app when the first set is marked done.
     static func training(_ inputs: NudgeInputs, day: Date, calendar: Calendar) -> PlannedNudge? {
+        guard inputs.routine.line.contains(.workout) else { return nil }
         var scheduledDay: ProgramAdvisor.SplitDay?
         switch ProgramAdvisor.plan(on: day, profile: inputs.profile, calendar: calendar) {
         case .rest:
@@ -441,9 +461,9 @@ enum NudgePlanner {
         let title: String
         let body: String
         if let scheduledDay, !scheduledDay.name.isEmpty {
-            let name = scheduledDay.name.hasPrefix("Legs") ? "Leg\(scheduledDay.name.dropFirst(4))" : scheduledDay.name
-            title = String(localized: "\(name) day in 15 min 💪",
-                           comment: "Nudge title 15 minutes before the usual workout time on a scheduled training day; a split day, e.g. Push day in 15 min")
+            // The split's day in a label slot (2026-12-15).
+            title = String(localized: "In 15 min: \(scheduledDay.dayTitle) 💪",
+                           comment: "Nudge title 15 minutes before the usual workout time on a scheduled training day; the split's day as a title: “In 15 min: Push day 💪”")
             body = session?.exercises.isEmpty == false
                 ? String(localized: "Your plan is set. Tap to start.", comment: "Nudge body on a training day")
                 : String(localized: "Your workout is one tap away 💪", comment: "Nudge body on a training day without a plan yet")
@@ -451,8 +471,8 @@ enum NudgePlanner {
             let records = RecoveryCalculator(settings: RecoverySettings(experience: inputs.experience))
                 .records(from: inputs.sessions, now: fire)
             let recovered = records[group].map { $0.tiredParts.isEmpty } ?? true
-            title = String(localized: "\(group.title) day is ready",
-                           comment: "Nudge title on a training day; a muscle group, e.g. Chest day is ready")
+            title = String(localized: "Ready to train: \(group.title)",
+                           comment: "A split's day or a muscle group as a title: “Ready to train: Push day” (Train greeting), “Ready to train: Chest” (training reminder)")
             body = recovered
                 ? String(localized: "\(group.title): recovered 💪 Tap to start.",
                          comment: "Nudge body on a training day; a muscle group, e.g. Chest: recovered")
@@ -470,24 +490,30 @@ enum NudgePlanner {
     /// (`behindMinute`; 21:00 with no sleep data).
     static func behind(_ inputs: NudgeInputs, day: Date, calendar: Calendar) -> PlannedNudge? {
         let times = inputs.times(for: day, calendar: calendar)
-        guard let fire = MealWindows.date(behindMinute(times), after: day, calendar: calendar),
-              let weekAgo = calendar.date(byAdding: .day, value: -7, to: day) else { return nil }
+        guard let fire = MealWindows.date(behindMinute(times), after: day, calendar: calendar) else { return nil }
+        let weekAgo = calendar.startOfDay(-7, from: day)
         let todaysMeals = inputs.meals.filter { calendar.isDate($0.date, inSameDayAs: day) }
 
-        // Protein first: one clear number beats a list.
-        if !todaysMeals.isEmpty, let profile = inputs.profile, let plan = NutritionPlan(profile: profile, now: day) {
+        let routine = inputs.routine
+        // Protein first: one clear number beats a list. Not for someone who
+        // took food off Today's list.
+        let asksFood = routine.rings.contains(.food) || MealSlot.main.contains { routine.line.contains(.meal($0)) }
+        if asksFood, !todaysMeals.isEmpty, let profile = inputs.profile, let plan = NutritionPlan(profile: profile, now: day) {
             let eaten = todaysMeals.reduce(0) { $0 + $1.proteinG }
             let short = Int(plan.protein) - eaten
             if short >= 20 {
-                let food = short <= 22
-                    ? String(localized: "a Greek yogurt covers it", comment: "Protein nudge: a food that covers about 20 g")
+                // A whole sentence for each food (2026-12-15).
+                let body = short <= 22
+                    ? String(localized: "You're \(short) g short on protein — a Greek yogurt covers it.",
+                             comment: "Nudge body: grams of protein left (20 to 22), then a food that covers about 20 g")
                     : short <= 40
-                        ? String(localized: "a chicken breast covers it", comment: "Protein nudge: a food that covers about 35 g")
-                        : String(localized: "a protein shake and a Greek yogurt cover it", comment: "Protein nudge: foods that cover about 45 g")
+                        ? String(localized: "You're \(short) g short on protein — a chicken breast covers it.",
+                                 comment: "Nudge body: grams of protein left (23 to 40), then a food that covers about 35 g")
+                        : String(localized: "You're \(short) g short on protein — a protein shake and a Greek yogurt cover it.",
+                                 comment: "Nudge body: grams of protein left (41 or more), then foods that cover about 45 g")
                 return PlannedNudge(kind: .behind, fire: fire,
                                     title: String(localized: "Protein check", comment: "Nudge title: protein short of the plan"),
-                                    body: String(localized: "You're \(short) g short on protein — \(food).",
-                                                 comment: "Nudge body: grams of protein left, then a food that covers it"),
+                                    body: body,
                                     route: .food, priority: 1)
             }
         }
@@ -495,14 +521,13 @@ enum NudgePlanner {
         var items: [String] = []
         var onlyFood = true
         // Water, for members who log it.
-        if inputs.water.contains(where: { $0.date >= weekAgo }) {
+        if inputs.waterCounts, routine.rings.contains(.water), inputs.water.contains(where: { $0.date >= weekAgo }) {
             let drunk = inputs.water.filter { calendar.isDate($0.date, inSameDayAs: day) }.reduce(0) { $0 + $1.ml }
             let left = inputs.waterTarget - drunk
             if left > 100 {
                 let glasses = max(1, Int((Double(left) / 250).rounded(.up)))
-                items.append(glasses == 1
-                             ? String(localized: "1 glass of water", comment: "Nudge list item")
-                             : String(localized: "\(glasses) glasses of water", comment: "Nudge list item; more than one"))
+                items.append(String(localized: "\(glasses) glasses of water",
+                                    comment: "Nudge list item, 1 or more: 1 glass of water, 3 glasses of water"))
                 onlyFood = false
             }
         }
@@ -510,22 +535,21 @@ enum NudgePlanner {
         // a meal counts by its meal of the day, so a snack isn't dinner),
         // once its window has opened (a night shift's comes after midnight).
         let dinnerOpens = MealWindows.date(times.windows.dinner.start, after: day, calendar: calendar) ?? fire
-        if inputs.meals.contains(where: { $0.date >= weekAgo }), dinnerOpens <= fire,
+        if routine.line.contains(.meal(.dinner)), inputs.meals.contains(where: { $0.date >= weekAgo }), dinnerOpens <= fire,
            !hasLogged(.dinner, inputs, day: day, calendar: calendar) {
             items.append(String(localized: "dinner", comment: "Nudge list item: log dinner"))
         }
         // The planned workout.
-        if let weekdays = inputs.profile?.weekdays, weekdays.contains(calendar.component(.weekday, from: day)),
+        if routine.line.contains(.workout), let weekdays = inputs.profile?.weekdays, weekdays.contains(calendar.component(.weekday, from: day)),
            !(inputs.sessions.first { calendar.isDate($0.day, inSameDayAs: day) }?.hasCompletedSets ?? false) {
             items.append(String(localized: "your workout", comment: "Nudge list item: the day's planned workout"))
             onlyFood = false
         }
         guard !items.isEmpty else { return nil }
+        // Joined by " + " as a sign, so no language word sits between them.
         let list = items.joined(separator: " + ")
-        let body = items.count == 1
-            ? String(localized: "Still 1 thing today: \(list). Tap to finish.", comment: "Evening nudge; one item")
-            : String(localized: "Still \(items.count) things today: \(list). Tap to finish.",
-                     comment: "Evening nudge; the number of items, then the items joined by +")
+        let body = String(localized: "Still \(items.count) things today: \(list). Tap to finish.",
+                          comment: "Evening nudge: the number of items (1 to 3), then the items joined by +: Still 1 thing today: dinner. Tap to finish.")
         return PlannedNudge(kind: .behind, fire: fire,
                             title: String(localized: "Almost there", comment: "Nudge title: things left today"),
                             body: body, route: onlyFood ? .food : .today, priority: 1)
@@ -584,8 +608,7 @@ enum NudgePlanner {
         var cursor = calendar.startOfDay(for: day)
         while active.contains(cursor), count < 1_000 {
             count += 1
-            guard let previous = calendar.date(byAdding: .day, value: -1, to: cursor) else { break }
-            cursor = previous
+            cursor = calendar.startOfDay(-1, from: cursor)
         }
         return count
     }
@@ -601,7 +624,8 @@ enum NudgePlanner {
         let run = streak(endingOn: previous, in: active, calendar: calendar)
         guard streakMilestones.contains(run) else { return nil }
         return PlannedNudge(kind: .proud, fire: fire,
-                            title: String(localized: "\(run)-day streak 🔥", comment: "Nudge title: days in a row with something logged"),
+                            // Not "streak": Today's own counts whole days.
+                            title: String(localized: "\(run) days of logging in a row 🔥", comment: "Nudge title: days in a row with something logged"),
                             body: String(localized: "Keep it alive tonight: a glass of water, a meal or a set counts.",
                                          comment: "Streak nudge body"),
                             route: .today, priority: 3)
@@ -613,8 +637,8 @@ enum NudgePlanner {
     /// (`mealNudgeMinutes`, 2026-11-29), each while that meal isn't logged
     /// in the day's waking day; breakfast ranks with lunch.
     static func meals(_ inputs: NudgeInputs, day: Date, calendar: Calendar) -> [PlannedNudge] {
-        guard let twoWeeksAgo = calendar.date(byAdding: .day, value: -14, to: day),
-              inputs.meals.contains(where: { $0.date >= twoWeeksAgo }) else { return [] }
+        let twoWeeksAgo = calendar.startOfDay(-14, from: day)
+        guard inputs.meals.contains(where: { $0.date >= twoWeeksAgo }) else { return [] }
         let minutes = mealNudgeMinutes(inputs.times(for: day, calendar: calendar))
         let body = String(localized: "Log it in one tap.", comment: "Meal-time nudge body")
         let times: [(slot: MealSlot, minute: Int, title: String, priority: Int)] = [
@@ -623,7 +647,8 @@ enum NudgePlanner {
             (.dinner, minutes.dinner, String(localized: "Dinner?", comment: "Nudge title at dinner time"), 5),
         ]
         return times.compactMap { item in
-            guard !hasLogged(item.slot, inputs, day: day, calendar: calendar),
+            guard inputs.routine.line.contains(.meal(item.slot)),
+                  !hasLogged(item.slot, inputs, day: day, calendar: calendar),
                   let fire = MealWindows.date(item.minute, after: day, calendar: calendar) else { return nil }
             return PlannedNudge(kind: .meals, fire: fire, title: item.title, body: body, route: .food, priority: item.priority)
         }
@@ -631,12 +656,19 @@ enum NudgePlanner {
 
     // MARK: Curious
 
+    /// The week the recap tells is still the one the app calls "this week": on
+    /// that Sunday, where weeks start on Monday. Tapped later, or where a new
+    /// week began that morning, the page on the weight lifted would say
+    /// nothing was lifted yet.
+    static func recapIsThisWeek(now: Date = Date(), calendar: Calendar = .current) -> Bool {
+        calendar.firstWeekday == 2 && calendar.component(.weekday, from: now) == 1
+    }
+
     /// Sunday afternoon: the Monday-to-Sunday week so far.
     static func recap(_ inputs: NudgeInputs, day: Date, calendar: Calendar) -> PlannedNudge? {
         guard calendar.component(.weekday, from: day) == 1,
-              let monday = calendar.date(byAdding: .day, value: -6, to: day),
-              let end = calendar.date(byAdding: .day, value: 1, to: day),
               let fire = calendar.date(bySettingHour: 17, minute: 0, second: 0, of: day) else { return nil }
+        let monday = calendar.startOfDay(-6, from: day), end = calendar.startOfDay(1, from: day)
         let week = inputs.sessions.filter { $0.day >= monday && $0.day < end && $0.hasCompletedSets }
         guard !week.isEmpty else { return nil }
         let kg = week.reduce(0) { $0 + $1.volume }
@@ -646,14 +678,11 @@ enum NudgePlanner {
                                   comment: "Training volume in tonnes, e.g. 12.3 t")
         case .lb: volume = inputs.unit.total(kg)
         }
-        let body = week.count == 1
-            ? String(localized: "Your week: 1 workout, \(volume) volume. See what changed →",
-                     comment: "Sunday recap nudge; the week's volume")
-            : String(localized: "Your week: \(week.count) workouts, \(volume) volume. See what changed →",
-                     comment: "Sunday recap nudge; workouts, then the week's volume")
+        let body = String(localized: "Your week: \(week.count) workouts, \(volume) volume. See what changed →",
+                          comment: "Sunday recap nudge: workouts (1 or more), then the week's volume: Your week: 1 workout, 12.3 t volume.")
         return PlannedNudge(kind: .recap, fire: fire,
                             title: String(localized: "Your week in MUSQ", comment: "Sunday recap nudge title"),
-                            body: body, route: .progress, priority: 6)
+                            body: body, route: .recap, priority: 6)
     }
 }
 

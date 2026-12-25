@@ -6,6 +6,11 @@
 //  and a small body-map figure with the group lit. Recovering groups fade a
 //  little but stay fully tappable — nothing here ever locks a workout.
 //
+//  The edge says the state from across the grid, in two colours since
+//  2026-12-24 (owner): green, ready to train; orange, not all the way
+//  recovered. Until then there were three, with a yellow for "done this
+//  round", a legend, and a setting of their own in Profile.
+//
 
 import SwiftUI
 
@@ -23,14 +28,30 @@ enum MuscleCardState: Hashable {
 
     var label: String {
         switch self {
-        case .ready: return String(localized: "READY", comment: "Muscle group state")
-        case .partlyReady: return String(localized: "PARTLY READY", comment: "Muscle group state")
-        case .almostReady: return String(localized: "ALMOST READY", comment: "Muscle group state")
-        case .recovering: return String(localized: "RECOVERING", comment: "Muscle group state")
-        case .completedToday: return String(localized: "COMPLETED TODAY", comment: "Muscle group state")
-        case .completed: return String(localized: "COMPLETED", comment: "Muscle group state")
-        case .inProgress: return String(localized: "IN PROGRESS", comment: "Muscle group state")
-        case .planned: return String(localized: "PLANNED", comment: "Muscle group state")
+        case .ready: return String(localized: "Ready", comment: "Muscle group state")
+        case .partlyReady: return String(localized: "Partly ready", comment: "Muscle group state")
+        case .almostReady: return String(localized: "Almost ready", comment: "Muscle group state")
+        case .recovering: return String(localized: "Recovering", comment: "Muscle group state")
+        case .completedToday: return String(localized: "Completed today", comment: "Muscle group state")
+        case .completed: return String(localized: "Completed", comment: "Muscle group state")
+        case .inProgress: return String(localized: "In progress", comment: "Muscle group state")
+        case .planned: return String(localized: "Planned", comment: "Muscle group state")
+        }
+    }
+
+    /// The state as VoiceOver says it inside a card's description, in
+    /// lower case where the language has it: "Chest, ready, 6 exercises".
+    /// Its own words rather than `label` lowercased (2026-12-15).
+    var spokenLabel: String {
+        switch self {
+        case .ready: return String(localized: "ready", comment: "VoiceOver, a muscle card's state, after the group's name: Chest, ready, 6 exercises")
+        case .partlyReady: return String(localized: "partly ready", comment: "VoiceOver, a muscle card's state, after the group's name")
+        case .almostReady: return String(localized: "almost ready", comment: "VoiceOver, a muscle card's state, after the group's name")
+        case .recovering: return String(localized: "recovering", comment: "VoiceOver, a muscle card's state, after the group's name")
+        case .completedToday: return String(localized: "completed today", comment: "VoiceOver, a muscle card's state, after the group's name")
+        case .completed: return String(localized: "completed", comment: "VoiceOver, a muscle card's state, after the group's name")
+        case .inProgress: return String(localized: "in progress", comment: "VoiceOver, a muscle card's state, after the group's name")
+        case .planned: return String(localized: "planned", comment: "VoiceOver, a muscle card's state, after the group's name")
         }
     }
 
@@ -41,8 +62,20 @@ enum MuscleCardState: Hashable {
         case .almostReady: return "circle.lefthalf.filled"
         case .recovering: return "circle"
         case .completedToday, .completed: return "checkmark.circle.fill"
-        case .inProgress: return "circle.dotted"
+        // Not another broken ring: planned and in progress looked the same.
+        case .inProgress: return "smallcircle.filled.circle"
         case .planned: return "circle.dashed"
+        }
+    }
+
+    /// The state's colour, on a card's edge and on its mark: green for ready
+    /// or done, orange for not all the way recovered or sets still to do,
+    /// grey for a plan not begun.
+    var tint: Color {
+        switch self {
+        case .ready, .completedToday, .completed: return ProgressTone.reached
+        case .partlyReady, .almostReady, .recovering, .inProgress: return ProgressTone.missed
+        case .planned: return ProgressTone.running
         }
     }
 }
@@ -54,11 +87,9 @@ struct MuscleGroupCard<Accessory: View>: View {
     var state: MuscleCardState
     var detail: String
     var secondaryDetail: String? = nil
-    /// Where the group stands this round, for VoiceOver.
-    var tone: MuscleCardTone? = nil
-    /// The edge colour; none keeps the plain hairline (a past day's log, a
-    /// tone the user's card colours leave out, or card colours off).
-    var edgeColor: Color? = nil
+    /// Off on a past day, whose cards are for logging: how a muscle is today
+    /// says nothing about that day. Its edge has no colour then, either.
+    var showsState = true
     /// The phone's metrics unless an iPad grid asks for more.
     var size: Size = .standard
     /// Friends who train the group that day.
@@ -76,83 +107,73 @@ struct MuscleGroupCard<Accessory: View>: View {
     var body: some View {
         let m = size.metrics
         Button(action: action) {
-            HStack(alignment: .top, spacing: m.spacing) {
+            HStack(alignment: .top, spacing: 0) {
                 VStack(alignment: .leading, spacing: 0) {
+                    // On two lines where a language's name is too long for
+                    // one ("Abdos et gainage"): never cut, never shrunk.
                     Text(group.title)
-                        .font(.ui(m.title, .semibold))
-                        .tracking(m.titleTracking)
+                        .trainFont(m.name)
                         .foregroundStyle(DS.silver)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.85)
+                        .lineLimit(2)
+                        .fixedSize(horizontal: false, vertical: true)
 
-                    MuscleStateLabel(state: state, size: m.state)
-                        .padding(.top, m.stateGap)
+                    if showsState {
+                        MuscleStateLabel(state: state)
+                            .padding(.top, m.stateGap)
+                    }
 
                     Spacer(minLength: 8)
 
-                    // iPad cards keep each detail on one line, shrinking a
-                    // little rather than breaking "Trained 4 days ago" in two.
+                    // On two lines where one is too short, at the one size:
+                    // never cut, never shrunk (2026-12-24).
                     Text(detail)
-                        .font(.ui(m.detail))
-                        .foregroundStyle(DS.silver.opacity(0.55))
-                        .lineLimit(size == .standard ? 2 : 1)
-                        .minimumScaleFactor(size == .standard ? 1 : 0.85)
+                        .trainFont(.small, digits: true)
+                        .foregroundStyle(ProgressTone.text2)
                         .fixedSize(horizontal: false, vertical: true)
                     if let secondaryDetail {
                         Text(secondaryDetail)
-                            .font(.ui(m.detail))
-                            .foregroundStyle(DS.silver.opacity(0.4))
-                            .lineLimit(size == .standard ? nil : 1)
-                            .minimumScaleFactor(size == .standard ? 1 : 0.85)
+                            .trainFont(.small, digits: true)
+                            .foregroundStyle(ProgressTone.text3)
+                            .fixedSize(horizontal: false, vertical: true)
                             .padding(.top, 2)
                     }
                 }
-                Spacer(minLength: 0)
+                // One gap, not one on each side of the spacer: "Đang phục
+                // hồi" on one line on a 375pt phone (2026-12-24).
+                Spacer(minLength: m.spacing)
                 // Shorter with an accessory, so the figure clears it.
                 MiniBodyMap(group: group, lineWidth: m.lineWidth)
                     .frame(width: m.figureWidth,
                            height: hasAccessory ? m.figureHeightWithAccessory : m.figureHeight)
+                    // A recovering group steps back by its figure; its words
+                    // stay as dark as the other cards' (2026-12-24).
+                    .opacity(state == .recovering ? 0.5 : 1)
             }
             .padding(.bottom, hasFriendsRow ? m.friend + 8 : 0)
             .overlay(alignment: .bottomLeading) {
                 FriendPresenceSlot(people: friends, size: m.friend).offset(x: -3, y: 3)
             }
-            .padding(m.padding)
+            .padding(.vertical, m.padding)
+            .padding(.horizontal, m.sides)
             .frame(maxWidth: .infinity, minHeight: m.minHeight, alignment: .topLeading)
-            .background(
-                RoundedRectangle(cornerRadius: m.radius, style: .continuous)
-                    .fill(DS.surfaceAlt)
-                    // A soft halo in the edge colour, so it reads from across
-                    // the grid.
-                    .shadow(color: edgeColor?.opacity(0.28) ?? .clear, radius: m.halo)
-            )
-            .overlay(
-                RoundedRectangle(cornerRadius: m.radius, style: .continuous)
-                    .strokeBorder(DS.silver.opacity(state == .ready ? 0.12 : 0.06), lineWidth: 1)
-                    .opacity(edgeColor == nil ? 1 : 0)
-            )
-            .opacity(state == .recovering ? 0.6 : 1)
-            // After the fade, so a recovering card's red edge stays clear.
+            .progressCard(radius: m.radius)
             .overlay {
-                if let edgeColor {
+                if showsState {
                     RoundedRectangle(cornerRadius: m.radius, style: .continuous)
-                        .strokeBorder(edgeColor.opacity(tone == .recent ? 0.7 : 0.85), lineWidth: 1.5)
+                        .strokeBorder(state.tint.opacity(0.85), lineWidth: 2)
                 }
             }
         }
         .buttonStyle(.plain)
         .accessibilityElement(children: .combine)
-        .accessibilityLabel("\(group.title), \(state.label.lowercased()), \(detail)"
-                            + (secondaryDetail.map { ", \($0)" } ?? "")
-                            + (tone == .due
-                               ? ", " + String(localized: "due", comment: "VoiceOver, last on a muscle card: not trained yet this round")
-                               : ""))
+        .accessibilityLabel(L10n.labelList([group.title, showsState ? state.spokenLabel : nil, detail, secondaryDetail]
+            .compactMap { $0 }))
         .friendPresence(friends, size: m.friend)
         .overlay(alignment: .bottomTrailing) {
             // Centred under the figure: the 44pt control's middle on the
             // figure's, whatever the figure's width.
             accessory()
-                .padding(.trailing, m.padding + m.figureWidth / 2 - 22)
+                .padding(.trailing, m.sides + m.figureWidth / 2 - 22)
                 .padding(.bottom, m.accessoryBottom)
         }
         // Last, so the lift carries the ⋯ with the card instead of leaving
@@ -163,10 +184,9 @@ struct MuscleGroupCard<Accessory: View>: View {
 
 extension MuscleGroupCard where Accessory == EmptyView {
     init(group: MuscleGroup, state: MuscleCardState, detail: String, secondaryDetail: String? = nil,
-         tone: MuscleCardTone? = nil, edgeColor: Color? = nil, size: Size = .standard,
-         action: @escaping () -> Void) {
+         size: Size = .standard, action: @escaping () -> Void) {
         self.init(group: group, state: state, detail: detail, secondaryDetail: secondaryDetail,
-                  tone: tone, edgeColor: edgeColor, size: size, action: action, accessory: { EmptyView() })
+                  size: size, action: action, accessory: { EmptyView() })
     }
 }
 
@@ -175,29 +195,27 @@ extension MuscleGroupCard where Accessory == EmptyView {
 enum MuscleCardSize: Hashable {
     /// The phone's two-column grid; today's metrics, used on every iPhone.
     case standard
-    /// The iPad grids: RECENTLY TRAINED, MORE MUSCLE GROUPS, a past day's log.
+    /// The iPad grids: Recovering, More muscle groups, a past day's log.
     case regular
-    /// The iPad's RECOMMENDED row: a taller card with a figure big enough to
+    /// The iPad's Recommended row: a taller card with a figure big enough to
     /// read the lit muscles from a stand.
     case hero
 
     struct Metrics {
+        /// Above and below, and at the sides.
         var padding: CGFloat
+        var sides: CGFloat
         var minHeight: CGFloat
         var spacing: CGFloat
-        var title: CGFloat
-        var titleTracking: CGFloat
-        var state: CGFloat
+        var name: TrainType
         var stateGap: CGFloat
-        var detail: CGFloat
         var figureWidth: CGFloat
         var figureHeight: CGFloat
-        /// The figure is aspect-fit and width-bound, so this only moves it
-        /// up within its frame, clear of the ⋯ below.
+        /// A touch lower than the figure is at its width, so its feet stay
+        /// clear of the ⋯ below.
         var figureHeightWithAccessory: CGFloat
         var lineWidth: CGFloat
-        var radius: CGFloat
-        var halo: CGFloat
+        var radius: CGFloat = 22
         var accessoryBottom: CGFloat
         /// A friend's face.
         var friend: CGFloat
@@ -206,42 +224,45 @@ enum MuscleCardSize: Hashable {
     var metrics: Metrics {
         switch self {
         case .standard:
-            return Metrics(padding: 12, minHeight: 112, spacing: 8, title: 15, titleTracking: -0.2,
-                           state: 8.5, stateGap: 6, detail: 11.5,
-                           figureWidth: 30, figureHeight: 74, figureHeightWithAccessory: 60,
-                           lineWidth: 0.5, radius: 16, halo: 6, accessoryBottom: 2, friend: 22)
+            // Two points less at the sides: "Đang phục hồi" stays on one line
+            // on a 375pt phone.
+            return Metrics(padding: 14, sides: 12, minHeight: 112, spacing: 6, name: .title, stateGap: 4,
+                           figureWidth: 30, figureHeight: 74, figureHeightWithAccessory: 56,
+                           lineWidth: 0.5, accessoryBottom: 3, friend: 22)
         case .regular:
-            return Metrics(padding: 16, minHeight: 136, spacing: 8, title: 17, titleTracking: -0.25,
-                           state: 9.5, stateGap: 7, detail: 13,
-                           figureWidth: 40, figureHeight: 96, figureHeightWithAccessory: 80,
-                           lineWidth: 0.5, radius: 20, halo: 10, accessoryBottom: 4, friend: 26)
+            return Metrics(padding: 18, sides: 18, minHeight: 136, spacing: 8, name: .title, stateGap: 5,
+                           figureWidth: 40, figureHeight: 96, figureHeightWithAccessory: 74,
+                           lineWidth: 0.5, accessoryBottom: 5, friend: 26)
         case .hero:
-            return Metrics(padding: 18, minHeight: 176, spacing: 12, title: 20, titleTracking: -0.4,
-                           state: 10, stateGap: 8, detail: 13.5,
+            return Metrics(padding: 20, sides: 20, minHeight: 176, spacing: 12, name: .section, stateGap: 6,
                            figureWidth: 56, figureHeight: 132, figureHeightWithAccessory: 116,
-                           lineWidth: 0.75, radius: 20, halo: 10, accessoryBottom: 5, friend: 28)
+                           lineWidth: 0.75, accessoryBottom: 6, friend: 28)
         }
     }
 }
 
+/// A muscle group's state, its mark before it in the state's colour. The mark
+/// is for the eye only: the words say it all.
 struct MuscleStateLabel: View {
     var state: MuscleCardState
-    /// The phone's 8.5; iPad cards pass a larger one.
-    var size: CGFloat = 8.5
+    var type: TrainType = .small
+
+    @Environment(\.dsLayout) private var layout
 
     var body: some View {
-        HStack(spacing: 5) {
+        HStack(alignment: .firstTextBaseline, spacing: 5) {
             Image(systemName: state.symbol)
-                .font(.system(size: size - 0.5, weight: .semibold))
+                .goalFont(layout.value(type.sizes.compact, type.sizes.regular) * 0.72, .semibold)
+                // Its middle on the letters' middle.
+                .alignmentGuide(.firstTextBaseline) { $0[.bottom] }
+                .foregroundStyle(state.tint)
+                .accessibilityHidden(true)
             Text(state.label)
-                .font(.mono(size, .semibold))
-                .trackingEm(0.08, size: size)
-                // The larger sizes sit in iPad columns that can run narrow
-                // (a Split View); the phone's never needs to shrink.
-                .lineLimit(size == 8.5 ? nil : 1)
-                .minimumScaleFactor(size == 8.5 ? 1 : 0.8)
+                .trainFont(type, .semibold)
+                .foregroundStyle([.ready, .partlyReady, .completedToday, .completed].contains(state)
+                                 ? DS.silver : ProgressTone.text2)
+                .fixedSize(horizontal: false, vertical: true)
         }
-        .foregroundStyle(DS.silver.opacity([.ready, .partlyReady, .completedToday, .completed].contains(state) ? 0.85 : 0.5))
     }
 }
 

@@ -2,7 +2,7 @@
 //  SleepLogSheet.swift
 //  GymWorkout
 //
-//  Hours slept last night, logged by hand from Today's dock (2026-11-27,
+//  Hours slept last night, logged by hand from Today (2026-11-27,
 //  the owner's "lazy thumb" Today): one big number, a slider in quarter
 //  hours, four one-tap amounts and Save at the bottom where the thumb is.
 //  Kept in MUSQ's own log (`DailyStore.logSleep`), never written to Apple
@@ -49,9 +49,9 @@ struct SleepLogSheet: View {
                     VStack(spacing: 16) {
                         Image(systemName: "bed.double.fill")
                             .font(.system(size: 26, weight: .semibold))
-                            .foregroundStyle(SleepLogSheet.tint)
+                            .foregroundStyle(Self.tint)
                             .frame(width: 52, height: 52)
-                            .background(Circle().fill(SleepLogSheet.tint.opacity(0.16)))
+                            .background(Circle().fill(ProgressTone.track))
                             .accessibilityHidden(true)
                             .padding(.top, 4)
                         Text(HealthFormat.sleep(minutes: minutes))
@@ -64,7 +64,7 @@ struct SleepLogSheet: View {
                         Slider(value: Binding(get: { Double(minutes) },
                                               set: { minutes = Int(($0 / 15).rounded()) * 15 }),
                                in: Self.range, step: 15)
-                            .tint(SleepLogSheet.tint)
+                            .tint(Self.tint)
                             .accessibilityLabel(String(localized: "Hours slept", comment: "Sleep log slider"))
                             .accessibilityValue(HealthFormat.sleep(minutes: minutes))
                         wakeRow
@@ -138,7 +138,7 @@ struct SleepLogSheet: View {
         HStack(spacing: 12) {
             Image(systemName: "sunrise.fill")
                 .font(.system(size: 15, weight: .semibold))
-                .foregroundStyle(SleepLogSheet.tint)
+                .foregroundStyle(Self.tint)
                 .frame(width: 22)
                 .accessibilityHidden(true)
             Text("Woke at", comment: "Sleep log: the time the user woke up this morning")
@@ -149,7 +149,7 @@ struct SleepLogSheet: View {
             DatePicker(String(localized: "Woke at", comment: "Sleep log: the time the user woke up this morning"),
                        selection: wakeDate, displayedComponents: .hourAndMinute)
                 .labelsHidden()
-                .tint(SleepLogSheet.tint)
+                .tint(Self.tint)
         }
         .padding(.leading, 14)
         .padding(.trailing, 8)
@@ -167,6 +167,6 @@ struct SleepLogSheet: View {
                 })
     }
 
-    /// Sleep's indigo on the dock and here.
-    static let tint = Color(light: 0x4F46E5, dark: 0x8B8CFF)
+    /// Ink (2026-12-24): on Today's pages a colour says how the day stands.
+    private static let tint = DS.silver
 }

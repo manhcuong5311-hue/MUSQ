@@ -571,11 +571,14 @@ private struct CheckStroke: Shape {
 enum SuccessMoments {
     /// The moments that play once a day.
     enum Daily: String {
-        /// The water target reached: the dock's water button bounces.
+        /// The water target reached: Today's water ring bounces.
         case water = "motion.moment.water"
-        /// Breakfast, lunch and dinner all logged: the food card's three
-        /// tiles pop one after another.
+        /// Breakfast, lunch and dinner all logged: their three ticks on
+        /// Today's line pop one after another.
         case meals = "motion.moment.meals"
+        /// Everything the day asked for is done (2026-12-24): the line ends
+        /// on a tick of its own, and the mascot cheers.
+        case wholeDay = "motion.moment.wholeDay"
     }
 
     /// The moments that play once per event, each remembered by its id.
@@ -677,13 +680,16 @@ extension View {
     /// only. Goes on the `NavigationStack`, outside, of every tab whose
     /// pages log sets (Train, and Progress, which pushes the same lists),
     /// so it covers the pushed pages; only the selected tab is drawn, and
-    /// a burst is played once (`take`).
-    func confettiHost() -> some View {
-        modifier(ConfettiHost())
+    /// a burst is played once (`take`). While the workout player covers the
+    /// tabs, only its own host (`inPlayer`) plays them.
+    func confettiHost(inPlayer: Bool = false) -> some View {
+        modifier(ConfettiHost(inPlayer: inPlayer))
     }
 }
 
 private struct ConfettiHost: ViewModifier {
+    let inPlayer: Bool
+
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     /// The burst on screen now.
@@ -701,7 +707,8 @@ private struct ConfettiHost: ViewModifier {
             }
             .sensoryFeedback(.success, trigger: haptics)
             .task(id: ConfettiCenter.shared.latest?.id) {
-                guard scenePhase == .active, let burst = ConfettiCenter.shared.take() else { return }
+                guard scenePhase == .active, inPlayer == WorkoutPlayer.shared.isOpen,
+                      let burst = ConfettiCenter.shared.take() else { return }
                 // A beat after the set's tick (its check filling in), so the
                 // record reads as its own moment; the tick's own haptic gave
                 // way to this one (`ConfettiCenter.isFresh`).
@@ -719,9 +726,8 @@ private struct ConfettiHost: ViewModifier {
 }
 
 /// A light burst of confetti (owner-approved 2026-11-29, a new record): 48
-/// small pieces in the app's palette (the journey's violet and pink, water's
-/// blue, the meals' amber, the walk's green; never activation's orange,
-/// which means muscles) fly out and up from a point a little above the
+/// small pieces (violet, pink, blue, amber and green; never activation's
+/// orange, which means muscles) fly out and up from a point a little above the
 /// middle, tumble and fall under gravity, and are gone by 1.2 s. One Canvas
 /// on the animation timeline, which stops with the burst; never
 /// hit-testable, hidden from VoiceOver.
@@ -732,7 +738,7 @@ struct ConfettiBurst: View {
     static let duration: TimeInterval = 1.2
     static let count = 48
     static let palette: [Color] = [TodayTone.violet, TodayTone.pink, TodayTone.water,
-                                   JourneyPalette.meals, JourneyPalette.walk]
+                                   Color(light: 0xD97706, dark: 0xFBBF24), Color(light: 0x16A34A, dark: 0x4ADE80)]
 
     @State private var start = Date()
     @State private var pieces = ConfettiPiece.burst(count: ConfettiBurst.count)
@@ -825,10 +831,9 @@ private struct ConfettiPiece {
 /// nobody taps, without touching what's remembered (`SuccessMoments`).
 /// RootView turns to its tab (`tab`); the piece that plays it asks once
 /// (`take`): the confetti from RootView, the stamp and the three meals on
-/// Today's food card, the water on Today's dock, the workout's mark on
-/// Train's finished workout (which needs a completed workout on the day
-/// Train shows). The food card's moments wait for the card to be in view:
-/// `-pillar.scroll <points>` scrolls Today to it.
+/// Today's line, the water on its ring, the workout's mark on Train's
+/// finished workout (which needs a completed workout on the day Train
+/// shows).
 enum MotionDemo: String {
     case confetti, stamp, water, meals3, workout
 

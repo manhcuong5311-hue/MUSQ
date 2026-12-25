@@ -21,6 +21,9 @@ struct FoundationsLessonView: View {
     @Environment(Purchases.self) private var purchases
     @Environment(FoundationsRouter.self) private var router
     @State private var stage: FoundationsStage
+    /// The rows have moved up under the grabber (`PartsFade`).
+    @State private var partsScrolled = false
+    @State private var partsHeight: CGFloat = 0
 
     init(lesson: Foundations.Lesson) {
         self.lesson = lesson
@@ -99,8 +102,8 @@ struct FoundationsLessonView: View {
                     .tracking(-0.2)
                     .foregroundStyle(DS.silver)
                     .lineLimit(1)
-                Text(lesson.isTip ? String(format: FT("TIP · %d PARTS"), lesson.parts.count)
-                     : String(format: FT("LESSON %d · %d PARTS"), Foundations.number(of: lesson) ?? 1, lesson.parts.count))
+                Text(lesson.isTip ? String.localizedStringWithFormat(FT("TIP · %d PARTS"), lesson.parts.count)
+                     : String.localizedStringWithFormat(FT("LESSON %d · %d PARTS"), Foundations.number(of: lesson) ?? 1, lesson.parts.count))
                     .font(.mono(9.5, .semibold))
                     .trackingEm(0.14, size: 9.5)
                     .foregroundStyle(DS.silver.opacity(0.45))
@@ -115,7 +118,7 @@ struct FoundationsLessonView: View {
                 .accessibilityLabel(FT("Close"))
                 Spacer()
                 Button { stage.slow.toggle() } label: {
-                    Text(verbatim: "0.5×")
+                    Text(String(localized: "\(0.5.formatted())×", comment: "Playback speed as a multiple of normal, e.g. 0.5× is half speed"))
                         .font(.mono(11, .semibold))
                         .foregroundStyle(stage.slow ? Color(hex: 0x08090A) : DS.silver.opacity(0.85))
                         .padding(.horizontal, 11)
@@ -189,11 +192,26 @@ struct FoundationsLessonView: View {
                     }
                     .padding(.horizontal, 16)
                     .padding(.top, 10)
-                    .padding(.bottom, 14)
+                    .padding(.bottom, 30)
                 }
+                // The rows fade out at both ends: the panel's edge cut a line
+                // of text in half (2026-12-25). At rest the first part starts
+                // right under the grabber, so the top fades only once scrolled.
+                .mask { PartsFade(top: partsScrolled, foot: stage.finished ? 16 : 32).ignoresSafeArea(edges: .bottom) }
+                .onScrollGeometryChange(for: Bool.self) { geometry in
+                    geometry.contentOffset.y + geometry.contentInsets.top > 6
+                } action: { _, scrolled in
+                    withAnimation(.easeOut(duration: 0.15)) { partsScrolled = scrolled }
+                }
+                .onScrollGeometryChange(for: CGFloat.self) { $0.containerSize.height } action: { _, height in
+                    partsHeight = height
+                }
+                // The part before the current one stays in view, just clear
+                // of the fade (22 pt, a row is 36 high): the current part
+                // stands in the same place every time.
                 .onChange(of: stage.partIndex) { _, index in
                     withAnimation(.easeInOut(duration: 0.35)) {
-                        proxy.scrollTo(index, anchor: UnitPoint(x: 0.5, y: 0.3))
+                        proxy.scrollTo(max(index - 1, 0), anchor: UnitPoint(x: 0.5, y: 22 / max(partsHeight - 36, 100)))
                     }
                 }
             }
@@ -220,7 +238,9 @@ struct FoundationsLessonView: View {
                     if past {
                         Circle().fill(color.opacity(0.85))
                     } else {
-                        Circle().strokeBorder(DS.silver.opacity(0.38), lineWidth: 1.5)
+                        // Its kind's colour before it plays too (2026-12-25): in
+                        // German or Japanese a coming mistake read as a step.
+                        Circle().strokeBorder(part.type == .real ? DS.silver.opacity(0.38) : color.opacity(0.75), lineWidth: 1.5)
                     }
                 }
                 .frame(width: 11, height: 11)
@@ -235,6 +255,7 @@ struct FoundationsLessonView: View {
                         .font(.ui(15))
                         .foregroundStyle(DS.silver.opacity(past ? 0.42 : 0.85))
                         .lineLimit(1)
+                        .minimumScaleFactor(0.85)   // German: the longest lines lost their last word
                 }
                 Spacer(minLength: 6)
                 if let real {
@@ -249,15 +270,19 @@ struct FoundationsLessonView: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
+        .accessibilityValue(real == nil ? FoundationsTone.label(part) : "")
     }
 
     // MARK: Bottom
 
     private var bottom: some View {
-        VStack(spacing: 10) {
+        // Nothing to offer yet: no height at all, so the rows run on to the
+        // end of the screen instead of stopping above an empty strip.
+        let isEmpty = !stage.finished && tips.isEmpty
+        return VStack(spacing: 10) {
             if stage.finished {
                 if lesson.kind == .basic, Foundations.liftCount(lesson) > 0 {
-                    Text(String(format: FT("%d exercises in the app use this move"), Foundations.liftCount(lesson)))
+                    Text(String.localizedStringWithFormat(FT("%d exercises in the app use this move"), Foundations.liftCount(lesson)))
                         .font(.mono(9.5, .semibold))
                         .trackingEm(0.1, size: 9.5)
                         .foregroundStyle(DS.silver.opacity(0.5))
@@ -287,8 +312,8 @@ struct FoundationsLessonView: View {
             }
         }
         .padding(.horizontal, 16)
-        .padding(.top, 6)
-        .padding(.bottom, 10)
+        .padding(.top, isEmpty ? 0 : 6)
+        .padding(.bottom, isEmpty ? 0 : 10)
         .animation(.easeOut(duration: 0.25), value: stage.finished)
     }
 
@@ -451,5 +476,31 @@ struct FoundationsSegments: View {
         }
         .frame(height: 3)
         .accessibilityHidden(true)
+    }
+}
+
+/// The mask of a lesson's rows: clear at both ends. The top stays clear for a
+/// few points under the sheet's grabber, so no half line of text touches it.
+private struct PartsFade: View {
+    /// Whether rows have gone up under the grabber.
+    let top: Bool
+    /// How long the lower end is: short above the buttons of a finished
+    /// lesson, where the list has little room.
+    let foot: CGFloat
+
+    private static let head: [Gradient.Stop] = [Gradient.Stop(color: Color.clear, location: 0.35),
+                                                Gradient.Stop(color: Color.black, location: 1)]
+    private static let tail: [Gradient.Stop] = [Gradient.Stop(color: Color.black, location: 0),
+                                                Gradient.Stop(color: Color.clear, location: 0.7)]
+
+    var body: some View {
+        VStack(spacing: 0) {
+            LinearGradient(stops: Self.head, startPoint: .top, endPoint: .bottom)
+                .overlay(Rectangle().opacity(top ? 0 : 1))
+                .frame(height: 30)
+            Rectangle()
+            LinearGradient(stops: Self.tail, startPoint: .top, endPoint: .bottom)
+                .frame(height: foot)
+        }
     }
 }

@@ -20,6 +20,9 @@ struct FoundationsUnlockSheet: View {
     @Environment(FoundationsRouter.self) private var router
     @State private var preview: FoundationsStage?
     @State private var showsPaywall = false
+    /// From the tap until the paywall's onDismiss has run: `showsPaywall`
+    /// turns false as the paywall starts to close, onDismiss once it is gone.
+    @State private var paywallUp = false
 
     private var tips: [Foundations.Lesson] { Foundations.lessons.filter(\.isTip) }
 
@@ -36,52 +39,62 @@ struct FoundationsUnlockSheet: View {
             }
             .padding(.top, 14)
 
-            previewCard
-                .padding(.top, 8)
+            // Everything between the close button and the two buttons scrolls
+            // (2026-12-18): with the fourth tip ("Don't shrug", outside the
+            // course) the list no longer fits under the 250-pt preview on a
+            // phone, and a fixed stack pushed Close and "Not now" off screen.
+            ScrollView {
+                VStack(alignment: .leading, spacing: 0) {
+                    previewCard
+                        .padding(.top, 8)
 
-            Text(FT("Easier to learn,\nright from the start"))
-                .font(.system(size: 31, weight: .bold, design: .serif))
-                .tracking(-0.5)
-                .foregroundStyle(DS.silver)
-                .fixedSize(horizontal: false, vertical: true)
-                .padding(.top, 24)
-            Text(FT("Included in Premium and Pro. The basic lessons stay free."))
-                .font(.ui(15))
-                .foregroundStyle(DS.silver.opacity(0.62))
-                .fixedSize(horizontal: false, vertical: true)
-                .padding(.top, 10)
+                    Text(FT("Easier to learn,\nright from the start"))
+                        .font(.system(size: 31, weight: .bold, design: .serif))
+                        .tracking(-0.5)
+                        .foregroundStyle(DS.silver)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .padding(.top, 24)
+                    Text(FT("Included in Premium and Pro. The basic lessons stay free."))
+                        .font(.ui(15))
+                        .foregroundStyle(DS.silver.opacity(0.62))
+                        .fixedSize(horizontal: false, vertical: true)
+                        .padding(.top, 10)
 
-            VStack(spacing: 0) {
-                ForEach(Array(tips.enumerated()), id: \.element.id) { index, item in
-                    if index > 0 { Rectangle().fill(DS.silver.opacity(0.07)).frame(height: 1).padding(.leading, 70) }
-                    HStack(spacing: 14) {
-                        FoundationsThumb(id: item.id, side: 44, radius: 11)
-                        VStack(alignment: .leading, spacing: 3) {
-                            Text(FT(item.title))
-                                .font(.ui(15.5, .semibold))
-                                .foregroundStyle(DS.silver)
-                            if let tagline = item.tagline {
-                                Text(FT(tagline))
-                                    .font(.ui(13))
-                                    .foregroundStyle(DS.silver.opacity(0.55))
+                    VStack(spacing: 0) {
+                        ForEach(Array(tips.enumerated()), id: \.element.id) { index, item in
+                            if index > 0 { Rectangle().fill(DS.silver.opacity(0.07)).frame(height: 1).padding(.leading, 70) }
+                            HStack(spacing: 14) {
+                                FoundationsThumb(id: item.id, side: 44, radius: 11)
+                                VStack(alignment: .leading, spacing: 3) {
+                                    Text(FT(item.title))
+                                        .font(.ui(15.5, .semibold))
+                                        .foregroundStyle(DS.silver)
+                                    if let tagline = item.tagline {
+                                        Text(FT(tagline))
+                                            .font(.ui(13))
+                                            .foregroundStyle(DS.silver.opacity(0.55))
+                                    }
+                                }
+                                .lineLimit(1)
+                                .minimumScaleFactor(0.85)
+                                Spacer(minLength: 0)
                             }
+                            .padding(.vertical, 11)
+                            .padding(.horizontal, 12)
+                            .accessibilityElement(children: .combine)
                         }
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.85)
-                        Spacer(minLength: 0)
                     }
-                    .padding(.vertical, 11)
-                    .padding(.horizontal, 12)
-                    .accessibilityElement(children: .combine)
+                    .background(RoundedRectangle(cornerRadius: 18, style: .continuous).fill(DS.silver.opacity(0.05)))
+                    .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).strokeBorder(DS.silver.opacity(0.08), lineWidth: 1))
+                    .padding(.top, 20)
                 }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.bottom, 16)
             }
-            .background(RoundedRectangle(cornerRadius: 18, style: .continuous).fill(DS.silver.opacity(0.05)))
-            .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).strokeBorder(DS.silver.opacity(0.08), lineWidth: 1))
-            .padding(.top, 20)
+            .scrollBounceBehavior(.basedOnSize)
+            .scrollIndicatorsFlash(onAppear: true)
 
-            Spacer(minLength: 16)
-
-            Button { showsPaywall = true } label: {
+            Button { paywallUp = true; showsPaywall = true } label: {
                 HStack(spacing: 8) {
                     Image(systemName: "lock.fill").font(.system(size: 14, weight: .semibold))
                     Text(FT("Unlock training tips")).font(.ui(17, .semibold))
@@ -112,17 +125,33 @@ struct FoundationsUnlockSheet: View {
         .presentationDetents([.large])
         .presentationCornerRadius(32)
         .presentationDragIndicator(.visible)
-        .sheet(isPresented: $showsPaywall) {
+        // Bought in the paywall: on to the tip once the paywall has been
+        // closed, so a buyer still sees "Premium is on" and, signed out, the
+        // sign-in (`PurchaseNextStep`), as from every other paywall
+        // (2026-12-18; it used to be closed over them the moment Premium
+        // turned on).
+        .sheet(isPresented: $showsPaywall, onDismiss: {
+            paywallUp = false
+            handOff()
+        }) {
             PremiumView(reason: .tip, profile: store.profile)
                 .environment(purchases)
         }
         .onChange(of: purchases.isPremium) { _, premium in
-            guard premium else { return }
-            // Bought: straight on to the tip.
-            showsPaywall = false
-            router.unlock = nil
-            router.open(tip, premium: true)
+            // Premium that lands with the paywall gone (an Ask to Buy
+            // approval, a restore): straight on to the tip. While the paywall
+            // is up or still closing, its onDismiss goes on instead.
+            guard premium, !paywallUp else { return }
+            handOff()
         }
+    }
+
+    /// On to the tip, once: only while this offer is still up. Whichever way
+    /// in comes first closes it, so the other finds it gone, in any order.
+    private func handOff() {
+        guard purchases.isPremium, router.unlock == tip else { return }
+        router.unlock = nil
+        router.open(tip, premium: true)
     }
 
     // MARK: Preview

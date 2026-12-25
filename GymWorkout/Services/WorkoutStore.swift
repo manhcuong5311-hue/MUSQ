@@ -28,8 +28,21 @@ final class WorkoutStore {
     var profile: UserProfile? {
         didSet {
             if profile?.health != oldValue?.health { adaptedPresets = [:] }
+            if !isLoading { keepGoal(of: oldValue) }
             if profile != oldValue && !isLoading { save() }
         }
+    }
+    /// The weekly goals before today's, oldest first, so Progress judges a
+    /// week by the goal it was trained toward: raising 3 days to 4 doesn't
+    /// turn ten good weeks into misses (2026-12-23).
+    private(set) var pastGoals: [PastGoal] = []
+
+    struct PastGoal: Codable, Hashable {
+        /// The first day of the week the goal was changed in: every earlier
+        /// week had it.
+        let until: Date
+        /// Workouts a week; nil without a schedule.
+        let workouts: Int?
     }
     /// Built-in presets adapted to the health answers, by `presetKey`. The
     /// adaptation scans the library for each ruled-out exercise, and Train
@@ -141,17 +154,17 @@ final class WorkoutStore {
         RecoveryCalculator(settings: recoverySettings).records(from: sessions, now: date)
     }
 
-    /// The groups a full round of the Train tab's card edges has to cover:
-    /// every group the split trains.
-    var roundSplit: Set<MuscleGroup> {
-        Set(ProgramAdvisor.rotation(for: profile).joined()).intersection(PresetProvider.trainableGroups)
+    /// The same, from the days before `day` alone: what that day's workout
+    /// starts from. Its own sets don't make the muscle being trained a tired
+    /// one (2026-12-24).
+    func recoveryRecords(at date: Date, before day: Date) -> [MuscleGroup: MuscleTrainingRecord] {
+        let start = Calendar.current.startOfDay(for: day)
+        return RecoveryCalculator(settings: recoverySettings).records(from: sessions.filter { $0.day < start }, now: date)
     }
 
-    /// The groups trained in the current round of the Train tab's card
-    /// edges (see `TrainingRound`).
-    func trainedThisRound(at date: Date = Date(), reset: TrainingRound.Reset) -> Set<MuscleGroup> {
-        let days = RecoveryCalculator(settings: recoverySettings).trainingDays(from: sessions, now: date)
-        return TrainingRound.trained(days: days, split: roundSplit, reset: reset, at: date)
+    /// Every group the split trains, for Balance's weekly sets.
+    var roundSplit: Set<MuscleGroup> {
+        Set(ProgramAdvisor.rotation(for: profile).joined()).intersection(PresetProvider.trainableGroups)
     }
 
     // MARK: - Presets → plan
@@ -215,6 +228,26 @@ final class WorkoutStore {
         }
     }
 
+    /// Puts a group's list back as it was before a switch, its level with
+    /// it. What was logged since stays: an exercise with sets done keeps
+    /// them, and one that wasn't on the list is added to it.
+    func restoreExercises(_ exercises: [WorkoutExercise], level: PresetLevel?, for group: MuscleGroup, on day: Date) {
+        mutateSession(on: day) { session in
+            var logged = session.exercises.filter { $0.group == group && !$0.completedSets.isEmpty }
+            let at = session.exercises.firstIndex { $0.group == group } ?? session.exercises.count
+            session.exercises.removeAll { $0.group == group }
+            let kept = exercises.map { old -> WorkoutExercise in
+                // By name too: a lift on both lists came back from the
+                // switch with a new id.
+                guard let index = logged.firstIndex(where: { $0.id == old.id })
+                        ?? logged.firstIndex(where: { $0.exerciseName == old.exerciseName }) else { return old }
+                return logged.remove(at: index)
+            }
+            session.exercises.insert(contentsOf: kept + logged, at: min(at, session.exercises.count))
+            setLevel(level, for: group, in: &session)
+        }
+    }
+
     /// "Add to Today" from the Muscles tab: the user's first preset or the
     /// suggested one, unless the group is already planned today.
     func addToToday(_ group: MuscleGroup) {
@@ -256,11 +289,20 @@ final class WorkoutStore {
 
     /// Swaps in another exercise with the same sets and target. Swapping
     /// between reps and a timed hold takes the new kind's default target.
+    /// Not one with a set done: the Lock Screen may have marked it while the
+    /// list to choose from was open.
     func replaceExercise(id: UUID, with name: String) {
         // Built before the write: filling it reads `sessions`.
-        guard let current = exercise(id: id),
+        guard let current = exercise(id: id), current.completedSets.isEmpty,
               let replacement = swapped(current, to: name, on: day(ofExercise: id)) else { return }
         mutateExercise(id: id) { $0 = replacement }
+    }
+
+    /// Puts an exercise back as it was before a swap, with its numbers, as
+    /// long as nothing was done of the one that took its place.
+    func restoreExercise(_ old: WorkoutExercise) {
+        guard let now = exercise(id: old.id), now.completedSets.isEmpty else { return }
+        mutateExercise(id: old.id) { $0 = old }
     }
 
     /// `exercise` with `name` in its place: the same id, group and set
@@ -490,11 +532,11 @@ final class WorkoutStore {
     /// Records a group's level: Basic and Advanced in `levels`; a saved
     /// preset as its key in `mineGroups`, with the suggested preset in
     /// `levels` for builds that don't know it.
-    private func setLevel(_ level: PresetLevel, for group: MuscleGroup, in session: inout WorkoutSession) {
+    private func setLevel(_ level: PresetLevel?, for group: MuscleGroup, in session: inout WorkoutSession) {
         var mine = session.mineGroups ?? []
         let keys = Self.presetKeys(group)
         mine.removeAll { keys.contains($0) }
-        if level.isSaved {
+        if let level, level.isSaved {
             mine.append(Self.presetKey(group, level))
             session.levels[group.rawValue] = suggestedLevel.isSaved ? .basic : suggestedLevel
         } else {
@@ -645,11 +687,16 @@ final class WorkoutStore {
         )
     }
 
-    /// Now for today; early evening of the day itself when logging a past day,
-    /// so recovery is measured from that day rather than from today.
+    /// Now for today, and for a workout that runs past midnight (its last set
+    /// was a moment ago); early evening of the day itself when logging a past
+    /// day, so recovery is measured from that day rather than from today.
     private func completionTime(on day: Date) -> Date {
         let start = calendar.startOfDay(for: day)
-        if start == calendar.startOfDay(for: Date()) { return Date() }
+        let now = Date()
+        // The workout player still open on the day it was started.
+        if start == calendar.startOfDay(for: now) || WorkoutPlayer.shared.opening?.day == start { return now }
+        let last = session(on: start)?.exercises.flatMap(\.completedSets).compactMap(\.completedAt).max()
+        if let last, last <= now, now.timeIntervalSince(last) < 3 * 3600 { return now }
         return calendar.date(byAdding: .hour, value: 18, to: start) ?? start
     }
 
@@ -696,6 +743,15 @@ final class WorkoutStore {
         session.effectiveSets = session.completedAt == nil ? [:] : Self.effectiveSets(of: session)
     }
 
+    /// Notes the goal an edited profile had. The first change in a week is
+    /// the one the weeks before it were trained toward.
+    private func keepGoal(of old: UserProfile?) {
+        guard let old, old.weeklyGoal != profile?.weeklyGoal,
+              let week = calendar.dateInterval(of: .weekOfYear, for: Date())?.start,
+              (pastGoals.last?.until ?? .distantPast) < week else { return }
+        pastGoals.append(PastGoal(until: week, workouts: old.weeklyGoal))
+    }
+
     // MARK: - Persistence
 
     private struct Snapshot: Codable {
@@ -715,6 +771,8 @@ final class WorkoutStore {
         var recompGoal: Bool?
         /// Nil in files saved before rest could be picked per exercise.
         var restOverrides: [String: Int]?
+        /// Nil in files saved before a goal was kept, and until one changes.
+        var pastGoals: [PastGoal]?
     }
 
     static var defaultFileURL: URL {
@@ -741,6 +799,7 @@ final class WorkoutStore {
         saved = Set(snapshot.saved ?? [])
         customPresets = snapshot.customPresets ?? [:]
         restOverrides = snapshot.restOverrides ?? [:]
+        pastGoals = snapshot.pastGoals ?? []
         isLoading = false
     }
 
@@ -764,7 +823,8 @@ final class WorkoutStore {
         let snapshot = Snapshot(experience: experience, unit: unit, rest: rest, profile: stored,
                                 saved: saved.sorted(), customPresets: customPresets, sessions: sessions,
                                 recompGoal: recomp ? true : nil,
-                                restOverrides: restOverrides.isEmpty ? nil : restOverrides)
+                                restOverrides: restOverrides.isEmpty ? nil : restOverrides,
+                                pastGoals: pastGoals.isEmpty ? nil : pastGoals)
         do {
             try FileManager.default.createDirectory(at: fileURL.deletingLastPathComponent(),
                                                     withIntermediateDirectories: true)

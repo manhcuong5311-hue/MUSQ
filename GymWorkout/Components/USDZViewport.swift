@@ -112,6 +112,15 @@ struct USDZViewport: View {
     /// stretch player starts its countdown then, not while the female body
     /// is still loading).
     var onReady: (() -> Void)? = nil
+    /// Called when the model can't be loaded.
+    var onFailed: (() -> Void)? = nil
+    /// While paused, the model stands at its clip's first frame instead of
+    /// mid-rep (2026-12-24: the workout player stands the lifter ready for
+    /// the set).
+    var rewindsWhenPaused = false
+    /// Off, nothing marks the lifter's place while the model loads or when it
+    /// can't be loaded: the host draws its own.
+    var showsLoading = true
 
     @Environment(\.modelPlaybackActive) private var playbackAllowed
     @Environment(\.scenePhase) private var scenePhase
@@ -166,8 +175,8 @@ struct USDZViewport: View {
         }
         .onAppear { onScreen = true }
         .onDisappear { onScreen = false }
-        .onChange(of: PlaybackState(play: shouldPlay, draw: shouldDraw), initial: true) { _, state in
-            playback.setPaused(!state.play)
+        .onChange(of: PlaybackState(play: shouldPlay, draw: shouldDraw, rewinds: rewindsWhenPaused), initial: true) { _, state in
+            playback.setPaused(!state.play, rewinding: state.rewinds)
             // Nothing to draw off screen or in the background. Only once the
             // model is framed: framing measures the posed bounds, which a
             // disabled pivot doesn't have.
@@ -177,6 +186,8 @@ struct USDZViewport: View {
             if status == .ready {
                 pivot.isEnabled = shouldDraw
                 onReady?()
+            } else if case .failed = status {
+                onFailed?()
             }
         }
     }
@@ -189,6 +200,7 @@ struct USDZViewport: View {
     private struct PlaybackState: Equatable {
         var play: Bool
         var draw: Bool
+        var rewinds: Bool
     }
 
     /// The models' looping clips. A class, so the scene's async loading
@@ -203,12 +215,16 @@ struct USDZViewport: View {
             if paused { controller.pause() }
         }
 
-        func setPaused(_ paused: Bool) {
-            guard paused != self.paused else { return }
+        func setPaused(_ paused: Bool, rewinding: Bool = false) {
+            let changes = paused != self.paused
+            guard changes || (paused && rewinding) else { return }
             self.paused = paused
             controllers.removeAll { !$0.isValid }
             for controller in controllers {
-                if paused { controller.pause() } else { controller.resume() }
+                if changes {
+                    if paused { controller.pause() } else { controller.resume() }
+                }
+                if paused, rewinding { controller.time = 0 }
             }
         }
     }
@@ -250,8 +266,8 @@ struct USDZViewport: View {
                 }
             } update: { _ in
                 let stage = shown ?? Staging(turn: turn, room: roomBelow)
-                pivot.transform.rotation =
-                    simd_quatf(angle: Float(externalYaw ?? yaw) + framing.yaw + stage.turn, axis: [0, 1, 0])
+                pivot.transform.rotation = simd_quatf(angle: framing.pitch, axis: [1, 0, 0])
+                    * simd_quatf(angle: Float(externalYaw ?? yaw) + framing.yaw + stage.turn, axis: [0, 1, 0])
                 // Scaled about the middle of the view, then lifted by a share
                 // of its height at the model's depth.
                 let height = 2 * distance * tan(fieldOfView * .pi / 360)
@@ -267,17 +283,21 @@ struct USDZViewport: View {
 
             switch status {
             case .loading:
-                ModelLoadingFigure()
-                    .transition(.opacity)
-            case .failed(let message):
-                VStack(spacing: 8) {
-                    SectionEyebrow(text: "MODEL FAILED TO LOAD", size: 9, em: 0.11)
-                    Text(message)
-                        .font(.ui(11))
-                        .multilineTextAlignment(.center)
-                        .foregroundStyle(DS.silver.opacity(0.4))
+                if showsLoading {
+                    ModelLoadingFigure()
+                        .transition(.opacity)
                 }
-                .padding(24)
+            case .failed(let message):
+                if showsLoading {
+                    VStack(spacing: 8) {
+                        SectionEyebrow(text: "MODEL FAILED TO LOAD", size: 9, em: 0.11)
+                        Text(message)
+                            .font(.ui(11))
+                            .multilineTextAlignment(.center)
+                            .foregroundStyle(DS.silver.opacity(0.4))
+                    }
+                    .padding(24)
+                }
             case .ready:
                 EmptyView()
             }
@@ -719,7 +739,7 @@ struct USDZViewport: View {
 /// whole stage it was over the narrow block for a fifth of each pass, and a
 /// load of about a second mostly showed a still box. VoiceOver hears that
 /// the model is loading, as it heard the spinner this replaced.
-private struct ModelLoadingFigure: View {
+struct ModelLoadingFigure: View {
     /// The placeholder's outline: the plain rounded block the owner approved
     /// ("a rounded placeholder"), until they pick between it and the two
     /// figures (`ModelLoadingFigureShape.Silhouette`).

@@ -74,19 +74,21 @@ struct SetupDrawer: View {
                         .font(.ui(15, .semibold))
                         .tracking(-0.2)
                         .foregroundStyle(DS.silver)
-                    MetaLine(text: steps.count == 1 ? "1 STEP" : "\(steps.count) STEPS")
+                    MetaLine(text: String(localized: "\(steps.count) STEPS",
+                                          comment: "Caps, beside Setup: the setup steps, 1 or more: 1 STEP, 4 STEPS"))
                     Spacer(minLength: 8)
                     Image(systemName: "chevron.up")
                         .font(.system(size: 12, weight: .semibold))
                         .foregroundStyle(DS.silver.opacity(0.5))
                         .rotationEffect(.degrees(180 * progress))
                 }
-                .padding(.top, 12)
+                // Before the padding, so the button sits on the line's own middle, clear of the handle.
                 .overlay(alignment: .trailing) {
                     if let accessory {
                         accessory.padding(.trailing, 26)
                     }
                 }
+                .padding(.top, 12)
 
                 Spacer(minLength: 0)
             }
@@ -94,7 +96,7 @@ struct SetupDrawer: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .accessibilityLabel("Setup, \(steps.count) steps")
+        .accessibilityLabel(Text("Setup, \(steps.count) steps", comment: "VoiceOver: the setup drawer and its steps, 1 or more (3 to 5 today): Setup, 4 steps"))
         .accessibilityHint(isExpanded ? "Hides the setup steps" : "Shows the setup steps")
     }
 

@@ -335,7 +335,9 @@ enum EquipmentCatalog {
         case "CABLE":
             // A lat pulldown or seated row station, or a cable station's
             // high or low pulley (`isMet` accepts either).
-            if has("lat pulldown") {
+            // Seated on the floor in front of the pulley (2026-12-22), the
+            // station's own seat and thigh pads are in the way: a cable tower.
+            if has("lat pulldown"), !has("floor-seated") {
                 gear.insert(.latPulldown)
             } else if has("seated cable row", "low cable row", "single-arm cable row") {
                 gear.insert(.cableRow)
@@ -466,6 +468,9 @@ enum EquipmentCatalog {
         if has("glute-ham") { return .ghd }
         if has("reverse hyper") { return .reverseHyper }
         if has("ab coaster") { return .abCoaster }
+        // Seated back to front on the lat pulldown station, the arms hooked
+        // round its thigh rollers (2026-12-22).
+        if has("seated leg raise") { return .latPulldown }
         if has("crunch") { return .abCrunch }
         // Chest & shoulders
         if has("pec deck") { return .pecDeck }

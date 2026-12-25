@@ -15,7 +15,8 @@ import SwiftUI
 
 struct StretchPlayerView: View {
     let stretch: Stretch
-    /// Where in a routine this stretch sits ("1 of 1").
+    /// Where in a routine this stretch sits ("1 of 5"); a routine of one
+    /// shows no place (2026-12-25).
     var position = 1
     var total = 1
     /// Starts on this side instead of the stretch's first (DEBUG shots).
@@ -23,6 +24,7 @@ struct StretchPlayerView: View {
 
     @Environment(\.dismiss) private var dismiss
     @Environment(\.scenePhase) private var scenePhase
+    @Environment(DailyStore.self) private var daily: DailyStore?
     @AppStorage(ModelLook.storageKey) private var look: ModelLook = .charcoal
 
     @State private var sideIndex = 0
@@ -49,9 +51,13 @@ struct StretchPlayerView: View {
             DS.ink.ignoresSafeArea()
 
             VStack(spacing: 0) {
+                // The speaker at the end of the target line reaches below
+                // the header: drawn over the stage, so all its 44 pt answer
+                // the thumb.
                 header
                     .padding(.horizontal, DS.Metric.gutter)
                     .padding(.top, 8)
+                    .zIndex(SpeakNameButton.isShown ? 1 : 0)
 
                 stage
                     .padding(.horizontal, DS.Metric.viewportInset)
@@ -72,7 +78,10 @@ struct StretchPlayerView: View {
             // A hands-free hold: keep the screen on while the player shows.
             UIApplication.shared.isIdleTimerDisabled = true
         }
-        .onDisappear { UIApplication.shared.isIdleTimerDisabled = false }
+        .onDisappear {
+            UIApplication.shared.isIdleTimerDisabled = false
+            NameSpeaker.shared.stop()
+        }
         .onChange(of: scenePhase, initial: true) { _, phase in active = phase == .active }
         .task { await tick() }
         .sensoryFeedback(.impact(weight: .heavy), trigger: switches)
@@ -85,12 +94,14 @@ struct StretchPlayerView: View {
     private var header: some View {
         HStack(alignment: .center, spacing: 12) {
             VStack(alignment: .leading, spacing: 4) {
-                Text(stretch.name)
-                    .font(.ui(20, .semibold))
-                    .tracking(-0.3)
-                    .foregroundStyle(DS.silver)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.8)
+                // Smaller to stay on one line; the longest name ("Reverse
+                // Lunge with Overhead Reach") takes two, as in the library.
+                ViewThatFits(in: .horizontal) {
+                    ForEach([20, 18.5, 17, 15.5, 14.5], id: \.self) { size in
+                        name(size).lineLimit(1)
+                    }
+                    name(16).lineLimit(2)
+                }
                 HStack(spacing: 6) {
                     Circle().fill(DS.activation).frame(width: 6, height: 6)
                     Text(stretch.target)
@@ -98,12 +109,21 @@ struct StretchPlayerView: View {
                         .textCase(.uppercase)
                         .trackingEm(0.08, size: 10.5)
                         .foregroundStyle(DS.silver.opacity(0.55))
+                        // A line that only just fits gives the speaker its
+                        // room by shrinking a little, not by losing its end.
+                        .minimumScaleFactor(0.85)
+                        // The speaker, right after this line's last word:
+                        // the name above keeps all its width.
+                        .speakerAtEnd(name: stretch.name, size: 12)
                 }
             }
             Spacer(minLength: 8)
-            Text("\(position) of \(total)", comment: "Stretch player: this stretch's place in the routine, e.g. 1 of 5")
-                .font(.mono(10.5, .semibold))
-                .foregroundStyle(DS.silver.opacity(0.45))
+            // Only in a routine: a stretch opened by itself said "1 of 1".
+            if total > 1 {
+                Text("\(position) of \(total)", comment: "Stretch player: this stretch's place in the routine, e.g. 1 of 5")
+                    .font(.mono(10.5, .semibold))
+                    .foregroundStyle(DS.silver.opacity(0.45))
+            }
             Button { dismiss() } label: {
                 Image(systemName: "xmark")
                     .font(.system(size: 13, weight: .bold))
@@ -114,6 +134,13 @@ struct StretchPlayerView: View {
             .buttonStyle(.plain)
             .accessibilityLabel("Close")
         }
+    }
+
+    private func name(_ size: CGFloat) -> some View {
+        Text(stretch.name)
+            .font(.ui(size, .semibold))
+            .tracking(-0.3)
+            .foregroundStyle(DS.silver)
     }
 
     /// The model, whole, on the studio ground.
@@ -154,8 +181,7 @@ struct StretchPlayerView: View {
                     .minimumScaleFactor(0.7)
 
                 if let next = nextSide, !finished {
-                    Text("Then \(String(localized: stretch.label(for: next)).lowercased())",
-                         comment: "Stretch player: the side held after this one, e.g. Then left leg")
+                    thenLine(next)
                         .font(.ui(12.5, .medium))
                         .foregroundStyle(DS.silver.opacity(0.45))
                         .padding(.top, 3)
@@ -166,7 +192,7 @@ struct StretchPlayerView: View {
                         HStack(alignment: .firstTextBaseline, spacing: 7) {
                             Circle().fill(DS.activation).frame(width: 5, height: 5)
                                 .alignmentGuide(.firstTextBaseline) { $0[.bottom] - 1 }
-                            Text(cue)
+                            Text(String(localized: cue).headlineWrapped)
                                 .font(.ui(14, .medium))
                                 .foregroundStyle(DS.silver.opacity(0.8))
                                 .fixedSize(horizontal: false, vertical: true)
@@ -236,9 +262,10 @@ struct StretchPlayerView: View {
                 Text(title)
                     .font(.ui(15.5, .semibold))
                     .lineLimit(1)
-                    .minimumScaleFactor(0.8)
+                    .minimumScaleFactor(0.7)
             }
             .foregroundStyle(primary ? DS.ink : DS.silver)
+            .padding(.horizontal, 6)
             .frame(maxWidth: .infinity)
             .frame(height: 58)
             .background(
@@ -250,6 +277,19 @@ struct StretchPlayerView: View {
         .buttonStyle(.plain)
     }
 
+    /// The side held after this one, one whole sentence per side
+    /// (2026-12-15), so each language words it its own way.
+    private func thenLine(_ side: Stretch.Side) -> Text {
+        switch (stretch.limb, side) {
+        case (.leg, .right): Text("Then right leg", comment: "Stretch player: the side held after this one")
+        case (.leg, .left): Text("Then left leg", comment: "Stretch player: the side held after this one")
+        case (.arm, .right): Text("Then right arm", comment: "Stretch player: the side held after this one")
+        case (.arm, .left): Text("Then left arm", comment: "Stretch player: the side held after this one")
+        case (.side, .right): Text("Then right side", comment: "Stretch player: the side held after this one (a side bend, the neck)")
+        case (.side, .left): Text("Then left side", comment: "Stretch player: the side held after this one (a side bend, the neck)")
+        }
+    }
+
     // MARK: - Timing
 
     private var nextSide: Stretch.Side? {
@@ -258,11 +298,13 @@ struct StretchPlayerView: View {
 
     private var framing: ModelFraming {
         #if DEBUG
-        // `STRETCH_FRAMING=yaw,zoom,x,y,z` (SIMCTL_CHILD_…) tries a framing
-        // without a rebuild.
+        // `STRETCH_FRAMING=yaw,zoom,x,y,z[,pitch]` (SIMCTL_CHILD_…) tries a
+        // framing without a rebuild.
         let f = ProcessInfo.processInfo.environment["STRETCH_FRAMING"]?
             .split(separator: ",").compactMap { Float($0) } ?? []
-        if f.count == 5 { return ModelFraming(yaw: f[0], zoom: f[1], offset: [f[2], f[3], f[4]]) }
+        if f.count == 5 || f.count == 6 {
+            return ModelFraming(yaw: f[0], zoom: f[1], offset: [f[2], f[3], f[4]], pitch: f.count == 6 ? f[5] : 0)
+        }
         #endif
         return stretch.framing
     }
@@ -290,6 +332,8 @@ struct StretchPlayerView: View {
             remaining = 0
             finished = true
             ends += 1
+            // Today's list, where it has the stretch on it.
+            daily?.setTicked(.stretch, true)
         }
     }
 

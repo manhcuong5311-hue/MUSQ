@@ -43,22 +43,29 @@ enum ProgramAdvisor {
         }
     }
 
-    /// Why the recommended split fits, finishing "… suits N days a week
-    /// best: …". No numbers: the split's card shows how often each muscle
-    /// comes round, which depends on the lower-body focus.
-    static func recommendationReason(daysPerWeek: Int, experience: TrainingExperience? = nil) -> String {
-        switch daysPerWeek {
-        case ...2: return String(localized: "every session trains the whole body, so each muscle still comes round twice a week.",
-                                 comment: "Finishes “<split> suits N days a week best: …”")
+    /// "Front / Back suits 3 days a week best: …": why the split fits the
+    /// days, a whole sentence for each reason (2026-12-15). No numbers
+    /// beyond the days: the split's card shows how often each muscle comes
+    /// round, which depends on the lower-body focus.
+    static func recommendation(_ split: TrainingSplit, daysPerWeek days: Int,
+                               experience: TrainingExperience? = nil) -> String {
+        let name = split.title
+        switch days {
+        case ...2:
+            return String(localized: "\(name) suits \(days) days a week best: every session trains the whole body, so each muscle still comes round twice a week.",
+                          comment: "The split (Full Body), then the days a week (2), then why it fits")
         case 3 where experience == .beginner:
-            return String(localized: "short sessions that train the whole body, three times a week.",
-                          comment: "Finishes “<split> suits N days a week best: …”")
-        case 3: return String(localized: "every session trains both the upper and the lower body, so no muscle waits a whole week.",
-                              comment: "Finishes “<split> suits N days a week best: …”")
-        case 4: return String(localized: "the upper and lower body take turns training and resting.",
-                              comment: "Finishes “<split> suits N days a week best: …”")
-        default: return String(localized: "shorter, focused sessions, and each muscle rests while the others work.",
-                               comment: "Finishes “<split> suits N days a week best: …”")
+            return String(localized: "\(name) suits \(days) days a week best: short sessions that train the whole body, three times a week.",
+                          comment: "The split (Full Body), then the days a week (3), then why it fits a beginner")
+        case 3:
+            return String(localized: "\(name) suits \(days) days a week best: every session trains both the upper and the lower body, so no muscle waits a whole week.",
+                          comment: "The split (Front / Back), then the days a week (3), then why it fits")
+        case 4:
+            return String(localized: "\(name) suits \(days) days a week best: the upper and lower body take turns training and resting.",
+                          comment: "The split (Upper / Lower), then the days a week (4), then why it fits")
+        default:
+            return String(localized: "\(name) suits \(days) days a week best: shorter, focused sessions, and each muscle rests while the others work.",
+                          comment: "The split (Push / Pull / Legs), then the days a week (5 or 6), then why it fits")
         }
     }
 
@@ -79,30 +86,45 @@ enum ProgramAdvisor {
     struct SplitDay: Hashable {
         let name: String
         let groups: [MuscleGroup]
-    }
+        /// The built-in day it is, so its words come from the catalog in the
+        /// current language (2026-12-15); nil for a day the user named.
+        var id: SplitDayID? = nil
+        /// A custom day's name as saved, when `name` reads it in another
+        /// language (2026-12-16): a date set to the day keeps this one, as
+        /// it always has.
+        var savedName: String? = nil
 
-    /// The days' names in the current language. They are only ever shown
-    /// (the plan page, the Train heading, the greeting), never matched.
-    private enum DayName {
-        static var upper: String { String(localized: "Upper", comment: "Split day: the upper body") }
-        static var lower: String { String(localized: "Lower", comment: "Split day: the lower body") }
-        static var lowerA: String { String(localized: "Lower A", comment: "Split day: the first of two lower-body days") }
-        static var lowerB: String { String(localized: "Lower B", comment: "Split day: the second of two lower-body days") }
-        static var front: String { String(localized: "Front", comment: "Split day: the front of the body") }
-        static var back: String {
-            String(localized: "splitDay.back", defaultValue: "Back", comment: "Split day: the back of the body")
+        init(name: String, groups: [MuscleGroup], id: SplitDayID? = nil, savedName: String? = nil) {
+            self.name = name
+            self.groups = groups
+            self.id = id
+            self.savedName = savedName
         }
-        static var push: String { String(localized: "Push", comment: "Split day: the pressing muscles") }
-        static var pull: String { String(localized: "Pull", comment: "Split day: the pulling muscles") }
-        static var legs: String { String(localized: "Legs", comment: "Split day: the legs") }
-        static var legsA: String { String(localized: "Legs A", comment: "Split day: the first of two leg days") }
-        static var legsB: String { String(localized: "Legs B", comment: "Split day: the second of two leg days") }
-        static var fullA: String { String(localized: "Full Body A", comment: "Split day: the first of two full-body days") }
-        static var fullB: String { String(localized: "Full Body B", comment: "Split day: the second of two full-body days") }
-        static var chest: String { String(localized: "splitDay.chest", defaultValue: "Chest", comment: "Split day: chest") }
-        static var backDay: String { String(localized: "splitDay.backDay", defaultValue: "Back", comment: "Split day of the bro split: the back muscles") }
-        static var shoulders: String { String(localized: "splitDay.shoulders", defaultValue: "Shoulders", comment: "Split day: shoulders") }
-        static var arms: String { String(localized: "Arms", comment: "Split day: biceps and triceps") }
+
+        /// A built-in day, named in the current language.
+        init(_ id: SplitDayID, groups: [MuscleGroup]) {
+            self.init(name: id.name, groups: groups, id: id)
+        }
+
+        /// "Push day", "Leg day", "Leg A day": the day as a title, on its
+        /// own or in a label slot ("Next up: Push day"). One key per
+        /// built-in day, so no language has to bend the day's name to fit
+        /// a "… day" pattern (English "Legs" becomes "Leg day"); a day the
+        /// user named is "Arms & Abs day". Days saved before the id was are
+        /// recognised by their name in the language shown, and since
+        /// 2026-12-16 in any language the app ships, except on English and
+        /// Vietnamese screens (`SplitDayID.init?(saved:groups:)`).
+        var dayTitle: String {
+            if let id = id ?? SplitDayID(saved: name, groups: groups) { return id.dayTitle }
+            // "Day 4" is a title already, not "Day 4 day" (2026-12-23).
+            if let unnamed = SplitDayID.unnamedDay(name) { return unnamed }
+            // English and Vietnamese have always shown a name the user
+            // started with "Legs" as "Leg … day"; other languages take the
+            // name as typed.
+            let named = AppLanguage.isReviewed && name.hasPrefix("Legs") ? "Leg\(name.dropFirst(4))" : name
+            return String(localized: "splitDay.named.title", defaultValue: "\(named) day",
+                          comment: "A split day the user named, as a title or in a label slot: “Arms & Abs day”. Built-in days have their own keys (“Push day”).")
+        }
     }
 
     /// A split's days in order. A lower-body focus puts the lower groups
@@ -111,49 +133,49 @@ enum ProgramAdvisor {
     static func days(of split: TrainingSplit, lowerFocus: Bool) -> [SplitDay] {
         switch (split, lowerFocus) {
         case (.upperLower, false):
-            return [SplitDay(name: DayName.upper, groups: [.chest, .back, .shoulders, .biceps, .triceps]),
-                    SplitDay(name: DayName.lower, groups: [.quads, .hamstrings, .glutes, .abs])]
+            return [SplitDay(.upper, groups: [.chest, .back, .shoulders, .biceps, .triceps]),
+                    SplitDay(.lower, groups: [.quads, .hamstrings, .glutes, .abs])]
         case (.upperLower, true):
-            return [SplitDay(name: DayName.lowerA, groups: [.glutes, .hamstrings, .abs]),
-                    SplitDay(name: DayName.upper, groups: [.back, .chest, .shoulders, .biceps, .triceps]),
-                    SplitDay(name: DayName.lowerB, groups: [.quads, .glutes])]
+            return [SplitDay(.lowerA, groups: [.glutes, .hamstrings, .abs]),
+                    SplitDay(.upper, groups: [.back, .chest, .shoulders, .biceps, .triceps]),
+                    SplitDay(.lowerB, groups: [.quads, .glutes])]
         case (.frontBack, false):
-            return [SplitDay(name: DayName.front, groups: [.chest, .shoulders, .quads, .biceps, .abs]),
-                    SplitDay(name: DayName.back, groups: [.back, .hamstrings, .glutes, .triceps])]
+            return [SplitDay(.front, groups: [.chest, .shoulders, .quads, .biceps, .abs]),
+                    SplitDay(.back, groups: [.back, .hamstrings, .glutes, .triceps])]
         case (.frontBack, true):
-            return [SplitDay(name: DayName.front, groups: [.quads, .chest, .shoulders, .biceps, .abs]),
-                    SplitDay(name: DayName.back, groups: [.glutes, .hamstrings, .back, .triceps])]
+            return [SplitDay(.front, groups: [.quads, .chest, .shoulders, .biceps, .abs]),
+                    SplitDay(.back, groups: [.glutes, .hamstrings, .back, .triceps])]
         case (.pushPullLegs, false):
-            return [SplitDay(name: DayName.push, groups: [.chest, .shoulders, .triceps]),
-                    SplitDay(name: DayName.pull, groups: [.back, .biceps]),
-                    SplitDay(name: DayName.legs, groups: [.quads, .hamstrings, .glutes])]
+            return [SplitDay(.push, groups: [.chest, .shoulders, .triceps]),
+                    SplitDay(.pull, groups: [.back, .biceps]),
+                    SplitDay(.legs, groups: [.quads, .hamstrings, .glutes])]
         case (.pushPullLegs, true):
-            return [SplitDay(name: DayName.legsA, groups: [.glutes, .hamstrings]),
-                    SplitDay(name: DayName.push, groups: [.chest, .shoulders, .triceps]),
-                    SplitDay(name: DayName.legsB, groups: [.quads, .glutes, .abs]),
-                    SplitDay(name: DayName.pull, groups: [.back, .biceps])]
+            return [SplitDay(.legsA, groups: [.glutes, .hamstrings]),
+                    SplitDay(.push, groups: [.chest, .shoulders, .triceps]),
+                    SplitDay(.legsB, groups: [.quads, .glutes, .abs]),
+                    SplitDay(.pull, groups: [.back, .biceps])]
         // Two alternating full-body days, so the big groups come every
         // session and the smaller ones every other: few groups a day keeps a
         // session short enough for two or three days a week.
         case (.fullBody, false):
-            return [SplitDay(name: DayName.fullA, groups: [.chest, .back, .quads, .shoulders, .abs]),
-                    SplitDay(name: DayName.fullB, groups: [.back, .chest, .hamstrings, .glutes, .biceps, .triceps])]
+            return [SplitDay(.fullA, groups: [.chest, .back, .quads, .shoulders, .abs]),
+                    SplitDay(.fullB, groups: [.back, .chest, .hamstrings, .glutes, .biceps, .triceps])]
         case (.fullBody, true):
-            return [SplitDay(name: DayName.fullA, groups: [.glutes, .quads, .back, .chest, .abs]),
-                    SplitDay(name: DayName.fullB, groups: [.hamstrings, .glutes, .back, .shoulders, .triceps])]
+            return [SplitDay(.fullA, groups: [.glutes, .quads, .back, .chest, .abs]),
+                    SplitDay(.fullB, groups: [.hamstrings, .glutes, .back, .shoulders, .triceps])]
         // One muscle area a day; a lower-body focus starts the week on legs.
         case (.bro, false):
-            return [SplitDay(name: DayName.chest, groups: [.chest]),
-                    SplitDay(name: DayName.backDay, groups: [.back]),
-                    SplitDay(name: DayName.legs, groups: [.quads, .hamstrings, .glutes, .calves]),
-                    SplitDay(name: DayName.shoulders, groups: [.shoulders, .abs]),
-                    SplitDay(name: DayName.arms, groups: [.biceps, .triceps, .forearms])]
+            return [SplitDay(.chest, groups: [.chest]),
+                    SplitDay(.backDay, groups: [.back]),
+                    SplitDay(.legs, groups: [.quads, .hamstrings, .glutes, .calves]),
+                    SplitDay(.shoulders, groups: [.shoulders, .abs]),
+                    SplitDay(.arms, groups: [.biceps, .triceps, .forearms])]
         case (.bro, true):
-            return [SplitDay(name: DayName.legs, groups: [.glutes, .quads, .hamstrings, .calves]),
-                    SplitDay(name: DayName.chest, groups: [.chest]),
-                    SplitDay(name: DayName.backDay, groups: [.back]),
-                    SplitDay(name: DayName.shoulders, groups: [.shoulders, .abs]),
-                    SplitDay(name: DayName.arms, groups: [.biceps, .triceps, .forearms])]
+            return [SplitDay(.legs, groups: [.glutes, .quads, .hamstrings, .calves]),
+                    SplitDay(.chest, groups: [.chest]),
+                    SplitDay(.backDay, groups: [.back]),
+                    SplitDay(.shoulders, groups: [.shoulders, .abs]),
+                    SplitDay(.arms, groups: [.biceps, .triceps, .forearms])]
         // The user's own days live on the schedule (see `days(for:)`).
         case (.custom, _):
             return []
@@ -162,15 +184,18 @@ enum ProgramAdvisor {
 
     /// A split's days, a Custom one's from `customDays` (those with groups;
     /// push / pull / legs while none has any, so the planner always has a
-    /// rotation).
+    /// rotation). A custom day seeded from a built-in split keeps that
+    /// day's id, so it reads in the current language; one saved before the
+    /// id reads in it too, and keeps its saved name for dates (2026-12-16).
     static func days(of split: TrainingSplit, lowerFocus: Bool, customDays: [ScheduleDay]) -> [SplitDay] {
         guard split == .custom else { return days(of: split, lowerFocus: lowerFocus) }
         let own = customDays.filter { !$0.groups.isEmpty }.map { day in
-            SplitDay(name: day.name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+            SplitDay(name: day.title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
                         ? String(localized: "Day \((customDays.firstIndex(of: day) ?? 0) + 1)",
                                  comment: "A custom split day with no name: Day 2")
-                        : day.name,
-                     groups: day.groups)
+                        : day.title,
+                     groups: day.groups, id: day.splitDayID,
+                     savedName: day.splitDayID == nil && day.title != day.name ? day.name : nil)
         }
         return own.isEmpty ? days(of: .pushPullLegs, lowerFocus: lowerFocus) : own
     }
@@ -203,19 +228,42 @@ enum ProgramAdvisor {
         return (counts.min() ?? 0)...(counts.max() ?? 0)
     }
 
-    /// "about 2× a week", "1–2× a week", "less than once a week", finishing
-    /// "Every muscle …". The × is in the localized strings, not the numbers.
-    static func frequencyText(_ range: ClosedRange<Double>) -> String {
-        func times(_ value: Double) -> String {
-            let half = (value * 2).rounded() / 2
-            return half.formatted(.number.precision(.fractionLength(0...1)))
+    /// How often each muscle comes round: less than once a week, about 2×
+    /// a week, 1–2× a week. A sentence that says it has a key for each
+    /// case (2026-12-15), so no language has to fit the phrase into
+    /// another sentence; the × is in the keys, not the numbers, and the
+    /// times are halves in the locale's format ("1,5" in Vietnamese).
+    enum Frequency: Equatable {
+        case lessThanOnce
+        case about(String)
+        case range(String, String)
+
+        init(_ range: ClosedRange<Double>) {
+            func times(_ value: Double) -> String {
+                let half = (value * 2).rounded() / 2
+                return half.formatted(.number.precision(.fractionLength(0...1)))
+            }
+            if range.upperBound < 0.9 {
+                self = .lessThanOnce
+            } else {
+                let low = times(range.lowerBound), high = times(range.upperBound)
+                self = low == high ? .about(low) : .range(low, high)
+            }
         }
-        if range.upperBound < 0.9 {
-            return String(localized: "less than once a week", comment: "Finishes “Every muscle …”")
+
+        /// "Every muscle about 2× a week."
+        var sentence: String {
+            switch self {
+            case .lessThanOnce:
+                return String(localized: "Every muscle less than once a week.", comment: "How often each muscle comes round in the split")
+            case .about(let times):
+                return String(localized: "Every muscle about \(times)× a week.",
+                              comment: "How often each muscle comes round in the split: a number of times, maybe a half (2, 1.5)")
+            case .range(let low, let high):
+                return String(localized: "Every muscle \(low)–\(high)× a week.",
+                              comment: "How often each muscle comes round in the split: a range of times, maybe halves (1–2, 1.5–2)")
+            }
         }
-        let low = times(range.lowerBound), high = times(range.upperBound)
-        if low == high { return String(localized: "about \(low)× a week", comment: "Finishes “Every muscle …”") }
-        return String(localized: "\(low)–\(high)× a week", comment: "Finishes “Every muscle …”: a range of times a week")
     }
 
     /// Whether suggestions lean towards the lower body.
@@ -310,21 +358,24 @@ enum ProgramAdvisor {
         return plan(on: date, schedule: schedule, days: days(for: profile), calendar: calendar)
     }
 
-    /// A date set by hand wins (By-date mode only); otherwise a weekday off
-    /// is rest, and a training weekday gets the rotation's next day.
+    /// A date set by hand wins; otherwise a weekday off is rest, and a
+    /// training weekday gets the rotation's next day. Until 2026-12-24 the
+    /// dates counted in By-date mode only, so saving the sheet from its
+    /// Weekly side dropped them without a word, while its calendar still
+    /// drew them as set.
     /// `days` are the split's days; groups without a preset are left out,
     /// and a day left with none is skipped.
     static func plan(on date: Date, schedule: TrainingSchedule, days: [SplitDay],
                      calendar: Calendar = .current) -> DayPlan {
-        if schedule.mode == .byDate, let set = schedule.dated[TrainingSchedule.key(for: date, calendar: calendar)] {
+        if let set = schedule.dated[TrainingSchedule.key(for: date, calendar: calendar)] {
             if set.isRest { return .rest }
-            if !set.groups.isEmpty { return .train(SplitDay(name: set.name ?? "", groups: set.groups)) }
+            if !set.groups.isEmpty { return .train(SplitDay(name: set.title ?? "", groups: set.groups, id: set.splitDayID)) }
         }
         let weekdays = Set(schedule.weekdays)
         guard !weekdays.isEmpty else { return .open }
         guard weekdays.contains(calendar.component(.weekday, from: date)) else { return .rest }
         let trainable = Set(PresetProvider.trainableGroups)
-        let rotation = days.map { SplitDay(name: $0.name, groups: $0.groups.filter(trainable.contains)) }
+        let rotation = days.map { SplitDay(name: $0.name, groups: $0.groups.filter(trainable.contains), id: $0.id) }
             .filter { !$0.groups.isEmpty }
         guard !rotation.isEmpty,
               let index = rotationIndex(of: date, weekdays: weekdays, anchor: schedule.anchor, calendar: calendar)

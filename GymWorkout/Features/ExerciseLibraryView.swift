@@ -42,6 +42,8 @@ struct ExerciseLibraryView: View {
     /// in `StretchCatalog`, not in the library's exercises. Shown only with
     /// Pro (`showsStretches`).
     @State private var stretchOnly = false
+    /// Today's stretch action opens the library on them, once (2026-12-24).
+    static var opensStretches = false
     /// The stretch open in the player.
     @State private var playing: Stretch?
     /// The locked Stretch filter opened the paywall: Pro bought there opens
@@ -72,6 +74,10 @@ struct ExerciseLibraryView: View {
     /// bottom or hidden (see `EquipmentCatalog`).
     @State private var gear = EquipmentStore.shared
     @State private var showGearSetup = false
+    /// A muscle group's tip tile asks here (2026-12-18): the tile's own row
+    /// leaves the tree when an iPad window crosses compact and regular, and
+    /// the tip's offer and paywall would close with it (`FoundationsTipAsk`).
+    @State private var tipAsk = FoundationsTipAsk()
 
     /// Everything the list shows, gear-ready lifts first. Each part keeps
     /// the library's own order.
@@ -123,14 +129,8 @@ struct ExerciseLibraryView: View {
         level == nil || exercise.difficulty == level
     }
 
-    /// The meta line in English and as shown, so a muscle or equipment
-    /// typed in either language finds the exercise.
-    private func matchesQuery(_ exercise: Exercise) -> Bool {
-        query.isEmpty
-            || exercise.name.localizedCaseInsensitiveContains(query)
-            || exercise.meta.localizedCaseInsensitiveContains(query)
-            || exercise.localizedMeta.localizedCaseInsensitiveContains(query)
-    }
+    /// By name, or by a muscle or a machine typed in either language.
+    private func matchesQuery(_ exercise: Exercise) -> Bool { ExerciseSearch.finds(exercise, query) }
 
     private func count(in group: MuscleGroupName) -> Int {
         SampleData.exercises.filter { inGroup($0, group) && fits($0, level) && matchesQuery($0) && listed($0) }.count
@@ -217,8 +217,8 @@ struct ExerciseLibraryView: View {
 
     /// "Chest, 52 exercises": a filter as VoiceOver reads it.
     private func countLabel(_ title: String, _ count: Int) -> String {
-        count == 1 ? String(localized: "\(title), 1 exercise")
-                   : String(localized: "\(title), \(count) exercises")
+        String(localized: "\(title), \(count) exercises",
+               comment: "VoiceOver: a library filter, then how many exercises it holds: Chest, 1 exercise; Chest, 52 exercises")
     }
 
     /// "Stretch, 30, Pro": a locked filter as VoiceOver reads it.
@@ -275,6 +275,8 @@ struct ExerciseLibraryView: View {
         .fullScreenCover(item: stretchPlayer) { stretch in
             StretchPlayerView(stretch: stretch)
         }
+        .environment(\.foundationsTipAsk, tipAsk)
+        .modifier(FoundationsTipOpener(tip: $tipAsk.tip))
         .onChange(of: purchases.isPro) { _, pro in
             if pro {
                 // Pro bought from the locked Stretch filter: on to the
@@ -305,6 +307,10 @@ struct ExerciseLibraryView: View {
             if reason == nil && !purchases.isPro { stretchAfterPurchase = false }
         }
         .onAppear {
+            if Self.opensStretches {
+                Self.opensStretches = false
+                if purchases.isPro { selectStretch() }
+            }
             // The first open of the tab asks what gear the user has.
             if !gear.hasChosen { showGearSetup = true }
         }
@@ -535,7 +541,7 @@ struct ExerciseLibraryView: View {
             } else {
                 Text(title)
             }
-            Text(count == 1 ? "1 exercise" : "\(count) exercises")
+            Text("\(count) exercises", comment: "Level filter menu: exercises at this level, 1 or more: 1 exercise, 12 exercises")
         }
     }
 
@@ -561,8 +567,7 @@ struct ExerciseLibraryView: View {
     private var resultText: String {
         if showsStretches {
             let n = stretches.count
-            return n == 1 ? String(localized: "1 STRETCH")
-                : String(localized: "\(n) STRETCHES", comment: "Exercise library count when the Stretch chip is on")
+            return String(localized: "\(n) STRETCHES", comment: "Exercise library count when the Stretch chip is on: 1 STRETCH, 30 STRETCHES")
         }
         let parts = visibleParts
         let shown = parts.ready.count
@@ -571,7 +576,7 @@ struct ExerciseLibraryView: View {
                           comment: "Exercise library count: lifts the user's gear allows, and lifts dimmed for missing gear")
         }
         let hidden = hiddenCount
-        let base = shown == 1 ? String(localized: "1 EXERCISE") : String(localized: "\(shown) EXERCISES")
+        let base = String(localized: "\(shown) EXERCISES", comment: "Exercise library count: 1 EXERCISE, 52 EXERCISES")
         if hidden > 0 {
             return base + " · " + String(localized: "\(hidden) HIDDEN",
                                          comment: "Exercise library: lifts hidden because the user lacks the equipment")
@@ -629,9 +634,11 @@ struct ExerciseLibraryView: View {
             .accessibilityHidden(true)
     }
 
+    /// "Needs: Smith machine, Bench" (2026-12-15: a label, so no language
+    /// has to agree "needs" with the names).
     private func missingHint(_ exercise: Exercise) -> String {
-        let names = gear.missing(for: exercise).map(\.title).joined(separator: ", ")
-        return String(localized: "Needs \(names)", comment: "VoiceOver: equipment a dimmed exercise needs")
+        let names = L10n.labelList(gear.missing(for: exercise).map(\.title))
+        return String(localized: "Needs: \(names)", comment: "VoiceOver: equipment a dimmed exercise needs, as a label then the list: Needs: Smith machine, Bench")
     }
 
     /// The divider above the dimmed lifts.
@@ -865,10 +872,7 @@ struct ExerciseLibraryView: View {
     }
 
     private var stretches: [Stretch] {
-        StretchCatalog.all.filter {
-            query.isEmpty || $0.name.localizedCaseInsensitiveContains(query)
-                || String(localized: $0.target).localizedCaseInsensitiveContains(query)
-        }
+        StretchCatalog.all.filter { ExerciseSearch.finds(in: [$0.name, String(localized: $0.target)], query) }
     }
 
     private var liftList: some View {
@@ -1231,7 +1235,7 @@ struct ExerciseLibraryView: View {
         }
         .buttonStyle(.plain)
         .dsHover(.highlight, radius: 12)
-        .accessibilityLabel(accessibility ?? (detail.isEmpty ? title : "\(title), \(detail)"))
+        .accessibilityLabel(accessibility ?? L10n.labelList([title, detail]))
         .accessibilityHint(locked ? opensProHint : "")
         .accessibilityAddTraits(isOn ? .isSelected : [])
     }
@@ -1304,7 +1308,7 @@ struct ExerciseLibraryView: View {
     private var gridInsets: EdgeInsets {
         EdgeInsets(top: Self.liftRoom,
                    leading: layout.isWide ? Self.liftRoom : layout.gutter,
-                   bottom: 28,
+                   bottom: DS.Layout.logButtonFoot,
                    trailing: layout.gutter)
     }
 
@@ -1402,6 +1406,8 @@ struct ExerciseCard: View {
                 // Two lines held for every card, so a row's names and meta
                 // lines stay level.
                 .lineLimit(2, reservesSpace: true)
+                // The longest names need it on the narrowest cards.
+                .minimumScaleFactor(0.85)
                 .padding(.top, 12)
 
             // 10pt rather than the regular 10.5, so a muscle and its

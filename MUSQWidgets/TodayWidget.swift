@@ -34,8 +34,7 @@ struct TodayProvider: TimelineProvider {
         let stored = TodaySnapshot.load() ?? .empty
         // A second entry at midnight shows the new day (zero logged, the
         // plan as of that day) even when WidgetKit doesn't reload on time.
-        let midnight = cal.date(byAdding: .day, value: 1, to: cal.startOfDay(for: now))
-            ?? now.addingTimeInterval(24 * 3600)
+        let midnight = cal.startOfDay(1, from: now)
         let entries = [
             TodayEntry(date: now, snapshot: stored.normalized(for: now), style: .current),
             TodayEntry(date: midnight, snapshot: stored.normalized(for: midnight), style: .current),

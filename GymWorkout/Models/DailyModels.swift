@@ -14,6 +14,9 @@ struct WaterEntry: Codable, Hashable, Identifiable {
     var id = UUID()
     var date: Date
     var ml: Int
+    /// The bottle it was logged with (2026-12-24), so the day's list names
+    /// that one. Nil for any other amount, and in older files.
+    var bottleID: WaterBottle.ID?
 }
 
 /// A weigh-in, always stored in kilograms.
@@ -332,7 +335,7 @@ extension MealEntry {
     /// other types (as a later build might save them), and ones with a
     /// source this build doesn't know, which must all still read while a
     /// missing kcal must not. Returns what failed, nothing when all held.
-    /// Run once per launch from Today (`TodayMealsSection`).
+    /// Run once per launch from the Food page (`FoodMeals`).
     static func selfTest() -> [String] {
         let decoder = JSONDecoder()
         decoder.dateDecodingStrategy = .iso8601
@@ -559,7 +562,7 @@ struct SleepEstimate: Codable, Hashable, Identifiable {
     var band: Band
 }
 
-/// Hours slept, logged by hand from Today's dock (2026-11-27): the night
+/// Hours slept, logged by hand from Today (2026-11-27): the night
 /// the user woke from on `day`, in minutes. Kept in MUSQ's own log, never
 /// written to Apple Health; Apple Health's own night, when there is one,
 /// comes first wherever sleep is shown.

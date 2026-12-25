@@ -173,6 +173,14 @@ final class LiveActivityManager {
         requestSync()
     }
 
+    /// The player was closed again before a first set: nothing goes on yet.
+    /// The first set done brings the activity back.
+    func dropUntouchedStart() {
+        guard let manualStart, store?.session(on: manualStart.day)?.hasCompletedSets != true else { return }
+        self.manualStart = nil
+        requestSync()
+    }
+
     /// Asks for a sync soon, coalesced: several changes in a burst make one
     /// push, and pushes are at least a second apart.
     func requestSync() {
@@ -203,6 +211,7 @@ final class LiveActivityManager {
             _ = store.profile
             _ = store.unit
             _ = restTimer.endsAt
+            _ = WorkoutPlayer.shared.exerciseID
             _ = daily.water
             _ = daily.meals
             _ = daily.waterTargetOverride
@@ -358,10 +367,18 @@ final class LiveActivityManager {
         return nil
     }
 
-    /// The exercise being worked: the one with the latest set done while it
-    /// still has sets open, else the first one with sets open.
+    /// Whether `day`'s workout is the one to train now: today's, or last
+    /// night's while it is still going.
+    func isGoingOn(_ day: Date) -> Bool {
+        Calendar.current.isDateInToday(day) || liveSession()?.day == Calendar.current.startOfDay(for: day)
+    }
+
+    /// The exercise being worked: the workout player's, while it is open;
+    /// else the one with the latest set done while it still has sets open,
+    /// else the first one with sets open.
     static func currentExercise(in session: WorkoutSession) -> WorkoutExercise? {
         let open = session.exercises.filter { !$0.isCompleted && $0.completedSets.count < $0.sets.count }
+        if let shown = WorkoutPlayer.shared.exerciseID, let exercise = open.first(where: { $0.id == shown }) { return exercise }
         let latest = open.max { a, b in
             (a.completedSets.compactMap(\.completedAt).max() ?? .distantPast)
                 < (b.completedSets.compactMap(\.completedAt).max() ?? .distantPast)
@@ -406,7 +423,7 @@ final class LiveActivityManager {
         let groups = session.groups
         if case .train(let day) = ProgramAdvisor.plan(on: session.day, profile: store?.profile, calendar: calendar),
            !day.name.isEmpty, Set(groups).isSubset(of: Set(day.groups)) {
-            return TodayMetrics.dayTitle(day.name)
+            return TodayMetrics.dayTitle(day)
         }
         if groups.isEmpty || groups.count > 2 {
             return String(localized: "Workout", comment: "Live Activity: the workout's name when it has no split day")
@@ -610,7 +627,7 @@ final class LiveActivityManager {
         // The steps colour Today's card draws in, whatever the App Group
         // holds (unsigned lab builds have none shared).
         state.stepsTone = HealthPalette.shared.stepsHue
-        let staleDate = calendar.date(byAdding: .day, value: 1, to: today)
+        let staleDate = calendar.startOfDay(1, from: today)
         let foreground = UIApplication.shared.applicationState == .active
 
         // Today's activity is updated. One from an earlier day is replaced
@@ -673,7 +690,9 @@ final class LiveActivityManager {
         return AlertConfiguration(
             title: LocalizedStringResource("Goal reached",
                                            comment: "Live Activity alert when today's steps first pass the goal"),
-            body: LocalizedStringResource("\(HealthFormat.steps(steps)) steps today. Nice walking!",
+            // The count as a number argument, formatted with the locale's
+            // grouping like HealthFormat.steps, so each language has its forms.
+            body: LocalizedStringResource("\(steps) steps today. Nice walking!",
                                           comment: "Live Activity alert body when today's steps pass the goal: 8,012 steps today. Nice walking!"),
             sound: .default)
     }

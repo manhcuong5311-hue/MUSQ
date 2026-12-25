@@ -46,7 +46,6 @@ struct ProfileView: View {
     /// Apple's Manage Subscriptions, from a Premium subscriber's ACTIVE while
     /// Pro is on sale (`premiumStatus`).
     @State private var managesSubscription = false
-    private let cardColors = CardColorPrefs()
 
     var body: some View {
         NavigationStack {
@@ -161,7 +160,7 @@ struct ProfileView: View {
         .dsReadable(columns == 2 ? 1120 : 620)
         .dsGutter()
         .padding(.top, 28)
-        .padding(.bottom, 32)
+        .padding(.bottom, DS.Layout.logButtonFoot)
         .animation(.easeOut(duration: 0.3), value: purchases.isPremium)
     }
 
@@ -378,10 +377,13 @@ struct ProfileView: View {
         if ProgramAdvisor.isLowerFocused(profile) { parts.append(String(localized: "Lower-body focus")) }
         parts.append(String(localized: "\(store.suggestedLevel.name) presets", comment: "Plan summary, e.g. Basic presets"))
         if let walk = store.walkSuggestion {
-            parts.append(String(localized: "walk \(walk.steps.formatted()) steps after workouts",
-                                comment: "Plan summary, the last item after a ·, so lower case"))
+            parts.append(String(localized: "walk \(walk.steps) steps after workouts",
+                                comment: "Plan summary, the last item after a ·, so lower case; the steps are in the thousands: walk 3,000 steps after workouts"))
         }
-        return parts.joined(separator: " · ") + "."
+        // The line's full stop is the key's, so a language can end it its
+        // own way (2026-12-15).
+        return String(localized: "profile.planSummary", defaultValue: "\(parts.joined(separator: " · ")).",
+                      comment: "Profile: the plan summary, its items joined with “ · ”, then the line's full stop: Front / Back, 3 days a week · Basic presets.")
     }
 
     // MARK: - Settings
@@ -418,7 +420,7 @@ struct ProfileView: View {
         .buttonStyle(.plain)
         .dsHover(.highlight, radius: 12)
         .padding(.horizontal, -cardPadding)
-        .accessibilityHint(String(localized: "Units, training experience, rest timer, language, model color, progress chart and Train card colors",
+        .accessibilityHint(String(localized: "Units, training experience, rest timer, language, model color and progress chart",
                                   comment: "VoiceOver hint on Profile › Preferences"))
     }
 
@@ -435,7 +437,6 @@ struct ProfileView: View {
                             .background(card)
                     }
                     progressChartPreferences
-                    cardColorSettings
                 }
                 .padding(.horizontal, DS.Metric.gutter)
                 .padding(.top, 8)
@@ -604,16 +605,14 @@ struct ProfileView: View {
 
     // MARK: - Balance
 
-    /// Balance (2026-11-22): the card's look, whether it's on Today, what
-    /// counts, its reminders and pausing a week, pushed like Apple Health.
-    /// "Bars · On Today".
+    /// Balance (2026-11-22): what counts, its reminders and pausing a week,
+    /// pushed like Apple Health. "Eat · Sleep · Train".
     private var balanceSetting: some View {
-        let balance = BalanceSettings.shared
-        return NavigationLink {
+        NavigationLink {
             BalanceSettingsView()
         } label: {
             pushRowLabel(String(localized: "Balance"),
-                         detail: "\(balance.style.title) · \(BalanceSettingsView.placement(balance.showsOnToday))")
+                         detail: BalanceSettingsView.counted)
         }
         .buttonStyle(.plain)
         .dsHover(.highlight, radius: 12)
@@ -721,10 +720,6 @@ struct ProfileView: View {
         .accessibilityAddTraits(selected ? .isSelected : [])
     }
 
-    // MARK: - Card colors
-
-    /// The Train tab's card edges: which show, when green starts over, and
-    /// the colours themselves.
     // MARK: - Progress chart
 
     /// The chart under each exercise's sets (2026-12-07): the three looks the
@@ -782,62 +777,6 @@ struct ProfileView: View {
         .accessibilityLabel(style.title)
         .accessibilityHint(style.detail)
         .accessibilityAddTraits(selected ? .isSelected : [])
-    }
-
-    private var cardColorSettings: some View {
-        let reset = cardColors.reset
-        return VStack(alignment: .leading, spacing: 10) {
-            SectionEyebrow(text: String(localized: "TRAIN CARD COLORS"))
-            VStack(spacing: 0) {
-                settingRow(String(localized: "Card colors"), detail: cardColorDetail) {
-                    menu(selection: cardColors.$mode, options: CardColorMode.allCases, title: \.title)
-                }
-                if cardColors.mode != .off {
-                    Hairline(opacity: 0.06)
-                    settingRow("Green starts over", detail: reset == .weekly
-                               ? "Each new week, every group not trained yet that week turns green."
-                               : "Once every group in your split has been trained, a new round starts and each turns green again as it recovers.") {
-                        menu(selection: cardColors.$reset, options: TrainingRound.Reset.allCases, title: \.title)
-                    }
-                    ForEach(cardColors.mode.tones, id: \.self) { tone in
-                        Hairline(opacity: 0.06)
-                        settingRow(tone.title(reset: reset), detail: toneDetail(tone, reset: reset)) {
-                            ColorPicker(tone.title(reset: reset), selection: cardColors.binding(for: tone),
-                                        supportsOpacity: false)
-                                .labelsHidden()
-                        }
-                    }
-                    if cardColors.hasCustomColors {
-                        Hairline(opacity: 0.06)
-                        moreButton("Reset to default colors") { cardColors.resetColors() }
-                    }
-                }
-            }
-            .padding(.horizontal, cardPadding)
-            .background(card)
-        }
-    }
-
-    private var cardColorDetail: String {
-        switch cardColors.mode {
-        case .all: return cardColors.reset == .weekly
-            ? String(localized: "Red while a group recovers, yellow once it's done this week, green while it's still due.")
-            : String(localized: "Red while a group recovers, yellow once it's done this round, green while it's still due.")
-        case .redGreen: return String(localized: "Red while a group recovers, green while it's still due.")
-        case .off: return String(localized: "No colored edges on the Train tab.")
-        }
-    }
-
-    private func toneDetail(_ tone: MuscleCardTone, reset: TrainingRound.Reset) -> String {
-        switch tone {
-        case .waiting: return String(localized: "Trained and still recovering.")
-        case .recent: return reset == .weekly
-            ? String(localized: "Trained this week and recovered.")
-            : String(localized: "Trained this round and recovered; it waits for the rest of the round.")
-        case .due: return reset == .weekly
-            ? String(localized: "Not trained yet this week.")
-            : String(localized: "Not trained yet this round.")
-        }
     }
 
     // MARK: - Premium & privacy
@@ -1111,18 +1050,6 @@ struct ProfileView: View {
             .background(Capsule().fill(DS.silver.opacity(0.07)))
         }
         .dsHover()
-    }
-
-    private func moreButton(_ title: String.LocalizationValue, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            Text(String(localized: title))
-                .font(.ui(layout.value(13, 14), .semibold))
-                .foregroundStyle(DS.silver.opacity(0.7))
-                .frame(maxWidth: .infinity)
-                .padding(.vertical, layout.value(10, 13))
-                .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
     }
 }
 

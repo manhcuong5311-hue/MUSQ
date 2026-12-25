@@ -108,7 +108,7 @@ struct FoundationsCourseView: View {
     private var intro: some View {
         VStack(alignment: .leading, spacing: 0) {
             let total = Foundations.freeLessons.reduce(0) { $0 + $1.seconds }
-            Text(String(format: FT("FREE · %d LESSONS · %d MIN"), progress.freeTotal, Foundations.minutes(total)))
+            Text(String.localizedStringWithFormat(FT("FREE · %d LESSONS · %d MIN"), progress.freeTotal, Foundations.minutes(total)))
                 .font(.mono(10.5, .semibold))
                 .trackingEm(0.16, size: 10.5)
                 .foregroundStyle(DS.silver.opacity(0.5))
@@ -117,18 +117,18 @@ struct FoundationsCourseView: View {
                 .tracking(-0.8)
                 .foregroundStyle(DS.silver)
                 .padding(.top, 8)
-            Text(String(format: FT("Ten moves behind %d exercises."), Foundations.coveredCount))
+            Text(String.localizedStringWithFormat(FT("Ten moves behind %d exercises."), Foundations.coveredCount))
                 .font(.ui(16))
                 .foregroundStyle(DS.silver.opacity(0.72))
                 .padding(.top, 6)
 
             HStack(alignment: .firstTextBaseline) {
-                Text(String(format: FT("%d/%d lessons"), progress.freeDone, progress.freeTotal))
+                Text(String.localizedStringWithFormat(FT("%d/%d lessons"), progress.freeDone, progress.freeTotal))
                     .font(.ui(14, .semibold))
                     .foregroundStyle(DS.silver)
                 Spacer()
                 Text(progress.badgeEarned ? FT("All done")
-                     : String(format: FT("About %d min left"), Foundations.minutes(progress.secondsLeft)))
+                     : String.localizedStringWithFormat(FT("About %d min left"), Foundations.minutes(progress.secondsLeft)))
                     .font(.ui(14))
                     .foregroundStyle(DS.silver.opacity(0.5))
             }
@@ -190,7 +190,7 @@ struct FoundationsCourseView: View {
     }
 
     private func meta(_ lesson: Foundations.Lesson) -> String {
-        String(format: FT("%d PARTS · %@"), lesson.parts.count, Foundations.clock(lesson.seconds))
+        String.localizedStringWithFormat(FT("%d PARTS · %@"), lesson.parts.count, Foundations.clock(lesson.seconds))
     }
 
     private func lessonRow(_ lesson: Foundations.Lesson) -> some View {
@@ -301,7 +301,7 @@ struct FoundationsCourseView: View {
                     .foregroundStyle(DS.silver)
                     .padding(.top, 5)
                 Text(earned ? FT("You know the ten base moves.")
-                     : String(format: FT("Finish the %d free lessons to earn it. Tips don't count."), progress.freeTotal))
+                     : String.localizedStringWithFormat(FT("Finish the %d free lessons to earn it. Tips don't count."), progress.freeTotal))
                     .font(.ui(13.5))
                     .foregroundStyle(DS.silver.opacity(0.6))
                     .fixedSize(horizontal: false, vertical: true)

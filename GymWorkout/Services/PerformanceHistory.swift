@@ -167,6 +167,15 @@ enum PerformanceHistory {
         )
     }
 
+    /// The lightest loaded set, with more reps when two tie: the best one on
+    /// a machine whose weight helps (`ProgressInsights.counterweightLifts`).
+    static func lightest(of name: String, in sessions: [WorkoutSession]) -> LoggedSet? {
+        completedSets(of: name, in: sessions)
+            .filter { ($0.set.weight ?? 0) > 0 && !$0.entry.exercise.isTimed }
+            .map { LoggedSet(weight: $0.set.weight, reps: $0.set.reps, day: $0.entry.day) }
+            .min { ($0.weight ?? 0, -$0.reps) < ($1.weight ?? 0, -$1.reps) }
+    }
+
     /// The exercise's completed sets per day, newest first.
     static func days(of name: String, in sessions: [WorkoutSession]) -> [ExerciseDay] {
         let records = recordSetIDs(for: name, in: sessions)

@@ -248,7 +248,7 @@ enum SetMeasure: String, Codable, Hashable {
     /// "10 reps", or a held time: "45s", "1:05".
     func value(_ count: Int) -> String {
         self == .time ? Self.clock(count)
-            : (count == 1 ? String(localized: "\(count) rep") : String(localized: "\(count) reps"))
+            : String(localized: "\(count) reps", comment: "A set's reps, 0 or more: 1 rep, 10 reps")
     }
 
     /// "45s" under a minute, "1:05" from a minute on.
@@ -455,11 +455,230 @@ enum TrainingSplit: String, Codable, CaseIterable, Identifiable {
 
 // MARK: - Schedule
 
+/// A built-in split's day (2026-12-15). Its name and title come from the
+/// catalog in the current language, and it is stored beside the name a
+/// custom day was seeded with, or a date was set to, so a later change of
+/// language shows the day in that language. Builds before it skip the key
+/// and keep reading the name.
+enum SplitDayID: String, Codable, CaseIterable, Hashable {
+    case upper, lower, lowerA, lowerB, front, back, push, pull
+    case legs, legsA, legsB, fullA, fullB, chest, backDay, shoulders, arms
+
+    /// "Push", "Legs A": the day's name. Only ever shown (the plan page,
+    /// the Train heading, the calendar); names saved before the id was are
+    /// read back by `init?(saved:groups:)` (2026-12-16).
+    var name: String {
+        switch self {
+        case .upper: return String(localized: "Upper", comment: "Split day: the upper body")
+        case .lower: return String(localized: "Lower", comment: "Split day: the lower body")
+        case .lowerA: return String(localized: "Lower A", comment: "Split day: the first of two lower-body days")
+        case .lowerB: return String(localized: "Lower B", comment: "Split day: the second of two lower-body days")
+        case .front: return String(localized: "Front", comment: "Split day: the front of the body")
+        case .back: return String(localized: "splitDay.back", defaultValue: "Back", comment: "Split day: the back of the body")
+        case .push: return String(localized: "Push", comment: "Split day: the pressing muscles")
+        case .pull: return String(localized: "Pull", comment: "Split day: the pulling muscles")
+        case .legs: return String(localized: "Legs", comment: "Split day: the legs")
+        case .legsA: return String(localized: "Legs A", comment: "Split day: the first of two leg days")
+        case .legsB: return String(localized: "Legs B", comment: "Split day: the second of two leg days")
+        case .fullA: return String(localized: "Full Body A", comment: "Split day: the first of two full-body days")
+        case .fullB: return String(localized: "Full Body B", comment: "Split day: the second of two full-body days")
+        case .chest: return String(localized: "splitDay.chest", defaultValue: "Chest", comment: "Split day: chest")
+        case .backDay: return String(localized: "splitDay.backDay", defaultValue: "Back", comment: "Split day of the bro split: the back muscles")
+        case .shoulders: return String(localized: "splitDay.shoulders", defaultValue: "Shoulders", comment: "Split day: shoulders")
+        case .arms: return String(localized: "Arms", comment: "Split day: biceps and triceps")
+        }
+    }
+
+    /// "Push day", "Leg day": the day as a title, on its own or in a label
+    /// slot ("Next up: Push day"). A key per day, so each language words
+    /// it its own way.
+    var dayTitle: String {
+        switch self {
+        case .upper: return String(localized: "Upper day", comment: "A split's day as a title or in a label slot: the upper body")
+        case .lower: return String(localized: "Lower day", comment: "A split's day as a title or in a label slot: the lower body")
+        case .lowerA: return String(localized: "Lower A day", comment: "A split's day as a title or in a label slot: the first of two lower-body days")
+        case .lowerB: return String(localized: "Lower B day", comment: "A split's day as a title or in a label slot: the second of two lower-body days")
+        case .front: return String(localized: "Front day", comment: "A split's day as a title or in a label slot: the front of the body")
+        case .back: return String(localized: "splitDay.back.title", defaultValue: "Back day",
+                                  comment: "A split's day as a title or in a label slot: the back of the body (Front / Back split)")
+        case .push: return String(localized: "Push day", comment: "A split's day as a title or in a label slot: the pressing muscles")
+        case .pull: return String(localized: "Pull day", comment: "A split's day as a title or in a label slot: the pulling muscles")
+        case .legs: return String(localized: "Leg day", comment: "A split's day as a title or in a label slot: the legs")
+        case .legsA: return String(localized: "Leg A day", comment: "A split's day as a title or in a label slot: the first of two leg days")
+        case .legsB: return String(localized: "Leg B day", comment: "A split's day as a title or in a label slot: the second of two leg days")
+        case .fullA: return String(localized: "Full Body A day", comment: "A split's day as a title or in a label slot: the first of two full-body days")
+        case .fullB: return String(localized: "Full Body B day", comment: "A split's day as a title or in a label slot: the second of two full-body days")
+        case .chest: return String(localized: "Chest day", comment: "A split's day as a title or in a label slot: chest (bro split)")
+        case .backDay: return String(localized: "splitDay.backDay.title", defaultValue: "Back day",
+                                     comment: "A split's day as a title or in a label slot: the back muscles (bro split)")
+        case .shoulders: return String(localized: "Shoulders day", comment: "A split's day as a title or in a label slot: shoulders (bro split)")
+        case .arms: return String(localized: "Arms day", comment: "A split's day as a title or in a label slot: biceps and triceps (bro split)")
+        }
+    }
+
+    // MARK: Names saved before the id
+
+    /// The built-in day a saved name is (2026-12-16), for days and dates
+    /// saved before the id was: their names are in the language the app
+    /// showed then. The language shown now comes first, so its names read
+    /// as they always have; then every other language the app ships,
+    /// English among them, except on English and Vietnamese screens,
+    /// which stay as they were. Nil for any other name, and for a name
+    /// two days share that the groups can't settle (`pick`).
+    nonisolated init?(saved name: String, groups: [MuscleGroup]) {
+        let name = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !name.isEmpty,
+              let ids = Self.shownNames[name] ?? (AppLanguage.isReviewed ? nil : Self.otherNames[name]),
+              let id = Self.pick(ids, groups: groups) else { return nil }
+        self = id
+    }
+
+    /// A saved name as the app shows it now (2026-12-16): a built-in day's
+    /// name from another language reads in this one. A name this language
+    /// has, one no built-in day has, and any name on English and
+    /// Vietnamese screens read as saved.
+    static func title(saved name: String, groups: [MuscleGroup]) -> String {
+        guard !AppLanguage.isReviewed else { return name }
+        let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard shownNames[trimmed] == nil, let ids = otherNames[trimmed],
+              let id = pick(ids, groups: groups) else { return unnamedDay(name) ?? name }
+        return id.name
+    }
+
+    /// "Day 4" in the language shown, for a custom day its owner never
+    /// renamed (2026-12-23): the app filled that name in, in the language of
+    /// the time ("Day 4", "Ngày 4"). Nil for a name somebody typed.
+    static func unnamedDay(_ saved: String) -> String? {
+        let name = saved.trimmingCharacters(in: .whitespacesAndNewlines)
+        // Every language writes the number in digits; the tables are read
+        // only for a name that has one.
+        guard name.contains(where: \.isNumber), let number = unnamedDays[name] else { return nil }
+        return String(localized: "Day \(number)", comment: "A new custom split day: Day 4")
+    }
+
+    /// "Day 1" … "Day 20" in every language the app ships, by name.
+    nonisolated private static let unnamedDays: [String: Int] = {
+        var patterns: Set<String> = ["Day %lld"]
+        for language in Bundle.main.localizations where language != "Base" {
+            guard let url = Bundle.main.url(forResource: "Localizable", withExtension: "strings",
+                                            subdirectory: nil, localization: language),
+                  let data = try? Data(contentsOf: url),
+                  let table = (try? PropertyListSerialization.propertyList(from: data, format: nil)) as? NSDictionary,
+                  let pattern = table["Day %lld"] as? String else { continue }
+            patterns.insert(pattern)
+        }
+        var days: [String: Int] = [:]
+        for pattern in patterns {
+            for number in 1...20 { days[String(format: pattern, number)] = number }
+        }
+        return days
+    }()
+
+    /// One of the days a name matches. English "Back" is both the front /
+    /// back split's back of the body and the bro split's back muscles: a
+    /// day with hamstrings, glutes or calves is the first, any other day
+    /// the second. Nil with no groups to go by, and for any other pair.
+    nonisolated private static func pick(_ ids: [SplitDayID], groups: [MuscleGroup]) -> SplitDayID? {
+        if ids.count == 1 { return ids[0] }
+        guard Set(ids) == [.back, .backDay], !groups.isEmpty else { return nil }
+        let backOfBody = groups.contains { group in
+            switch group {
+            case .hamstrings, .glutes, .calves: return true
+            default: return false
+            }
+        }
+        return backOfBody ? .back : .backDay
+    }
+
+    /// The catalog key `name` reads, and the English name: the key, or its
+    /// default value. In step with `name`.
+    nonisolated private var catalogKey: (key: String, english: String) {
+        switch self {
+        case .upper: return ("Upper", "Upper")
+        case .lower: return ("Lower", "Lower")
+        case .lowerA: return ("Lower A", "Lower A")
+        case .lowerB: return ("Lower B", "Lower B")
+        case .front: return ("Front", "Front")
+        case .back: return ("splitDay.back", "Back")
+        case .push: return ("Push", "Push")
+        case .pull: return ("Pull", "Pull")
+        case .legs: return ("Legs", "Legs")
+        case .legsA: return ("Legs A", "Legs A")
+        case .legsB: return ("Legs B", "Legs B")
+        case .fullA: return ("Full Body A", "Full Body A")
+        case .fullB: return ("Full Body B", "Full Body B")
+        case .chest: return ("splitDay.chest", "Chest")
+        case .backDay: return ("splitDay.backDay", "Back")
+        case .shoulders: return ("splitDay.shoulders", "Shoulders")
+        case .arms: return ("Arms", "Arms")
+        }
+    }
+
+    /// The days by name in the language the app shows, read once from the
+    /// catalog as `name` reads them.
+    nonisolated private static let shownNames: [String: [SplitDayID]] = {
+        var days: [String: [SplitDayID]] = [:]
+        add({ Bundle.main.localizedString(forKey: $0, value: $1, table: nil) }, to: &days)
+        return days
+    }()
+
+    /// The days by name in English and in every other language the app
+    /// ships, read once from each one's strings, the first time a saved
+    /// name isn't the shown language's. Each table is let go once read.
+    nonisolated private static let otherNames: [String: [SplitDayID]] = {
+        var days: [String: [SplitDayID]] = [:]
+        add({ $1 }, to: &days)
+        let shown = Bundle.main.preferredLocalizations.first
+        for language in Bundle.main.localizations where language != "Base" && language != shown {
+            guard let url = Bundle.main.url(forResource: "Localizable", withExtension: "strings",
+                                            subdirectory: nil, localization: language),
+                  let data = try? Data(contentsOf: url),
+                  let table = (try? PropertyListSerialization.propertyList(from: data, format: nil)) as? NSDictionary
+            else { continue }
+            add({ table[$0] as? String ?? $1 }, to: &days)
+        }
+        return days
+    }()
+
+    /// Files each day under the name `named(key, english)` gives it, once.
+    nonisolated private static func add(_ named: (_ key: String, _ english: String) -> String,
+                                        to days: inout [String: [SplitDayID]]) {
+        for id in allCases {
+            let (key, english) = id.catalogKey
+            let name = named(key, english).trimmingCharacters(in: .whitespacesAndNewlines)
+            if !name.isEmpty, days[name]?.contains(id) != true { days[name, default: []].append(id) }
+        }
+    }
+}
+
 /// One day the user built for a Custom split: a name and its groups.
 struct ScheduleDay: Codable, Hashable, Identifiable {
     var id = UUID()
     var name: String
     var groups: [MuscleGroup]
+    /// The built-in day it was seeded from, while it keeps that name
+    /// (2026-12-15), so it reads in the current language. Nil for a day
+    /// the user named or renamed, and in files from older builds.
+    var splitDayID: SplitDayID? = nil
+
+    /// The name to show: a seeded day's in the current language, and since
+    /// 2026-12-16 a built-in day's name saved in another one too, except on
+    /// English and Vietnamese screens (`SplitDayID.title(saved:groups:)`).
+    var title: String { splitDayID?.name ?? SplitDayID.title(saved: name, groups: groups) }
+
+    private enum CodingKeys: String, CodingKey { case id, name, groups, splitDayID }
+}
+
+extension ScheduleDay {
+    /// As before, with the seeded day read if present: an id a later build
+    /// adds leaves the day as named.
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        id = try c.decode(UUID.self, forKey: .id)
+        name = try c.decode(String.self, forKey: .name)
+        groups = try c.decode([MuscleGroup].self, forKey: .groups)
+        splitDayID = try? c.decodeIfPresent(SplitDayID.self, forKey: .splitDayID)
+    }
 }
 
 /// A date picked by hand in the By-date schedule: a rest day, or a day's
@@ -469,8 +688,30 @@ struct DatedPlan: Codable, Hashable {
     var isRest: Bool
     var name: String? = nil
     var groups: [MuscleGroup] = []
+    /// The split's day it was set to, when a built-in or seeded one
+    /// (2026-12-15), so the date reads in the current language. Older
+    /// builds skip it and keep the name.
+    var splitDayID: SplitDayID? = nil
 
     static let rest = DatedPlan(isRest: true)
+
+    /// The name to show: a built-in day's in the current language, also
+    /// one saved by name in another language (2026-12-16), except on
+    /// English and Vietnamese screens (`SplitDayID.title(saved:groups:)`).
+    var title: String? { splitDayID?.name ?? name.map { SplitDayID.title(saved: $0, groups: groups) } }
+
+    private enum CodingKeys: String, CodingKey { case isRest, name, groups, splitDayID }
+}
+
+extension DatedPlan {
+    /// As before, with the split's day read if present.
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        isRest = try c.decode(Bool.self, forKey: .isRest)
+        name = try c.decodeIfPresent(String.self, forKey: .name)
+        groups = try c.decode([MuscleGroup].self, forKey: .groups)
+        splitDayID = try? c.decodeIfPresent(SplitDayID.self, forKey: .splitDayID)
+    }
 }
 
 /// How the user's training week runs (2026-11-27). Weekly: training
@@ -491,11 +732,15 @@ struct TrainingSchedule: Codable, Hashable {
     var weekdays: [Int] = []
     /// A Custom split's days, in rotation order.
     var customDays: [ScheduleDay] = []
-    /// Dates set by hand, keyed by `key(for:)`. Only read in By-date mode.
+    /// Dates set by hand, keyed by `key(for:)`. They count in both modes:
+    /// `mode` is only the side of the sheet last saved from.
     var dated: [String: DatedPlan] = [:]
     /// The week the rotation counts from, so it runs on across weeks when
     /// the days don't divide the week evenly. Nil reads as a fixed Monday.
     var anchor: Date? = nil
+    /// Saved with the dates counting in both modes, as they do since
+    /// 2026-12-24. Files from before (1.7) don't have it.
+    private var datesCount = true
 
     init(mode: Mode = .weekly, split: TrainingSplit = .pushPullLegs, weekdays: [Int] = [],
          customDays: [ScheduleDay] = [], dated: [String: DatedPlan] = [:], anchor: Date? = nil) {
@@ -507,10 +752,13 @@ struct TrainingSchedule: Codable, Hashable {
         self.anchor = anchor
     }
 
-    private enum CodingKeys: String, CodingKey { case mode, split, weekdays, customDays, dated, anchor }
+    private enum CodingKeys: String, CodingKey { case mode, split, weekdays, customDays, dated, anchor, datesCount }
 
     /// Every field optional, and a value a later build adds (a new split,
     /// a new muscle group) falls back rather than failing the profile.
+    /// Builds up to 1.7 left the dates out of a week saved from the Weekly
+    /// side but kept them in the file: they stay out, so an update never
+    /// changes the plan, or a day already lived (2026-12-25).
     init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
         mode = (try? c.decodeIfPresent(Mode.self, forKey: .mode)) ?? .weekly
@@ -518,6 +766,7 @@ struct TrainingSchedule: Codable, Hashable {
         weekdays = ((try? c.decodeIfPresent([Int].self, forKey: .weekdays)) ?? []).filter { (1...7).contains($0) }
         customDays = (try? c.decodeIfPresent([ScheduleDay].self, forKey: .customDays)) ?? []
         dated = (try? c.decodeIfPresent([String: DatedPlan].self, forKey: .dated)) ?? [:]
+        if mode == .weekly, (try? c.decodeIfPresent(Bool.self, forKey: .datesCount)) != true { dated = [:] }
         anchor = try? c.decodeIfPresent(Date.self, forKey: .anchor)
     }
 

@@ -303,9 +303,10 @@ struct FAQView: View {
 
     // MARK: - Content
 
-    /// The plans answer's first sentence while there's a trial to offer. A
-    /// whole sentence of its own for translation; the space after it isn't.
-    private var trial: String {
+    /// The plans answer's first sentence while there's a trial to offer, a
+    /// whole sentence of its own for translation; nil without one. The
+    /// trial's length is a phrase ("3 days", "1 month").
+    private var trial: String? {
         // Builds with Pro have two yearly plans, each with its own trial
         // (read from App Store Connect), and one trial per Apple Account
         // across the group.
@@ -314,18 +315,19 @@ struct FAQView: View {
             let pro = purchases.proYearly.flatMap(Purchases.freeTrialLength(of:))
             switch (premium, pro) {
             case let (premium?, pro?):
-                return String(localized: "Premium Yearly starts with a free trial of \(premium) and Pro Yearly with one of \(pro). Each Apple Account can have one of them.") + " "
+                return String(localized: "Premium Yearly starts with a free trial of \(premium) and Pro Yearly with one of \(pro). Each Apple Account can have one of them.")
             case let (premium?, nil):
-                return String(localized: "Premium Yearly starts with a free trial of \(premium) for Apple Accounts that haven't had one.") + " "
+                return String(localized: "Premium Yearly starts with a free trial of \(premium) for Apple Accounts that haven't had one.")
             case let (nil, pro?):
-                return String(localized: "Pro Yearly starts with a free trial of \(pro) for Apple Accounts that haven't had one.") + " "
+                return String(localized: "Pro Yearly starts with a free trial of \(pro) for Apple Accounts that haven't had one.")
             case (nil, nil):
-                return ""
+                return nil
             }
         }
         return purchases.yearlyOffersFreeTrial
-            ? String(localized: "The yearly plan starts with a free trial of \(purchases.trialLength) for Apple Accounts that haven't had one.") + " "
-            : ""
+            ? String(localized: "The yearly plan starts with a free trial of \(purchases.trialLength) for Apple Accounts that haven't had one.",
+                     comment: "Help & FAQ, plans: the free trial's length, a phrase (3 days, 1 month)")
+            : nil
     }
 
     /// What's free and what Premium adds, in builds without the AI features.
@@ -356,8 +358,7 @@ struct FAQView: View {
     /// Profile's row; the numbers come from `MeasuredActivity`.
     private var appleHealthItems: [FAQItem] {
         guard HKHealthStore.isHealthDataAvailable() else { return [] }
-        let window = MeasuredActivity.windowDays.formatted()
-        let days = MeasuredActivity.minimumDays.formatted()
+        let window = MeasuredActivity.windowDays, days = MeasuredActivity.minimumDays
         return [
             FAQItem(question: String(localized: "What does MUSQ read from Apple Health, and how do I turn it off?"),
                     // The AI coach is named only in builds that have it,
@@ -396,9 +397,9 @@ struct FAQView: View {
                         // Builds with the AI features name them, with what Premium includes.
                         answer: AIService.isLive ? aiTiers : freeAndPremium),
                 FAQItem(question: String(localized: "What plans are there?"),
-                        answer: trial + (AIService.isLive
+                        answer: L10n.sentences([trial, AIService.isLive
                             ? String(localized: "Premium comes as a yearly subscription. Pro, with more of the AI features, comes as a monthly or yearly subscription. Prices are shown in your local currency on the Premium screen before you pay.")
-                            : String(localized: "Premium comes as a yearly subscription. Prices are shown in your local currency on the Premium screen before you pay."))),
+                            : String(localized: "Premium comes as a yearly subscription. Prices are shown in your local currency on the Premium screen before you pay.")])),
                 FAQItem(question: String(localized: "How do I cancel my subscription?"),
                         answer: String(localized: "Open the Settings app on your \(DS.deviceNoun), tap your name, then Subscriptions, choose MUSQ and tap Cancel Subscription. Cancel at least 24 hours before the renewal date to avoid being charged; your plan stays on until the end of the period you've paid for. Cancelling during a free trial ends it without charge.")),
                 FAQItem(question: String(localized: "How do I get a refund?"),
@@ -409,8 +410,8 @@ struct FAQView: View {
             FAQSection(title: String(localized: "TRAINING", comment: "Help & FAQ section"), items: [
                 FAQItem(question: String(localized: "How is recovery estimated?"),
                         answer: String(localized: "Each completed set loads the muscles the exercise works, directly or as a helper. How long a muscle needs depends on how many sets it took and your training experience (Profile › Settings › Preferences). The estimates are a guide, not medical advice: if you're still sore or something hurts, rest longer.")),
-                FAQItem(question: String(localized: "What do the red, yellow and green card edges mean?"),
-                        answer: String(localized: "Red: the group is still recovering. Yellow: trained this round and recovered. Green: not trained yet this round, so it's due. In Profile › Settings › Preferences › Train Card Colors you can choose when green starts over (after your full split or each week), change the colors, or turn the edges off.")),
+                FAQItem(question: String(localized: "What do the green and orange card edges mean?"),
+                        answer: String(localized: "Green: the group has recovered and is ready to train. Orange: all or part of it is still recovering, and the card says which muscles, or for about how long. You can still train it: recovery times are only estimates.")),
                 FAQItem(question: String(localized: "Which sets count?"),
                         answer: String(localized: "Only sets you mark done. Planned but unfinished sets never count toward recovery, records or history.")),
                 FAQItem(question: String(localized: "Can I change my split or goal?"),
@@ -425,11 +426,11 @@ struct FAQView: View {
     /// logging, and walks added by hand. The coach is named only in builds
     /// that have it.
     private var balanceItems: [FAQItem] {
-        let balance = String(localized: "One picture of your last 7 days in three parts. Train: showing up on your training days, and enough weekly sets for each muscle in your split. Eat: protein, eating against your plan and water, from your meal log or a two-tap evening check-in. Sleep: time asleep against your goal and how regular it is, from Apple Health or your own “Slept about…”. Balance is half the average of the parts it can score plus half the weakest, so lifting the weakest moves it most. It shows once two parts are scored, and a part with no data shows as not tracked, never as zero. The weakest part is your lever, with one thing to do today. It rates what you do, not your results: your weight or key lifts sit beside it. In Profile › Settings › Balance you can pick its look, stop scoring eating or sleep, hide calorie numbers, turn on its reminders, and pause a week of illness, travel or a deload. The score is worked out on your \(DS.deviceNoun) and never saved.")
+        let balance = String(localized: "One picture of your last 7 days in three parts. Train: showing up on your training days, and enough weekly sets for each muscle in your split. Eat: protein, eating against your plan and water, from your meal log or a two-tap evening check-in. Sleep: time asleep against your goal and how regular it is, from Apple Health or your own “Slept about…”. Balance is half the average of the parts it can score plus half the weakest, so lifting the weakest moves it most. It shows once two parts are scored, and a part with no data shows as not tracked, never as zero. The weakest part is your lever, with one thing to do today. It rates what you do, not your results: your weight or key lifts sit beside it. In Profile › Settings › Balance you can stop scoring eating or sleep, hide calorie numbers, turn on its reminders, and pause a week of illness, travel or a deload. The score is worked out on your \(DS.deviceNoun) and never saved.")
         let askCoach = String(localized: "If you ask MUSQ's coach how to improve it, the question and your numbers are put in the chat box for you to read and edit before you send. Your sleep numbers go only if you choose to include them, and then stay in the chat on your \(DS.deviceNoun), never in backups, until you clear it.")
         return [
             FAQItem(question: String(localized: "What is Balance?"),
-                    answer: AIService.isLive ? balance + " " + askCoach : balance),
+                    answer: L10n.sentences([balance, AIService.isLive ? askCoach : nil])),
             FAQItem(question: String(localized: "How does logging by voice work?"),
                     answer: String(localized: "In a quick log on Today (water, a walk or food), say what you had, like “500 ml water”, “walked 30 minutes” or “chicken rice 650 kcal”. On iOS 26 and later, tap the microphone: your \(DS.deviceNoun) turns your words into text on the device. On earlier versions, use the microphone on the keyboard to dictate, or type. You see what MUSQ read before anything is logged. MUSQ never records, keeps or sends the audio; keyboard dictation is Apple's own and follows your dictation settings.")),
             FAQItem(question: String(localized: "Can I add a walk by hand?"),

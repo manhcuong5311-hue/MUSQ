@@ -108,7 +108,7 @@ enum SavedMealsDemo {
     /// whatever an earlier run seeded goes first.
     @MainActor
     static func seed(_ daily: DailyStore) {
-        let locale = AIService.appLocale
+        let locale = FoodLanguage.tag
         for id in mealIDs { daily.deleteSavedMeal(id: id) }
         for id in logIDs where daily.meals.contains(where: { $0.id == id }) { daily.undoMeal(id: id) }
         var seeded: [SavedMeal] = []
@@ -154,7 +154,7 @@ enum SavedMealsDemo {
     @MainActor
     static func seedOffer(_ daily: DailyStore) {
         for id in offerLogIDs where daily.meals.contains(where: { $0.id == id }) { daily.undoMeal(id: id) }
-        guard let bowl = item("vn.bun_bo_hue", grams: 750, count: nil, locale: AIService.appLocale) else { return }
+        guard let bowl = item("vn.bun_bo_hue", grams: 750, count: nil, locale: FoodLanguage.tag) else { return }
         let calendar = Calendar.current
         let today = calendar.startOfDay(for: Date())
         for (id, days) in zip(offerLogIDs, [2, 5, 9]) {
@@ -172,7 +172,7 @@ enum SavedMealsDemo {
     /// drawn photo.
     @MainActor
     static func editorDraft(planCalories: Int?) -> SavedMealEdit {
-        let locale = AIService.appLocale
+        let locale = FoodLanguage.tag
         let guide = SavedMealSuggestions.guide(planCalories: planCalories, slot: .lunch) ?? 700
         let chicken = item("vn.ga_luoc", grams: 123, count: nil, locale: locale)
         let eggs = item("egg_boiled", grams: nil, count: 2, locale: locale)
@@ -318,7 +318,7 @@ private struct SavedMealsCardGallery: View {
                                 stamps[suggestion.id, default: 0] += 1
                             } label: {
                                 SavedMealCard(meal: suggestion.meal, badge: suggestion.isTop ? suggestion.badge : nil,
-                                              highlighted: suggestion.isTop, stamp: stamps[suggestion.id] ?? 0)
+                                              stamp: stamps[suggestion.id] ?? 0)
                             }
                             .buttonStyle(.plain)
                         }

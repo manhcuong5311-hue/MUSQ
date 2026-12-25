@@ -230,8 +230,7 @@ struct ExerciseProgress {
         switch gain {
         case .weight(let kg): "+\(unit.format(kg))"
         case .reps(let count):
-            count == 1 ? String(localized: "+\(count) rep", comment: "Progress chart: one more rep than last time")
-                       : String(localized: "+\(count) reps", comment: "Progress chart: more reps than last time")
+            String(localized: "+\(count) reps", comment: "Progress chart: more reps than last time, 1 or more: +1 rep, +2 reps")
         case .seconds(let seconds): "+\(SetMeasure.clock(seconds))"
         }
     }
@@ -247,16 +246,25 @@ struct ExerciseProgress {
         return String(localized: "vs \(date)", comment: "Progress chart: compared with the session on a date, e.g. vs 12/4")
     }
 
-    var eyebrow: String {
-        String(localized: "PROGRESS · \(points.count) SESSIONS",
-               comment: "Progress chart header: the number of sessions drawn")
+    var title: String {
+        String(localized: "Progress · \(points.count) sessions",
+               comment: "Progress chart header under an exercise: the number of sessions drawn, 2 or more")
     }
 
     /// What VoiceOver reads for the whole chart.
     func spoken(unit: WeightUnit) -> String {
-        let sessions = points.map { "\(dayLabel($0)): \(spaced($0, unit: unit))" }.joined(separator: ", ")
+        // Keys for the punctuation too (2026-12-15), so a language can use
+        // its own colon, comma and full stop.
+        let sessions = L10n.labelList(points.map {
+            String(localized: "progress.chart.spoken.session", defaultValue: "\(dayLabel($0)): \(spaced($0, unit: unit))",
+                   comment: "VoiceOver, progress chart: a session's day, then its best set: “12/4: 60 kg × 8”, “Today: 60 kg × 10”")
+        })
         guard let gain else { return sessions }
-        return "\(headline(gain, unit: unit)), \(caption(gain, unit: unit)). \(sessions)"
+        return L10n.sentences([
+            String(localized: "progress.chart.spoken.gain", defaultValue: "\(headline(gain, unit: unit)), \(caption(gain, unit: unit)).",
+                   comment: "VoiceOver, progress chart: the gain, then what it's compared with: “+2 reps, vs 12/4.”"),
+            sessions,
+        ])
     }
 }
 
@@ -289,27 +297,24 @@ struct ExerciseProgressChart: View {
 /// The green of progress.
 private let progressUp = DS.rhythmDue
 
-/// "PROGRESS · 5 SESSIONS" and, when today went up, "↑ +2.5 kg / vs 12/4".
+/// "Progress · 5 sessions" and, when today went up, "↑ +2.5 kg / vs 12/4".
 private struct ProgressHeader: View {
     var progress: ExerciseProgress
     var unit: WeightUnit
 
     var body: some View {
-        HStack(alignment: .top, spacing: 8) {
-            Text(progress.eyebrow)
-                .font(.mono(9.5, .semibold))
-                .trackingEm(0.08, size: 9.5)
-                .foregroundStyle(DS.silver.opacity(0.4))
-                .lineLimit(1)
-                .padding(.top, 3)
+        HStack(alignment: .firstTextBaseline, spacing: 8) {
+            Text(progress.title)
+                .trainFont(.detail, digits: true)
+                .foregroundStyle(ProgressTone.text2)
             Spacer(minLength: 4)
             if let gain = progress.gain {
                 VStack(alignment: .trailing, spacing: 2) {
-                    GainLabel(text: progress.headline(gain, unit: unit), size: 17)
+                    GainLabel(text: progress.headline(gain, unit: unit), type: .section)
                     Text(progress.caption(gain, unit: unit))
-                        .font(.ui(11.5))
-                        .foregroundStyle(DS.silver.opacity(0.5))
-                        .lineLimit(1)
+                        .trainFont(.small, digits: true)
+                        .foregroundStyle(ProgressTone.text2)
+                        .multilineTextAlignment(.trailing)
                 }
                 .transition(.opacity.combined(with: .scale(scale: 0.9, anchor: .trailing)))
             }
@@ -321,16 +326,16 @@ private struct ProgressHeader: View {
 /// "↑ +2.5 kg" in green.
 private struct GainLabel: View {
     var text: String
-    var size: CGFloat
+    var type: TrainType
 
     var body: some View {
         HStack(spacing: 4) {
             Image(systemName: "arrow.up")
-                .font(.system(size: size * 0.78, weight: .heavy))
+                .imageScale(.small)
             Text(text)
-                .font(.ui(size, .bold))
                 .contentTransition(.numericText())
         }
+        .trainFont(type, .bold, digits: true)
         .foregroundStyle(progressUp)
         .lineLimit(1)
     }
@@ -347,7 +352,10 @@ private struct ProgressLineChart: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
             ProgressHeader(progress: progress, unit: unit)
-            plot.frame(height: 118)
+            plot.frame(height: 122)
+                // The labels stand a session apart: past this size they'd
+                // run into each other.
+                .dynamicTypeSize(...DynamicTypeSize.xLarge)
         }
     }
 
@@ -356,7 +364,7 @@ private struct ProgressLineChart: View {
             let points = progress.points
             let heights = progress.heights
             let width = geo.size.width, height = geo.size.height
-            let top: CGFloat = 30, bottom = height - 26, side: CGFloat = 24
+            let top: CGFloat = 32, bottom = height - 28, side: CGFloat = 24
             let xs = points.indices.map { side + CGFloat($0) * (width - 2 * side) / CGFloat(max(points.count - 1, 1)) }
             let ys = heights.map { bottom - CGFloat($0) * (bottom - top) }
             let last = points.count - 1
@@ -390,8 +398,8 @@ private struct ProgressLineChart: View {
                         .overlay(Circle().strokeBorder(DS.silver.opacity(0.7), lineWidth: 2))
                         .position(x: xs[index], y: ys[index])
                     Text(progress.inline(points[index], unit: unit))
-                        .font(.mono(10, .semibold))
-                        .foregroundStyle(DS.silver.opacity(0.55))
+                        .trainFont(.tiny, .medium, digits: true)
+                        .foregroundStyle(ProgressTone.text2)
                         .fixedSize()
                         .position(x: xs[index], y: ys[index] - 14)
                 }
@@ -408,16 +416,16 @@ private struct ProgressLineChart: View {
                         .position(x: xs[last], y: ys[last])
                 }
                 Text(progress.inline(points[last], unit: unit))
-                    .font(.mono(11.5, .bold))
-                    .foregroundStyle(DS.silver.opacity(planned ? 0.4 : 1))
+                    .trainFont(.small, .bold, digits: true)
+                    .foregroundStyle(planned ? ProgressTone.text2 : DS.silver)
                     .fixedSize()
                     .position(x: xs[last] - 6, y: ys[last] - 18)
 
                 ForEach(points.indices, id: \.self) { index in
                     let isLast = index == last
                     Text(progress.dayLabel(points[index]))
-                        .font(.mono(9, isLast ? .bold : .medium))
-                        .foregroundStyle(DS.silver.opacity(isLast ? 0.85 : 0.45))
+                        .trainFont(.tiny, isLast ? .semibold : .regular, digits: true)
+                        .foregroundStyle(isLast ? DS.silver : ProgressTone.text2)
                         .fixedSize()
                         .position(x: isLast ? xs[index] - 8 : xs[index], y: height - 6)
                 }
@@ -437,7 +445,7 @@ private struct ProgressBarsChart: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             ProgressHeader(progress: progress, unit: unit)
-            bars
+            bars.dynamicTypeSize(...DynamicTypeSize.xLarge)
         }
     }
 
@@ -462,24 +470,23 @@ private struct ProgressBarsChart: View {
                         }
                         VStack(spacing: 1) {
                             Text(progress.primary(point, unit: unit))
-                                .font(.mono(13, .bold))
-                                .minimumScaleFactor(0.7)
+                                .trainFont(.detail, .semibold, digits: true)
+                                .minimumScaleFactor(0.8)
                             if let secondary = progress.secondary(point) {
                                 Text(secondary)
-                                    .font(.mono(10.5, .semibold))
-                                    .opacity(0.62)
+                                    .trainFont(.tiny, .medium, digits: true)
                             }
                         }
                         .lineLimit(1)
                         .foregroundStyle(isLast && !point.isPlanned ? DS.ink
-                                         : DS.silver.opacity(isLast ? 0.45 : 0.8))
+                                         : isLast ? ProgressTone.text2 : DS.silver)
                         .padding(.top, 8)
                         .padding(.horizontal, 3)
                     }
                     .frame(height: 46 + CGFloat(heights[index]) * 46)
                     Text(progress.dayLabel(point))
-                        .font(.mono(9, isLast ? .bold : .medium))
-                        .foregroundStyle(DS.silver.opacity(isLast ? 0.85 : 0.45))
+                        .trainFont(.tiny, isLast ? .semibold : .regular, digits: true)
+                        .foregroundStyle(isLast ? DS.silver : ProgressTone.text2)
                         .lineLimit(1)
                         .fixedSize()
                 }
@@ -500,40 +507,57 @@ private struct ProgressCompactChart: View {
     var body: some View {
         let points = progress.points
         let before = points[points.count - 2], last = points[points.count - 1]
-        HStack(alignment: .center, spacing: 12) {
-            VStack(alignment: .leading, spacing: 5) {
-                if let gain = progress.gain {
-                    GainLabel(text: progress.headline(gain, unit: unit), size: 21)
-                } else {
-                    Text(progress.eyebrow)
-                        .font(.mono(9.5, .semibold))
-                        .trackingEm(0.08, size: 9.5)
-                        .foregroundStyle(DS.silver.opacity(0.4))
-                        .lineLimit(1)
+        // The line under the words where a heavy weight or a large text size
+        // leaves it no room beside them: the numbers are never cut.
+        ViewThatFits(in: .horizontal) {
+            HStack(alignment: .center, spacing: 12) {
+                words(before, last)
+                Spacer(minLength: 8)
+                VStack(alignment: .trailing, spacing: 5) {
+                    spark.frame(width: 118, height: 34)
+                    days(points[0], last)
                 }
-                HStack(spacing: 0) {
-                    Text(progress.spaced(before, unit: unit))
-                        .foregroundStyle(DS.silver.opacity(0.6))
-                    Text(verbatim: "  →  ")
-                        .foregroundStyle(DS.silver.opacity(0.4))
-                    Text(progress.spaced(last, unit: unit))
-                        .foregroundStyle(DS.silver.opacity(last.isPlanned ? 0.35 : 0.6))
-                }
-                .font(.mono(11.5, .semibold))
-                .lineLimit(1)
-                .minimumScaleFactor(0.8)
             }
-            .animation(.easeOut(duration: 0.25), value: progress.gain)
-            Spacer(minLength: 8)
-            VStack(alignment: .trailing, spacing: 5) {
-                spark.frame(width: 118, height: 34)
-                Text(verbatim: "\(progress.dayLabel(points[0])) → \(progress.dayLabel(last))")
-                    .font(.mono(9, .medium))
-                    .foregroundStyle(DS.silver.opacity(0.45))
-                    .lineLimit(1)
-                    .fixedSize()
+            VStack(alignment: .leading, spacing: 10) {
+                words(before, last)
+                VStack(alignment: .trailing, spacing: 5) {
+                    spark.frame(height: 34)
+                    days(points[0], last)
+                }
             }
         }
+    }
+
+    private func words(_ before: ExerciseProgress.Point, _ last: ExerciseProgress.Point) -> some View {
+        VStack(alignment: .leading, spacing: 5) {
+            if let gain = progress.gain {
+                GainLabel(text: progress.headline(gain, unit: unit), type: .page)
+            } else {
+                Text(progress.title)
+                    .trainFont(.detail, digits: true)
+                    .foregroundStyle(ProgressTone.text2)
+            }
+            HStack(spacing: 0) {
+                Text(progress.spaced(before, unit: unit))
+                    .foregroundStyle(ProgressTone.text2)
+                Text(verbatim: "  →  ")
+                    .foregroundStyle(ProgressTone.text2)
+                Text(progress.spaced(last, unit: unit))
+                    .foregroundStyle(last.isPlanned ? ProgressTone.text2 : DS.silver)
+            }
+            .trainFont(.detail, .semibold, digits: true)
+            .lineLimit(1)
+            .minimumScaleFactor(0.8)
+        }
+        .animation(.easeOut(duration: 0.25), value: progress.gain)
+    }
+
+    private func days(_ first: ExerciseProgress.Point, _ last: ExerciseProgress.Point) -> some View {
+        Text(verbatim: "\(progress.dayLabel(first)) → \(progress.dayLabel(last))")
+            .trainFont(.tiny, .regular, digits: true)
+            .foregroundStyle(ProgressTone.text2)
+            .lineLimit(1)
+            .fixedSize()
     }
 
     private var spark: some View {

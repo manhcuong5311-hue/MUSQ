@@ -276,10 +276,12 @@ struct OnboardingResult: View {
             }
 
             FormulaCard(lines: energyFormulas,
-                        sources: String(localized: "Sources: Mifflin et al., Am J Clin Nutr 1990; Frankenfield et al., J Am Diet Assoc 2005; Helms et al., JISSN 2014; Iraki et al., Sports 2019; NHLBI 1998; IOM 2005; Hall et al., Lancet 2011.")
-                            + (plan.measured == nil ? ""
-                               : " " + String(localized: "Steps: Tudor-Locke & Bassett, Sports Med 2004.",
-                                              comment: "The source for the step bands, after the energy page's sources")))
+                        sources: L10n.sentences([
+                            String(localized: "Sources: Mifflin et al., Am J Clin Nutr 1990; Frankenfield et al., J Am Diet Assoc 2005; Helms et al., JISSN 2014; Iraki et al., Sports 2019; NHLBI 1998; IOM 2005; Hall et al., Lancet 2011."),
+                            plan.measured == nil ? nil
+                                : String(localized: "Steps: Tudor-Locke & Bassett, Sports Med 2004.",
+                                         comment: "The source for the step bands, after the energy page's sources"),
+                        ]))
         }
     }
 
@@ -289,7 +291,7 @@ struct OnboardingResult: View {
     /// logged workouts are left out, and where to turn it off.
     private func measuredActivityText(_ measured: MeasuredActivity) -> String {
         let source = measured.days > 0
-            ? String(localized: "\(measured.activity.title) — from your steps: \(measured.averageSteps.formatted()) a day over \(measured.days) days (Apple Health).",
+            ? String(localized: "\(measured.activity.title) — from your steps: \(measured.averageSteps) a day over \(measured.days) days (Apple Health).",
                      comment: "The plan's daily activity from Apple Health steps: On my feet a lot — from your steps: 9,240 a day over 14 days (Apple Health).")
             : String(localized: "\(measured.activity.title) — from your recent steps, updating from Apple Health.",
                      comment: "The plan's daily activity from Apple Health steps, before today's steps are read: On my feet a lot — from your recent steps, updating from Apple Health.")
@@ -297,7 +299,7 @@ struct OnboardingResult: View {
                           comment: "Why steps inside logged workouts are left out of the plan's step average")
         let answer = String(localized: "This stands in for your answer to the daily-activity question. To use your answer again, turn it off in Profile › Settings › Apple Health.",
                             comment: "After the plan's daily activity from Apple Health steps")
-        return [source, rule, answer].joined(separator: " ")
+        return L10n.sentences([source, rule, answer])
     }
 
     /// The step bands, as the plan reads them: "under 7,500", "7,500–12,499",
@@ -307,14 +309,31 @@ struct OnboardingResult: View {
         // Keyed: the bare ranges would share keys with unrelated strings.
         switch activity {
         case .sitting:
-            return String(localized: "plan.stepBand.sitting", defaultValue: "under \(onFeet.formatted())",
+            return String(localized: "plan.stepBand.sitting", defaultValue: "under \(onFeet)",
                           comment: "Step band for mostly sitting: under 7,500 (steps a day)")
         case .onFeet:
-            return String(localized: "plan.stepBand.onFeet", defaultValue: "\(onFeet.formatted())–\((physical - 1).formatted())",
+            return String(localized: "plan.stepBand.onFeet", defaultValue: "\(onFeet)–\(physical - 1)",
                           comment: "Step band for on your feet: 7,500–12,499 (steps a day)")
         case .physical:
-            return String(localized: "plan.stepBand.physical", defaultValue: "\(physical.formatted()) and up",
+            return String(localized: "plan.stepBand.physical", defaultValue: "\(physical) and up",
                           comment: "Step band for physical work: 12,500 and up (steps a day)")
+        }
+    }
+
+    /// The daily activity inside a sentence: "on my feet a lot". Its own
+    /// key per level (2026-12-15) rather than the title lowercased in code,
+    /// so a language whose words don't simply lowercase can say it its way.
+    private static func activityInSentence(_ activity: DailyActivity) -> String {
+        switch activity {
+        case .sitting:
+            return String(localized: "dailyActivity.sitting.inSentence", defaultValue: "mostly sitting",
+                          comment: "The daily-activity answer Mostly sitting, in the middle of a sentence (lowercase it if your language would): “under 7,500: mostly sitting”, “TDEE · Lightly active: 3 training days, mostly sitting”")
+        case .onFeet:
+            return String(localized: "dailyActivity.onFeet.inSentence", defaultValue: "on my feet a lot",
+                          comment: "The daily-activity answer On my feet a lot, in the middle of a sentence (lowercase it if your language would): “7,500–12,499: on my feet a lot”, “TDEE · Moderately active: 3 training days, on my feet a lot”")
+        case .physical:
+            return String(localized: "dailyActivity.physical.inSentence", defaultValue: "heavy physical work",
+                          comment: "The daily-activity answer Heavy physical work, in the middle of a sentence (lowercase it if your language would): “12,500 and up: heavy physical work”, “TDEE · Very active: 3 training days, heavy physical work”")
         }
     }
 
@@ -418,15 +437,18 @@ struct OnboardingResult: View {
             // pass the next line by 500 steps to move it. Before today's
             // first read (`days` 0) the band in use carries over, with no
             // average to show.
-            let band = "\(Self.stepBand(measured.activity)): \(measured.activity.title.lowercased())"
+            // The band, then its level mid-sentence (2026-12-15: a key, and
+            // the level's in-sentence key).
+            let band = String(localized: "plan.stepBand.level", defaultValue: "\(Self.stepBand(measured.activity)): \(Self.activityInSentence(measured.activity))",
+                              comment: "A step band, then the daily activity it stands for, in the middle of a sentence: 7,500–12,499: on my feet a lot")
             let math: String
             if measured.days > 0 {
                 let held = MeasuredActivity.band(Double(measured.averageSteps), previous: nil) != measured.activity
-                let average = String(localized: "\(measured.averageSteps.formatted()) a day over \(measured.days) days → \(band)",
-                                     comment: "Steps to daily activity; the last value is the band and its level: 9,240 a day over 14 days → 7,500–12,499: on my feet a lot")
-                math = held ? average + " " + String(localized: "(within 500 steps of the line, so it holds)",
-                                                     comment: "A step average near a band's edge keeps the band it had")
-                            : average
+                math = held
+                    ? String(localized: "\(measured.averageSteps) a day over \(measured.days) days → \(band) (within 500 steps of the line, so it holds)",
+                             comment: "Steps to daily activity, the average near a band's edge keeping the band it had; the last value is the band and its level: 7,420 a day over 14 days → 7,500–12,499: on my feet a lot")
+                    : String(localized: "\(measured.averageSteps) a day over \(measured.days) days → \(band)",
+                             comment: "Steps to daily activity; the last value is the band and its level: 9,240 a day over 14 days → 7,500–12,499: on my feet a lot")
             } else {
                 math = String(localized: "Recent steps → \(band) (updating from Apple Health)",
                               comment: "Steps to daily activity before today's steps are read; the value is the band and its level: Recent steps → 7,500–12,499: on my feet a lot (updating from Apple Health)")
@@ -436,13 +458,13 @@ struct OnboardingResult: View {
                               comment: "Formula label: the plan's step average leaves out steps taken during logged MUSQ workouts"),
                 math: math))
             lines.append(FormulaCard.Line(
-                label: String(localized: "TDEE · \(Self.levelName(plan.activityLevel)): \(plan.daysPerWeek) training days, \(plan.activity.title.lowercased()) from your steps",
-                              comment: "The activity level, the training days and the day outside the gym, measured from Apple Health steps"),
+                label: String(localized: "TDEE · \(Self.levelName(plan.activityLevel)): \(plan.daysPerWeek) training days, \(Self.activityInSentence(plan.activity)) from your steps",
+                              comment: "The activity level, the training days and the day outside the gym, measured from Apple Health steps: TDEE · Moderately active: 3 training days, on my feet a lot from your steps"),
                 math: "\(kcal(plan.bmr)) × \(factorText) = \(kcal(plan.tdee))"))
         } else {
             lines.append(FormulaCard.Line(
-                label: String(localized: "TDEE · \(Self.levelName(plan.activityLevel)): \(plan.daysPerWeek) training days, \(plan.activity.title.lowercased())",
-                              comment: "The activity level, the training days and the day outside the gym"),
+                label: String(localized: "TDEE · \(Self.levelName(plan.activityLevel)): \(plan.daysPerWeek) training days, \(Self.activityInSentence(plan.activity))",
+                              comment: "The activity level, the training days and the day outside the gym: TDEE · Moderately active: 3 training days, on my feet a lot"),
                 math: "\(kcal(plan.bmr)) × \(factorText) = \(kcal(plan.tdee))"))
         }
         if plan.extraCalories > 0 {
@@ -627,12 +649,12 @@ struct OnboardingResult: View {
         let split = ProgramAdvisor.split(for: profile)
         let days = plan.daysPerWeek
         let rotation = ProgramAdvisor.days(for: profile)
-            .map { ProgramAdvisor.SplitDay(name: $0.name, groups: $0.groups.filter(PresetProvider.trainableGroups.contains)) }
+            .map { ProgramAdvisor.SplitDay(name: $0.name, groups: $0.groups.filter(PresetProvider.trainableGroups.contains), id: $0.id) }
             .filter { !$0.groups.isEmpty }
         let weekdays = profile.weekdays ?? ProgramAdvisor.suggestedWeekdays(daysPerWeek: days)
         let level = ProgramAdvisor.suggestedLevel(for: profile, experience: experience)
         let safety = ExerciseSafety(profile: profile)
-        let frequency = ProgramAdvisor.frequencyText(
+        let frequency = ProgramAdvisor.Frequency(
             ProgramAdvisor.timesPerWeek(days: ProgramAdvisor.days(for: profile), daysPerWeek: days))
         return OnboardingResultPage(
             eyebrow: String(localized: "YOUR PLAN · WEEK"),
@@ -643,16 +665,18 @@ struct OnboardingResult: View {
             ResultCard(symbol: OnboardingQuestion.symbol(split),
                        title: String(localized: "\(split.title), \(days) days a week",
                                      comment: "Plan summary: the split, e.g. Front / Back, 3 days a week"),
-                       detail: String(localized: "Every muscle \(frequency). Change days, rest days or the split any time from the calendar in Train.",
-                                      comment: "How often each muscle comes round: about 2× a week. Train is the tab")) {
+                       detail: L10n.sentences([frequency.sentence,
+                                               String(localized: "Change days, rest days or the split any time from the calendar in Train.",
+                                                      comment: "Train is the tab")])) {
+                let nameWidth = dayNameWidth(rotation)
                 VStack(alignment: .leading, spacing: layout.value(7, 9)) {
                     ForEach(Array(rotation.enumerated()), id: \.offset) { _, day in
                         HStack(alignment: .firstTextBaseline, spacing: 10) {
-                            Text(day.name.uppercased())
+                            Text(Self.columnName(day))
                                 .font(.mono(layout.value(9, 10), .semibold))
                                 .trackingEm(0.08, size: layout.value(9, 10))
                                 .foregroundStyle(DS.silver.opacity(0.4))
-                                .frame(width: layout.value(52, 64), alignment: .leading)
+                                .frame(width: nameWidth, alignment: .leading)
                             Text(day.groups.map(\.title).joined(separator: " · "))
                                 .font(.ui(layout.value(13.5, 15), .semibold))
                                 .foregroundStyle(DS.silver)
@@ -673,9 +697,9 @@ struct OnboardingResult: View {
             if profile.goal == .loseWeight {
                 let walk = ProgramAdvisor.walk(for: profile, experience: experience)
                 ResultCard(symbol: "figure.walk",
-                           title: String(localized: "Walk \(walk.steps.formatted()) steps after each workout",
-                                         comment: "The steps: 3,000"),
-                           detail: String(localized: "\(walk.detail). Aim for \(WalkSuggestion.dailySteps.formatted())+ steps across the day.",
+                           title: String(localized: "Walk \(walk.steps) steps after each workout",
+                                         comment: "The steps, 3,000 to 5,000: 3,000"),
+                           detail: String(localized: "\(walk.detail). Aim for \(WalkSuggestion.dailySteps)+ steps across the day.",
                                           comment: "The walk's estimate (≈ 2.8 km · 30 min · 100 kcal), then a day's steps: 8,000"))
             }
 
@@ -721,6 +745,33 @@ struct OnboardingResult: View {
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.top, 4)
         }
+    }
+
+    /// A split day's name beside its muscles. Its letter stays with the last
+    /// word: "CUERPO / COMPLETO A", never an "A" on a line of its own.
+    private static func columnName(_ day: ProgramAdvisor.SplitDay) -> String {
+        var words = day.name.uppercased().split(separator: " ").map(String.init)
+        guard words.count > 1, let last = words.last, last.count == 1 else { return day.name.uppercased() }
+        words.removeLast()
+        return words.joined(separator: " ") + "\u{A0}" + last
+    }
+
+    /// The names' column (2026-12-24): as wide as the longest name on one
+    /// line, up to a point; a longer one wraps between its words, and only a
+    /// very long word makes the column wider still. At a set 52 pt the
+    /// longer languages broke inside words: "UNTERKÖR-PER A".
+    private func dayNameWidth(_ days: [ProgramAdvisor.SplitDay]) -> CGFloat {
+        let size: CGFloat = layout.value(9, 10)
+        let font = UIFont.monospacedSystemFont(ofSize: size, weight: .semibold)
+        func width(_ text: String) -> CGFloat {
+            let letters: CGFloat = (text as NSString).size(withAttributes: [.font: font]).width
+            return letters.rounded(.up) + CGFloat(text.count) * size * 0.08 + 1
+        }
+        let names = days.map(Self.columnName)
+        let words = names.flatMap { $0.split(separator: " ").map(String.init) }
+        let widestName: CGFloat = names.map(width).max() ?? 0
+        let widestWord: CGFloat = words.map(width).max() ?? 0
+        return max(layout.value(52, 64), min(widestName, layout.value(88, 104)), min(widestWord, layout.value(130, 160)))
     }
 
     private func swapsCard(safety: ExerciseSafety, level: PresetLevel) -> some View {
@@ -1027,22 +1078,30 @@ private struct WeekStrip: View {
     var week: [(weekday: Int, day: ProgramAdvisor.SplitDay?)]
 
     @Environment(\.dsLayout) private var layout
+    /// The strip's own width, for the words in its tiles.
+    @State private var width: CGFloat = 0
+
+    private var nameSize: CGFloat { layout.value(10.5, 12) }
+    private var spacing: CGFloat { layout.value(4, 8) }
 
     var body: some View {
         let symbols = Calendar.current.shortWeekdaySymbols
-        HStack(spacing: layout.value(4, 8)) {
+        let splitsWords = splitsWords
+        HStack(spacing: spacing) {
             ForEach(Array(week.enumerated()), id: \.offset) { _, entry in
                 VStack(spacing: 6) {
                     Text(symbols[entry.weekday - 1].uppercased())
                         .font(.mono(layout.value(8.5, 9.5), .semibold))
                         .trackingEm(0.06, size: layout.value(8.5, 9.5))
                         .foregroundStyle(DS.silver.opacity(0.45))
-                    Text(entry.day?.name ?? String(localized: "Rest", comment: "A day without training in the week strip"))
-                        .font(.ui(layout.value(10.5, 12), .semibold))
+                    let name = entry.day?.name ?? String(localized: "Rest", comment: "A day without training in the week strip")
+                    Text(splitsWords && entry.day != nil ? tileName(name) : name)
+                        .font(.ui(nameSize, .semibold))
                         .foregroundStyle(entry.day == nil ? DS.silver.opacity(0.35) : DS.ink)
                         .multilineTextAlignment(.center)
                         .lineLimit(2)
-                        .minimumScaleFactor(0.7)
+                        .minimumScaleFactor(0.65)
+                        .accessibilityLabel(name)
                         .frame(maxWidth: .infinity, minHeight: layout.value(44, 52))
                         .padding(.horizontal, 2)
                         .background(RoundedRectangle(cornerRadius: 10, style: .continuous)
@@ -1051,6 +1110,53 @@ private struct WeekStrip: View {
                 .frame(maxWidth: .infinity)
             }
         }
+        .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
         .accessibilityElement(children: .combine)
+    }
+
+    /// A tile's room for words.
+    private var room: CGFloat { (width - 6 * spacing) / 7 - 4 }
+
+    private func fits(_ word: String, at scale: CGFloat) -> Bool {
+        let font = UIFont.systemFont(ofSize: nameSize * scale, weight: .semibold)
+        return (word as NSString).size(withAttributes: [.font: font]).width <= room
+    }
+
+    /// Some day's name has a word too long for a tile even in small letters
+    /// ("Unterkörper" on an iPhone). The strip's long words then go over two
+    /// lines at a syllable; before, one broke wherever the tile ended:
+    /// "Unterkörp-er A" without its hyphen (2026-12-24).
+    private var splitsWords: Bool {
+        guard room > 0 else { return false }
+        return week.contains { entry in
+            entry.day.map { $0.name.split(separator: " ").contains { !fits(String($0), at: 0.72) } } ?? false
+        }
+    }
+
+    private func tileName(_ name: String) -> String {
+        name.split(separator: " ")
+            .map { fits(String($0), at: 0.85) ? String($0) : String($0).withSoftHyphen }
+            .joined(separator: " ")
+    }
+}
+
+private extension String {
+    /// The word with a soft hyphen at the syllable nearest its middle, by the
+    /// system's hyphenation for the app's language: "Unter|körper". The word
+    /// itself where the system has none.
+    var withSoftHyphen: String {
+        let locale = Locale(identifier: AppLanguage.tag) as CFLocale
+        guard CFStringIsHyphenationAvailableForLocale(locale) else { return self }
+        let word = self as NSString
+        var best: Int?
+        var end = word.length
+        while true {
+            let cut = CFStringGetHyphenationLocationBeforeIndex(word, end, CFRange(location: 0, length: word.length), 0, locale, nil)
+            guard cut != kCFNotFound, cut >= 3, cut < end else { break }
+            if cut <= word.length - 3, best.map({ abs(2 * cut - word.length) <= abs(2 * $0 - word.length) }) ?? true { best = cut }
+            end = cut
+        }
+        guard let best else { return self }
+        return word.substring(to: best) + "\u{AD}" + word.substring(from: best)
     }
 }

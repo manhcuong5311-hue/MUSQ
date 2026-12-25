@@ -180,6 +180,37 @@ enum Foundations {
     static func liftCount(_ lesson: Lesson, in group: MuscleGroupName) -> Int {
         baseMove.filter { $0.value.id == lesson.id && byName[$0.key]?.category == group }.count
     }
+
+    // MARK: Tips outside the course
+
+    /// Tips that belong to no base move and are not on the course's path
+    /// (2026-12-18: the owner put "Don't shrug" outside the Foundations
+    /// lessons, as a tip for the shoulder lifts, in their Setup). The JSON
+    /// lists them after the course with `tipFor` null and in no section, so
+    /// the course page, `next`, the counts and the badge never see them:
+    /// those walk `course.sections` or `freeLessons`, which leaves every tip
+    /// out. Only the unlock sheet's list of tips (all tips) shows them too.
+    static let looseTips: [Lesson] = lessons.filter { $0.isTip && $0.tipFor == nil }
+
+    /// The loose tips that list an exercise (or the stance's own coaching
+    /// name, e.g. "Chest-Supported Lateral Raise (Feet on Floor)", so one
+    /// stance could get a tip without the other), for its Setup.
+    static func tips(forExercise name: String, stance: String? = nil) -> [Lesson] {
+        looseTips.filter { tip in
+            tip.lifts.contains(name) || (stance.map { tip.lifts.contains($0) } ?? false)
+        }
+    }
+
+    /// The loose tips with lifts in a muscle group, for its row of tiles in
+    /// the library, after its base moves.
+    static func tips(for group: MuscleGroupName) -> [Lesson] {
+        looseTips.filter { tipLiftCount($0, in: group) > 0 }
+    }
+
+    /// How many of a group's library exercises a loose tip lists.
+    static func tipLiftCount(_ tip: Lesson, in group: MuscleGroupName) -> Int {
+        Set(tip.lifts).filter { byName[$0]?.category == group }.count
+    }
 }
 
 /// An exercise's border in the library, from the base move it is built on.

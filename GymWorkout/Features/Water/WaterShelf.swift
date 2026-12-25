@@ -3,26 +3,26 @@
 //  GymWorkout
 //
 //  The bottle shelf (2026-11-29, the owner's layout "A · Kệ bình"): water
-//  logged with the member's own bottles, simple and beautiful. A big bottle
-//  fills to today's water against the target, with a gentle wave as water
-//  goes in, "1.25 / 2.5 L" and how many of the default bottle are left under
-//  it; then the member's bottles as tiles, each its glyph in its colour, its
-//  name and size, and a dashed "Add bottle" tile. A tap on a tile logs that
-//  bottle (the host's success haptic and Undo toast; the fill rises). Press
-//  and hold one for a quarter, a half or three quarters of it, or to edit
-//  it, make it the default or delete it.
+//  logged with the member's own bottles. A tile each: its glyph, its size
+//  and its name, a star on the default one, and a dashed "Add bottle" tile.
+//  A tap on a tile logs that bottle (the host's success haptic and Undo
+//  toast, and the Water ring over it fills). Press and hold one for a
+//  quarter, a half or three quarters of it, or to edit it, make it the
+//  default or delete it.
 //
-//  On the quick log's Water tab, first, so its tiles are on the first
-//  screen of a small phone and above the Undo toast (the say/type card, the
-//  custom amount and today's glasses under it); and, without the big bottle
-//  and with a tap opening the editor
-//  (`WaterBottleEditor`), in the water settings ("Water & reminders"). The
-//  host owns the editor sheet and the Undo (`onLog`, `onEdit`); the shelf
-//  makes a bottle the default or deletes it itself, in `DailyStore`.
+//  On the quick log's Water tab, right under the field; and, with a tap
+//  opening the editor (`WaterBottleEditor`), in the water settings ("Water &
+//  reminders"). The host owns the editor sheet and the Undo (`onLog`,
+//  `onEdit`); the shelf makes a bottle the default or deletes it itself, in
+//  `DailyStore`.
 //
-//  Reduce Motion: no wave, and the fill moves at once. VoiceOver: each tile
-//  "Gym bottle, 750 ml", "Logs it", with its menu as actions; the big bottle
-//  "1.25 of 2.5 litres" and what's left.
+//  VoiceOver: each tile "Gym bottle, 750 ml", "Logs it", with its menu as
+//  actions.
+//
+//  2026-12-24: the tiles are drawn in ink on white, no colour of their own
+//  (colour says how the day stands, `GoalTone`); the big bottle that filled
+//  over them gave way to the Water ring on the tab (`QuickLogTabs`). The
+//  colour a member gave a bottle stays saved (`WaterBottle.tint`).
 //
 
 import SwiftUI
@@ -33,96 +33,40 @@ import UIKit
 struct WaterShelf: View {
     /// What a tap on a tile does.
     enum Mode {
-        /// Logs the bottle: the quick log's Water tab, under the big bottle.
+        /// Logs the bottle: the quick log's Water tab, white tiles on the
+        /// page's ground.
         case log
-        /// Opens it in the editor: the water settings, no big bottle.
+        /// Opens it in the editor: the water settings, grey tiles on a
+        /// white card.
         case manage
     }
 
     var mode: Mode = .log
-    /// Today's water and the day's target, in ml.
-    var drunk = 0
-    var target = 2_250
-    /// The target counts: not with a heart or kidney condition, unless the
-    /// member set their own. Without it the big bottle stays empty with a
-    /// dashed outline and no quarter marks (as Today's dashed water ring
-    /// shows no progress: the target hidden on purpose isn't a bottle to
-    /// fill), and the doctor's line shows in place of what's left.
-    var showsTarget = true
     /// Logs `ml` of a bottle: all of it from a tap, part from its menu.
     var onLog: (WaterBottle, Int) -> Void = { _, _ in }
     /// Opens the editor on a bottle, or on a new one (nil).
     var onEdit: (WaterBottle?) -> Void
 
     @Environment(DailyStore.self) private var daily
+    @Environment(\.dynamicTypeSize) private var typeSize
     /// Bumped per bottle as it's logged, for its tile's pop.
     @State private var pops: [UUID: Int] = [:]
 
-    static let columns = 3
+    private static let radius: CGFloat = 20
+    /// Two to a row where large text needs the room.
+    private var columns: Int { typeSize.isAccessibilitySize ? 2 : 3 }
 
     var body: some View {
-        VStack(spacing: 18) {
-            if mode == .log { day }
-            VStack(alignment: .leading, spacing: 10) {
-                if mode == .log {
-                    Text(WaterShelfText.eyebrow)
-                        .font(.mono(10.5, .semibold))
-                        .trackingEm(0.10, size: 10.5)
-                        .foregroundStyle(DS.silver.opacity(0.6))
-                        .accessibilityAddTraits(.isHeader)
-                }
-                tiles
-                if !daily.canAddBottle {
-                    Text(WaterShelfText.full)
-                        .font(.ui(12.5))
-                        .foregroundStyle(DS.silver.opacity(0.55))
-                        .fixedSize(horizontal: false, vertical: true)
-                }
+        VStack(alignment: .leading, spacing: 10) {
+            tiles
+            if !daily.canAddBottle {
+                Text(WaterShelfText.full)
+                    .goalFont(13)
+                    .foregroundStyle(ProgressTone.text2)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.horizontal, mode == .log ? 8 : 0)
             }
         }
-    }
-
-    // MARK: The day
-
-    /// The big bottle, today's litres against the target, and what's left
-    /// in the default bottle; one element for VoiceOver.
-    private var day: some View {
-        let bottle = daily.defaultBottle
-        let left = bottle.countToGo(drunk: drunk, target: target)
-        let litres = (Double(drunk) / 1_000).formatted(.number.precision(.fractionLength(0...2)))
-        return VStack(spacing: 12) {
-            WaterDayBottle(fraction: showsTarget ? Double(drunk) / Double(max(target, 1)) : 0, dashed: !showsTarget)
-                .frame(width: 92, height: 150)
-            VStack(spacing: 5) {
-                BigValue(value: litres, unit: TodayWaterText.litresUnit(target: showsTarget ? target : nil), size: 30)
-                Group {
-                    if !showsTarget {
-                        Text("Ask your doctor how much to drink.")
-                            .foregroundStyle(DS.silver.opacity(0.65))
-                    } else if left == 0 {
-                        Label {
-                            Text(WaterShelfText.reached)
-                        } icon: {
-                            Image(systemName: "checkmark.circle.fill")
-                                .foregroundStyle(TodayTone.water)
-                        }
-                        .foregroundStyle(DS.silver.opacity(0.75))
-                    } else {
-                        Text(WaterShelfText.toGo(left, bottle))
-                            .monospacedDigit()
-                            .foregroundStyle(DS.silver.opacity(0.65))
-                    }
-                }
-                .font(.ui(13.5, .semibold))
-                .multilineTextAlignment(.center)
-                .fixedSize(horizontal: false, vertical: true)
-            }
-        }
-        .frame(maxWidth: .infinity)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(WaterShelfText.daySpoken(drunk: drunk, target: showsTarget ? target : nil))
-        .accessibilityValue(!showsTarget ? String(localized: "Ask your doctor how much to drink.")
-                            : left == 0 ? WaterShelfText.reached : WaterShelfText.toGoSpoken(left, bottle))
     }
 
     // MARK: Tiles
@@ -140,19 +84,20 @@ struct WaterShelf: View {
     /// Three to a row, each row as tall as its tallest tile.
     private var tiles: some View {
         let items = daily.waterBottles.map(Item.bottle) + (daily.canAddBottle ? [.add] : [])
-        let rows = stride(from: 0, to: items.count, by: Self.columns).map {
-            Array(items[$0..<min($0 + Self.columns, items.count)])
+        let columns = columns
+        let rows = stride(from: 0, to: items.count, by: columns).map {
+            Array(items[$0..<min($0 + columns, items.count)])
         }
-        return VStack(spacing: 10) {
+        return VStack(spacing: 9) {
             ForEach(rows.indices, id: \.self) { index in
-                HStack(spacing: 10) {
+                HStack(spacing: 9) {
                     ForEach(rows[index]) { item in
                         switch item {
                         case .bottle(let bottle): tile(bottle)
                         case .add: addTile
                         }
                     }
-                    ForEach(0..<(Self.columns - rows[index].count), id: \.self) { _ in
+                    ForEach(0..<(columns - rows[index].count), id: \.self) { _ in
                         Color.clear.frame(maxWidth: .infinity, maxHeight: 0)
                     }
                 }
@@ -168,42 +113,37 @@ struct WaterShelf: View {
     /// press and hold on any tile opened the first tile's menu (and its
     /// Delete deleted that bottle).
     private func tile(_ bottle: WaterBottle) -> some View {
-        let tint = bottle.tint.color
-        let shape = RoundedRectangle(cornerRadius: 18, style: .continuous)
+        let shape = RoundedRectangle(cornerRadius: Self.radius, style: .continuous)
+        let parts = WaterShelfText.parts(bottle.ml)
         return Menu {
             menu(bottle)
         } label: {
-            VStack(spacing: 7) {
+            VStack(spacing: 2) {
                 WaterBottleGlyph(style: bottle.style)
-                    .foregroundStyle(tint)
-                    .frame(width: 30, height: 30)
-                    .frame(width: 50, height: 50)
-                    .background(Circle().fill(tint.opacity(0.14)))
-                VStack(spacing: 1) {
-                    Text(bottle.displayName)
-                        .font(.ui(13, .semibold))
-                        .foregroundStyle(DS.silver)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.75)
-                    Text(DailyStore.litres(bottle.ml))
-                        .font(.ui(12, .medium))
-                        .monospacedDigit()
-                        .foregroundStyle(DS.silver.opacity(0.55))
-                        .lineLimit(1)
-                }
+                    .foregroundStyle(DS.silver)
+                    .frame(width: 48, height: 48)
+                    .padding(.bottom, 5)
+                ProgressFigure(parts.value, small: " " + parts.unit)
+                    .text(size: 18 * typeSize.goalScale, small: 13 * typeSize.goalScale)
+                    .monospacedDigit()
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
+                Text(bottle.displayName)
+                    .goalFont(13, .medium)
+                    .foregroundStyle(ProgressTone.text2)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.75)
             }
             .padding(.horizontal, 6)
             .padding(.vertical, 12)
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .background(shape.fill(DS.silver.opacity(0.05)))
-            .overlay(shape.strokeBorder(bottle.isDefault ? tint.opacity(0.6) : DS.silver.opacity(0.08),
-                                        lineWidth: bottle.isDefault ? 1.5 : 1))
+            .frame(maxWidth: .infinity, minHeight: 128, maxHeight: .infinity)
+            .background(shape.fill(mode == .log ? DS.surfaceRaised : ProgressTone.track))
             .overlay(alignment: .topTrailing) {
                 if bottle.isDefault {
                     Image(systemName: "star.fill")
-                        .font(.system(size: 9, weight: .bold))
-                        .foregroundStyle(tint)
-                        .padding(9)
+                        .font(.system(size: 11, weight: .bold))
+                        .foregroundStyle(DS.silver)
+                        .padding(11)
                 }
             }
             .contentShape(shape)
@@ -218,7 +158,7 @@ struct WaterShelf: View {
         .menuIndicator(.hidden)
         // A quarter first, as written, wherever the menu opens.
         .menuOrder(.fixed)
-        .dsHover(.highlight, radius: 18)
+        .dsHover(.highlight, radius: Self.radius)
         .successPop(trigger: pops[bottle.id, default: 0])
         .accessibilityLabel(bottle.isDefault ? WaterShelfText.spokenDefault(bottle) : WaterShelfText.spoken(bottle))
         .accessibilityHint(mode == .log ? WaterShelfText.logsIt : WaterShelfText.opensEditor)
@@ -265,39 +205,28 @@ struct WaterShelf: View {
     }
 
     private var addTile: some View {
-        let shape = RoundedRectangle(cornerRadius: 18, style: .continuous)
+        let shape = RoundedRectangle(cornerRadius: Self.radius, style: .continuous)
         return Button {
             onEdit(nil)
         } label: {
-            VStack(spacing: 7) {
+            VStack(spacing: 11) {
                 Image(systemName: "plus")
-                    .font(.system(size: 17, weight: .semibold))
-                    .foregroundStyle(DS.silver.opacity(0.7))
-                    .frame(width: 50, height: 50)
-                    .background(Circle().strokeBorder(DS.silver.opacity(0.25),
-                                                      style: StrokeStyle(lineWidth: 1.2, dash: [3.5, 3])))
-                // Two lines like a bottle's (name, size), the second unseen,
-                // so alone in a row it stands as tall as the bottles above.
-                VStack(spacing: 1) {
-                    Text(WaterShelfText.add)
-                        .font(.ui(13, .semibold))
-                        .foregroundStyle(DS.silver.opacity(0.8))
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.75)
-                    Text(verbatim: " ")
-                        .font(.ui(12, .medium))
-                        .lineLimit(1)
-                        .accessibilityHidden(true)
-                }
+                    .font(.system(size: 20, weight: .medium))
+                Text(WaterShelfText.add)
+                    .goalFont(13.5, .semibold)
+                    .multilineTextAlignment(.center)
+                    .lineLimit(2)
+                    .minimumScaleFactor(0.75)
             }
+            .foregroundStyle(ProgressTone.text2)
             .padding(.horizontal, 6)
             .padding(.vertical, 12)
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .overlay(shape.strokeBorder(DS.silver.opacity(0.22), style: StrokeStyle(lineWidth: 1.2, dash: [5, 4])))
+            .frame(maxWidth: .infinity, minHeight: 128, maxHeight: .infinity)
+            .overlay(shape.strokeBorder(Color(hex: 0x7F848A, opacity: 0.42), style: StrokeStyle(lineWidth: 1.6, dash: [5, 4.5])))
             .contentShape(shape)
         }
         .buttonStyle(WaterTilePressStyle())
-        .dsHover(.highlight, radius: 18)
+        .dsHover(.highlight, radius: Self.radius)
         .accessibilityLabel(WaterShelfText.add)
     }
 
@@ -323,192 +252,6 @@ private struct WaterTilePressStyle: ButtonStyle {
         configuration.label
             .scaleEffect(configuration.isPressed ? 0.95 : 1)
             .animation(.easeOut(duration: 0.12), value: configuration.isPressed)
-    }
-}
-
-// MARK: - The day's bottle
-
-/// The day's water as a big bottle that fills to today's amount against the
-/// target, in water's blue (the day's water, whatever the bottles' colours).
-/// As water goes in the level rises on a soft spring and its surface sloshes
-/// once, a wave that settles in under two seconds; more water while it
-/// runs swells it again from where it stands, its surface travelling on (no
-/// snap flat); water taken back lowers it with no wave. Past the target it
-/// stays full. Reduce Motion: no wave, and the level moves at once. Drawn on
-/// a 100 × 160 grid; hidden from VoiceOver (the shelf speaks for it).
-struct WaterDayBottle: View {
-    /// Today's water over the target; above 1 is full.
-    var fraction: Double
-    /// The target doesn't count (the doctor's amount): a dashed outline and
-    /// no quarter marks (the shelf passes no fill with it).
-    var dashed = false
-
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    /// When the latest swell began (set back to keep a running wave's
-    /// height when the next glass restarts it); nil while the water lies
-    /// still.
-    @State private var sloshStart: Date?
-    /// When the surface began to travel: kept while a wave runs, so a
-    /// restarted wave carries on from where it was.
-    @State private var travelStart: Date?
-
-    /// The wave's length in seconds, its highest swell in points, and how
-    /// long the swell takes to rise.
-    static let sloshSeconds = 1.8
-    static let swellHeight: CGFloat = 5
-    static let riseSeconds = 0.18
-
-    var body: some View {
-        let level = min(max(fraction, 0), 1)
-        let water = TodayTone.water
-        GeometryReader { geo in
-            let span = (DayBottleShape.emptyY - DayBottleShape.fullY) * geo.size.height
-            ZStack {
-                DayBottleShape(part: .body)
-                    .fill(DS.silver.opacity(0.05))
-                TimelineView(.animation(minimumInterval: nil, paused: sloshStart == nil || reduceMotion)) { context in
-                    let wave = Self.wave(swellAfter: reduceMotion ? nil : sloshStart.map { context.date.timeIntervalSince($0) },
-                                         travelAfter: travelStart.map { context.date.timeIntervalSince($0) } ?? 0)
-                    ZStack {
-                        WaterSurfaceShape(amplitude: wave.amplitude, phase: wave.phase, closed: true)
-                            .fill(LinearGradient(colors: [water.opacity(0.72), water], startPoint: .top, endPoint: .bottom))
-                        WaterSurfaceShape(amplitude: wave.amplitude, phase: wave.phase, closed: false)
-                            .stroke(Color.white.opacity(0.45), lineWidth: 1.2)
-                    }
-                }
-                .offset(y: CGFloat(1 - level) * span)
-                .animation(reduceMotion ? nil : .spring(response: 0.9, dampingFraction: 0.82), value: level)
-                .clipShape(DayBottleShape(part: .body))
-                if !dashed {
-                    DayBottleShape(part: .ticks)
-                        .fill(DS.silver.opacity(0.22))
-                }
-                DayBottleShape(part: .gloss)
-                    .fill(Color.white.opacity(0.2))
-                DayBottleShape(part: .body)
-                    .stroke(DS.silver.opacity(0.2), style: StrokeStyle(lineWidth: 1.5, lineJoin: .round,
-                                                                       dash: dashed ? [4, 4] : []))
-                DayBottleShape(part: .cap)
-                    .fill(DS.silver.opacity(0.72))
-            }
-        }
-        // More water: one wave. The next glass while it runs swells it
-        // again from the height it has (its start set back that far up the
-        // rise), and the surface travels on from where it is.
-        .onChange(of: fraction) { old, new in
-            guard new > old, !reduceMotion else { return }
-            let now = Date()
-            if let start = sloshStart, travelStart != nil {
-                let height = Self.swell(after: now.timeIntervalSince(start))
-                sloshStart = now.addingTimeInterval(-height * Self.riseSeconds)
-            } else {
-                sloshStart = now
-                travelStart = now
-            }
-        }
-        .task(id: sloshStart) {
-            guard let start = sloshStart else { return }
-            let left = Self.sloshSeconds - Date().timeIntervalSince(start)
-            if left > 0 {
-                do { try await Task.sleep(for: .seconds(left)) } catch { return }
-            }
-            sloshStart = nil
-            travelStart = nil
-        }
-        .accessibilityHidden(true)
-    }
-
-    /// The swell's height, 0…1, `seconds` into a wave: rising over the
-    /// first 0.18 s, then dying away; 0 outside the wave.
-    static func swell(after seconds: TimeInterval) -> Double {
-        guard seconds >= 0, seconds < sloshSeconds else { return 0 }
-        return seconds < riseSeconds ? seconds / riseSeconds : exp(-(seconds - riseSeconds) * 2.6)
-    }
-
-    /// The surface `swellAfter` seconds into a wave whose surface has
-    /// travelled `travelAfter` seconds (about one length a second); still
-    /// with no wave.
-    static func wave(swellAfter seconds: TimeInterval?, travelAfter travel: TimeInterval) -> (amplitude: CGFloat, phase: CGFloat) {
-        guard let seconds else { return (0, 0) }
-        return (swellHeight * CGFloat(swell(after: seconds)), CGFloat(travel * 2 * .pi * 1.1))
-    }
-}
-
-/// The day's bottle on its 100 × 160 grid: the glass (`body`), its cap, the
-/// quarter marks on its side and a gloss down its left.
-nonisolated struct DayBottleShape: Shape {
-    nonisolated enum Part { case body, cap, ticks, gloss }
-    var part: Part
-
-    /// The water's top when the target is reached, and when nothing is
-    /// logged (just under the bottom), as fractions of the height.
-    static let fullY: CGFloat = 0.19
-    static let emptyY: CGFloat = 1.02
-
-    func path(in rect: CGRect) -> Path {
-        let sx = rect.width / 100
-        let sy = rect.height / 160
-        func point(_ x: CGFloat, _ y: CGFloat) -> CGPoint {
-            CGPoint(x: rect.minX + x * sx, y: rect.minY + y * sy)
-        }
-        var path = Path()
-        switch part {
-        case .body:
-            path.move(to: point(37, 14))
-            path.addLine(to: point(37, 23))
-            path.addCurve(to: point(10, 47), control1: point(37, 33), control2: point(10, 32))
-            path.addLine(to: point(10, 143))
-            path.addQuadCurve(to: point(27, 160), control: point(10, 160))
-            path.addLine(to: point(73, 160))
-            path.addQuadCurve(to: point(90, 143), control: point(90, 160))
-            path.addLine(to: point(90, 47))
-            path.addCurve(to: point(63, 23), control1: point(90, 32), control2: point(63, 33))
-            path.addLine(to: point(63, 14))
-            path.closeSubpath()
-        case .cap:
-            path.addRoundedRect(in: CGRect(x: rect.minX + 33 * sx, y: rect.minY, width: 34 * sx, height: 15 * sy),
-                                cornerSize: CGSize(width: 4.5 * sx, height: 4.5 * sx), style: .continuous)
-        case .ticks:
-            for share in [0.25, 0.5, 0.75] as [CGFloat] {
-                let y = (Self.fullY + (1 - share) * (Self.emptyY - Self.fullY)) * 160
-                let width: CGFloat = share == 0.5 ? 11 : 7
-                path.addRoundedRect(in: CGRect(x: rect.minX + (86 - width) * sx, y: rect.minY + (y - 0.75) * sy,
-                                               width: width * sx, height: 1.5 * sy),
-                                    cornerSize: CGSize(width: 0.75 * sy, height: 0.75 * sy))
-            }
-        case .gloss:
-            path.addRoundedRect(in: CGRect(x: rect.minX + 17 * sx, y: rect.minY + 58 * sy, width: 5 * sx, height: 62 * sy),
-                                cornerSize: CGSize(width: 2.5 * sx, height: 2.5 * sx), style: .continuous)
-        }
-        return path
-    }
-}
-
-/// The water's surface across the bottle's frame at its full height
-/// (`DayBottleShape.fullY`), a sine wave of `amplitude` points: closed, the
-/// water under it (reaching well past the bottom, so the shelf can lower it
-/// by offsetting the whole); open, just the surface line.
-nonisolated private struct WaterSurfaceShape: Shape {
-    var amplitude: CGFloat
-    var phase: CGFloat
-    var closed: Bool
-
-    func path(in rect: CGRect) -> Path {
-        let base = rect.minY + DayBottleShape.fullY * rect.height
-        let wavelength = max(rect.width * 0.85, 1)
-        let steps = 36
-        var path = Path()
-        for step in 0...steps {
-            let x = rect.minX + rect.width * CGFloat(step) / CGFloat(steps)
-            let y = base + amplitude * sin(2 * .pi * (x - rect.minX) / wavelength + phase)
-            if step == 0 { path.move(to: CGPoint(x: x, y: y)) } else { path.addLine(to: CGPoint(x: x, y: y)) }
-        }
-        if closed {
-            path.addLine(to: CGPoint(x: rect.maxX, y: rect.maxY + 8))
-            path.addLine(to: CGPoint(x: rect.minX, y: rect.maxY + 8))
-            path.closeSubpath()
-        }
-        return path
     }
 }
 
@@ -630,24 +373,8 @@ nonisolated private struct WaterGlyphShape: Shape {
     }
 }
 
-extension WaterBottle.Tint {
-    /// Calm and apart from the colours that mean something (activation's
-    /// orange, Train's recovery green, yellow and red): water's own blue, a
-    /// teal, a lilac, a rose and a sand, each a little deeper on the light
-    /// ground.
-    @MainActor var color: Color {
-        switch self {
-        case .blue: return TodayTone.water
-        case .teal: return Color(light: 0x0E8C82, dark: 0x45C9BD)
-        case .lilac: return Color(light: 0x6F5BD3, dark: 0xA798F7)
-        case .rose: return Color(light: 0xC2477A, dark: 0xF08FB4)
-        case .sand: return Color(light: 0xA8741F, dark: 0xDDB46C)
-        }
-    }
-}
-
 /// The glyphs as template images, for menus, which draw images but not
-/// views (Today's dock): tinted like the menu's text, made once a style.
+/// views (Today's water ring): tinted like the menu's text, made once a style.
 @MainActor
 enum WaterBottleMenuImage {
     private static var cache: [WaterBottle.Style: Image] = [:]
@@ -667,13 +394,9 @@ enum WaterBottleMenuImage {
 
 // MARK: - Words
 
-/// The shelf's words, and those the dock and Today's rows share with it.
+/// The shelf's words, and those Today's water ring shares with it.
 enum WaterShelfText {
-    static var eyebrow: String {
-        String(localized: "MY BOTTLES", comment: "Water shelf: the member's own bottles, under today's water")
-    }
-
-    /// The water settings' section of bottles.
+    /// Over the member's bottles, on the quick log and in the water settings.
     static var section: String {
         String(localized: "My bottles", comment: "Water settings: the section with the member's own bottles")
     }
@@ -686,13 +409,18 @@ enum WaterShelfText {
         String(localized: "Make default", comment: "A water bottle's menu: Today's water button logs this bottle from now on")
     }
 
-    static var reached: String {
-        String(localized: "Water target reached", comment: "Water shelf, under today's water: the day's target is reached")
-    }
-
     static var full: String {
         String(localized: "Up to \(WaterBottle.maxCount) bottles. Delete one to add another.",
                comment: "Water shelf: the most bottles one can have; press and hold a bottle to delete it")
+    }
+
+    /// "750" "ml", "1.25" "L".
+    static func parts(_ ml: Int) -> (value: String, unit: String) {
+        if ml < 1_000 {
+            return (ml.formatted(), String(localized: "ml", comment: "Unit: millilitres, beside a water amount (750 ml)"))
+        }
+        return ((Double(ml) / 1_000).formatted(.number.precision(.fractionLength(0...2))),
+                String(localized: "L", comment: "Unit: litres, beside a water amount (1.25 L)"))
     }
 
     /// "Gym bottle, 750 ml", for VoiceOver.
@@ -734,28 +462,6 @@ enum WaterShelfText {
     static func added(_ bottle: WaterBottle) -> String {
         String(localized: "Added \(bottle.displayName) · \(DailyStore.litres(bottle.ml))",
                comment: "Quick log toast after a tap on a water bottle: Added Gym bottle · 750 ml")
-    }
-
-    /// "2 × Gym bottle to go": the default bottles left to the target.
-    static func toGo(_ count: Int, _ bottle: WaterBottle) -> String {
-        String(localized: "\(count) × \(bottle.displayName) to go",
-               comment: "Under today's water: how many of the member's default bottle are left to reach the day's target: 2 × Gym bottle to go")
-    }
-
-    static func toGoSpoken(_ count: Int, _ bottle: WaterBottle) -> String {
-        String(localized: "\(count) more of \(bottle.displayName) to reach your target",
-               comment: "VoiceOver, under today's water: how many of the default bottle are left: 2 more of Gym bottle to reach your target")
-    }
-
-    /// "1.25 of 2.5 litres", or the day's water alone with no target.
-    static func daySpoken(drunk: Int, target: Int?) -> String {
-        guard let target else {
-            return String(localized: "Water today: \(DailyStore.litres(drunk))",
-                          comment: "VoiceOver: today's water with no target shown (the amount is the doctor's): Water today: 1.25 L")
-        }
-        let litres = { (ml: Int) in (Double(ml) / 1_000).formatted(.number.precision(.fractionLength(0...2))) }
-        return String(localized: "\(litres(drunk)) of \(litres(target)) liters",
-                      comment: "VoiceOver: today's water against the day's target, in liters: 1.25 of 2.5 liters")
     }
 
     /// "Gym bottle is now your default", for VoiceOver.

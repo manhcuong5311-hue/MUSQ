@@ -9,9 +9,9 @@
 //  the editor; a water button of earlier builds as small as 50 ml keeps its
 //  size when it becomes a bottle), a style
 //  (a glass, a bottle, a tumbler, a paper cup, a shaker or a mug: the glyph
-//  the shelf, the dock and the editor draw, `WaterBottleGlyph`) and one of
-//  five calm colours; exactly one is the default, the one Today's dock and
-//  its one-tap rows log. Six at most.
+//  the shelf, the menus and the editor draw, `WaterBottleGlyph`) and one of
+//  five calm colours; exactly one is the default, the one a tap on Today's
+//  water ring logs. Six at most.
 //
 //  Kept with the day's log in daily.json (`DailyStore`), and read leniently:
 //  a bottle that can't be read is left out and a field that can't be read
@@ -58,7 +58,7 @@ nonisolated struct WaterBottle: Codable, Hashable, Identifiable {
     var ml: Int
     var style: Style
     var tint: Tint
-    /// The one Today's dock and its one-tap rows log.
+    /// The one a tap on Today's water ring logs.
     var isDefault: Bool
 
     static let maxCount = 6
@@ -89,14 +89,6 @@ nonisolated extension WaterBottle {
         return typed.isEmpty ? style.title : typed
     }
 
-    /// How many more of it reach `target` from `drunk`, rounded up; 0 once
-    /// it's reached.
-    func countToGo(drunk: Int, target: Int) -> Int {
-        let left = target - drunk
-        guard left > 0, ml > 0 else { return 0 }
-        return Int((Double(left) / Double(ml)).rounded(.up))
-    }
-
     /// A size a bottle can hold (`sizeRange`, 50 ml–2 L).
     static func clampedSize(_ ml: Int) -> Int {
         min(max(ml, sizeRange.lowerBound), sizeRange.upperBound)
@@ -116,7 +108,7 @@ nonisolated extension WaterBottle {
     /// loses their amounts: each amount (50 ml to 1.5 L, all inside
     /// `sizeRange`) a bottle in the style its size suggests (250 ml a glass,
     /// 500 ml a bottle), named by that style, in the palette's colours in
-    /// turn; the first button, the one Today's dock added, is the default.
+    /// turn; the first button, the one Today added, is the default.
     /// No buttons: a new member's two.
     static func migrated(from presets: [Int]) -> [WaterBottle] {
         var seen = Set<Int>()

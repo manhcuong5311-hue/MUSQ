@@ -179,7 +179,7 @@ enum XRayDemos {
     /// 316B_sua_cach_cam_ganh_thanh/`.
     static let backBarSetup = XRayDemo(
         resource: "XRayBackBarSetup",
-        title: "Back-Bar Set-Up in X-Ray",
+        title: "Back-Bar Setup in X-Ray",
         summary: "Grip the bar tight, lock the shoulder blades, brace, then pull the elbows down and back.",
         phases: [
             .init(chip: "Not set", caption: "Not set: back rounded, grip wide and loose, wrists bent back, elbows forward",
@@ -227,7 +227,7 @@ enum XRayDemos {
     /// 300-400 🔴/quads_series🟢/DL_nam_thanh_deadlift_co_mo/`.
     static let deadliftSetup = XRayDemo(
         resource: "XRayDeadliftSetup",
-        title: "Deadlift Set-Up in X-Ray",
+        title: "Deadlift Setup in X-Ray",
         summary: "Grip the bar, pull the shoulders down to tighten the lats, brace the back flat, then push the floor away.",
         phases: [
             .init(chip: "Stance", caption: "Bar over mid-foot, about 3 cm from the shins",
@@ -327,6 +327,9 @@ enum XRayDemos {
         "Deadlift", "Sumo Deadlift", "Deficit Deadlift", "Snatch-Grip Deadlift", "Rack Pull", "Block Pull",
         "Trap Bar Deadlift", "Romanian Deadlift", "Stiff-Leg Deadlift", "Smith Machine Romanian Deadlift",
         "Barbell Single-Leg Romanian Deadlift",
+        // Desktop "New" folder (2026-12-22): off a 20 cm step in the Smith machine.
+        "Smith Machine Deficit Stiff-Leg Deadlift", "Smith Machine Deficit Deadlift",
+        "Smith Machine Deficit Sumo Deadlift",
     ]
 
     /// Callouts on the back-loaded barbell lifts that say where the bar sits.
@@ -366,4 +369,58 @@ enum XRayDemos {
             return nil
         }
     }
+}
+
+// MARK: - In the library
+
+/// An x-ray set-up as a tile beside a muscle group's base moves in the
+/// library (owner 2026-12-16: chest shows the shoulder blades and the bench
+/// grip next to the forward push; legs the deadlift grip and lats and the
+/// bar on the back).
+struct XRaySkill: Identifiable {
+    let demo: XRayDemo
+    /// Short name under the tile, a `Foundations` string key.
+    let name: String
+    /// The lift named in the x-ray's meta line when opened from the library.
+    let exerciseName: String
+    /// The group's exercises whose cues open this x-ray.
+    let liftCount: Int
+
+    var id: String { demo.id }
+    var thumbnail: String { "XRay_thumb_\(demo.resource).jpg" }
+}
+
+extension XRayDemos {
+    /// The x-ray set-ups a muscle group's exercises open, in that order;
+    /// none for a group whose lifts open none.
+    static func skills(for group: MuscleGroupName) -> [XRaySkill] {
+        let entries: [(XRayDemo, String, String)]
+        switch group {
+        case .chest:
+            entries = [(benchScapula, "Shoulder Blades", "Barbell Bench Press"),
+                       (benchGrip, "Bench Grip", "Barbell Bench Press")]
+        case .legs:
+            entries = [(deadliftSetup, "Deadlift Setup", "Deadlift"),
+                       (backBarSetup, "Bar on the Back", "Back Squat")]
+        default:
+            entries = []
+        }
+        return entries.compactMap { demo, name, lift in
+            let count = liftCounts[group]?[demo.id] ?? 0
+            return count > 0 ? XRaySkill(demo: demo, name: name, exerciseName: lift, liftCount: count) : nil
+        }
+    }
+
+    /// Per group and demo, how many exercises have a cue that opens it.
+    private static let liftCounts: [MuscleGroupName: [String: Int]] = {
+        var counts: [MuscleGroupName: [String: Int]] = [:]
+        var seen = Set<String>()
+        for exercise in SampleData.exercises where seen.insert(exercise.name).inserted {
+            guard let content = SampleData.content(for: exercise) else { continue }
+            let cues = Set(content.cues.map(\.id) + content.annotations.map(\.cueID))
+            let demos = Set(cues.compactMap { demo(for: exercise, cue: $0)?.id })
+            for id in demos { counts[exercise.category, default: [:]][id, default: 0] += 1 }
+        }
+        return counts
+    }()
 }

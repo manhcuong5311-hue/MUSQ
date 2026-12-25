@@ -4,14 +4,16 @@
 //
 //  Compact horizontal day picker at the top of Train. Three weeks back and a
 //  week ahead; today is outlined, the selected day is filled, and days with
-//  logged sets carry a small dot. The iPad's two-pane Train lays the same
+//  logged sets carry a small green dot. The iPad's two-pane Train lays the same
 //  days out as a month-style grid instead (`CalendarGrid`), which doubles as
 //  a glance at three weeks of training.
 //
 //  Since the schedule editor (2026-11-27) today and the days ahead also
-//  show the plan: the day's name in small caps, or a moon on a rest day. A
-//  logged dot wins over the plan. Long-press a day from today on (or use
-//  its accessibility action) to plan it in the editor.
+//  show the plan: the day's name, or a moon on a rest day. A logged dot wins
+//  over the plan. Long-press a day from today on (or use its accessibility
+//  action) to plan it in the editor. Until 2026-12-24 the name was 7 pt
+//  capitals, cut to initials past nine letters; now it is a readable size and
+//  takes a second line instead (`PlanName`).
 //
 
 import SwiftUI
@@ -23,16 +25,11 @@ enum CalendarDayMark: Hashable {
     /// The day's name, e.g. "Push".
     case train(String)
 
-    /// A name short enough for a chip: as it is up to nine letters, else
-    /// the initials of its words ("Full Body A" → "FBA").
-    var shortName: String? {
+    /// The training day's name, nil on any other day or without one.
+    var planName: String? {
         guard case .train(let name) = self else { return nil }
         let trimmed = name.trimmingCharacters(in: .whitespaces)
-        guard !trimmed.isEmpty else { return nil }
-        if trimmed.count <= 9 { return trimmed.uppercased() }
-        let words = trimmed.split(whereSeparator: \.isWhitespace)
-        let initials = words.compactMap(\.first).map(String.init).joined()
-        return (words.count > 1 ? initials : String(trimmed.prefix(5))).uppercased()
+        return trimmed.isEmpty ? nil : trimmed
     }
 
     /// Read after the date by VoiceOver.
@@ -67,7 +64,7 @@ struct CalendarStrip: View {
     private let days: [Date] = {
         let calendar = Calendar.current
         let today = calendar.startOfDay(for: Date())
-        return CalendarStrip.range.compactMap { calendar.date(byAdding: .day, value: $0, to: today) }
+        return CalendarStrip.range.map { calendar.startOfDay($0, from: today) }
     }()
 
     var body: some View {
@@ -76,7 +73,7 @@ struct CalendarStrip: View {
         let hasFriends = beside.values.contains { !$0.isEmpty }
         ScrollViewReader { proxy in
             ScrollView(.horizontal, showsIndicators: false) {
-                HStack(spacing: layout.isRegular ? 8 : 7) {
+                HStack(alignment: .top, spacing: layout.isRegular ? 8 : 6) {
                     ForEach(days, id: \.self) { day in
                         let upcoming = day >= today
                         DayChip(
@@ -94,6 +91,9 @@ struct CalendarStrip: View {
                         .id(day)
                     }
                 }
+                // Every chip as tall as the tallest, whose plan has a name
+                // on two lines.
+                .fixedSize(horizontal: false, vertical: true)
                 .padding(.horizontal, layout.gutter)
             }
             .onAppear { proxy.scrollTo(Calendar.current.startOfDay(for: selection), anchor: .center) }
@@ -153,10 +153,11 @@ struct CalendarGrid: View {
 
             LazyVGrid(columns: columns, spacing: 6) {
                 ForEach(Array(weekdaySymbols(calendar).enumerated()), id: \.offset) { _, symbol in
-                    Text(symbol.uppercased())
-                        .font(.mono(9, .semibold))
-                        .trackingEm(0.08, size: 9)
-                        .foregroundStyle(DS.silver.opacity(0.35))
+                    Text(symbol.sentenceStart)
+                        .trainFont(.small)
+                        .foregroundStyle(ProgressTone.text3)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.8)
                         .frame(maxWidth: .infinity)
                         .padding(.bottom, 2)
                         .accessibilityHidden(true)
@@ -177,7 +178,7 @@ struct CalendarGrid: View {
                         }
                     } else {
                         Color.clear
-                            .frame(height: DayChip.cellHeight)
+                            .frame(minHeight: DayChip.cellHeight)
                             .accessibilityHidden(true)
                     }
                 }
@@ -185,23 +186,35 @@ struct CalendarGrid: View {
         }
     }
 
+    /// "December 2026", the year dimmed. English and Vietnamese keep the
+    /// month, a space, then the year; other languages take the order of
+    /// their own date format (2026-12-15), the year still dimmed.
+    private func monthTitle(_ date: Date) -> Text {
+        if AppLanguage.isReviewed {
+            return Text(date.formatted(.dateTime.month(.wide)))
+                .foregroundStyle(DS.silver)
+                + Text(" " + date.formatted(.dateTime.year()))
+                .foregroundStyle(ProgressTone.text3)
+        }
+        var title = date.formatted(.dateTime.month(.wide).year().sentenceStart.attributedStyle)
+        title.replaceAttributes(AttributeContainer.dateField(.year),
+                                with: AttributeContainer.foregroundColor(ProgressTone.text3))
+        return Text(title).foregroundStyle(DS.silver)
+    }
+
     /// The selected day's month, and a way back to today once off it.
     private func header(selected: Date, today: Date) -> some View {
         HStack(alignment: .firstTextBaseline) {
-            (Text(selected.formatted(.dateTime.month(.wide)))
-                .foregroundStyle(DS.silver)
-             + Text(" " + selected.formatted(.dateTime.year()))
-                .foregroundStyle(DS.silver.opacity(0.4)))
-                .font(.ui(17, .semibold))
-                .tracking(-0.3)
+            monthTitle(selected)
+                .trainFont(.section)
                 .accessibilityAddTraits(.isHeader)
             Spacer(minLength: 8)
             Button {
                 withAnimation(.easeOut(duration: 0.18)) { selection = today }
             } label: {
                 Text("Today")
-                    .font(.ui(12.5, .semibold))
-                    .foregroundStyle(DS.silver.opacity(0.8))
+                    .trainFont(.detail, .semibold)
+                    .foregroundStyle(DS.silver)
                     .padding(.horizontal, 11)
                     .padding(.vertical, 5)
                     .background(Capsule().fill(DS.silver.opacity(0.07)))
@@ -234,12 +247,12 @@ struct CalendarGrid: View {
     /// unless the selected day is in it.
     private func cells(_ calendar: Calendar, today: Date, selected: Date) -> [Cell] {
         let range = CalendarStrip.range
-        guard let first = calendar.date(byAdding: .day, value: range.lowerBound, to: today),
-              let last = calendar.date(byAdding: .day, value: range.upperBound, to: today),
-              var start = calendar.dateInterval(of: .weekOfYear, for: first)?.start,
+        let first = calendar.startOfDay(range.lowerBound, from: today)
+        let last = calendar.startOfDay(range.upperBound, from: today)
+        guard var start = calendar.dateInterval(of: .weekOfYear, for: first)?.start,
               let end = calendar.dateInterval(of: .weekOfYear, for: last)?.end else { return [] }
-        if start < first, let next = calendar.date(byAdding: .weekOfYear, value: 1, to: start),
-           calendar.dateComponents([.day], from: first, to: next).day ?? 0 < 4, selected >= next {
+        let next = calendar.startOfDay(7, from: start)
+        if start < first, calendar.days(from: first, to: next) < 4, selected >= next {
             start = next
         }
         var cells: [Cell] = []
@@ -261,7 +274,7 @@ private struct DayChip: View {
         case cell(dimmed: Bool)
     }
 
-    /// A grid cell's height; its width is the column's.
+    /// A grid cell's least height; its width is the column's.
     static let cellHeight: CGFloat = 52
 
     var day: Date
@@ -280,6 +293,7 @@ private struct DayChip: View {
     var action: () -> Void
 
     @Environment(\.dsLayout) private var layout
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         Button(action: action) {
@@ -292,30 +306,34 @@ private struct DayChip: View {
         .dsHover(.highlight, radius: 13)
         .modifier(PlanDayMenu(onPlan: onPlan))
         .accessibilityLabel(day.formatted(date: .complete, time: .omitted))
-        .accessibilityValue([isToday ? String(localized: "Today") : nil,
-                             isMarked ? String(localized: "Workout logged") : nil,
-                             mark.accessibilityText,
-                             friends.isEmpty ? nil : FriendPresenceText.accessibility(friends)]
-            .compactMap { $0 }.joined(separator: ", "))
+        .accessibilityValue(L10n.labelList([isToday ? String(localized: "Today") : nil,
+                                            isMarked ? String(localized: "Workout logged") : nil,
+                                            mark.accessibilityText,
+                                            friends.isEmpty ? nil : FriendPresenceText.accessibility(friends)]
+            .compactMap { $0 }))
         .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
 
     private var chip: some View {
-        // Wider chips and larger type on iPad; the phone's own otherwise.
-        let weekday: CGFloat = layout.isRegular ? 10 : 9
-        return VStack(spacing: 5) {
-            Text(day.formatted(.dateTime.weekday(.abbreviated)).uppercased())
-                .font(.mono(weekday, .semibold))
-                .trackingEm(0.08, size: weekday)
-                .foregroundStyle(isSelected ? DS.ink.opacity(0.7) : DS.silver.opacity(isToday ? 0.8 : 0.4))
-            number(size: layout.isRegular ? 19 : 17)
-            markRow(nameSize: layout.isRegular ? 8 : 7)
-            if hasFriendsRow { faces(ground: isSelected ? DS.silver : DS.ink) }
+        VStack(spacing: 4) {
+            Text(day.formatted(.dateTime.weekday(.abbreviated)).sentenceStart)
+                .trainFont(.small, .medium)
+                .foregroundStyle(isSelected ? DS.ink.opacity(0.75) : isToday ? DS.silver : ProgressTone.text2)
+                .lineLimit(1)
+                .minimumScaleFactor(0.8)
+            number
+            markRow
+            if hasFriendsRow { faces(ground: isSelected ? DS.silver : DS.surfaceRaised) }
         }
-        .frame(width: layout.isRegular ? 52 : 44)
-        .padding(.vertical, layout.isRegular ? 10 : 9)
+        .padding(.horizontal, 2)
+        // Wider with larger letters, so a weekday or a plan's name still fits.
+        .frame(width: layout.value(48, 54) * max(1, min(typeSize.goalScale, 1.4)))
+        .padding(.top, layout.value(8, 10))
+        .padding(.bottom, layout.value(7, 9))
+        .frame(maxHeight: .infinity, alignment: .top)
         .background(ground)
         .overlay(outline)
+        .contentShape(RoundedRectangle(cornerRadius: 13, style: .continuous))
     }
 
     /// Friends' faces on a line of their own, its height kept without any:
@@ -327,63 +345,61 @@ private struct DayChip: View {
     }
 
     private func cell(dimmed: Bool) -> some View {
-        VStack(spacing: 5) {
-            number(size: 17)
-            markRow(nameSize: 7)
+        VStack(spacing: 3) {
+            number
+            markRow
         }
+        .padding(.top, 7)
+        .padding(.bottom, 5)
+        .padding(.horizontal, 2)
         // Another month's day reads as such until it's picked.
         .opacity(dimmed && !isSelected ? 0.45 : 1)
-        .frame(maxWidth: .infinity)
-        .frame(height: Self.cellHeight)
+        .frame(maxWidth: .infinity, minHeight: Self.cellHeight, maxHeight: .infinity, alignment: .top)
         .background(ground)
         .overlay(outline)
         // Half over the lower edge: a cell has no room for a third line.
-        .overlay(alignment: .bottom) { faces(ground: DS.ink).offset(y: 7) }
+        .overlay(alignment: .bottom) { faces(ground: DS.surface).offset(y: 7) }
         .contentShape(RoundedRectangle(cornerRadius: 13, style: .continuous))
     }
 
-    private func number(size: CGFloat) -> some View {
-        Text(day.formatted(.dateTime.day()))
-            .font(.ui(size, isToday || isSelected ? .semibold : .regular))
-            .foregroundStyle(isSelected ? DS.ink : DS.silver.opacity(isToday ? 1 : 0.75))
+    private var number: some View {
+        Text(day.dayNumber)
+            .trainFont(.section, isToday || isSelected ? .semibold : .regular)
+            .foregroundStyle(isSelected ? DS.ink : DS.silver)
     }
 
     /// The logged dot, else the plan: a moon on a rest day, the day's name
-    /// on a training day. One height whatever it holds, so chips line up.
-    private func markRow(nameSize: CGFloat) -> some View {
-        let tint = isSelected ? DS.ink.opacity(0.65) : DS.silver.opacity(0.5)
-        return ZStack {
+    /// on a training day.
+    private var markRow: some View {
+        let tint = isSelected ? DS.ink.opacity(0.75) : ProgressTone.text2
+        return ZStack(alignment: .top) {
+            // One line of the plan's type, whatever the day holds.
+            Text(verbatim: " ").trainFont(.tiny).hidden()
             if isMarked {
-                dot
+                dot.frame(height: 12)
             } else if mark == .rest {
                 Image(systemName: "moon.fill")
-                    .font(.system(size: nameSize + 1.5, weight: .semibold))
+                    .trainFont(.tiny)
                     .foregroundStyle(tint)
-            } else if let name = mark.shortName {
-                Text(name)
-                    .font(.mono(nameSize, .semibold))
+            } else if let name = mark.planName {
+                PlanName(name: name)
                     .foregroundStyle(tint)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.6)
-                    .padding(.horizontal, 2)
-            } else {
-                dot
             }
         }
-        .frame(height: 9)
         .frame(maxWidth: .infinity)
     }
 
     private var dot: some View {
         Circle()
-            .fill(isSelected ? DS.ink.opacity(0.6) : DS.silver.opacity(0.55))
-            .frame(width: 4, height: 4)
-            .opacity(isMarked ? 1 : 0)
+            .fill(ProgressTone.reached)
+            .frame(width: 5.5, height: 5.5)
     }
 
+    /// The strip's chips float on the page, the grid's cells lie on a white
+    /// pane.
     private var ground: some View {
         RoundedRectangle(cornerRadius: 13, style: .continuous)
-            .fill(isSelected ? DS.silver : DS.silver.opacity(0.04))
+            .fill(isSelected ? DS.silver : kind == .strip ? ProgressTone.glass : DS.silver.opacity(0.04))
     }
 
     private var outline: some View {
@@ -391,6 +407,68 @@ private struct DayChip: View {
             .strokeBorder(isToday && !isSelected ? DS.silver.opacity(0.45) : DS.silver.opacity(0.07),
                           lineWidth: 1)
     }
+}
+
+/// A plan's name across a day of the calendar, always at the one size: on one
+/// line where it fits, else on two, broken between words ("Full / Body A") or
+/// where its language breaks a long word ("Unter- / körper"), and as initials
+/// only when neither fits.
+struct PlanName: View {
+    let name: String
+
+    var body: some View {
+        ViewThatFits(in: .horizontal) {
+            lines([name])
+            lines(Self.atSpace(name))
+            lines(Self.insideWord(name))
+            lines([Self.initials(name)])
+        }
+    }
+
+    private func lines(_ texts: [String]) -> some View {
+        VStack(spacing: 0) {
+            ForEach(Array(texts.enumerated()), id: \.offset) { _, text in
+                Text(verbatim: text)
+                    .trainFont(.tiny)
+                    .lineLimit(1)
+                    .fixedSize()
+            }
+        }
+    }
+
+    /// Two lines as even as the words allow.
+    static func atSpace(_ name: String) -> [String] {
+        let words = name.split(whereSeparator: \.isWhitespace).map(String.init)
+        guard words.count > 1 else { return [name] }
+        let halves = (1..<words.count).map { cut in
+            [words[..<cut].joined(separator: " "), words[cut...].joined(separator: " ")]
+        }
+        return halves.min { longest($0) < longest($1) } ?? [name]
+    }
+
+    /// Two lines with a hyphen where the language allows one, as even as can be.
+    static func insideWord(_ name: String) -> [String] {
+        let text = name as NSString
+        let locale = Locale(identifier: AppLanguage.tag) as CFLocale
+        var halves: [[String]] = []
+        var index = text.length
+        while index > 1 {
+            let cut = CFStringGetHyphenationLocationBeforeIndex(text as CFString, index, CFRange(location: 0, length: text.length),
+                                                                0, locale, nil)
+            guard cut > 0, cut < index else { break }
+            halves.append([text.substring(to: cut) + "-", text.substring(from: cut)])
+            index = cut
+        }
+        return halves.min { longest($0) < longest($1) } ?? [name]
+    }
+
+    static func initials(_ name: String) -> String {
+        let words = name.split(whereSeparator: \.isWhitespace)
+        return words.count > 1 ? words.compactMap(\.first).map(String.init).joined().uppercased()
+            : name.count > 3 ? name.prefix(3) + "." : name
+    }
+
+    private static func longest(_ lines: [String]) -> Int { lines.map(\.count).max() ?? 0 }
 }
 
 /// A day from today on can be planned from its chip: a long press opens a

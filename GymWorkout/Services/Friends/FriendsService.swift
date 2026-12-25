@@ -299,15 +299,15 @@ final class FriendsService {
         if link || digits >= 7 {
             return String(localized: "No links, emails or phone numbers.", comment: "Friends name check")
         }
-        // English words after folding accents; Vietnamese ones with their
-        // tones, as whole words, as the server matches them (toneless, they
-        // collide with ordinary names: "Bưởi", "Anh Lớn").
+        // English words after folding accents, inside one word at a time
+        // (never across two: "Rabbit Chen", 2026-12-24); Vietnamese ones
+        // with their tones, as whole words, as the server matches them
+        // (toneless, they collide with ordinary names: "Bưởi", "Anh Lớn").
         let folded = lower.folding(options: [.diacriticInsensitive], locale: nil)
         let words = Set(folded.split { !$0.isLetter && !$0.isNumber }.map(String.init))
-        let squashed = folded.filter { $0.isLetter }
         let viText = " " + lower.precomposedStringWithCanonicalMapping
             .split { !$0.isLetter && !$0.isNumber }.joined(separator: " ") + " "
-        if englishBanned.contains(where: { words.contains($0) || ($0.count >= 5 && squashed.contains($0)) })
+        if englishBanned.contains(where: { bad in words.contains { $0 == bad || (bad.count >= 5 && $0.contains(bad)) } })
             || vietnameseBanned.contains(where: { viText.contains(" \($0) ") }) {
             return String(localized: "Pick another name.", comment: "Friends name check")
         }

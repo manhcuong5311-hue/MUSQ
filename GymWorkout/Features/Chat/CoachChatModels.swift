@@ -32,6 +32,9 @@ struct CoachChatMessage: Codable, Hashable, Identifiable {
 struct CoachChatReply: Hashable {
     var reply: String
     var remainingToday: Int
+    /// OpenAI's filter stopped the answer: the chat shows its own sentence
+    /// (`CoachChat.filteredReply`) in place of `reply` (2026-12-15).
+    var filtered = false
 }
 
 enum CoachChatError: Error, Equatable {
@@ -79,7 +82,7 @@ struct AIServiceCoachClient: CoachChatClient {
             let reply = try await AIService.shared.chat(
                 messages: messages.map { AIChatMessage(role: $0.role == .user ? .user : .assistant, content: $0.content) },
                 context: context.map(Self.contract), locale: locale)
-            return CoachChatReply(reply: reply.reply, remainingToday: reply.remainingToday)
+            return CoachChatReply(reply: reply.reply, remainingToday: reply.remainingToday, filtered: reply.filtered == true)
         } catch let error as AIServiceError {
             let mapped = Self.map(error)
             throw CoachChatFailure(error: mapped,
@@ -148,8 +151,20 @@ enum CoachChat {
     static let historyLimit = 20
     static let messageLimit = 2_000
 
-    /// "en" or "vi": the language the app itself runs in.
-    static var locale: String { AIService.appLocale }
+    /// The language the app itself runs in, as its tag (`AppLanguage.tag`:
+    /// "en", "vi", later "pt-BR"…): the coach answers in it, or in English
+    /// for one the server doesn't write (2026-12-15; "en" or "vi" before).
+    static var locale: String { AppLanguage.tag }
+
+    /// The coach's answer when OpenAI's content filter stopped it (the
+    /// reply's `filtered`): the app's own sentence, in its language, in
+    /// place of the server's, which is English for a language it has none
+    /// in. English and Vietnamese say exactly what the server says
+    /// (functions/src/chat.ts FILTERED).
+    static var filteredReply: String {
+        String(localized: "I can't help with that one. Ask me about your training instead.",
+               comment: "Ask MUSQ: the coach's answer when OpenAI's content filter stopped it, in place of an answer")
+    }
 }
 
 // MARK: - Context
@@ -332,7 +347,8 @@ final class CoachChatStore {
             self.sending = false
             switch result {
             case .success(let answer):
-                self.append(CoachChatMessage(role: .assistant, content: answer.reply))
+                // Stored as shown, so the history reads the same next launch.
+                self.append(CoachChatMessage(role: .assistant, content: answer.filtered ? CoachChat.filteredReply : answer.reply))
                 self.remainingToday = answer.remainingToday
                 self.remainingDay = askedAt
             case .failure(let failure as CoachChatFailure):

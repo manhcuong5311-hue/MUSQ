@@ -56,6 +56,26 @@ enum BodyPart: String, CaseIterable {
         }
     }
 
+    /// On its own, as a label: "Legs" under a friend's name (2026-12-15:
+    /// its own key rather than the sentence word with a capital put on in
+    /// code, which only works where a capital is the whole difference).
+    var label: String {
+        switch self {
+        case .chest: return String(localized: "bodyPart.label.chest", defaultValue: "Chest",
+                                   comment: "On its own as a label, under a friend's name in the bubble: Chest · Barbell Bench Press. First of a list: Chest and arms")
+        case .back: return String(localized: "bodyPart.label.back", defaultValue: "Back",
+                                  comment: "On its own as a label, under a friend's name in the bubble: Back · Lat Pulldown. First of a list: Back and arms")
+        case .shoulders: return String(localized: "bodyPart.label.shoulders", defaultValue: "Shoulders",
+                                       comment: "On its own as a label, under a friend's name in the bubble: Shoulders · Overhead Press. First of a list: Shoulders and arms")
+        case .arms: return String(localized: "bodyPart.label.arms", defaultValue: "Arms",
+                                  comment: "On its own as a label, under a friend's name in the bubble: Arms · Barbell Curl. First of a list: Arms and legs")
+        case .legs: return String(localized: "bodyPart.label.legs", defaultValue: "Legs",
+                                  comment: "On its own as a label, under a friend's name in the bubble: Legs · Barbell Back Squat. First of a list: Legs and abs")
+        case .abs: return String(localized: "bodyPart.label.abs", defaultValue: "Abs",
+                                 comment: "On its own as a label, under a friend's name in the bubble: Abs · Plank")
+        }
+    }
+
     /// The parts a list of groups trains, each once, in the list's order.
     static func of(_ groups: [MuscleGroup]) -> [BodyPart] { groups.map(BodyPart.init).uniqued() }
 
@@ -66,6 +86,18 @@ enum BodyPart: String, CaseIterable {
                           comment: "Lower case, in a sentence about a friend's workout: Alex trains full body too")
         }
         return parts.map(\.name).formatted(.list(type: .and))
+    }
+
+    /// The same as a label: "Chest and arms", or "Full body" from five
+    /// parts up. The first part in its label form, the rest as in a
+    /// sentence, so the list reads as one phrase.
+    static func label(_ parts: [BodyPart]) -> String {
+        if parts.count >= 5 {
+            return String(localized: "bodyPart.label.all", defaultValue: "Full body",
+                          comment: "On its own as a label, under a friend's name in the bubble, for five body parts or more: Full body")
+        }
+        guard let first = parts.first else { return "" }
+        return ([first.label] + parts.dropFirst().map(\.name)).formatted(.list(type: .and))
     }
 }
 
@@ -261,7 +293,7 @@ extension FriendsTrainingSnapshot {
     /// midnight, with a set done lately and not completed yet.
     static func running(in sessions: [WorkoutSession], now: Date = Date(), calendar: Calendar = .current) -> WorkoutSession? {
         let today = calendar.startOfDay(for: now)
-        let days = [today, calendar.date(byAdding: .day, value: -1, to: today)].compactMap { $0 }
+        let days = [today, calendar.startOfDay(-1, from: today)]
         return days.lazy.compactMap { day in sessions.first { $0.day == day } }.first { session in
             guard session.completedAt == nil, let last = session.setTimes.max() else { return false }
             return now.timeIntervalSince(last) < workoutGap

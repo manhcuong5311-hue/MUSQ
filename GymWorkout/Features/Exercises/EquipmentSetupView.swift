@@ -26,6 +26,8 @@ struct EquipmentSetupView: View {
     }
 
     private var allOn: Bool { draft.isSuperset(of: GearID.allCases) }
+    /// Something was ticked or picked that Done would keep.
+    private var isChanged: Bool { draft != store.owned || mode != store.mode }
     private var preset: GearPreset? { GearPreset.allCases.first { $0.gear == draft } }
 
     var body: some View {
@@ -54,6 +56,9 @@ struct EquipmentSetupView: View {
             }
         }
         .safeAreaInset(edge: .bottom, spacing: 0) { doneBar }
+        // A swipe down doesn't drop what was ticked (2026-12-25): Done keeps
+        // it, and Cancel, there from the first change on, lets it go.
+        .interactiveDismissDisabled(isChanged)
         .presentationBackground(DS.ink)
         .presentationDragIndicator(.visible)
     }
@@ -263,12 +268,21 @@ struct EquipmentSetupView: View {
                 .font(.mono(10, .semibold))
                 .trackingEm(0.08, size: 10)
                 .foregroundStyle(DS.silver.opacity(0.45))
-            WideButton(title: "Done", prominent: true, fontSize: 16, verticalPadding: 16, cornerRadius: 16) {
-                store.setOwned(draft)
-                store.mode = mode
-                store.hasChosen = true
-                dismiss()
+            HStack(spacing: 10) {
+                if isChanged {
+                    WideButton(title: "Cancel", prominent: false, fontSize: 16, verticalPadding: 16, cornerRadius: 16) {
+                        dismiss()
+                    }
+                    .transition(.opacity)
+                }
+                WideButton(title: "Done", prominent: true, fontSize: 16, verticalPadding: 16, cornerRadius: 16) {
+                    store.setOwned(draft)
+                    store.mode = mode
+                    store.hasChosen = true
+                    dismiss()
+                }
             }
+            .animation(.easeOut(duration: 0.18), value: isChanged)
             .dsCTA()
         }
         .padding(.horizontal, DS.Metric.gutter)

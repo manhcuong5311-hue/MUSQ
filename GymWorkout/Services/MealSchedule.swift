@@ -8,8 +8,8 @@
 //  learn from the user, and dinner too; remind the user by their wake and
 //  sleep times, Apple Watch is best; do it with style B." So the usual wake
 //  time W and bedtime B set each day's meal windows, and the windows pick
-//  the one thing on the food card that breathes (`TodayFoodCard`), the meal
-//  a meal logged without a tile counts as (`DailyStore.addMeal`), and when
+//  the one meal on Today's line that breathes (`MealFocusBreathing`), the
+//  meal a meal logged without one counts as (`DailyStore.addMeal`), and when
 //  the meal nudges and quiet hours fall (`NudgePlanner`).
 //
 //  - The windows, in minutes after the midnight that starts the waking day
@@ -380,8 +380,8 @@ struct SleepPattern: Equatable {
         }
     }
 
-    /// The meal of the day a meal logged without a tile (the scan, the quick
-    /// log from the dock or the Food page) counts as, from its time and the
+    /// The meal of the day a meal logged without one (the scan, the quick
+    /// log from the Food page) counts as, from its time and the
     /// waking day it falls in: a main meal's window gives that meal (past
     /// midnight, a snack once that waking day has it, so a late bite never
     /// fills the next calendar day's tile); a snack window (or the short gap
@@ -426,7 +426,7 @@ struct WakingDay: Equatable {
     /// A moment's minute counted from `midnight` on the clock: past 1,440 on
     /// the next calendar day, negative on the one before.
     func minute(of date: Date, calendar: Calendar) -> Int {
-        let days = calendar.dateComponents([.day], from: midnight, to: calendar.startOfDay(for: date)).day ?? 0
+        let days = calendar.days(from: midnight, to: date)
         return days * 1_440 + SleepTimes.minuteOfDay(date, calendar: calendar)
     }
 
@@ -484,6 +484,22 @@ final class MealSchedule {
     /// What breathes on the food card at `now` (`SleepPattern.focus`).
     func focus(at now: Date, meals: [MealEntry], calendar: Calendar = .current) -> MealFocus? {
         pattern.focus(at: now, meals: meals, calendar: calendar)
+    }
+
+    /// The meal it's time for on Today's line (2026-12-24): a main meal in
+    /// its own window, the snack between two of them once the one before is
+    /// logged, if the member has it on the line and hasn't logged it. The
+    /// big button in the tab bar breathes by it too.
+    func due(at now: Date, meals: [MealEntry], line: [DayTask], calendar: Calendar = .current) -> MealSlot? {
+        let slot: MealSlot
+        switch focus(at: now, meals: meals, calendar: calendar) {
+        case .meal(let meal):
+            guard mainMeal(at: now, calendar: calendar) == meal else { return nil }
+            slot = meal
+        case .snack: slot = .snack
+        case nil: return nil
+        }
+        return line.contains(.meal(slot)) ? slot : nil
     }
 
     /// The meal of the day a meal logged at `date` without one counts as
@@ -570,7 +586,7 @@ final class MealSchedule {
     static func fromHealth(_ nights: [AppleHealth.SleepNight], since: Date? = nil, now: Date,
                            calendar: Calendar) -> SleepPattern? {
         let today = calendar.startOfDay(for: now)
-        guard let first = calendar.date(byAdding: .day, value: -13, to: today) else { return nil }
+        let first = calendar.startOfDay(-13, from: today)
         let recent = nights.filter { night in
             let minutes = Int(night.end.timeIntervalSince(night.start) / 60)
             return night.day >= first && night.day <= today && WakeTimes.nightRange.contains(minutes)
@@ -587,7 +603,7 @@ final class MealSchedule {
     /// logged as the bedtime.
     static func fromLogs(_ logs: [SleepLog], since: Date? = nil, now: Date, calendar: Calendar) -> SleepPattern? {
         let today = calendar.startOfDay(for: now)
-        guard let first = calendar.date(byAdding: .day, value: -13, to: today) else { return nil }
+        let first = calendar.startOfDay(-13, from: today)
         let recent: [Night] = logs.compactMap { log in
             guard let wake = log.wakeMinutes, (0..<1_440).contains(wake), WakeTimes.nightRange.contains(log.minutes),
                   let day = DayKey.date(log.day, calendar: calendar), day >= first, day <= today,

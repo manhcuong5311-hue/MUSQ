@@ -51,6 +51,8 @@ struct MusclePresetView: View {
     @State private var picker: PickerMode?
     @State private var editingTarget: WorkoutExercise?
     @State private var editMode: EditMode = .inactive
+    /// When a row was last dropped in a new place (see `endSorting`).
+    @State private var lastDrop = Date.distantPast
     @State private var confirmsRemoval = false
     /// A row with sets already done, waiting on the remove confirmation.
     @State private var removingExercise: WorkoutExercise?
@@ -73,6 +75,8 @@ struct MusclePresetView: View {
     @State private var expansion: Expansion = .auto
     /// The set whose weight is being typed.
     @FocusState private var focusedSet: UUID?
+    /// The timed hold being held, on whichever row.
+    @State private var clock = HoldClock()
     /// A row to bring into view, after moving on to the next exercise.
     @State private var scrollTarget: UUID?
     /// Sets were logged since the exercise in the split's pane was opened:
@@ -91,8 +95,8 @@ struct MusclePresetView: View {
     struct Toast: Identifiable, Equatable {
         let id = UUID()
         var text: String
-        /// The names swapped out, by row, to put back.
-        var undo: [UUID: String] = [:]
+        /// The exercises swapped out, by row, to put back as they were.
+        var undo: [UUID: WorkoutExercise] = [:]
         /// The unsaved list as it was, when the swap was made before the list
         /// was added to the day.
         var previewBefore: [WorkoutExercise]? = nil
@@ -102,8 +106,13 @@ struct MusclePresetView: View {
         var restoresPreset: PresetLevel? = nil
         var presetBefore: [PresetItem]? = nil
         var levelBefore: PresetLevel? = nil
+        /// The group's list as it was before a switch to another one, to put
+        /// back with `levelBefore`.
+        var listBefore: [WorkoutExercise]? = nil
+        /// That list followed no preset: exercises added one by one.
+        var hadNoLevel = false
 
-        var canUndo: Bool { !undo.isEmpty || restoresPreset != nil }
+        var canUndo: Bool { !undo.isEmpty || restoresPreset != nil || listBefore != nil }
     }
 
     enum PickerMode: Identifiable {
@@ -132,16 +141,24 @@ struct MusclePresetView: View {
             : String(localized: "Add to the Workout on \(RecoveryText.day(day))",
                      comment: "A date such as Mon 21 Sep")
     }
-    /// "TODAY'S WORKOUT · 5 EXERCISES".
+    /// "Today's workout · 5 exercises"; just "Today · 5 exercises" for a list
+    /// not added to the workout yet, as the button below says.
     private var headerMeta: String {
-        let workout = isToday ? String(localized: "TODAY'S WORKOUT")
-            : isYesterday ? String(localized: "YESTERDAY'S WORKOUT")
-            : String(localized: "WORKOUT ON \(RecoveryText.day(day).uppercased())",
-                     comment: "A date such as MON 21 SEP")
-        let count = rows.count == 1 ? String(localized: "1 EXERCISE") : String(localized: "\(rows.count) EXERCISES")
-        return "\(workout) · \(count)"
+        let workout = !isPlanned ? RecoveryText.day(day, asLabel: true)
+            : isToday ? String(localized: "Today's workout")
+            : isYesterday ? String(localized: "Yesterday's workout", comment: "A group's page: the day it belongs to")
+            : String(localized: "Workout on \(RecoveryText.day(day))",
+                     comment: "A group's page: the day it belongs to, a date such as Mon 21 Sep")
+        let count = String(localized: "\(rows.count) exercises",
+                           comment: "Exercises in a muscle group's list, 1 or more: 1 exercise, 6 exercises")
+        // Where the line is too long, the count goes down whole.
+        return "\(workout) · \(count.replacingOccurrences(of: " ", with: "\u{00A0}"))"
     }
     private var isPast: Bool { Calendar.current.startOfDay(for: day) < Calendar.current.startOfDay(for: Date()) }
+    /// A weight is being typed on the phone. The bar and the rest card step
+    /// aside: the keyboard carried them up over the very field being filled
+    /// in (2026-12-24). An iPad has the height for all of it.
+    private var isTyping: Bool { !DS.isPad && focusedSet != nil }
 
     /// The moment recovery is judged at, as on Train: now for today, the
     /// same time of day on another day.
@@ -154,7 +171,7 @@ struct MusclePresetView: View {
 
     var body: some View {
         ZStack {
-            DS.ink.ignoresSafeArea()
+            ProgressGround().ignoresSafeArea()
 
             if layout.isWide {
                 wide
@@ -191,6 +208,16 @@ struct MusclePresetView: View {
             // out of the list.
             if let selectedID, !ids.contains(selectedID) { self.selectedID = nil }
         }
+        // The set being held was swapped out, removed, or marked done from
+        // the Lock Screen: its clock ends, or the next "Done Set" would
+        // write its seconds onto another set.
+        .onChange(of: clock.start != nil && heldExercise == nil) { _, isLost in
+            if isLost { clock.stop() }
+        }
+        .modifier(HoldKeepsScreenOn(clock: clock))
+        // Holding is not resting: the last set's rest ends when a hold
+        // begins, or its alert would come in the middle of the plank.
+        .onChange(of: clock.start) { _, start in if start != nil { restTimer.skip() } }
         .onChange(of: layout.isWide) { _, isWide in
             // Narrowed past the split: the open exercise carries on as the
             // pushed screen it is everywhere else.
@@ -206,19 +233,22 @@ struct MusclePresetView: View {
             ToolbarItemGroup(placement: .keyboard) {
                 Spacer()
                 Button("Done") { focusedSet = nil }
-                    .font(.ui(15, .semibold))
+                    .trainFont(.title)
             }
         }
         .restTimerInset()
         // The split shows the rest under its detail pane instead.
         .environment(\.restTimerInsetSuppressed, hostShowsRest || layout.isWide)
+        // Nor under the workout player, which shows the rest itself.
+        .environment(\.restTimerStepsAside, isTyping || WorkoutPlayer.shared.isOpen)
         // Under the rest, at the very bottom where the thumb is. The split
         // puts it under the list pane.
         .safeAreaInset(edge: .bottom, spacing: 0) {
-            if !layout.isWide { bottomBar }
+            if !layout.isWide, !isTyping { bottomBar }
         }
         .onChange(of: setsDone) { old, new in if new != old { loggedSinceOpen = true } }
         .onChange(of: focusedSet) { _, new in if new != nil { loggedSinceOpen = true } }
+        .onChange(of: WorkoutPlayer.shared.isOpen) { _, isOpen in if !isOpen { followPlayer() } }
         .dsBackShortcuts(backShortcut)
         .onAppear(perform: load)
         .sheet(item: $picker) { mode in
@@ -277,8 +307,15 @@ struct MusclePresetView: View {
             action: String(localized: "Remove"),
             message: { exercise in
                 let done = exercise.completedSets.count
-                return done == 1 ? String(localized: "The set you've marked done is removed too.")
-                    : String(localized: "The \(done) sets you've marked done are removed too.")
+                // English and Vietnamese keep their own sentence for one set,
+                // which names no number ("Hiệp bạn đã…"); every other
+                // language words a count of one in the key's plural forms.
+                if AppLanguage.isReviewed, done == 1 {
+                    return String(localized: "The set you've marked done is removed too.",
+                                  comment: "Removing an exercise with one set marked done. Only English and Vietnamese show it; other languages use the one form of “The %lld sets you've marked done are removed too.”")
+                }
+                return String(localized: "The \(done) sets you've marked done are removed too.",
+                              comment: "Removing an exercise with sets marked done, 1 or more; the one form may leave the number out: The set you've marked done is removed too.")
             },
             onConfirm: { remove($0) })
     }
@@ -332,6 +369,8 @@ struct MusclePresetView: View {
         }
         .listStyle(.plain)
         .scrollContentBackground(.hidden)
+        // The cards fade out under the header instead of being cut by it.
+        .modifier(ScrolledUnderClock())
         .environment(\.editMode, $editMode)
         // Room to scroll the footer clear of the toast.
         .contentMargins(.bottom, toast == nil ? 0 : 72, for: .scrollContent)
@@ -365,32 +404,27 @@ struct MusclePresetView: View {
     private var header: some View {
         let regular = layout.isRegular
         return HStack(spacing: 12) {
-            CircleIconButton(action: back) {
-                Image(systemName: "chevron.left")
-                    .font(.system(size: regular ? 15 : 14, weight: .semibold))
-                    .foregroundStyle(DS.silver)
-            }
-            .accessibilityLabel("Back")
+            TrainBackButton(action: back)
 
             VStack(alignment: .leading, spacing: 0) {
                 Text(group.title)
-                    .font(.ui(layout.isWide ? 22 : layout.text(.screenTitle), .semibold))
-                    .tracking(regular ? -0.4 : -0.25)
+                    .trainFont(.pushed)
                     .foregroundStyle(DS.silver)
-                MetaLine(text: headerMeta)
-                    // One line in the split's list pane, beside Reorder.
-                    .lineLimit(regular ? 1 : nil)
-                    .minimumScaleFactor(regular ? 0.8 : 1)
-                    .padding(.top, 3)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityAddTraits(.isHeader)
+                Text(headerMeta)
+                    .trainFont(.detail, digits: true)
+                    .foregroundStyle(ProgressTone.text2)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.top, 1)
             }
 
             Spacer(minLength: 0)
 
             if editMode.isEditing {
-                Button("Done") {
-                    withAnimation { editMode = .inactive }
-                }
-                .font(.ui(regular ? 14 : 13, .semibold))
+                Button("Done", action: endSorting)
+                .trainFont(.body, .semibold)
+                .fixedSize()
                 .foregroundStyle(DS.silver)
                 .buttonStyle(.plain)
                 .padding(.horizontal, 12)
@@ -488,27 +522,25 @@ struct MusclePresetView: View {
         let lit = Dictionary(group.bodyRegions.map { ($0, DS.activation) }, uniquingKeysWith: { a, _ in a })
         return VStack(spacing: 0) {
             BodyMapPair(source: .fills(front: lit, back: lit),
-                        figureHeight: min(300, paneHeight * 0.45))
+                        figureHeight: min(300, paneHeight * 0.45), isEvenType: true)
 
             VStack(alignment: .leading, spacing: 0) {
-                // A past day's log is a record; recovery is about what's next.
-                if !isPast {
-                    recovery(store.recoveryRecords(at: now)[group], now: now)
+                if showsStatus {
+                    status(now: now)
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .padding(20)
                     Hairline()
                 }
-                VStack(alignment: .leading, spacing: 6) {
-                    SectionEyebrow(text: "PRESET", size: 10.5)
+                VStack(alignment: .leading, spacing: 5) {
                     if levels.contains(level) {
                         Text(level.name)
-                            .font(.ui(15, .semibold))
+                            .trainFont(.section)
                             .foregroundStyle(DS.silver)
                     }
                     Text(levelCaption)
-                        .font(.ui(13.5))
-                        .cssLineHeight(13.5, 1.45)
-                        .foregroundStyle(DS.silver.opacity(0.55))
+                        .trainFont(.detail)
+                        .lineSpacing(3)
+                        .foregroundStyle(ProgressTone.text2)
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -526,39 +558,32 @@ struct MusclePresetView: View {
     @ViewBuilder
     private var overviewAction: some View {
         if isPlanned {
-            let share = setsTotal == 0 ? 0 : CGFloat(setsDone) / CGFloat(setsTotal)
             VStack(spacing: 10) {
                 Text("\(setsDone) of \(setsTotal) sets done")
-                    .font(.ui(15, .semibold))
-                    .foregroundStyle(DS.silver.opacity(0.75))
-                Capsule()
-                    .fill(DS.silver.opacity(0.08))
-                    .frame(width: 240, height: 4)
-                    .overlay(alignment: .leading) {
-                        Capsule()
-                            .fill(DS.silver)
-                            .frame(width: 240 * share)
-                    }
+                    .trainFont(.body, .semibold, digits: true)
+                    .foregroundStyle(DS.silver)
+                TrainBar(done: setsDone, total: setsTotal, isFinished: isFinished)
+                    .frame(width: 240)
                     .padding(.vertical, 2)
                 Text("Log sets on the list. Choose an exercise to watch how it's done.")
-                    .font(.ui(12.5))
-                    .foregroundStyle(DS.silver.opacity(0.4))
+                    .trainFont(.detail)
+                    .foregroundStyle(ProgressTone.text2)
             }
             .accessibilityElement(children: .combine)
         } else if !rows.isEmpty {
             VStack(spacing: 10) {
-                WideButton(title: addToDayTitle, prominent: true) {
+                TrainWideButton(title: addToDayTitle) {
                     withAnimation { ensurePlanned() }
                 }
                 .dsCTA(360)
                 Text("Or choose an exercise to watch how it's done.")
-                    .font(.ui(12.5))
-                    .foregroundStyle(DS.silver.opacity(0.4))
+                    .trainFont(.detail)
+                    .foregroundStyle(ProgressTone.text2)
             }
         } else {
             Text("Add an exercise to plan \(group.title).")
-                .font(.ui(13.5))
-                .foregroundStyle(DS.silver.opacity(0.5))
+                .trainFont(.body)
+                .foregroundStyle(ProgressTone.text2)
         }
     }
 
@@ -570,10 +595,7 @@ struct MusclePresetView: View {
         let regular = layout.isRegular
         return VStack(alignment: .leading, spacing: regular ? 16 : 14) {
             HStack(alignment: .top, spacing: 12) {
-                // A past day's log is a record; recovery is about what's next.
-                if !isPast {
-                    recovery(store.recoveryRecords(at: now)[group], now: now)
-                }
+                if showsStatus { status(now: now) }
                 Spacer()
                 MiniBodyMap(group: group, lineWidth: regular ? 0.75 : 0.5)
                     .frame(width: regular ? 44 : 30, height: regular ? 104 : 70)
@@ -582,52 +604,98 @@ struct MusclePresetView: View {
             // Nothing to pick between for a group with no built-in preset
             // and none saved.
             if !levels.isEmpty {
-                MonoSegmentedControl(
-                    options: levels.map { ($0, $0.title) },
-                    selection: Binding(get: { level }, set: select),
-                    fontSize: levels.count > 3 ? 9 : 10,
-                    itemPaddingH: levels.count > 3 ? 4 : 11,
-                    itemPaddingV: 8,
-                    fillsWidth: true
-                )
+                TrainSwitch(options: levels.map { ($0, $0.name) },
+                            selection: Binding(get: { level }, set: select))
             }
 
             // Less to read once the workout is on.
             if !isPlanned {
                 Text(levelCaption)
-                    .font(.ui(regular ? 13.5 : 12.5))
-                    .foregroundStyle(DS.silver.opacity(0.5))
+                    .trainFont(.detail)
+                    .foregroundStyle(ProgressTone.text2)
+                    .fixedSize(horizontal: false, vertical: true)
             }
         }
     }
 
+    /// The group's recovery, as its card on Train has it. Once it's on the
+    /// day: as the day's workout found it, whose own sets don't count.
+    private var recoveryRecord: MuscleTrainingRecord? {
+        (isPlanned ? store.recoveryRecords(at: referenceTime, before: day)
+                   : store.recoveryRecords(at: referenceTime))[group]
+    }
+
+    /// "In progress" from the first set done, as on the group's row on Train.
+    private var workoutState: MuscleCardState? {
+        guard isPlanned, setsDone > 0 else { return nil }
+        let isDone = store.session(on: day)?.completedAt != nil
+            || planned.allSatisfy { $0.isCompleted || $0.sets.allSatisfy(\.isCompleted) }
+        return isDone ? (isToday ? .completedToday : .completed) : .inProgress
+    }
+
+    /// A past day's log is a record: how far it got, never its recovery,
+    /// which is about what's next.
+    private var showsStatus: Bool { !isPast || workoutState != nil }
+
     /// The group's recovery as of `now`: the day open, at this time of day.
-    private func recovery(_ record: MuscleTrainingRecord?, now: Date) -> some View {
-        let detail: CGFloat = layout.isRegular ? 13 : 12
-        return VStack(alignment: .leading, spacing: layout.isRegular ? 6 : 5) {
-            SectionEyebrow(text: String(localized: "RECOVERY"), size: layout.isRegular ? 10.5 : 9.5)
-            MuscleStateLabel(state: MuscleCardState(record?.status))
-            if let record, record.status == .partlyReady {
-                Text("\(RecoveryText.recovering(record.tiredParts.map(\.part))) · \(RecoveryText.ready(record.readyParts).lowercased())")
-                    .font(.ui(detail))
-                    .foregroundStyle(DS.silver.opacity(0.5))
-                    .fixedSize(horizontal: false, vertical: true)
-            } else if let record, record.status != .ready {
-                Text("\(RecoveryText.trainedAgo(record.lastTrainedAt, now: now)) · est. \(RecoveryText.remaining(record.hoursRemaining))")
-                    .font(.ui(detail))
-                    .foregroundStyle(DS.silver.opacity(0.5))
-            } else if let record {
-                // Helping on another group's day isn't "trained".
-                if let note = record.sideNotes.first {
-                    Text(RecoveryText.sideNote(note, now: now))
-                        .font(.ui(detail))
-                        .foregroundStyle(DS.silver.opacity(0.5))
-                } else if let last = record.lastCountedAt {
-                    Text(RecoveryText.trainedAgo(last, now: now))
-                        .font(.ui(detail))
-                        .foregroundStyle(DS.silver.opacity(0.5))
+    /// Once it's being trained, how far that is: whether to train it is
+    /// settled.
+    @ViewBuilder
+    private func status(now: Date) -> some View {
+        if let workoutState {
+            VStack(alignment: .leading, spacing: 4) {
+                MuscleStateLabel(state: workoutState, type: .section)
+                Text("\(setsDone) of \(setsTotal) sets done")
+                    .trainFont(.detail, digits: true)
+                    .foregroundStyle(ProgressTone.text2)
+            }
+        } else {
+            recovered(recoveryRecord, now: now)
+        }
+    }
+
+    /// While it recovers, a tap says more: muscle by muscle, and on what the
+    /// estimate stands.
+    @ViewBuilder
+    private func recovered(_ record: MuscleTrainingRecord?, now: Date) -> some View {
+        if let record, record.status != .ready {
+            RecoveryDetails(group: group, record: record) {
+                recoveredText(record, now: now)
+            }
+        } else {
+            recoveredText(record, now: now)
+        }
+    }
+
+    private func recoveredText(_ record: MuscleTrainingRecord?, now: Date) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            TrainHeading(String(localized: "Recovery", comment: "A group's page: heading over how recovered it is"))
+            HStack(spacing: 6) {
+                MuscleStateLabel(state: MuscleCardState(record?.status), type: .body)
+                if let record, record.status != .ready {
+                    Image(systemName: "info.circle")
+                        .trainFont(.detail)
+                        .foregroundStyle(ProgressTone.text3)
+                        .accessibilityHidden(true)
                 }
             }
+            Group {
+                if let record, record.status == .partlyReady {
+                    Text("\(RecoveryText.recovering(record.tiredParts.map(\.part))) · \(RecoveryText.ready(record.readyParts))")
+                } else if let record, record.status != .ready {
+                    Text("\(RecoveryText.trainedAgo(record.lastTrainedAt, now: now)) · \(RecoveryText.remaining(record.hoursRemaining))")
+                } else if let record {
+                    // Helping on another group's day isn't "trained".
+                    if let note = record.sideNotes.first {
+                        Text(RecoveryText.sideNote(note, now: now))
+                    } else if let last = record.lastCountedAt {
+                        Text(RecoveryText.trainedAgo(last, now: now))
+                    }
+                }
+            }
+            .trainFont(.detail, digits: true)
+            .foregroundStyle(ProgressTone.text2)
+            .fixedSize(horizontal: false, vertical: true)
         }
     }
 
@@ -644,10 +712,10 @@ struct MusclePresetView: View {
             return String(localized: "There's no built-in preset for \(group.title). Add exercises, then save the list as a preset.")
         }
         // A sentence of its own after the caption.
-        let suggested = store.profile != nil && level == store.suggestedLevel ? " " + String(localized: "Suggested for you.") : ""
+        let suggested = store.profile != nil && level == store.suggestedLevel ? String(localized: "Suggested for you.") : nil
         switch level {
-        case .basic: return String(localized: "Machines and supported positions — a good place to start.") + suggested
-        case .advanced: return String(localized: "Free-weight compounds that need more balance and bracing.") + suggested
+        case .basic: return L10n.sentences([String(localized: "Machines and supported positions — a good place to start."), suggested])
+        case .advanced: return L10n.sentences([String(localized: "Free-weight compounds that need more balance and bracing."), suggested])
         case .mine, .mine2, .mine3:
             return String(localized: "Your saved \(level.name) for \(group.title).",
                           comment: "A saved preset (Preset 1, 2 or 3), then a muscle group")
@@ -657,22 +725,19 @@ struct MusclePresetView: View {
     // MARK: - Shuffle
 
     private var listHeader: some View {
-        let regular = layout.isRegular
-        return HStack {
-            SectionEyebrow(text: String(localized: "EXERCISES"), size: regular ? 10.5 : 9.5)
-            Spacer()
+        TrainHeading(title: String(localized: "Exercises")) {
             if canSwapAll {
                 Button(action: shuffleAll) {
                     HStack(spacing: 5) {
                         Image(systemName: "arrow.triangle.2.circlepath")
-                            .font(.system(size: regular ? 12 : 11, weight: .semibold))
                         Text("Swap All")
-                            .font(.ui(regular ? 13.5 : 12.5, .semibold))
                     }
+                    .trainFont(.detail, .semibold)
+                    .fixedSize()
                     .foregroundStyle(DS.silver)
-                    .padding(.horizontal, regular ? 14 : 12)
-                    .padding(.vertical, regular ? 8 : 7)
-                    .background(Capsule().fill(DS.silver.opacity(0.08)))
+                    .padding(.horizontal, 12)
+                    .frame(minHeight: 36)
+                    .trainFloat(in: Capsule())
                     .contentShape(Capsule())
                     .dsHover(.highlight)
                 }
@@ -680,7 +745,7 @@ struct MusclePresetView: View {
                 .accessibilityHint("Swaps the exercises not started yet for ones you haven't done lately, keeping the sets and the muscles worked.")
             }
         }
-        .frame(minHeight: regular ? 36 : 32)
+        .frame(minHeight: 36)
     }
 
     /// Swapping is for planning: not on a past day's log, not while
@@ -693,19 +758,23 @@ struct MusclePresetView: View {
 
     // MARK: - Rows
 
+    /// One exercise to a card (2026-12-24): what it is, and under it its
+    /// sets. Until then the name lay on a card of its own, its buttons beside
+    /// it and its sets below it on the bare page.
     private func row(_ exercise: WorkoutExercise) -> some View {
         let expanded = expandedID == exercise.id && !editMode.isEditing
-        return VStack(alignment: .leading, spacing: 4) {
+        return VStack(alignment: .leading, spacing: 0) {
             rowHeader(exercise)
             if !editMode.isEditing {
                 logging(exercise, expanded: expanded)
             }
         }
-        .padding(.bottom, expanded ? 8 : 0)
-        .background(
-            RoundedRectangle(cornerRadius: 20, style: .continuous)
-                .fill(DS.silver.opacity(expanded ? 0.025 : 0))
-                .padding(.horizontal, -6)
+        .padding(.bottom, expanded ? 12 : editMode.isEditing ? 0 : 4)
+        .progressCard()
+        .dsSelected(selectedID == exercise.id, radius: 22)
+        .overlay(
+            RoundedRectangle(cornerRadius: 22, style: .continuous)
+                .strokeBorder(DS.silver.opacity(flashed.contains(exercise.id) ? 0.5 : 0), lineWidth: 1.5)
         )
     }
 
@@ -720,24 +789,25 @@ struct MusclePresetView: View {
                 Button {
                     toggleExpanded(exercise.id)
                 } label: {
-                    HStack(spacing: 8) {
-                        Image(systemName: expanded ? "chevron.up" : "chevron.down")
-                            .font(.system(size: 12, weight: .bold))
-                            .foregroundStyle(DS.silver.opacity(0.5))
-                            .frame(width: 18)
-                        if done > 0 && done == total {
-                            Image(systemName: "checkmark.circle.fill")
-                                .font(.system(size: 14, weight: .semibold))
-                                .foregroundStyle(DS.silver.opacity(0.7))
+                    // The arrow under the picture and the words under the
+                    // name; closer together where a language's words leave
+                    // no room for that beside the rest button ("Registrar
+                    // séries" on a 375pt phone).
+                    ViewThatFits(in: .horizontal) {
+                        ZStack(alignment: .leading) {
+                            foldLine(done: done, total: total, expanded: expanded, isRoomy: true).fixedSize()
+                            // As wide as the line gets, folded or all done, so
+                            // the page's rows all stand alike.
+                            Group {
+                                foldLine(done: 0, total: total, expanded: false, isRoomy: true).fixedSize()
+                                foldLine(done: total, total: total, expanded: false, isRoomy: true).fixedSize()
+                            }
+                            .hidden()
                         }
-                        Text(done == 0 && !expanded ? String(localized: "Log sets", comment: "Opens an exercise's sets on the list")
-                             : String(localized: "\(done) of \(total) sets", comment: "Sets done of the exercise's sets"))
-                            .font(.ui(14, .semibold))
-                            .monospacedDigit()
-                            .foregroundStyle(DS.silver.opacity(expanded ? 0.85 : 0.65))
-                        Spacer(minLength: 0)
+                        foldLine(done: done, total: total, expanded: expanded, isRoomy: false)
                     }
-                    .padding(.leading, 6)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.leading, PresetExerciseRow.inset(layout))
                     .frame(minHeight: 44)
                     .contentShape(Rectangle())
                 }
@@ -749,38 +819,58 @@ struct MusclePresetView: View {
                 // Rest only follows sets done today.
                 if isToday {
                     RestChip(exercise: exercise)
+                        .padding(.trailing, 12)
                 }
             }
 
             if expanded {
-                SetLogger(item: exercise, day: day, focus: $focusedSet,
+                SetLogger(item: exercise, day: day, focus: $focusedSet, clock: clock,
                           prepare: ensurePlanned,
                           onFinished: { moveOn(from: exercise.id) })
+                    .padding(.horizontal, 8)
                     .transition(.opacity)
             }
+        }
+    }
+
+    /// "⌄ Log sets", "✓ 3 of 3 sets".
+    private func foldLine(done: Int, total: Int, expanded: Bool, isRoomy: Bool) -> some View {
+        HStack(spacing: isRoomy ? 12 : 8) {
+            Image(systemName: expanded ? "chevron.up" : "chevron.down")
+                .font(.system(size: 12, weight: .bold))
+                .foregroundStyle(ProgressTone.text2)
+                .frame(width: isRoomy ? PresetExerciseRow.thumb(layout) : 18)
+            if done > 0 && done == total {
+                Image(systemName: "checkmark.circle.fill")
+                    .trainFont(.body, .semibold)
+                    .foregroundStyle(ProgressTone.reached)
+                    .padding(.trailing, isRoomy ? -5 : -2)
+                    .accessibilityHidden(true)
+            }
+            Text(done == 0 && !expanded ? String(localized: "Log sets", comment: "Opens an exercise's sets on the list")
+                 : String(localized: "\(done) of \(total) sets", comment: "Sets done of the exercise's sets"))
+                .trainFont(.body, .semibold, digits: true)
+                .foregroundStyle(expanded || done > 0 ? DS.silver : ProgressTone.text2)
+                .multilineTextAlignment(.leading)
         }
     }
 
     private func rowHeader(_ exercise: WorkoutExercise) -> some View {
         let regular = layout.isRegular
         let friends = isToday ? FriendsTrainingService.shared.presence(for: exercise.exerciseName) : []
-        return HStack(spacing: 8) {
+        return HStack(spacing: 0) {
             // The page a tap pushes opens out of the row and shrinks back
             // into it (2026-11-29, `MotionKit`).
-            ZoomButton(id: tapRoute(exercise), cornerRadius: 16) {
+            ZoomButton(id: tapRoute(exercise), cornerRadius: 22) {
                 open(exercise)
             } label: {
                 let safetyNote = safetyCaution(for: exercise)
                 PresetExerciseRow(exercise: exercise, caution: safetyNote ?? caution(for: exercise),
                                   cautionSymbol: safetyNote == nil ? MuscleCardState.recovering.symbol
                                                                    : "exclamationmark.triangle",
-                                  friends: friends)
-                    .dsSelected(selectedID == exercise.id, radius: 16)
-                    .overlay(
-                        RoundedRectangle(cornerRadius: 16, style: .continuous)
-                            .strokeBorder(DS.silver.opacity(flashed.contains(exercise.id) ? 0.5 : 0), lineWidth: 1.5)
-                    )
-                    .dsHover(.lift, radius: 16)
+                                  friends: friends,
+                                  opens: !editMode.isEditing)
+                    .dsHover(.highlight, radius: 22)
             }
             .buttonStyle(.borderless)
             .disabled(editMode.isEditing)
@@ -794,7 +884,7 @@ struct MusclePresetView: View {
                     Image(systemName: "arrow.triangle.2.circlepath")
                         .font(.system(size: regular ? 14 : 13, weight: .semibold))
                         .foregroundStyle(DS.silver.opacity(0.6))
-                        .frame(width: regular ? 32 : 28, height: 44)
+                        .frame(width: regular ? 40 : 34, height: 44)
                         .contentShape(Rectangle())
                         .dsHover(.highlight, radius: 10)
                 }
@@ -802,9 +892,9 @@ struct MusclePresetView: View {
                 .accessibilityLabel("Swap \(exercise.exerciseName)")
                 .accessibilityHint("Replaces it with a similar exercise you haven't done lately.")
             } else if regular && !editMode.isEditing {
-                // iPad keeps the swap's slot, so every card is the same
-                // width and the column reads as one edge.
-                Color.clear.frame(width: 32, height: 44)
+                // iPad keeps the swap's slot, so the names wrap alike down
+                // the column.
+                Color.clear.frame(width: 40, height: 44)
             }
 
             if !editMode.isEditing {
@@ -826,7 +916,7 @@ struct MusclePresetView: View {
                     Image(systemName: "ellipsis")
                         .font(.system(size: regular ? 15 : 14, weight: .semibold))
                         .foregroundStyle(DS.silver.opacity(0.6))
-                        .frame(width: regular ? 34 : 30, height: 44)
+                        .frame(width: regular ? 42 : 36, height: 44)
                         .contentShape(Rectangle())
                         .dsHover(.highlight, radius: 10)
                 }
@@ -837,6 +927,8 @@ struct MusclePresetView: View {
                         get: { removingExercise?.id == exercise.id },
                         set: { if !$0 { removingExercise = nil } })))
                 }
+                // The last glyph's middle over the rest button's end.
+                .padding(.trailing, 6)
             }
         }
         .applying(DS.isPad) { row in
@@ -863,10 +955,9 @@ struct MusclePresetView: View {
         } label: {
             HStack(spacing: 7) {
                 Image(systemName: "plus")
-                    .font(.system(size: regular ? 13 : 12, weight: .semibold))
                 Text("Add Exercise")
-                    .font(.ui(regular ? 15 : 14, .semibold))
             }
+            .trainFont(.body, .semibold)
             .foregroundStyle(DS.silver)
             .frame(maxWidth: .infinity)
             .padding(.vertical, regular ? 15 : 13)
@@ -919,7 +1010,8 @@ struct MusclePresetView: View {
                             } else {
                                 Button { saveAsPreset(slot) } label: {
                                     Label(title, systemImage: existing == nil ? "bookmark" : "arrow.triangle.2.circlepath")
-                                    Text(existing.map { $0.count == 1 ? String(localized: "1 exercise") : String(localized: "\($0.count) exercises") }
+                                    Text(existing.map { String(localized: "\($0.count) exercises",
+                                                               comment: "A saved preset slot's size, 1 or more: 1 exercise, 6 exercises") }
                                          ?? String(localized: "Empty", comment: "A preset slot with nothing saved in it"))
                                 }
                             }
@@ -967,23 +1059,32 @@ struct MusclePresetView: View {
 
     // MARK: - Bottom bar
 
-    /// Pinned under the list in the thumb's reach: "Done Set" while the
-    /// workout is on, or adding the list to the day before it starts.
+    /// Pinned under the list in the thumb's reach: today it opens the
+    /// workout player, one exercise to a screen (2026-12-24; the list stays
+    /// the overview, its sets still ticked in place); a past day's sets are
+    /// ticked from here, "Done Set"; and a list not on the day yet is added
+    /// to it.
     @ViewBuilder
     private var bottomBar: some View {
         if editMode.isEditing {
             EmptyView()
         } else if isPlanned {
-            if store.canLog(on: day) && setsTotal > 0 {
-                let target = doneSetTarget
+            let target = doneSetTarget
+            // No bar once every exercise was ended without a set done: there
+            // is nothing to mark, and nothing was completed.
+            if store.canLog(on: day) && setsTotal > 0 && (target != nil || setsDone > 0) {
+                // A hold timed on the list is stopped from here, too.
+                let opensPlayer = target != nil && heldExercise == nil && LiveActivityManager.shared.isGoingOn(day)
                 SetLoggingBar(
-                    title: target == nil ? String(localized: "All sets done") : String(localized: "Done Set", comment: "Button: marks the next set done"),
+                    title: barTitle(opensPlayer: opensPlayer, hasSet: target != nil),
+                    symbol: opensPlayer ? "play.fill" : "checkmark",
                     caption: target.map {
                         String(localized: "\($0.exercise.exerciseName) · Set \($0.number)",
                                comment: "Under the Done Set button: an exercise name, then the set's number")
                     },
-                    done: setsDone, total: setsTotal, enabled: target != nil,
-                    action: doneNextSet)
+                    done: setsDone, total: setsTotal, isFinished: isFinished, enabled: target != nil) {
+                    if opensPlayer { openPlayer() } else { doneNextSet() }
+                }
             }
         } else if !rows.isEmpty {
             SetLoggingBar(title: addToDayTitle, symbol: "plus") {
@@ -992,9 +1093,24 @@ struct MusclePresetView: View {
         }
     }
 
-    /// The set "Done Set" marks: the open exercise's next one, else the
-    /// first set still to do from the top.
+    private func barTitle(opensPlayer: Bool, hasSet: Bool) -> String {
+        if opensPlayer { return WorkoutWords.start(begun: setsDone > 0) }
+        if hasSet { return String(localized: "Done Set", comment: "Button: marks the next set done") }
+        // Not "all" once an exercise was ended early: 7/9.
+        return setsDone >= setsTotal ? String(localized: "All sets done") : MuscleCardState.completed.label
+    }
+
+    /// The exercise whose hold is being timed, on a set still to do.
+    private var heldExercise: WorkoutExercise? {
+        clock.setID.flatMap { id in rows.first { $0.sets.contains { $0.id == id && !$0.isCompleted } } }
+    }
+
+    /// The set "Done Set" marks: the one being held, the open exercise's
+    /// next one, else the first set still to do from the top.
     private var doneSetTarget: (exercise: WorkoutExercise, number: Int, set: WorkoutSet)? {
+        if let held = heldExercise, let index = held.sets.firstIndex(where: { $0.id == clock.setID }) {
+            return (held, index + 1, held.sets[index])
+        }
         let list = planned
         let open = expandedID.flatMap { id in list.first { $0.id == id } }
         // A finished exercise (all sets, or ended early) has nothing to mark.
@@ -1006,16 +1122,39 @@ struct MusclePresetView: View {
         return nil
     }
 
+    /// Nothing more to do, whatever was left out: every exercise done or
+    /// ended early, or the day's workout finished.
+    private var isFinished: Bool {
+        doneSetTarget == nil || store.session(on: day)?.completedAt != nil
+    }
+
+    /// On the exercise the bar names: the open one, or the first to do.
+    private func openPlayer() {
+        let first = doneSetTarget?.exercise.id
+        focusedSet = nil
+        WorkoutPlayer.shared.open(on: day, group: group, exerciseID: first, store: store)
+    }
+
     private func doneNextSet() {
         guard let target = doneSetTarget else { return }
         focusedSet = nil
+        // A hold still running ends here, with the seconds held.
+        let held = clock.stop()
         withAnimation(.easeOut(duration: 0.15)) {
             expansion = .open(target.exercise.id)
-            store.toggleSet(exerciseID: target.exercise.id, setID: target.set.id)
+            if let held {
+                store.completeHold(seconds: held, exerciseID: target.exercise.id, setID: target.set.id)
+            } else {
+                store.toggleSet(exerciseID: target.exercise.id, setID: target.set.id)
+            }
         }
         if SetLogging.afterToggle(exerciseID: target.exercise.id, setID: target.set.id,
                                   store: store, restTimer: restTimer) {
             moveOn(from: target.exercise.id)
+        } else {
+            // The rest card lands on the next set's row: bring the exercise
+            // up, so its weight can be changed during the rest.
+            scrollTarget = target.exercise.id
         }
     }
 
@@ -1029,8 +1168,17 @@ struct MusclePresetView: View {
         case .collapsed:
             return nil
         default:
-            return rows.first { !$0.isCompleted && $0.sets.contains { !$0.isCompleted } }?.id
+            return WorkoutRun.goOn(with: rows.filter(WorkoutRun.isOpen))?.id
         }
+    }
+
+    /// Back from the workout player: Continue goes on with the exercise it
+    /// was on, whichever row had been opened by hand before.
+    private func followPlayer() {
+        guard let id = WorkoutPlayer.shared.lastExerciseID else { return }
+        let isHere = rows.contains { $0.id == id && WorkoutRun.isOpen($0) }
+        expansion = isHere ? .open(id) : .auto
+        if isHere { scrollTarget = id }
     }
 
     private func toggleExpanded(_ id: UUID) {
@@ -1072,12 +1220,15 @@ struct MusclePresetView: View {
     private func toastView(_ toast: Toast) -> some View {
         HStack(spacing: 10) {
             Text(toast.text)
-                .font(.ui(13, .semibold))
-                .lineLimit(2)
+                .trainFont(.detail, .semibold)
+                .lineLimit(3)
+                // Air of its own over two lines: beside Undo the pill's is thin.
+                .padding(.vertical, toast.canUndo ? 7 : 0)
             if toast.canUndo {
                 Button { undo(toast) } label: {
                     Text("Undo")
-                        .font(.ui(13, .bold))
+                        .trainFont(.detail, .bold)
+                        .fixedSize()
                         .padding(.horizontal, 8)
                         .padding(.vertical, 8)
                         .contentShape(Rectangle())
@@ -1089,28 +1240,30 @@ struct MusclePresetView: View {
         .padding(.leading, 16)
         .padding(.trailing, toast.canUndo ? 8 : 16)
         .padding(.vertical, toast.canUndo ? 3 : 11)
-        .background(Capsule().fill(DS.silver))
+        .background(RoundedRectangle(cornerRadius: 22, style: .continuous).fill(DS.silver))
         .padding(.horizontal, layout.isRegular ? rowInset : DS.Metric.gutter)
         .accessibilityElement(children: .contain)
     }
 
-    /// "FRONT DELTS RECOVERING" when the exercise works a part of this group
-    /// that is still recovering as a primary mover. Only for today or later —
-    /// a past day's log is just a record.
+    /// "Recovering: Front delts" when the exercise works a part of this
+    /// group that is still recovering as a primary mover. Only for today or
+    /// later — a past day's log is just a record — and only while other parts
+    /// are ready, when it helps to choose: with the whole group recovering,
+    /// the page's top says so once.
     private func caution(for exercise: WorkoutExercise) -> String? {
-        guard !isPast, let record = store.recoveryRecords(at: referenceTime)[group] else { return nil }
+        guard !isPast, let record = recoveryRecord, record.status == .partlyReady else { return nil }
         let tired = Set(record.tiredParts.map(\.part))
         let hit = RecoveryCalculator.partContributions(of: exercise)
             .filter { $0.role == .primary && tired.contains($0.part) }
             .map(\.part)
-        return hit.isEmpty ? nil : RecoveryText.recovering(hit).uppercased()
+        return hit.isEmpty ? nil : RecoveryText.recovering(hit)
     }
 
-    /// "NOT ADVISED WITH KNEE PAIN" for an exercise the health answers rule
+    /// "Not advised with knee pain" for an exercise the health answers rule
     /// out (one added by hand, or from an older plan). Not on past days.
     private func safetyCaution(for exercise: WorkoutExercise) -> String? {
         guard !isPast else { return nil }
-        return store.safety.concerns(for: exercise.exerciseName).first?.notAdvised.uppercased()
+        return store.safety.concerns(for: exercise.exerciseName).first?.notAdvised
     }
 
     // MARK: - Actions
@@ -1128,13 +1281,22 @@ struct MusclePresetView: View {
         if level.isSaved && store.customPreset(for: group, level) == nil { level = store.suggestedLevel }
         preview = store.preview(group, level: level, on: day)
         shown = Set(rows.map(\.exerciseName))
+        // Picked from the ⋯ menu of a planned group on Train.
+        if isPlanned, let initialLevel { select(initialLevel) }
     }
 
     private func select(_ newLevel: PresetLevel) {
+        // Exercises added one by one from the library follow no list: the
+        // one shown as picked is a change there too.
+        let hadNoLevel = isPlanned && store.level(for: group, on: day) == nil
         // A level with no list would empty the screen, or a planned group
         // of everything not started yet.
-        guard newLevel != level, !store.preview(group, level: newLevel).isEmpty else { return }
+        guard newLevel != level || hadNoLevel, !store.preview(group, level: newLevel).isEmpty else { return }
         toast = nil
+        // A list changed by hand isn't thrown away for good by one tap on
+        // the switch: the note offers it back (2026-12-24).
+        let before = isChangedByHand ? rows : nil
+        let levelBefore = level
         withAnimation(.easeOut(duration: 0.18)) {
             level = newLevel
             if isPlanned {
@@ -1143,6 +1305,23 @@ struct MusclePresetView: View {
                 preview = store.preview(group, level: newLevel, on: day)
             }
         }
+        if let before {
+            show(Toast(text: String(localized: "Your list was replaced by \(newLevel.name)",
+                                    comment: "Toast with Undo, after switching a group's list: the new list's name, Basic, Advanced or Preset 2"),
+                       levelBefore: levelBefore, listBefore: before, hadNoLevel: hadNoLevel))
+        }
+    }
+
+    /// The list isn't what its level gives on the day: exercises added,
+    /// swapped or moved, or targets, weights or reps changed.
+    private var isChangedByHand: Bool {
+        func content(_ list: [WorkoutExercise]) -> [[String]] {
+            list.map { item in
+                [item.exerciseName, "\(item.repRange.lower)-\(item.repRange.upper)"]
+                    + item.sets.map { "\($0.reps)×\($0.weight ?? 0)" }
+            }
+        }
+        return content(rows) != content(store.preview(group, level: level, on: day))
     }
 
     /// Writes the previewed preset into the day, keeping its ids.
@@ -1153,16 +1332,7 @@ struct MusclePresetView: View {
     }
 
     private var rotationContext: ExerciseRotation.Context {
-        // Recovery as of the day being planned, in every group: a quads pick
-        // shouldn't lean on glutes trained yesterday.
-        let when = max(day, Date())
-        let tired = store.recoveryRecords(at: when).values.flatMap { $0.parts.filter(\.isTired).map(\.part) }
-        let ceiling = (store.customPreset(for: group, level) ?? [])
-            .compactMap { ExerciseCatalog.exercise(named: $0.exerciseName)?.difficulty }
-            .max { ExerciseRotation.rank($0) < ExerciseRotation.rank($1) } ?? .intermediate
-        return ExerciseRotation.Context(group: group, level: level, lastDone: store.lastDoneDates,
-                                        tired: Set(tired), saved: store.saved, ceiling: ceiling, now: when,
-                                        safety: store.safety)
+        store.rotationContext(for: group, level: level, on: day)
     }
 
     /// The day's exercises in other groups, which a swap here mustn't repeat.
@@ -1197,9 +1367,9 @@ struct MusclePresetView: View {
         }
         let before = isPlanned ? nil : preview
         apply(changes)
-        show(Toast(text: changes.count == 1 ? String(localized: "1 exercise swapped")
-                                            : String(localized: "\(changes.count) exercises swapped"),
-                   undo: Dictionary(uniqueKeysWithValues: changes.map { ($0.0.id, $0.0.exerciseName) }),
+        show(Toast(text: String(localized: "\(changes.count) exercises swapped",
+                                comment: "Toast after Swap All, 1 or more: 1 exercise swapped, 4 exercises swapped"),
+                   undo: Dictionary(uniqueKeysWithValues: changes.map { ($0.0.id, $0.0) }),
                    previewBefore: before))
     }
 
@@ -1212,7 +1382,7 @@ struct MusclePresetView: View {
         let before = isPlanned ? nil : preview
         apply([(exercise, name)])
         show(Toast(text: String(localized: "Swapped for \(name)", comment: "An exercise name"),
-                   undo: [exercise.id: exercise.exerciseName], previewBefore: before))
+                   undo: [exercise.id: exercise], previewBefore: before))
     }
 
     /// Puts each new exercise in its row: in the day's plan when there is
@@ -1242,7 +1412,14 @@ struct MusclePresetView: View {
 
     private func undo(_ toast: Toast) {
         withAnimation(.easeOut(duration: 0.2)) {
-            if let preset = toast.restoresPreset {
+            if let list = toast.listBefore {
+                level = toast.levelBefore ?? level
+                if isPlanned {
+                    store.restoreExercises(list, level: toast.hadNoLevel ? nil : level, for: group, on: day)
+                } else {
+                    preview = list
+                }
+            } else if let preset = toast.restoresPreset {
                 store.restoreCustomPreset(toast.presetBefore, for: group, preset)
                 let before = toast.levelBefore ?? level
                 let restored = before.isSaved && store.customPreset(for: group, before) == nil ? store.suggestedLevel : before
@@ -1259,11 +1436,11 @@ struct MusclePresetView: View {
             } else if let before = toast.previewBefore, !isPlanned {
                 preview = before
             } else {
-                // Rows started since keep what was logged on them, and a name
-                // now in another row isn't brought back as a duplicate.
-                for (id, name) in toast.undo where store.exercise(id: id)?.completedSets.isEmpty == true
-                    && !rows.contains(where: { $0.exerciseName == name && $0.id != id }) {
-                    store.replaceExercise(id: id, with: name)
+                // With the weights and reps typed before the swap. Rows started
+                // since keep what was logged on them, and a name now in
+                // another row isn't brought back as a duplicate.
+                for (id, old) in toast.undo where !rows.contains(where: { $0.exerciseName == old.exerciseName && $0.id != id }) {
+                    store.restoreExercise(old)
                 }
             }
             self.toast = nil
@@ -1361,7 +1538,20 @@ struct MusclePresetView: View {
         ids.forEach { store.removeExercise(id: $0) }
     }
 
+    /// Done, once a row just dropped has slid into its place: told to stop
+    /// sorting before that, the list kept its minus buttons and handles
+    /// (iOS 27, seen 2026-12-24).
+    private func endSorting() {
+        let wait = 0.6 - Date().timeIntervalSince(lastDrop)
+        guard wait > 0 else { return withAnimation { editMode = .inactive } }
+        Task {
+            try? await Task.sleep(for: .seconds(wait))
+            withAnimation { editMode = .inactive }
+        }
+    }
+
     private func move(_ source: IndexSet, _ destination: Int) {
+        lastDrop = Date()
         ensurePlanned()
         store.moveExercises(in: group, on: day, from: source, to: destination)
     }
@@ -1371,23 +1561,39 @@ struct MusclePresetView: View {
 
 struct PresetExerciseRow: View {
     var exercise: WorkoutExercise
-    /// A recovery heads-up for this exercise, e.g. "FRONT DELTS RECOVERING",
-    /// or a health one, "NOT ADVISED WITH KNEE PAIN".
+    /// A recovery heads-up for this exercise, e.g. "Recovering: Front
+    /// delts", or a health one, "Not advised with knee pain".
     var caution: String? = nil
     var cautionSymbol: String = MuscleCardState.recovering.symbol
     /// Friends with this exercise in today's workout.
     var friends: [FriendPresence] = []
+    /// While the list is being sorted a tap opens nothing.
+    var opens = true
+
+    /// Its picture's side and the room round it, which the line under it on
+    /// the group's page follows.
+    static func thumb(_ layout: DSLayout) -> CGFloat { layout.value(54, 64) }
+    static func inset(_ layout: DSLayout) -> CGFloat { layout.value(12, 14) }
 
     @Environment(\.dsLayout) private var layout
 
     private var libraryExercise: Exercise? { ExerciseCatalog.exercise(named: exercise.exerciseName) }
     private var done: Int { exercise.completedSets.count }
 
+    /// The name, and right after its last word the sign that a tap opens it.
+    /// In the split a row selects in place rather than going on.
+    private var name: Text {
+        let name = Text(exercise.exerciseName).foregroundStyle(DS.silver)
+        guard opens, !layout.isWide else { return name }
+        return name + Text(verbatim: "\u{00A0}\u{2060}")
+            + Text(Image(systemName: "chevron.right")).font(.system(size: layout.value(11, 12), weight: .semibold))
+            .foregroundStyle(ProgressTone.running)
+    }
+
     var body: some View {
         let regular = layout.isRegular
-        let thumb: CGFloat = regular ? 64 : 54
+        let thumb = Self.thumb(layout)
         let thumbRadius: CGFloat = regular ? 14 : 12
-        let tag: CGFloat = regular ? 10 : 9
         return HStack(spacing: 12) {
             RoundedRectangle(cornerRadius: thumbRadius, style: .continuous)
                 .fill(DS.surfaceDim)
@@ -1397,73 +1603,92 @@ struct PresetExerciseRow: View {
                         .clipShape(RoundedRectangle(cornerRadius: thumbRadius, style: .continuous))
                 )
 
-            VStack(alignment: .leading, spacing: regular ? 6 : 5) {
-                Text(exercise.exerciseName)
-                    .font(.ui(regular ? 16 : 14.5, .semibold))
-                    .foregroundStyle(DS.silver)
+            VStack(alignment: .leading, spacing: 3) {
+                name
+                    .trainFont(.title)
                     .multilineTextAlignment(.leading)
-                HStack(spacing: 8) {
-                    Text(exercise.targetLabel)
-                        .font(.mono(regular ? 12 : 11, .semibold))
-                        .foregroundStyle(DS.silver.opacity(0.7))
-                    if exercise.isCompleted || (done > 0 && done == exercise.sets.count) {
-                        HStack(spacing: 3) {
-                            Image(systemName: "checkmark")
-                                .font(.system(size: regular ? 9 : 8, weight: .bold))
-                            Text("\(done)/\(exercise.sets.count) DONE")
-                                .font(.mono(tag, .semibold))
-                                .trackingEm(0.06, size: tag)
-                        }
-                        .foregroundStyle(DS.silver.opacity(0.7))
-                    } else if done > 0 {
-                        Text("\(done)/\(exercise.sets.count) DONE")
-                            .font(.mono(tag, .semibold))
-                            .trackingEm(0.06, size: tag)
-                            .foregroundStyle(DS.silver.opacity(0.5))
-                    }
-                    if !friends.isEmpty {
-                        // On this line, so the name keeps the row's width;
-                        // a little low, clear of a long one.
-                        Spacer(minLength: 4)
-                        FriendPresenceSlot(people: friends, size: 20).padding(.vertical, -7).offset(x: 12, y: 3)
+                    .fixedSize(horizontal: false, vertical: true)
+                // Never cut: an iPad's narrow list keeps the numbers alone,
+                // the largest text sizes take a second line.
+                ViewThatFits(in: .horizontal) {
+                    // Fixed: a line that fits by a hair was still cut by rounding.
+                    HStack(spacing: 8) { target.fixedSize(); doneCount(short: false).fixedSize(); friendsSlot }
+                    HStack(spacing: 8) { target.fixedSize(); doneCount(short: true).fixedSize(); friendsSlot }
+                    VStack(alignment: .leading, spacing: 3) {
+                        target
+                        HStack(spacing: 8) { doneCount(short: false); friendsSlot }
                     }
                 }
                 if let caution {
-                    HStack(spacing: 4) {
+                    HStack(alignment: .firstTextBaseline, spacing: 5) {
                         Image(systemName: cautionSymbol)
-                            .font(.system(size: regular ? 8 : 7, weight: .semibold))
+                            .goalFont(layout.value(9, 9.5), .semibold)
                         Text(caution)
-                            .font(.mono(regular ? 9.5 : 8.5, .semibold))
-                            .trackingEm(0.06, size: regular ? 9.5 : 8.5)
+                            .trainFont(.small)
+                            .fixedSize(horizontal: false, vertical: true)
                     }
-                    .foregroundStyle(DS.silver.opacity(0.5))
+                    .foregroundStyle(ProgressTone.text2)
                 }
             }
             // The whole width first: friends stand at the end of their line.
             .layoutPriority(1)
 
             Spacer(minLength: 4)
-
-            // In the split a row selects in place rather than going on.
-            if !layout.isWide {
-                Image(systemName: "chevron.right")
-                    .font(.system(size: regular ? 12 : 11, weight: .semibold))
-                    .foregroundStyle(DS.silver.opacity(0.28))
-            }
         }
-        .padding(regular ? 12 : 10)
-        .background(
-            RoundedRectangle(cornerRadius: 16, style: .continuous)
-                .fill(DS.surfaceAlt)
-        )
+        .padding(.leading, Self.inset(layout))
+        .padding(.top, Self.inset(layout))
+        // Less above the line of its sets than above its picture; the same
+        // where there's no such line.
+        .padding(.bottom, opens ? 4 : Self.inset(layout))
+        // The card's own white: the page it opens grows out of this. A point
+        // inside the card's edge, whose corner and dark-mode line stay whole.
+        .background(RoundedRectangle(cornerRadius: 21, style: .continuous).fill(DS.surfaceRaised).padding(1))
         .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
-        .accessibilityLabel((exercise.isTimed
+        .accessibilityLabel(L10n.labelList([exercise.isTimed
             ? String(localized: "\(exercise.exerciseName), \(exercise.sets.count) sets of \(exercise.repRange.label) seconds, \(done) done",
                      comment: "VoiceOver: exercise name, sets, a range such as 30–45, sets done")
             : String(localized: "\(exercise.exerciseName), \(exercise.sets.count) sets of \(exercise.repRange.label) reps, \(done) done",
-                     comment: "VoiceOver: exercise name, sets, a range such as 8–12, sets done"))
-                            + (caution.map { ", \($0.lowercased())" } ?? ""))
+                     comment: "VoiceOver: exercise name, sets, a range such as 8–12, sets done"),
+                                            caution].compactMap { $0 }))
+    }
+
+    private var target: some View {
+        Text(exercise.targetLabel)
+            .trainFont(.detail, digits: true)
+            .foregroundStyle(ProgressTone.text2)
+    }
+
+    @ViewBuilder
+    private func doneCount(short: Bool) -> some View {
+        if done > 0 {
+            HStack(spacing: 4) {
+                if exercise.isCompleted || done == exercise.sets.count {
+                    Image(systemName: "checkmark")
+                        .imageScale(.small)
+                        .foregroundStyle(ProgressTone.reached)
+                        .accessibilityHidden(true)
+                }
+                if short {
+                    Text(verbatim: "\(done)/\(exercise.sets.count)")
+                } else {
+                    Text("\(done)/\(exercise.sets.count) done",
+                         comment: "An exercise's row: sets done of its sets: 2/3 done")
+                }
+            }
+            .trainFont(.detail, .semibold, digits: true)
+            .foregroundStyle(DS.silver)
+        }
+    }
+
+    /// At the end of this line, so the name keeps the row's width; a little
+    /// low, clear of a long one.
+    @ViewBuilder
+    private var friendsSlot: some View {
+        if !friends.isEmpty {
+            Spacer(minLength: 4)
+            FriendPresenceSlot(people: friends, size: 20).padding(.vertical, -7).offset(x: 12, y: 3)
+        }
     }
 }
 
@@ -1495,6 +1720,7 @@ struct TargetEditorSheet: View {
     enum Style { case sheet, popover }
 
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.dynamicTypeSize) private var typeSize
     @State private var sets: Int
     @State private var lower: Int
     @State private var upper: Int
@@ -1515,7 +1741,7 @@ struct TargetEditorSheet: View {
                 .padding(.horizontal, DS.Metric.gutter)
                 .padding(.top, 26)
                 .onChange(of: lower) { _, new in if upper < new { upper = new } }
-                .presentationDetents([.height(380)])
+                .presentationDetents([.height(388 * max(1, typeSize.goalScale))])
                 .presentationDragIndicator(.visible)
                 .presentationBackground(DS.surface)
                 .presentationCornerRadius(DS.Metric.sheetRadius)
@@ -1529,12 +1755,15 @@ struct TargetEditorSheet: View {
 
     private var form: some View {
         VStack(alignment: .leading, spacing: 0) {
-            MetaLine(text: exercise.exerciseName.uppercased(), em: 0.10)
             Text(exercise.isTimed ? "Sets & Time" : "Sets & Reps")
-                .font(.ui(22, .semibold))
-                .tracking(-0.45)
+                .trainFont(.page)
                 .foregroundStyle(DS.silver)
-                .padding(.top, 5)
+                .accessibilityAddTraits(.isHeader)
+            Text(exercise.exerciseName)
+                .trainFont(.body)
+                .foregroundStyle(ProgressTone.text2)
+                .lineLimit(2)
+                .padding(.top, 2)
 
             VStack(spacing: 4) {
                 // Add Set has no cap: past 10 the range grows to the sets
@@ -1556,11 +1785,11 @@ struct TargetEditorSheet: View {
             .padding(.top, 18)
 
             Text("Target: \(sets) × \(exercise.setMeasure.label(RepRange(lower, upper)))")
-                .font(.mono(11, .semibold))
-                .foregroundStyle(DS.silver.opacity(0.5))
+                .trainFont(.detail, digits: true)
+                .foregroundStyle(ProgressTone.text2)
                 .padding(.top, 12)
 
-            WideButton(title: String(localized: "Save"), prominent: true) {
+            TrainWideButton(title: String(localized: "Save")) {
                 onSave(sets, RepRange(lower, upper))
                 dismiss()
             }
@@ -1574,11 +1803,11 @@ struct TargetEditorSheet: View {
         Stepper(value: value, in: range, step: step) {
             HStack {
                 Text(title)
-                    .font(.ui(15))
-                    .foregroundStyle(DS.silver.opacity(0.8))
+                    .trainFont(.body)
+                    .foregroundStyle(DS.silver)
                 Spacer()
                 Text("\(value.wrappedValue)")
-                    .font(.mono(15, .semibold))
+                    .trainFont(.title, digits: true)
                     .foregroundStyle(DS.silver)
                     .padding(.trailing, 8)
             }
@@ -1607,6 +1836,32 @@ private struct PresetConfirmation<Item>: ViewModifier {
         } message: { item in
             Text(message(item))
         }
+    }
+}
+
+/// The recovery line on a group's page as a button, to the facts behind it:
+/// a sheet on iPhone, a popover on iPad (`dsPopover`).
+private struct RecoveryDetails<Label: View>: View {
+    var group: MuscleGroup
+    var record: MuscleTrainingRecord
+    @ViewBuilder var label: Label
+
+    @Environment(\.dsLayout) private var layout
+    @State private var sheet: MuscleGroup?
+    @State private var popover: MuscleGroup?
+
+    var body: some View {
+        Button {
+            if layout.isRegular { popover = group } else { sheet = group }
+        } label: {
+            // A button centres what it wraps.
+            label.multilineTextAlignment(.leading).contentShape(Rectangle())
+        }
+        // The list's rows: a plain button would take the whole row's taps.
+        .buttonStyle(.borderless)
+        .accessibilityHint("Recovery details")
+        .sheet(item: $sheet) { RecoveryInfoSheet(group: $0, record: record) }
+        .dsPopover(item: $popover) { RecoveryInfoSheet(group: $0, record: record, presentation: .popover) }
     }
 }
 

@@ -273,19 +273,19 @@ struct PillarChartCard: View {
     private func emptyText(_ series: PillarSeries, earliest: Date?) -> String {
         if series.kind == .score {
             if pillar == .sleep, !input.settings.scoresSleep {
-                return String(localized: "Sleep isn't scored.", comment: "Sleep page coach line, first sentence") + " "
-                    + String(localized: "You turned it off in Settings › Balance.",
-                             comment: "Pillar page coach line. Settings › Balance names MUSQ's own screens")
+                return L10n.sentences([String(localized: "Sleep isn't scored.", comment: "Sleep page coach line, first sentence"),
+                                       String(localized: "You turned it off in Settings › Balance.",
+                                              comment: "Pillar page coach line. Settings › Balance names MUSQ's own screens")])
             }
             if pillar == .eat, !input.settings.scoresEat {
-                return String(localized: "Eating isn't scored.", comment: "Eat page coach line, first sentence") + " "
-                    + String(localized: "You turned it off in Settings › Balance.",
-                             comment: "Pillar page coach line. Settings › Balance names MUSQ's own screens")
+                return L10n.sentences([String(localized: "Eating isn't scored.", comment: "Eat page coach line, first sentence"),
+                                       String(localized: "You turned it off in Settings › Balance.",
+                                              comment: "Pillar page coach line. Settings › Balance names MUSQ's own screens")])
             }
             if pillar == .eat, !BalanceScore.eatScorable(input) {
-                return String(localized: "Eating has nothing to score.", comment: "Eat page coach line, first sentence") + " "
-                    + String(localized: "Calorie numbers are hidden, and protein is your doctor's call.",
-                             comment: "Eat page coach line, second sentence")
+                return L10n.sentences([String(localized: "Eating has nothing to score.", comment: "Eat page coach line, first sentence"),
+                                       String(localized: "Calorie numbers are hidden, and protein is your doctor's call.",
+                                              comment: "Eat page coach line, second sentence")])
             }
         }
         if earliest != nil {
@@ -423,7 +423,7 @@ struct PillarChartCard: View {
                 .foregroundStyle(DS.silver)
                 .fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: .infinity, alignment: .leading)
-            Text(verbatim: "\(bucket.count) \(bucket.unit)")
+            Text(bucket.text)
                 .font(.ui(13.5 * s, .semibold))
                 .monospacedDigit()
                 .foregroundStyle(DS.silver)
@@ -511,8 +511,9 @@ struct PillarChartCard: View {
 
     // MARK: Words
 
-    /// "Avg 69%" and "30 nights" apart, so the count can be grey.
-    private static func split(_ summary: String) -> (lead: String, rest: String?) {
+    /// "Avg 69%" and "30 nights" apart, so the count can be grey (and
+    /// VoiceOver can read them with the language's comma).
+    fileprivate static func split(_ summary: String) -> (lead: String, rest: String?) {
         guard let dot = summary.range(of: " · ") else { return (summary, nil) }
         return (String(summary[..<dot.lowerBound]), String(summary[dot.upperBound...]))
     }
@@ -528,13 +529,14 @@ struct PillarChartCard: View {
     }
 
     /// The range as VoiceOver says it: "1M" reads as "1 month". The
-    /// subscription periods' own phrases, so their translations carry over.
+    /// subscription periods' own plural keys, so their translations carry
+    /// over ("1 month" is the English one-form of "%lld months").
     private static func spoken(_ range: PillarRange) -> String {
         switch range {
-        case .month: return String(localized: "1 month")
+        case .month: return String(localized: "\(1) months")
         case .quarter: return String(localized: "\(3) months")
         case .half: return String(localized: "\(6) months")
-        case .year: return String(localized: "1 year")
+        case .year: return String(localized: "\(1) years")
         }
     }
 }
@@ -852,7 +854,9 @@ private struct PillarChartPlot: View {
             parts.append(String(localized: "\(first.formatted(format)) to \(last.formatted(format))",
                                 comment: "Pillar chart, VoiceOver: the days shown, 29 October to 28 November"))
         }
-        parts.append(series.summary.replacingOccurrences(of: " · ", with: ", "))
+        // "Avg 69% · 30 nights" read as "Avg 69%, 30 nights".
+        let summary = PillarChartCard.split(series.summary)
+        parts.append(L10n.labelList([summary.lead, summary.rest ?? ""]))
         if let range = series.rangeText {
             parts.append(String(localized: "Your range \(range)",
                                 comment: "Pillar chart, VoiceOver: the user's usual band, Your range 59–79%"))
@@ -861,7 +865,7 @@ private struct PillarChartPlot: View {
             parts.append(String(localized: "Latest \(series.text(latest.value)), \(latest.day.formatted(format))",
                                 comment: "Pillar chart, VoiceOver: the last value and its day, Latest 35%, 28 November"))
         }
-        return parts.joined(separator: ". ")
+        return VoiceOverText.pauses(parts)
     }
 }
 

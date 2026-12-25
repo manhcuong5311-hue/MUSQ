@@ -2,8 +2,8 @@
 //  PillarPageView.swift
 //  GymWorkout
 //
-//  A pillar's page (owner-approved 2026-11-28, "Sương núi"), opened from a
-//  ring on Today's Overview card: Train, Eat or Sleep on its own, over the
+//  A pillar's page (owner-approved 2026-11-28, "Sương núi"), opened from
+//  Progress and from Today's line: Train, Eat or Sleep on its own, over the
 //  same rolling 7 days Balance scores. The pillar's calm lakeside runs from
 //  the very top of the screen with the one big ring on the water
 //  (`PillarHero`); the page under it is misted in the pillar's colour and
@@ -14,9 +14,9 @@
 //  the timeline.
 //
 //  - Every word and number comes from `PillarPages` (Services/
-//    PillarInsights.swift), worked out from the same inputs as Today's
-//    Balance whenever they change, so the ring here, the ring on Today and
-//    the chart's last point always agree. This file only lays them out.
+//    PillarInsights.swift), worked out from the same inputs as Balance
+//    whenever they change, so the ring here, the ring in Progress and the
+//    chart's last point always agree. This file only lays them out.
 //  - Colour means something: green good (65 and up), orange a warning
 //    (45-64), red low (under 45), grey not tracked (`PillarPalette`). The
 //    pillar's own hue is only for icons, tiles, the meta line and the soft
@@ -307,8 +307,20 @@ private struct PillarPageBody: View, Equatable {
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.horizontal, 4)
                 .padding(.top, 6)
-            stats(page)
-                .padding(.top, 14)
+            // Where the Progress tab's Sleep tile leads (2026-12-23): the
+            // nights' length, then last night with its stages. The small
+            // "Last night" card steps aside for the latter.
+            let stages = pillar == .sleep ? health.lastNight.flatMap { $0.hasStages ? $0 : nil } : nil
+            if pillar == .sleep, SleepNightsCard.hasNights(input, health: health) {
+                SleepNightsCard(input: input)
+                    .padding(.top, 14)
+            }
+            if let stages {
+                SleepStagesCard(night: stages)
+                    .padding(.top, 12)
+            }
+            stats(page, without: stages == nil ? nil : "lastNight")
+                .padding(.top, pillar == .sleep ? 12 : 14)
             if let insight = page.insight {
                 insightCard(insight, scale: s)
                     .padding(.top, 12)
@@ -371,12 +383,12 @@ private struct PillarPageBody: View, Equatable {
 
     /// The two cards side by side and the same height; stacked at the
     /// accessibility sizes.
-    private func stats(_ page: PillarPage) -> some View {
+    private func stats(_ page: PillarPage, without shown: String? = nil) -> some View {
         let layout = typeSize.isAccessibilitySize
             ? AnyLayout(VStackLayout(alignment: .leading, spacing: 10))
             : AnyLayout(HStackLayout(alignment: .top, spacing: 10))
         return layout {
-            ForEach(page.stats) { stat in
+            ForEach(page.stats.filter { $0.id != shown }) { stat in
                 PillarPageStatCard(pillar: pillar, stat: stat)
             }
         }
@@ -608,7 +620,8 @@ private struct PillarPageStatCard: View {
         }
         parts.append(stat.spokenStatus ?? stat.status)
         parts.append(stat.note)
-        return parts.joined(separator: ", ")
+        // The language's list comma ("、" in Japanese) for VoiceOver's pauses.
+        return L10n.labelList(parts)
     }
 }
 
@@ -735,13 +748,16 @@ private struct PillarPageTipsCard: View {
         .accessibilityElement(children: .combine)
     }
 
-    /// The lead in bold, then the rest of the same sentence.
+    /// The tip's one sentence: its bold part (`**…**` in the key) semibold,
+    /// the rest regular, wherever the language puts the bold part.
     private static func tipText(_ tip: PillarTip, scale s: CGFloat) -> AttributedString {
-        var text = AttributedString(tip.lead)
-        text.font = Font.ui(14 * s, .semibold)
-        var rest = AttributedString(" " + tip.rest)
-        rest.font = Font.ui(14 * s)
-        text.append(rest)
+        var text = AttributedString()
+        for run in tip.text.runs {
+            let bold = run.inlinePresentationIntent?.contains(.stronglyEmphasized) ?? false
+            var part = AttributedString(String(tip.text[run.range].characters))
+            part.font = bold ? Font.ui(14 * s, .semibold) : Font.ui(14 * s)
+            text.append(part)
+        }
         return text
     }
 
@@ -810,7 +826,7 @@ private struct PillarPageInfoSheet: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 20) {
-                    paragraph(String(localized: "This score covers the last 7 days, today included, and moves as you log. It's the same number as on Today and in Balance.",
+                    paragraph(String(localized: "This score covers the last 7 days, today included, and moves as you log. It's the same number as in Progress and in Balance.",
                                      comment: "Pillar page info sheet: what the ring's score is"),
                               scale: s)
                     section(pillar.title, explainer, scale: s)
@@ -886,7 +902,7 @@ private struct PillarPageInfoSheet: View {
                         .frame(minWidth: 86 * s, alignment: .leading)
                     Text(band == .untracked
                          ? String(localized: "Not enough to score yet", comment: "Pillar page info sheet: what the grey ring means")
-                         : PillarPages.word(pillar, band: band))
+                         : PillarPages.words(pillar, band: band))
                         .font(.ui(13.5 * s))
                         .foregroundStyle(PillarPalette.deep(band))
                         .fixedSize(horizontal: false, vertical: true)

@@ -27,6 +27,8 @@ struct OnboardingView: View {
 
     @Environment(WorkoutStore.self) private var store
     @Environment(Purchases.self) private var purchases
+    /// RootView's, for a first paid action bought on the way in (2026-12-16).
+    @Environment(TabPrimaryAction.self) private var primaryAction: TabPrimaryAction?
     /// Editing a saved plan: its steps set the daily activity, as on Today.
     @Environment(AppleHealth.self) private var health
     /// The window on first run, or the edit sheet's own measured size.
@@ -97,6 +99,10 @@ struct OnboardingView: View {
         .sheet(isPresented: $showsPremium, onDismiss: finish) {
             PremiumView(reason: .onboarding, profile: draft.profile)
                 .environment(purchases)
+                // A first paid action picked there opens once the tabs are
+                // up (2026-12-16, RootView).
+                .environment(primaryAction)
+                .environment(\.paidActionReach, .app)
         }
     }
 
@@ -290,7 +296,7 @@ struct OnboardingView: View {
         let days = draft.profile.map { ProgramAdvisor.days(for: $0) }
             ?? ProgramAdvisor.days(of: draft.split ?? .pushPullLegs, lowerFocus: draft.sex == .female)
         return days
-            .map { ProgramAdvisor.SplitDay(name: $0.name, groups: $0.groups.filter(PresetProvider.trainableGroups.contains)) }
+            .map { ProgramAdvisor.SplitDay(name: $0.name, groups: $0.groups.filter(PresetProvider.trainableGroups.contains), id: $0.id) }
             .first { !$0.groups.isEmpty }
     }
 
@@ -409,7 +415,7 @@ private struct OnboardingWelcome: View {
         } else {
             VStack(alignment: .leading, spacing: 0) {
                 BodyMapCanvas(side: .front, fills: Self.heroFills)
-                    .frame(height: figureHeight)
+                    .frame(minHeight: layout.isRegular ? figureHeight : 160, maxHeight: figureHeight)
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, layout.value(18, 24))
                     .background(
@@ -431,6 +437,7 @@ private struct OnboardingWelcome: View {
                     .font(.ui(layout.value(30, 36), .semibold))
                     .tracking(layout.value(-0.8, -1))
                     .foregroundStyle(DS.silver)
+                    .fixedSize(horizontal: false, vertical: true)
                     .padding(.top, 8)
                 Text(Self.caption)
                     .font(.ui(layout.value(15, 16)))
@@ -441,12 +448,16 @@ private struct OnboardingWelcome: View {
             }
             .modifier(OnboardingColumn(compactPadding: DS.Metric.gutter))
             .padding(.top, layout.value(16, 24))
+            // On an iPhone SE the words end where the button starts
+            // (2026-12-24): the figure gives up this much for some air.
+            .padding(.bottom, 14)
         }
     }
 
     private static let caption = String(localized: "Answer a few questions about you, your week, your goal and your health. We'll work out your calories, macros and training week, and explain every number.")
 
-    /// 330 on iPhone; up to 440 on iPad, less in a short window, where the
+    /// At most 330 on iPhone, less where the words need the room (iPhone SE,
+    /// a title on two lines); up to 440 on iPad, less in a short window. The
     /// welcome page doesn't scroll.
     private var figureHeight: CGFloat {
         guard layout.isRegular, layout.containerHeight > 0 else { return 330 }

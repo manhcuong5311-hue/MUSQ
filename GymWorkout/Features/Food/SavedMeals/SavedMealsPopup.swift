@@ -68,7 +68,7 @@ extension View {
     }
 
     /// Reports the top of the bars at the foot of a screen (the tab bar
-    /// with its rest and ad, Today's dock with its ad), which the popup's
+    /// with its rest and ad), which the popup's
     /// toast rides above.
     func savedMealsChromeAnchor() -> some View {
         modifier(SavedMealsChromeAnchor())
@@ -215,8 +215,8 @@ private struct SavedMealsPopupHost: ViewModifier {
 
     /// The card, its bottom just above the button and its trailing edge
     /// over the button's, inside the window's edges; with an ad banner
-    /// showing above the button (right over the bar, or over Today's dock),
-    /// above that banner instead. Over it, the card's "Open Quick log" sat
+    /// showing above the button (right over the bar), above that banner
+    /// instead. Over it, the card's "Open Quick log" sat
     /// exactly on the ad, so a tap aimed there while the card wasn't up (a
     /// hold made while a sheet was still closing opened nothing) opened the
     /// ad (QA 2026-11-29, AdMob's rule on accidental clicks): nothing of the
@@ -369,9 +369,9 @@ struct SavedMealsPopup: View {
         HStack(spacing: 10) {
             Image(systemName: empty ? "bookmark.fill" : slot.symbol)
                 .font(.system(size: 13, weight: .bold))
-                .foregroundStyle(FoodPalette.energyEnd)
+                .foregroundStyle(DS.silver)
                 .frame(width: 30, height: 30)
-                .background(Circle().fill(FoodPalette.energyEnd.opacity(0.14)))
+                .background(Circle().fill(ProgressTone.track))
                 .accessibilityHidden(true)
             Text(empty ? SavedMealsPopupText.myMeals : SavedMealsPopupText.logTo(slot))
                 .font(.ui(16.5, .bold))
@@ -411,7 +411,7 @@ struct SavedMealsPopup: View {
                     Button {
                         log(suggestion.meal, slot: slot)
                     } label: {
-                        SavedMealCard(meal: suggestion.meal, badge: badge, highlighted: suggestion.isTop,
+                        SavedMealCard(meal: suggestion.meal, badge: badge, isOnCard: true,
                                       stamp: stamps[suggestion.id] ?? 0, width: cardWidth)
                     }
                     .buttonStyle(SavedMealCardPressStyle())
@@ -446,8 +446,8 @@ struct SavedMealsPopup: View {
                 }
                 .foregroundStyle(DS.ink)
                 .frame(maxWidth: .infinity, minHeight: 46)
-                .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(DS.silver))
-                .contentShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+                .background(Capsule().fill(DS.silver))
+                .contentShape(Capsule())
             }
             .buttonStyle(SavedMealCardPressStyle())
             .accessibilityHint(String(localized: "Opens the quick log to save a meal", comment: "VoiceOver hint on Save a meal in the tab bar's My meals popup"))
@@ -516,10 +516,7 @@ struct SavedMealsUndoToast: View {
 
     var body: some View {
         HStack(spacing: 10) {
-            Image(systemName: "checkmark.circle.fill")
-                .font(.system(size: 15, weight: .bold))
-                .foregroundStyle(FoodPalette.energyStart)
-                .accessibilityHidden(true)
+            ProgressMark(kind: .reached, size: 17)
             // A long meal name wraps rather than losing its end.
             Text(text)
                 .font(.ui(14.5, .semibold))

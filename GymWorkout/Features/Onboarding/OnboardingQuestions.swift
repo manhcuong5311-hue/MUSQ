@@ -119,6 +119,12 @@ struct OnboardingQuestion: View {
 
     private var agePage: some View {
         let years = Array((OnboardingDraft.currentYear - 90)...(OnboardingDraft.currentYear - 14))
+        // The Japanese calendar counts from its era (2026 is year 8), so a
+        // birth year before it would read "-22": the wheel shows the
+        // Gregorian year there. The value stays in the calendar's own count,
+        // as saved before (2026-12-23).
+        let shownFromOwn = Calendar.current.identifier == .japanese
+            ? Calendar(identifier: .gregorian).component(.year, from: Date()) - OnboardingDraft.currentYear : 0
         return OnboardingQuestionPage(
             eyebrow: String(localized: "ABOUT YOU"),
             title: String(localized: "What year were you born?"),
@@ -126,7 +132,7 @@ struct OnboardingQuestion: View {
         ) {
             WheelBox(label: String(localized: "YEAR", comment: "Label over the birth-year wheel")) {
                 Picker("Year", selection: $draft.birthYear) {
-                    ForEach(years, id: \.self) { Text(verbatim: "\($0)").tag($0) }
+                    ForEach(years, id: \.self) { Text(verbatim: "\($0 + shownFromOwn)").tag($0) }
                 }
             }
             .frame(maxWidth: layout.isRegular ? 440 : nil)
@@ -236,8 +242,7 @@ struct OnboardingQuestion: View {
                 let suggested = ProgramAdvisor.recommendedSplit(daysPerWeek: days, experience: draft.experience)
                 OptionCard(symbol: "calendar",
                            title: String(localized: "\(days) days a week", comment: "Training days a week, 2 to 6"),
-                           detail: String(localized: "\(suggested.title) · every muscle \(frequency(suggested, days)).",
-                                          comment: "The split that suits the days (Front / Back), then how often each muscle comes round: about 2× a week"),
+                           detail: daysDetail(suggested, days),
                            isSelected: draft.daysPerWeek == days) {
                     withAnimation(.easeOut(duration: 0.15)) { draft.setDays(days) }
                 }
@@ -253,7 +258,7 @@ struct OnboardingQuestion: View {
         let picked = draft.weekdays.count
         let split = draft.split ?? ProgramAdvisor.recommendedSplit(daysPerWeek: days, experience: draft.experience)
         let rotation = ProgramAdvisor.days(of: split, lowerFocus: draft.sex == .female, customDays: draft.customDays)
-            .map { ProgramAdvisor.SplitDay(name: $0.name, groups: $0.groups.filter(PresetProvider.trainableGroups.contains)) }
+            .map { ProgramAdvisor.SplitDay(name: $0.name, groups: $0.groups.filter(PresetProvider.trainableGroups.contains), id: $0.id) }
             .filter { !$0.groups.isEmpty }
         let week = ProgramAdvisor.week(weekdays: Array(draft.weekdays), days: rotation)
         return OnboardingQuestionPage(
@@ -270,7 +275,7 @@ struct OnboardingQuestion: View {
                             if isOn { draft.weekdays.remove(weekday) } else if picked < days { draft.weekdays.insert(weekday) }
                         }
                     } label: {
-                        Text(symbols[weekday - 1])
+                        Text(symbols[weekday - 1].sentenceStart)
                             .font(.ui(layout.value(12.5, 14), .semibold))
                             .foregroundStyle(isOn ? DS.ink : DS.silver)
                             .frame(maxWidth: .infinity)
@@ -320,8 +325,7 @@ struct OnboardingQuestion: View {
         return OnboardingQuestionPage(
             eyebrow: String(localized: "SPLIT", comment: "The training split: how the week's sessions divide the body"),
             title: String(localized: "How do you want to split your week?"),
-            caption: String(localized: "\(suggested.title) suits \(days) days a week best: \(ProgramAdvisor.recommendationReason(daysPerWeek: days, experience: draft.experience))",
-                            comment: "The split (Front / Back), the days a week, then why it fits")
+            caption: ProgramAdvisor.recommendation(suggested, daysPerWeek: days, experience: draft.experience)
         ) {
             ForEach(ScheduleEditorView.splitOrder) { option in
                 OptionCard(symbol: Self.symbol(option), title: option.title,
@@ -353,10 +357,26 @@ struct OnboardingQuestion: View {
     private func splitDetail(_ option: TrainingSplit, days: Int) -> String {
         if option == .custom {
             let own = draft.customDays.filter { !$0.groups.isEmpty }
-            return own.isEmpty ? Self.summary(option) : own.map(\.name).joined(separator: " · ")
+            return own.isEmpty ? Self.summary(option) : own.map(\.title).joined(separator: " · ")
         }
-        return String(localized: "\(Self.summary(option)) Every muscle \(frequency(option, days)).",
-                      comment: "The split's days in a sentence, then how often each muscle comes round: about 2× a week")
+        return L10n.sentences([Self.summary(option), frequency(option, days).sentence])
+    }
+
+    /// "Front / Back · every muscle about 2× a week.": the split that suits
+    /// the days, a whole line for each way of saying how often (2026-12-15).
+    private func daysDetail(_ split: TrainingSplit, _ days: Int) -> String {
+        let name = split.title
+        switch frequency(split, days) {
+        case .lessThanOnce:
+            return String(localized: "\(name) · every muscle less than once a week.",
+                          comment: "The split that suits the days (Front / Back), then how often each muscle comes round")
+        case .about(let times):
+            return String(localized: "\(name) · every muscle about \(times)× a week.",
+                          comment: "The split that suits the days (Front / Back), then how often each muscle comes round: a number of times, maybe a half (2, 1.5)")
+        case .range(let low, let high):
+            return String(localized: "\(name) · every muscle \(low)–\(high)× a week.",
+                          comment: "The split that suits the days (Front / Back), then how often each muscle comes round: a range of times, maybe halves (1–2)")
+        }
     }
 
     /// Custom opens on the days of the split it replaces, ready to edit.
@@ -380,7 +400,7 @@ struct OnboardingQuestion: View {
         }
     }
 
-    private static func summary(_ split: TrainingSplit) -> String {
+    static func summary(_ split: TrainingSplit) -> String {
         switch split {
         case .upperLower: return String(localized: "Upper body one day, lower body the next.")
         case .frontBack: return String(localized: "Chest, shoulders, quads and biceps one day; back, hamstrings, glutes and triceps the next.")
@@ -391,8 +411,8 @@ struct OnboardingQuestion: View {
         }
     }
 
-    private func frequency(_ split: TrainingSplit, _ days: Int) -> String {
-        ProgramAdvisor.frequencyText(ProgramAdvisor.timesPerWeek(
+    private func frequency(_ split: TrainingSplit, _ days: Int) -> ProgramAdvisor.Frequency {
+        ProgramAdvisor.Frequency(ProgramAdvisor.timesPerWeek(
             days: ProgramAdvisor.days(of: split, lowerFocus: draft.sex == .female, customDays: draft.customDays),
             daysPerWeek: days))
     }

@@ -101,6 +101,8 @@ struct FriendsPhotoComposer: View {
     @State private var error: String?
     @State private var showsCamera = false
     @State private var pickerItem: PhotosPickerItem?
+    /// The newest photo taken or picked: a slow one before it is dropped.
+    @State private var photoID: UUID?
     @FocusState private var captionFocused: Bool
 
     var body: some View {
@@ -139,7 +141,9 @@ struct FriendsPhotoComposer: View {
             }
         }
         .presentationBackground(DS.ink)
-        .interactiveDismissDisabled(photos.isPosting)
+        // A swipe down doesn't drop a photo not shared yet: Cancel does
+        // (2026-12-25).
+        .interactiveDismissDisabled()
         .onAppear {
             guard !tagOffered else { return }
             tagOffered = true
@@ -149,16 +153,21 @@ struct FriendsPhotoComposer: View {
             if new.count > Self.captionLimit { caption = String(new.prefix(Self.captionLimit)) }
         }
         .inAppCamera(isPresented: $showsCamera, .friends) { taken in
+            let id = UUID()
+            photoID = id
             Task {
-                image = await Task.detached(priority: .userInitiated) {
+                let small = await Task.detached(priority: .userInitiated) {
                     FriendsPhotoImage.displayCopy(taken)
                 }.value
+                if photoID == id { image = small }
             }
         }
         .onChange(of: pickerItem) { _, item in
             guard let item else { return }
             pickerItem = nil
-            Task { if let picked = await PickedPhoto.load(item) { image = picked } }
+            let id = UUID()
+            photoID = id
+            Task { if let picked = await PickedPhoto.load(item), photoID == id { image = picked } }
         }
     }
 

@@ -353,8 +353,7 @@ private struct GoalStartLabel {
     let spoken: String
 
     init(since: Date, now: Date = Date(), calendar: Calendar = .current) {
-        let age = calendar.dateComponents([.day], from: calendar.startOfDay(for: since),
-                                          to: calendar.startOfDay(for: now)).day ?? 0
+        let age = calendar.days(from: since, to: now)
         if age < 7 {
             text = String(localized: "Now",
                           comment: "Goal page: label on the photo the goal was made from, in its first week; a short badge shown in capitals")
@@ -887,9 +886,10 @@ private struct GoalConsistencySection: View {
         GoalSectionCard(title: String(localized: "Training", comment: "Goal page section: how regularly the member trains"),
                         tag: GoalWords.tag(progress.course)) {
             HStack(alignment: .top, spacing: 12) {
-                figure(caption: (planned > 0 ? goal : done) == 1
-                           ? String(localized: "session this week", comment: "Goal page: under 1 of 1, or 1 without training days")
-                           : String(localized: "sessions this week", comment: "Goal page: under 2 of 4"),
+                // The count picks the plural form; the number itself is the
+                // large figure above, so each form leaves it out.
+                figure(caption: String(localized: "\(planned > 0 ? goal : done) sessions this week",
+                                       comment: "Goal page: caption under the sessions figure (2 of 4, or 3 without training days); the count is the week's goal, or the sessions done without training days, and is shown apart, so leave the number out: session this week, sessions this week"),
                        spoken: GoalWords.spokenWeek(week)) {
                     BigValue(value: done.formatted(),
                              unit: planned > 0 ? String(localized: "of \(goal)", comment: "Goal page: after the sessions done this week, out of the week's goal, 2 of 4") : nil,
@@ -936,9 +936,7 @@ private struct GoalConsistencySection: View {
     /// goal's first week, the days since the goal until it's 4 weeks old,
     /// then the last 4 weeks.
     private var windowDays: Int {
-        let calendar = Calendar.current
-        let age = calendar.dateComponents([.day], from: calendar.startOfDay(for: since),
-                                          to: calendar.startOfDay(for: Date())).day ?? 0
+        let age = Calendar.current.days(from: since, to: Date())
         return min(28, max(7, age + 1))
     }
 
@@ -1051,17 +1049,16 @@ private struct GoalWeekBars: View {
         let items = weeks.map { week in
             let day = week.start.formatted(.dateTime.day().month(.wide))
             if week.beforeGoal {
-                return String(localized: "Week of \(day), before your goal: \(GoalWords.sessions(week.done))",
-                              comment: "VoiceOver, goal week chart: a week before the goal was set; the value is a count such as 2 sessions")
+                return String(localized: "Week of \(day), before your goal: \(week.done) sessions",
+                              comment: "VoiceOver, goal week chart: a week before the goal was set, then its sessions (0 or more): Week of 27 October, before your goal: 1 session")
             }
             return week.planned > 0
                 ? String(localized: "Week of \(day): \(week.done) of \(week.goal)",
                          comment: "VoiceOver, goal week chart: a week's sessions done of the week's goal")
-                : String(localized: "Week of \(day): \(GoalWords.sessions(week.done))",
-                         comment: "VoiceOver, goal week chart: a week's sessions without training days")
+                : String(localized: "Week of \(day): \(week.done) sessions",
+                         comment: "VoiceOver, goal week chart: a week's sessions without training days (0 or more): Week of 27 October: 1 session")
         }
-        return ([String(localized: "Sessions per week", comment: "VoiceOver: the goal week chart")] + items)
-            .joined(separator: ". ")
+        return GoalWords.spokenSentences([String(localized: "Sessions per week", comment: "VoiceOver: the goal week chart")] + items)
     }
 }
 

@@ -36,13 +36,13 @@ struct FriendsDayLine: View {
                 FriendPresenceButton(people: people, size: 30)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(text)
-                        .font(.ui(14.5, .semibold))
+                        .trainFont(.body, .semibold)
                         .foregroundStyle(DS.silver)
                         .fixedSize(horizontal: false, vertical: true)
                     if let detail = error ?? detail(live) {
                         Text(detail)
-                            .font(.ui(12.5))
-                            .foregroundStyle(DS.silver.opacity(0.55))
+                            .trainFont(.detail)
+                            .foregroundStyle(ProgressTone.text2)
                             .lineLimit(2)
                     }
                 }
@@ -52,9 +52,7 @@ struct FriendsDayLine: View {
             .padding(.leading, 11)
             .padding(.trailing, 6)
             .padding(.vertical, 9)
-            .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(DS.surfaceAlt))
-            .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous)
-                .strokeBorder(DS.silver.opacity(0.1), lineWidth: 1))
+            .trainCard(radius: 18)
             .transition(.opacity.combined(with: .scale(scale: 0.97)))
             .task(id: error) {
                 guard error != nil else { return }
@@ -120,7 +118,7 @@ struct FriendsTogetherLine: View {
                     FriendPresenceButton(people: people, size: 28)
                 }
                 Text(text(people))
-                    .font(.ui(14, .semibold))
+                    .trainFont(.detail, .semibold)
                     .foregroundStyle(DS.silver)
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -129,8 +127,9 @@ struct FriendsTogetherLine: View {
     }
 
     private func text(_ people: [FriendPresence]) -> String {
-        let who = FriendPresenceText.names(people)
         let common = BodyPart.of(groups).filter { part in people.allSatisfy { BodyPart.of($0.groups).contains(part) } }
+        guard AppLanguage.isReviewed else { return listText(people, common) }
+        let who = FriendPresenceText.names(people)
         // Several names bring their own "and": "You, Alex and Minh …".
         if common.isEmpty {
             return people.count == 1
@@ -141,6 +140,26 @@ struct FriendsTogetherLine: View {
         return people.count == 1
             ? String(localized: "You and \(who) trained \(parts) today", comment: "After a workout, one friend, then the body part both trained: You and Alex trained chest today")
             : String(localized: "You, \(who) trained \(parts) today", comment: "After a workout, several friends as a list with its own “and”, then the body part they all trained: You, Alex and Minh trained chest today")
+    }
+
+    /// The line in the languages after English and Vietnamese (2026-12-15):
+    /// "You" is one name of the list, so the language's own list format
+    /// joins them all ("You, Alex and Minh", "あなた、Alex、Minh"). English
+    /// and Vietnamese keep the lines above, checked on screen.
+    private func listText(_ people: [FriendPresence], _ common: [BodyPart]) -> String {
+        let you = String(localized: "friends.together.you", defaultValue: "You",
+                         comment: "The member, as the first name of a list of people who trained the same today: You, Alex and Minh trained chest today")
+        let names = people.map { FriendPresenceText.shortName($0.friend) }
+        let everyone = names.count <= 3 ? L10n.list([you] + names)
+            : String(localized: "\(you), \(names[0]) and \(names.count - 1) more",
+                     comment: "Friends who train the same: Alex, Minh and 3 more")
+        if common.isEmpty {
+            return String(localized: "friends.together.trainedToday", defaultValue: "\(everyone) trained today",
+                          comment: "After a workout: the member and the friends who trained today as well, as one list: You, Alex and Minh trained today")
+        }
+        let parts = BodyPart.text(common)
+        return String(localized: "friends.together.trainedPartToday", defaultValue: "\(everyone) trained \(parts) today",
+                      comment: "After a workout: the member and the friends who trained today as well, as one list, then the body part they all trained: You, Alex and Minh trained chest today")
     }
 }
 
@@ -166,11 +185,11 @@ struct FriendsTrainingAsk: View {
                         .accessibilityHidden(true)
                     VStack(alignment: .leading, spacing: 3) {
                         Text("Train alongside your friends?")
-                            .font(.ui(16, .semibold))
+                            .trainFont(.title)
                             .foregroundStyle(DS.silver)
                         Text("They'll see your plan, today's exercises and when you're training, with a notification when you start. Never your weights.")
-                            .font(.ui(13))
-                            .foregroundStyle(DS.silver.opacity(0.55))
+                            .trainFont(.detail)
+                            .foregroundStyle(ProgressTone.text2)
                             .fixedSize(horizontal: false, vertical: true)
                     }
                 }
@@ -188,9 +207,7 @@ struct FriendsTrainingAsk: View {
                 }
             }
             .padding(14)
-            .background(RoundedRectangle(cornerRadius: 20, style: .continuous).fill(DS.surfaceAlt))
-            .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous)
-                .strokeBorder(DS.silver.opacity(0.1), lineWidth: 1))
+            .trainCard()
             .transition(.opacity)
         }
     }
@@ -236,7 +253,7 @@ struct FriendsTodayMenu: View {
                     .foregroundStyle(DS.silver.opacity(hidden ? 1 : 0.6))
                     .contentTransition(.symbolEffect(.replace))
                     .frame(width: size, height: size)
-                    .background(Circle().fill(DS.silver.opacity(0.07)))
+                    .trainFloat(in: Circle())
                     .contentShape(Circle().inset(by: -4))
             }
             .accessibilityLabel(String(localized: "What friends see today"))
@@ -392,15 +409,15 @@ struct FriendsWeekList: View {
         }
         if !lines.isEmpty {
             VStack(alignment: .leading, spacing: 12) {
-                SectionEyebrow(text: String(localized: "WITH FRIENDS", comment: "Schedule editor: the days ahead a friend trains the same"))
+                TrainHeading(String(localized: "With friends", comment: "Schedule editor: the days ahead a friend trains the same"))
                 VStack(alignment: .leading, spacing: 10) {
                     ForEach(lines, id: \.day) { line in
                         HStack(spacing: 10) {
                             FriendPresenceButton(people: line.people, size: 24)
                                 .frame(minWidth: 70, alignment: .leading)
                             Text(line.text)
-                                .font(.ui(14))
-                                .foregroundStyle(DS.silver.opacity(0.85))
+                                .trainFont(.body)
+                                .foregroundStyle(DS.silver)
                                 .fixedSize(horizontal: false, vertical: true)
                         }
                     }

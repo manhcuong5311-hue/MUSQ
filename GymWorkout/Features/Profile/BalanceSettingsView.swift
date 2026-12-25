@@ -3,19 +3,18 @@
 //  GymWorkout
 //
 //  Profile › Settings › Balance (2026-11-22, owner-approved), pushed like
-//  Apple Health: the card's look (rings, bars, triangle or ring — the owner
-//  left it to users; rings, Today's Overview card, since 2026-11-28 and the
-//  default) and whether it shows on Today, which parts are scored, the
-//  training volume target, the Eat colour, the two Balance reminders (both
-//  off until turned on), pausing this week, and how the score is worked
-//  out, in plain words with its sources.
+//  Apple Health: which parts are scored, the training volume target, the
+//  Eat colour, the two Balance reminders (both off until turned on),
+//  pausing this week, and how the score is worked out, in plain words with
+//  its sources. The card's look and its switch on Today went with the card
+//  (2026-12-24).
 //
 //  Everything here is a choice saved with the settings (`BalanceSettings`,
 //  `DailyStore`); the score itself is worked out on the device each time
 //  and never saved.
 //
 //  On iPad the sections sit in two columns once the content column reaches
-//  700pt, as on Apple Health's screen: the look and what counts on the
+//  700pt, as on Apple Health's screen: what counts on the
 //  left, reminders, this week and how it works on the right.
 //
 
@@ -41,8 +40,6 @@ struct BalanceSettingsView: View {
                 ScrollView(showsIndicators: false) {
                     // Source order is the one-column order.
                     DSColumns(columns: columns, spacing: 24, rowSpacing: 28) {
-                        styleSection
-                            .dsColumn(0)
                         countsSection
                             .dsColumn(0)
                         volumeSection
@@ -74,85 +71,15 @@ struct BalanceSettingsView: View {
         }
     }
 
-    /// "BARS · ON TODAY"
-    private var headerMeta: String {
+    /// "EAT · SLEEP · TRAIN"
+    private var headerMeta: String { Self.counted.uppercased() }
+
+    /// The parts that are scored, shared with Profile's row.
+    static var counted: String {
         let settings = BalanceSettings.shared
-        return "\(settings.style.title) · \(Self.placement(settings.showsOnToday))".uppercased()
-    }
-
-    /// "On Today" or "Hidden", shared with Profile's row.
-    static func placement(_ showsOnToday: Bool) -> String {
-        showsOnToday ? String(localized: "On Today", comment: "Balance card: shown on Today")
-                     : String(localized: "Hidden", comment: "Balance card: not shown on Today")
-    }
-
-    // MARK: - Card style
-
-    /// The four looks side by side, each drawn small — Rings (Today's
-    /// Overview card, the default since 2026-11-28) first; a tap picks one
-    /// and every Balance card follows at once. Showing it on Today sits
-    /// under them.
-    private var styleSection: some View {
-        @Bindable var balance = BalanceSettings.shared
-        return section("CARD STYLE") {
-            VStack(alignment: .leading, spacing: 10) {
-                VStack(spacing: 0) {
-                    VStack(alignment: .leading, spacing: layout.value(12, 14)) {
-                        rowText(String(localized: "Look", comment: "Balance settings: the card style row"),
-                                detail: balance.style.detail)
-                        HStack(spacing: 6) {
-                            ForEach(BalanceStyle.allCases) { style in
-                                styleSwatch(style, selected: balance.style == style) {
-                                    withAnimation(.easeOut(duration: 0.2)) { balance.style = style }
-                                }
-                            }
-                        }
-                        .accessibilityElement(children: .contain)
-                        .accessibilityLabel(String(localized: "Card style"))
-                    }
-                    .padding(.vertical, layout.value(13, 16))
-
-                    Hairline(opacity: 0.06)
-
-                    Toggle(isOn: $balance.showsOnToday) {
-                        rowText(String(localized: "Show on Today"),
-                                detail: String(localized: "Your last 7 days of Train, Eat and Sleep as one card on Today."))
-                    }
-                    .tint(DS.silver)
-                    .padding(.vertical, layout.value(13, 16))
-                }
-                .settingsCard(layout)
-
-                // The card falls back to bars until all three are scored.
-                footnote(String(localized: "Triangle and Ring show once Train, Eat and Sleep are all scored; until then the card uses bars."))
-            }
-        }
-    }
-
-    private func styleSwatch(_ style: BalanceStyle, selected: Bool, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            VStack(spacing: 7) {
-                BalanceStyleSwatchGlyph(style: style)
-                    .frame(height: 40)
-                Text(style.title)
-                    .font(.ui(layout.value(11, 12), .semibold))
-                    .foregroundStyle(DS.silver.opacity(selected ? 1 : 0.55))
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.8)
-            }
-            .frame(maxWidth: .infinity)
-            .padding(.vertical, 10)
-            .background(RoundedRectangle(cornerRadius: 12, style: .continuous)
-                .fill(DS.silver.opacity(selected ? 0.07 : 0)))
-            .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous)
-                .strokeBorder(DS.silver.opacity(selected ? 0.5 : 0.10), lineWidth: selected ? 1.5 : 1))
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .dsHover()
-        .accessibilityLabel(style.title)
-        .accessibilityHint(style.detail)
-        .accessibilityAddTraits(selected ? .isSelected : [])
+        return [settings.scoresEat ? BalancePillar.eat : nil, settings.scoresSleep ? .sleep : nil, .train]
+            .compactMap { $0?.title }
+            .joined(separator: " · ")
     }
 
     // MARK: - What counts
@@ -173,7 +100,7 @@ struct BalanceSettingsView: View {
 
                     Toggle(isOn: $balance.hidesCalories) {
                         rowText(String(localized: "Hide calorie numbers"),
-                                detail: String(localized: "Eat scores protein and water only, and Balance shows no calorie numbers."))
+                                detail: String(localized: "Eat scores protein and water only, and Today and Balance show no calorie numbers."))
                     }
                     .tint(DS.silver)
                     .padding(.vertical, layout.value(13, 16))
@@ -229,8 +156,8 @@ struct BalanceSettingsView: View {
     private var autoDetail: String {
         let base = String(localized: "By your training experience: 6 sets a muscle a week as a beginner, 10 intermediate, 12 advanced.")
         let experience = store.experience
-        return base + " " + String(localized: "Yours: \(experience.title), \(Self.autoSets(experience)) sets.",
-                                   comment: "Balance volume: the user's experience and its weekly set target, e.g. Yours: Intermediate, 10 sets.")
+        return L10n.sentences([base, String(localized: "Yours: \(experience.title), \(Self.autoSets(experience)) sets.",
+                                            comment: "Balance volume: the user's experience and its weekly set target, e.g. Yours: Intermediate, 10 sets.")])
     }
 
     /// The same targets as `BalanceScore.volumeTarget` on Auto.
@@ -520,7 +447,7 @@ struct BalanceSettingsView: View {
                 }
                 .settingsCard(layout)
 
-                footnote(String(localized: "Sick, traveling or on a deload week? A paused week is left out of your score and out of the comparison of your weeks, and the card shows “Paused”. It ends with the week."))
+                footnote(String(localized: "Sick, traveling or on a deload week? A paused week is left out of your score and keeps your streak in Progress. It ends with the week."))
             }
         }
     }
@@ -551,8 +478,8 @@ struct BalanceSettingsView: View {
                                             comment: "How Balance scores sleep. The interpolation is the full-credit length, e.g. 7 h"))
                     explainRow("sum", tone: DS.silver.opacity(0.8),
                                title: String(localized: "Balance"),
-                               text: String(localized: "Half the average of the scored parts plus half the weakest, so lifting the weakest moves it most. It shows once two parts are scored: 80 and up is Strong, 65 On track, 45 Building, and under that Getting going. It rates what you do, never your results: your weight or key lifts sit beside it. Worked out on your \(DS.deviceNoun) each time and never saved. The weights and cut-offs are MUSQ's own.",
-                                            comment: "How Balance is worked out. Strong, On track, Building and Getting going are the Balance words (use the score's translations); the interpolation is iPhone or iPad"))
+                               text: String(localized: "Half the average of the scored parts plus half the weakest, so lifting the weakest moves it most. It shows once two parts are scored: 80 and up is Strong, 65 Pretty good, 45 Building, and under that Getting going. It rates what you do, never your results: your weight or key lifts sit beside it. Worked out on your \(DS.deviceNoun) each time and never saved. The weights and cut-offs are MUSQ's own.",
+                                            comment: "How Balance is worked out. Strong, Pretty good, Building and Getting going are the Balance words (use the score's translations); the interpolation is iPhone or iPad"))
                 }
                 .padding(.vertical, layout.value(14, 18))
                 .settingsCard(layout)
@@ -609,127 +536,6 @@ struct BalanceSettingsView: View {
             .foregroundStyle(DS.silver.opacity(0.5))
             .fixedSize(horizontal: false, vertical: true)
             .padding(.horizontal, 4)
-    }
-}
-
-// MARK: - Style swatches
-
-/// A small drawing of each Balance look, with sample values: the pillar
-/// colours on the pillar marks only, the number silver. Rings is the
-/// exception, as on Today: its arcs take the band colours (good, a warning,
-/// low), so the swatch shows what the colours mean there.
-private struct BalanceStyleSwatchGlyph: View {
-    var style: BalanceStyle
-
-    private static let values: [CGFloat] = [0.85, 0.55, 0.7]
-    private var tones: [Color] { [BalanceTone.train, BalanceTone.eat, BalanceTone.sleep] }
-    /// Rings' sample: Train good, Eat a warning, Sleep low, as in the
-    /// approved mockup (78, 56, 35).
-    private static let ringSamples: [(value: CGFloat, band: PillarBand)] = [(0.78, .good), (0.56, .warning), (0.35, .low)]
-
-    var body: some View {
-        Group {
-            switch style {
-            case .rings:
-                HStack(spacing: 3) {
-                    ForEach(0..<3, id: \.self) { index in
-                        let sample = Self.ringSamples[index]
-                        ZStack {
-                            Circle()
-                                .stroke(DS.silver.opacity(0.12), lineWidth: 3)
-                            Circle()
-                                .trim(from: 0, to: sample.value)
-                                .stroke(PillarPalette.tone(sample.band), style: StrokeStyle(lineWidth: 3, lineCap: .round))
-                                .rotationEffect(.degrees(-90))
-                        }
-                        .padding(1.5)
-                        .frame(width: 13, height: 13)
-                    }
-                }
-                .frame(width: 45, height: 40)
-            case .bars:
-                VStack(alignment: .leading, spacing: 5) {
-                    ForEach(0..<3, id: \.self) { index in
-                        ZStack(alignment: .leading) {
-                            Capsule().fill(DS.silver.opacity(0.12))
-                            Capsule().fill(tones[index])
-                                .frame(width: 40 * Self.values[index])
-                        }
-                        .frame(width: 40, height: 5)
-                    }
-                }
-                .frame(width: 40, height: 40)
-            case .triangle:
-                ZStack {
-                    BalanceSwatchTriangle(values: [1, 1, 1])
-                        .stroke(DS.silver.opacity(0.22), lineWidth: 1)
-                    BalanceSwatchTriangle(values: Self.values)
-                        .fill(DS.silver.opacity(0.12))
-                    BalanceSwatchTriangle(values: Self.values)
-                        .stroke(DS.silver.opacity(0.6), style: StrokeStyle(lineWidth: 1.5, lineJoin: .round))
-                    GeometryReader { proxy in
-                        ForEach(0..<3, id: \.self) { index in
-                            Circle()
-                                .fill(tones[index])
-                                .frame(width: 6, height: 6)
-                                .position(BalanceSwatchTriangle.corner(index, value: Self.values[index],
-                                                                       in: CGRect(origin: .zero, size: proxy.size)))
-                        }
-                    }
-                }
-                .frame(width: 40, height: 34)
-                .frame(height: 40)
-            case .ring:
-                ZStack {
-                    ForEach(0..<3, id: \.self) { index in
-                        let start = (Double(index) * 120 + 8) / 360
-                        let span = 104.0 / 360
-                        Circle()
-                            .trim(from: start, to: start + span)
-                            .stroke(tones[index].opacity(0.22), style: StrokeStyle(lineWidth: 4, lineCap: .round))
-                            .rotationEffect(.degrees(-90))
-                        Circle()
-                            .trim(from: start, to: start + span * Double(Self.values[index]))
-                            .stroke(tones[index], style: StrokeStyle(lineWidth: 4, lineCap: .round))
-                            .rotationEffect(.degrees(-90))
-                    }
-                    Text(verbatim: "68")
-                        .font(.ui(11, .bold))
-                        .monospacedDigit()
-                        .foregroundStyle(DS.silver)
-                }
-                .frame(width: 34, height: 34)
-                .frame(width: 40, height: 40)
-            }
-        }
-        .accessibilityHidden(true)
-    }
-}
-
-/// One corner per pillar — Train at the top, Eat lower right, Sleep lower
-/// left — each pulled toward the middle by its value. Nonisolated, since
-/// SwiftUI asks a shape for its path off the main actor.
-nonisolated private struct BalanceSwatchTriangle: Shape {
-    var values: [CGFloat]
-
-    func path(in rect: CGRect) -> Path {
-        var path = Path()
-        for index in 0..<3 {
-            let point = Self.corner(index, value: index < values.count ? values[index] : 1, in: rect)
-            if index == 0 { path.move(to: point) } else { path.addLine(to: point) }
-        }
-        path.closeSubpath()
-        return path
-    }
-
-    /// The equilateral triangle that fits `rect`, its centre a radius below
-    /// the top edge.
-    static func corner(_ index: Int, value: CGFloat, in rect: CGRect) -> CGPoint {
-        let radius: CGFloat = min(rect.width / CGFloat(3).squareRoot(), rect.height / 1.5)
-        let angle: CGFloat = CGFloat(-90 + 120 * index) * .pi / 180
-        let reach: CGFloat = radius * value
-        return CGPoint(x: rect.midX + cos(angle) * reach,
-                       y: rect.minY + radius + sin(angle) * reach)
     }
 }
 

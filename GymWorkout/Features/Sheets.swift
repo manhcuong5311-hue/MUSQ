@@ -120,12 +120,14 @@ struct MuscleActivationContent: View {
         }
     }
 
-    /// Names this lift's own stabilisers — the muscles under the 20% cut.
+    /// Names this lift's own stabilisers — the muscles under the 20% cut:
+    /// "Hidden stabilizers (under 20%): Obliques, Rotator cuff" (2026-12-15:
+    /// a label, so no language has to agree "hidden" with the names). The
+    /// count only picks the label's plural form.
     private var stabiliserNote: String {
-        let names = notedStabilisers.map { L10n.content($0) }.joined(separator: ", ")
-        return notedStabilisers.count == 1
-            ? String(localized: "Stabilizer — \(names) — contributes below 20% and is hidden.")
-            : String(localized: "Stabilizers — \(names) — contribute below 20% and are hidden.")
+        let names = L10n.labelList(notedStabilisers.map { L10n.content($0) })
+        return String(localized: "muscles.hiddenStabilizers", defaultValue: "\(notedStabilisers.count) hidden stabilizers (under 20%): \(names)",
+                      comment: "Muscles Worked, under the list: a label, then the lift's stabilizers, each under 20% of the work, which the list leaves out. The count picks the label's form and isn't shown: Hidden stabilizer (under 20%): Rotator cuff; Hidden stabilizers (under 20%): Obliques, Rotator cuff")
     }
 
     /// Front and back side by side on the studio ground, both always shown so

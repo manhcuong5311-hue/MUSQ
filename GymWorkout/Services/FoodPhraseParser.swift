@@ -42,8 +42,22 @@
 //  groupings a phrase needs, so the parser keeps its own word index of the
 //  table, built on first use (`prepare()` builds it ahead).
 //
+//  Another app language (2026-12-15) reads its own words once it ships
+//  them in Resources/FoodWords-<tag>.json (`FoodWords`,
+//  Tools/food-table/FOOD_WORDS.md): its units, number words, joiners,
+//  negations and fillers, with digits, the unit symbols (g, ml, kcal) and
+//  the table's names in that language (`FoodNames`) and in English. The
+//  Vietnamese tone rules and word-order guesses never run on it; Japanese
+//  and Chinese are split into words, Korean particles come off
+//  (`FoodPhraseSegmenter`), French elided words come apart ("d’eau") and
+//  a German compound reads as the end its file lists ("Käsebrötchen" as
+//  "Brötchen", 2026-12-19). Without a file a language reads as English,
+//  as always. English and Vietnamese keep their words here
+//  (`PhraseLexicon`) and read exactly as before.
+//
 
 import Foundation
+import NaturalLanguage
 
 // MARK: - A food read
 
@@ -100,11 +114,23 @@ nonisolated enum FoodPhraseParser {
 
     /// The foods in a typed or spoken phrase, in the order said. `language`
     /// is the app's ("vi" or "en"): only a hint for ranking, both languages
-    /// are read whatever it is. Deterministic, on the device, safe off the
-    /// main thread. `table`: another table (tests, previews) gets its own
-    /// index each call.
+    /// are read whatever it is. Another language reads its own words when
+    /// it has them (`supportsLanguage`), else as English. Deterministic, on
+    /// the device, safe off the main thread. `table`: another table (tests,
+    /// previews) gets its own index each call.
     static func parse(_ text: String, language: String, table: FoodTable = .shared) -> [ParsedFood] {
         let text = PhraseLexer.plainDigits(String(text.prefix(maxCharacters)))
+        if let vocabulary = PhraseVocabulary.named(language) {
+            let text = PhraseLexer.joinedThousands(text, language: vocabulary.language)
+            // English or Vietnamese typed on a phone in another language, as
+            // every phone read it up to 1.7 ("2 eggs and a bowl of rice"):
+            // kept when each food is found whole (2026-12-23).
+            if readsAsEnVi(text) {
+                let foods = parse(text, language: "en", table: table)
+                if !foods.isEmpty, foods.allSatisfy({ $0.match != nil && !$0.isPartialMatch }) { return foods }
+            }
+            return parse(text, vocabulary: vocabulary, table: table)
+        }
         var tokens = PhraseLexer.tokens(of: text)
         guard tokens.contains(where: { $0.kind == .word }) else { return [] }
         // Typed with diacritics: a word without any is meant so ("sau" is
@@ -117,11 +143,74 @@ nonisolated enum FoodPhraseParser {
         return Array(reader.foods().prefix(maxFoods))
     }
 
-    /// Reads the table and builds the word index ahead of the first parse,
-    /// off the main thread when called from a background task.
-    static func prepare() {
-        _ = PhraseIndex.shared
+    /// Whether a phrase holds a word or a letter none of the other languages
+    /// writes ("and", "with", "of", "và", "với", "phở"), or an amount of an
+    /// everyday English food ("2 eggs", "1 cup rice").
+    private static func readsAsEnVi(_ text: String) -> Bool {
+        let joiners: Set<String> = ["and", "with", "of", "và", "với"]
+        let foods: Set<String> = ["egg", "eggs", "rice", "bread", "milk", "coffee", "chicken", "tuna", "cup", "cups", "slice", "slices"]
+        let words = text.lowercased().split(whereSeparator: { !$0.isLetter }).map(String.init)
+        return PhraseIndex.hasVietnameseLetters(text) || words.contains(where: joiners.contains)
+            || (text.contains(where: \.isNumber) && words.contains(where: foods.contains))
     }
+
+    /// In a language with words of its own (2026-12-15): those, read with
+    /// the table's names in the language and in English.
+    private static func parse(_ text: String, vocabulary: PhraseVocabulary, table: FoodTable) -> [ParsedFood] {
+        let index = table === FoodTable.shared ? PhraseIndex.forLanguage(vocabulary)
+            : PhraseIndex(table: table, vocabulary: vocabulary, names: FoodNames.named(vocabulary.language))
+        let text = PhraseLexer.unitSigns(text)
+        let tokens = PhraseLexer.tokens(of: text, vocabulary: vocabulary, segmenter: index.segmenter)
+        guard tokens.contains(where: { $0.kind == .word }) else { return [] }
+        let reader = PhraseReader(text: text, tokens: tokens, index: index, language: vocabulary.language)
+        return Array(reader.foods().prefix(maxFoods))
+    }
+
+    /// Whether a meal typed or said in a language (an app language's tag,
+    /// "es", "pt-BR") is read in its own words (2026-12-15): English,
+    /// Vietnamese, and a language whose Resources/FoodWords-<tag>.json
+    /// ships and reads. Any other reads as English.
+    static func supportsLanguage(_ tag: String) -> Bool {
+        tag == "en" || tag == "vi" || PhraseVocabulary.named(tag) != nil
+    }
+
+    /// Reads the table and builds the word index ahead of the first parse,
+    /// off the main thread when called from a background task: the app
+    /// language's own when it has phrase words (2026-12-15).
+    static func prepare() {
+        if !AppLanguage.isReviewed, let vocabulary = PhraseVocabulary.named(AppLanguage.tag) {
+            _ = PhraseIndex.forLanguage(vocabulary)
+        } else {
+            _ = PhraseIndex.shared
+        }
+    }
+
+    #if DEBUG
+    /// A language's own checks, the `tests` of its FoodWords file
+    /// (2026-12-15): what failed, nothing when all held; nil when the
+    /// language has no file that reads.
+    static func checkWords(_ tag: String) -> [String]? {
+        guard let file = FoodWords.named(tag) else { return nil }
+        var failures: [String] = []
+        for test in file.tests {
+            let foods = parse(test.phrase, language: tag)
+            let read = foods.map { "\($0.match?.id ?? "none") \($0.count ?? $0.quantity ?? 0) \(Int(($0.amountGrams ?? 0).rounded())) g" }
+            guard foods.count == test.foods.count else {
+                failures.append("“\(test.phrase)”: \(foods.count) foods, not \(test.foods.count): \(read)")
+                continue
+            }
+            for (food, expected) in zip(foods, test.foods) {
+                var holds = food.match?.id == expected.id
+                if let count = expected.count { holds = holds && abs((food.count ?? food.quantity ?? 1) - count) < 0.01 }
+                if let grams = expected.grams { holds = holds && abs((food.amountGrams ?? 0) - grams) < 0.5 }
+                if let kcal = expected.kcal { holds = holds && food.kcal == kcal }
+                if !holds { failures.append("“\(test.phrase)” read as \(read)") }
+                if let name = expected.name, food.name != name { failures.append("“\(test.phrase)”: “\(food.name)”, not “\(name)”") }
+            }
+        }
+        return failures
+    }
+    #endif
 }
 
 // MARK: - Tokens
@@ -149,6 +238,9 @@ private nonisolated struct PhraseToken {
     /// word written without any ("sau", "qua"), never one that has them
     /// ("sáu", "quả").
     var bareOnly = false
+    /// A particle cut off a word ("을" of "밥을", 2026-12-15): a filler, or
+    /// a joiner where the language's words say so ("와", "랑").
+    var particle = false
 }
 
 private nonisolated enum PhraseLexer {
@@ -164,6 +256,38 @@ private nonisolated enum PhraseLexer {
     /// Signs a price follows: "$5".
     static let currencySigns: Set<Character> = ["$", "€", "£", "₫", "¥"]
     static let apostrophes: Set<Character> = ["'", "’", "ʼ"]
+
+    /// Also end a food in another language (2026-12-15): the ideographic
+    /// comma and full stop, and their half-width forms.
+    static let hardCJK: Set<Character> = ["、", "。", "､", "｡"]
+
+    /// Unit signs of CJK fonts, as the letters they stand for ("㎏" is
+    /// "kg"), in another language (2026-12-15).
+    private static let unitSignLetters: [Character: String] = [
+        "㎏": "kg", "㎖": "ml", "㎗": "dl", "ℓ": "l", "㎉": "kcal", "㏄": "cc", "㌘": "g", "㍑": "l", "㌔": "kg",
+    ]
+
+    static func unitSigns(_ text: String) -> String {
+        guard text.contains(where: { unitSignLetters[$0] != nil }) else { return text }
+        return String(text.flatMap { unitSignLetters[$0].map(Array.init) ?? [$0] })
+    }
+
+    /// Thousands written with a space, as French does, as one number:
+    /// "1 200 kcal" is 1200, not 200 (2026-12-24). The no-break space iOS
+    /// puts there always joins, and so does a Swiss "1'200". A typed space
+    /// joins only in French and before calories ("2 150 g" may be two pieces
+    /// of 150 g), never after a times sign or inside another number ("x2 450
+    /// kcal", "1/2 450 kcal"), and 3 to 9 after a plural stay its count
+    /// ("nuggets 6 280 kcal").
+    static func joinedThousands(_ text: String, language: String) -> String {
+        guard text.contains(where: isDigit) else { return text }
+        let joined = text.replacingOccurrences(of: "(?<!\\d)(\\d{1,3})[\u{00A0}\u{202F}'’](\\d{3})(?!\\d)", with: "$1$2",
+                                               options: .regularExpression)
+        guard language == "fr" else { return joined }
+        return joined.replacingOccurrences(
+            of: #"(?<![\p{L}\p{N}.,:/×*])(?<![×*] )(?<!\bx )([12]|(?<![sx] )[3-9]) (\d{3})(?= ?(?:k?cals?|(?:kilo)?calories?)\b)"#, with: "$1$2",
+            options: [.regularExpression, .caseInsensitive])
+    }
 
     /// Digits of any script and full-width letters as plain ones: "２ quả
     /// trứng", "٣", "ＰＨỞ".
@@ -184,10 +308,14 @@ private nonisolated enum PhraseLexer {
         return String(scalars)
     }
 
-    static func tokens(of text: String) -> [PhraseToken] {
+    /// `vocabulary`: the words read (English and Vietnamese unless said);
+    /// `segmenter`: splits a language's runs of letters into its words.
+    static func tokens(of text: String, vocabulary: PhraseVocabulary = .enVi, segmenter: FoodPhraseSegmenter? = nil) -> [PhraseToken] {
         var tokens: [PhraseToken] = []
         /// Numbers right before "." or ")" and a space: "1. phở 2. trà đá".
         var listNumbers: [Int] = []
+        /// The system's tokenizer, made when the segmenter first needs it.
+        var tokenizer: NLTokenizer?
         var i = text.startIndex
         while i < text.endIndex {
             let c = text[i]
@@ -207,16 +335,27 @@ private nonisolated enum PhraseLexer {
                     if text[j].isLetter {
                         j = text.index(after: j)
                     } else if apostrophes.contains(text[j]), text.index(after: j) < text.endIndex, text[text.index(after: j)].isLetter {
+                        // An elided word is a word of its own, as the names
+                        // write it (2026-12-19): "d’eau" is "d" | "eau".
+                        if !vocabulary.elisions.isEmpty, vocabulary.elisions.contains(FoodTable.fold(String(text[i..<j]))) { break }
                         j = text.index(after: j)
                     } else {
                         break
                     }
                 }
-                tokens.append(word(text[i..<j], range: i..<j))
+                if let segmenter {
+                    for piece in segmenter.pieces(of: text, in: i..<j, tokenizer: &tokenizer) {
+                        var token = word(text[piece.range], range: piece.range, vocabulary: vocabulary)
+                        token.particle = piece.particle
+                        tokens.append(token)
+                    }
+                } else {
+                    tokens.append(word(text[i..<j], range: i..<j, vocabulary: vocabulary))
+                }
                 i = j
             } else {
                 let next = text.index(after: i)
-                if hard.contains(c) {
+                if hard.contains(c) || (!vocabulary.isEnVi && hardCJK.contains(c)) {
                     tokens.append(PhraseToken(kind: .hard, range: i..<next, text: text[i..<next]))
                 } else if c == "&" {
                     tokens.append(PhraseToken(kind: .and, range: i..<next, text: text[i..<next], folded: "&"))
@@ -235,11 +374,14 @@ private nonisolated enum PhraseLexer {
         return tokens
     }
 
-    static func word(_ text: Substring, range: Range<String.Index>) -> PhraseToken {
+    /// Diacritics are kept only in a language where they tell words apart
+    /// (Vietnamese): elsewhere "plátano" is "platano" (2026-12-15).
+    static func word(_ text: Substring, range: Range<String.Index>, vocabulary: PhraseVocabulary = .enVi) -> PhraseToken {
         var lower = text.lowercased()
         if lower.contains(where: apostrophes.contains) { lower.removeAll(where: apostrophes.contains) }
-        lower = PhraseLexicon.spellings[lower] ?? lower
-        return PhraseToken(kind: .word, range: range, text: text, folded: FoodTable.fold(lower), marked: PhraseMarks.marked(lower))
+        lower = vocabulary.spellings[lower] ?? lower
+        let marked = vocabulary.marksMatter ? PhraseMarks.marked(lower) : nil
+        return PhraseToken(kind: .word, range: range, text: text, folded: FoodTable.fold(lower), marked: marked)
     }
 
     /// "2", "2.5", "2,5", "1.000" (a thousand), "1/2", "½", "1½"; more than
@@ -408,6 +550,32 @@ private nonisolated struct PhraseList<Value: Sendable>: Sendable {
         }
     }
 
+    /// Another language's phrases (2026-12-15), each word compared by its
+    /// letters, or as a Vietnamese one is where diacritics tell the
+    /// language's words apart (`marks`). The first of equals wins.
+    /// `elisions`: the language's elided words, apart as the lexer reads
+    /// them.
+    init(phrases: [(String, Value)], marks: Bool, elisions: Set<String> = []) {
+        var byFirst: [String: [Item]] = [:]
+        for (phrase, value) in phrases {
+            let words = PhraseVocabulary.words(of: phrase, elisions: elisions)
+            let folded = words.map { FoodTable.fold($0) }
+            guard !folded.isEmpty, !folded.contains(where: { $0.isEmpty || $0.contains(" ") }) else { continue }
+            let marked = marks ? words.map { PhraseMarks.marked($0) ?? FoodTable.fold($0) } : nil
+            byFirst[folded[0], default: []].append(Item(folded: folded, marked: marked, marksOnly: false, value: value))
+        }
+        self.byFirst = byFirst.mapValues { items in
+            items.enumerated().sorted { a, b in
+                a.element.folded.count != b.element.folded.count ? a.element.folded.count > b.element.folded.count : a.offset < b.offset
+            }.map(\.element)
+        }
+    }
+
+    /// Every word of every phrase, folded.
+    var words: Set<String> {
+        Set(byFirst.values.flatMap { $0.flatMap(\.folded) })
+    }
+
     /// The longest phrase starting at word `k` of `seg`, and its length.
     func match(_ tokens: [PhraseToken], _ seg: [Int], _ k: Int) -> (value: Value, length: Int)? {
         guard k < seg.count, tokens[seg[k]].kind == .word, let items = byFirst[tokens[seg[k]].folded] else { return nil }
@@ -475,8 +643,9 @@ private nonisolated enum PhraseMacro: Sendable { case protein, fat, carbs }
 private nonisolated enum PhraseJoin: Sendable { case and, with }
 
 /// How a negation leaves a food out: before a verb ("không ăn cơm"), alone
-/// ("skipped lunch"), or before a meal ("no breakfast").
-private nonisolated enum PhraseNegation: Sendable { case verb, alone, meal }
+/// ("skipped lunch"), or before a meal ("no breakfast"); in another language
+/// also after the food (2026-12-15: "ご飯は食べなかった").
+private nonisolated enum PhraseNegation: Sendable { case verb, alone, meal, after }
 
 /// A Vietnamese number word.
 private nonisolated enum VietnameseNumber: Sendable {
@@ -709,8 +878,10 @@ private nonisolated enum PhraseLexicon {
     /// diacritics: "cua" is a crab, "kem" ice cream).
     static let stopwords = PhraseList<Bool>(
         viMarked: [("với", true), ("và", true), ("kèm", true), ("của", true)],
-        en: [("with", true), ("and", true), ("of", true), ("in", true), ("on", true), ("the", true), ("a", true),
-             ("an", true), ("or", true)])
+        en: englishStopwords.map { ($0, true) })
+
+    /// English names keep these out in another language too (2026-12-15).
+    static let englishStopwords = ["with", "and", "of", "in", "on", "the", "a", "an", "or"]
 
     /// After a number, a time of day or a duration: "7 giờ", "7h", "7 am",
     /// "2 tiếng", "30 phút".
@@ -735,6 +906,333 @@ private nonisolated enum PhraseLexicon {
         "plain", "whole", "boiled", "steamed", "cooked", "regular", "unsweetened", "lean", "no", "sugar",
         "luoc", "hap", "trang", "nguyen", "thuong", "loc", "khong", "duong", "nac",
     ]
+}
+
+// MARK: - A language's words
+
+/// The words a phrase is read with (2026-12-15): English and Vietnamese
+/// together, as the app always read them (`enVi`: `PhraseLexicon`), or
+/// another app language's own (`FoodWords`) with the unit symbols every
+/// language writes (g, ml, kcal) and digits. Lists another language
+/// hasn't got are empty.
+private nonisolated final class PhraseVocabulary: Sendable {
+    static let enVi = PhraseVocabulary()
+
+    /// The language's tag ("es", "ja"); "" for English and Vietnamese.
+    let language: String
+    let isEnVi: Bool
+    /// The language's own grammar (`FoodWords`): a food's name is about its
+    /// first word; written without spaces; diacritics tell words apart;
+    /// particles glued on (folded, Korean).
+    let headFirst: Bool
+    let segment: Bool
+    let marksMatter: Bool
+    let particles: [String]
+    /// Elided words ("d", "qu"), and the ends a compound reads as, the
+    /// longest first ("brotchen"), folded (2026-12-19).
+    let elisions: Set<String>
+    let compoundEnds: [String]
+    /// A count in words right after its food, with no unit, in a language
+    /// that says the food's word first ("telur dua", 2026-12-20).
+    let countAfter: Bool
+
+    let units: PhraseList<PhraseUnit>
+    /// Units that may come before their number: "大さじ2".
+    let unitsBefore: PhraseList<PhraseUnit>
+    /// Units that may follow their food with no number, one of them:
+    /// "bakso semangkuk" (2026-12-20).
+    let unitsAfterFood: PhraseList<PhraseUnit>
+    /// Number words, read by `PhraseReader.wordNumber`; English and
+    /// Vietnamese have theirs in code (`enNumber`, `viNumber`).
+    let numbers: PhraseList<Double>
+    let multipliers: PhraseList<Double>
+    /// Inside a number: "treinta y dos".
+    let numberJoiners: PhraseList<Bool>
+    /// Denominators: "tres cuartos".
+    let fractions: PhraseList<Double>
+    /// Half more after a number or a unit: "una taza y media", "1個半".
+    let halfAfter: PhraseList<Bool>
+    /// After an amount, before its food: "200 g de arroz".
+    let links: PhraseList<Bool>
+    /// Between numbers in a name: "café 3 en 1".
+    let inNames: PhraseList<Bool>
+    let kcal: PhraseList<Bool>
+    let macros: PhraseList<PhraseMacro>
+    let joiners: PhraseList<PhraseJoin>
+    let verbs: PhraseList<Bool>
+    let negations: PhraseList<PhraseNegation>
+    let negatedVerbs: PhraseList<Bool>
+    let meals: PhraseList<Bool>
+    let contrasts: PhraseList<Bool>
+    let leadJoiners: PhraseList<Bool>
+    let modifiers: PhraseList<Bool>
+    let dateWords: PhraseList<Bool>
+    let dayParts: PhraseList<Bool>
+    let currencies: PhraseList<Bool>
+    let fillers: PhraseList<Bool>
+    let stopwords: PhraseList<Bool>
+    let timeUnits: PhraseList<Bool>
+    let hourUnits: PhraseList<Bool>
+    let timeBefore: PhraseList<Bool>
+    let spellings: [String: String]
+    let synonyms: [String: String]
+    let plainWords: Set<String>
+    let friedWords: Set<String>
+    /// What a bare word usually means: folded words to a table id.
+    let usual: [String: String]
+    /// Folded plural endings and their singular ones.
+    let plurals: [(plural: String, singular: String)]
+    /// Folded words of every list, number words and unit words alone, for
+    /// splitting words (`FoodPhraseSegmenter`).
+    let lexicon: Set<String>
+    let numberWords: Set<String>
+    let unitWords: Set<String>
+
+    /// English and Vietnamese.
+    private init() {
+        language = ""
+        isEnVi = true
+        headFirst = false
+        segment = false
+        marksMatter = true
+        particles = []
+        elisions = []
+        compoundEnds = []
+        countAfter = false
+        units = PhraseLexicon.units
+        unitsBefore = PhraseList()
+        unitsAfterFood = PhraseList()
+        numbers = PhraseList()
+        multipliers = PhraseLexicon.multipliers
+        numberJoiners = PhraseList()
+        fractions = PhraseList()
+        halfAfter = PhraseList()
+        links = PhraseList()
+        inNames = PhraseList()
+        kcal = PhraseLexicon.kcal
+        macros = PhraseLexicon.macros
+        joiners = PhraseLexicon.joiners
+        verbs = PhraseLexicon.verbs
+        negations = PhraseLexicon.negations
+        negatedVerbs = PhraseLexicon.negatedVerbs
+        meals = PhraseLexicon.meals
+        contrasts = PhraseLexicon.contrasts
+        leadJoiners = PhraseLexicon.leadJoiners
+        modifiers = PhraseLexicon.modifiers
+        dateWords = PhraseLexicon.dateWords
+        dayParts = PhraseLexicon.dayParts
+        currencies = PhraseLexicon.currencies
+        fillers = PhraseLexicon.fillers
+        stopwords = PhraseLexicon.stopwords
+        timeUnits = PhraseLexicon.timeUnits
+        hourUnits = PhraseLexicon.hourUnits
+        timeBefore = PhraseLexicon.timeBefore
+        spellings = PhraseLexicon.spellings
+        synonyms = PhraseLexicon.synonyms
+        plainWords = PhraseLexicon.plainWords
+        friedWords = PhraseIndex.friedWords
+        usual = PhraseIndex.usualIds
+        plurals = []
+        lexicon = []
+        numberWords = []
+        unitWords = []
+    }
+
+    /// Another language's, from its file.
+    init(_ file: FoodWords) {
+        language = file.language
+        isEnVi = false
+        headFirst = file.headFirst
+        segment = file.segment
+        marksMatter = file.marksMatter
+        let marks = file.marksMatter
+        // Written with or without their apostrophe ("d’", "d").
+        let elisions = Set(file.elisions.map { FoodTable.fold(Self.words(of: $0).joined()) }.filter { !$0.isEmpty })
+        self.elisions = elisions
+        compoundEnds = Set(file.compoundEnds.map { FoodTable.fold($0) }.filter { !$0.isEmpty }).sorted { a, b in
+            a.count != b.count ? a.count > b.count : a < b
+        }
+        countAfter = file.countAfter
+        func list(_ words: [String]) -> PhraseList<Bool> { PhraseList(phrases: words.map { ($0, true) }, marks: marks, elisions: elisions) }
+        func sorted(_ words: [String: Double]) -> [(String, Double)] { words.sorted { $0.key < $1.key }.map { ($0.key, $0.value) } }
+        func folded(_ words: [String: String]) -> [String: String] {
+            var result: [String: String] = [:]
+            for (key, value) in words { result[FoodTable.fold(key)] = FoodTable.fold(value) }
+            return result
+        }
+
+        var units: [(String, PhraseUnit)] = []
+        for family in file.units.keys.sorted() {
+            guard let unit = Self.unit(family) else {
+                #if DEBUG
+                print("FoodWords-\(file.language).json: no unit family “\(family)”")
+                #endif
+                continue
+            }
+            for word in file.units[family] ?? [] {
+                // A word of several families fits each: "杯" a bowl or a glass.
+                if let i = units.firstIndex(where: { $0.0 == word && $0.1.kind == unit.kind && $0.1.grams == unit.grams }) {
+                    units[i].1.families |= unit.families
+                } else {
+                    units.append((word, unit))
+                }
+            }
+        }
+        units += sorted(file.weights).filter { $0.1 > 0 }.map { ($0.0, PhraseUnit.weight($0.1)) }
+        // The language's own words first: they win over a symbol of the same letters.
+        units += Self.unitSymbols
+        self.units = PhraseList(phrases: units, marks: marks, elisions: elisions)
+        let before = Set(file.unitsBeforeNumber.map { Self.words(of: $0, elisions: elisions).map { FoodTable.fold($0) } })
+        unitsBefore = PhraseList(phrases: units.filter { before.contains(Self.words(of: $0.0, elisions: elisions).map { FoodTable.fold($0) }) },
+                                 marks: marks, elisions: elisions)
+        let after = Set(file.unitsAfterFood.map { Self.words(of: $0, elisions: elisions).map { FoodTable.fold($0) } })
+        unitsAfterFood = PhraseList(phrases: units.filter { $0.1.kind != .weight
+                                        && after.contains(Self.words(of: $0.0, elisions: elisions).map { FoodTable.fold($0) }) },
+                                    marks: marks, elisions: elisions)
+        numbers = PhraseList(phrases: sorted(file.numbers).filter { $0.1 > 0 }, marks: marks, elisions: elisions)
+        multipliers = PhraseList(phrases: sorted(file.multipliers).filter { $0.1 > 1 }, marks: marks, elisions: elisions)
+        numberJoiners = list(file.numberJoiners)
+        fractions = PhraseList(phrases: sorted(file.fractions).filter { $0.1 >= 2 }, marks: marks, elisions: elisions)
+        halfAfter = list(file.halfAfter)
+        links = list(file.links)
+        inNames = list(file.inNames)
+        kcal = list(file.kcal + Self.kcalSymbols)
+        macros = PhraseList(phrases: file.protein.map { ($0, .protein) } + file.fat.map { ($0, .fat) } + file.carbs.map { ($0, .carbs) },
+                            marks: marks, elisions: elisions)
+        joiners = PhraseList(phrases: file.and.map { ($0, .and) } + file.with.map { ($0, .with) }, marks: marks, elisions: elisions)
+        verbs = list(file.verbs)
+        negations = PhraseList(phrases: file.negationsBeforeVerb.map { ($0, .verb) } + file.negationsAlone.map { ($0, .alone) }
+                                + file.negationsBeforeMeal.map { ($0, .meal) } + file.negationsAfter.map { ($0, .after) },
+                               marks: marks, elisions: elisions)
+        negatedVerbs = list(file.negatedVerbs)
+        meals = list(file.meals)
+        contrasts = list(file.contrasts)
+        leadJoiners = list(file.leadJoiners)
+        modifiers = list(file.modifiers)
+        dateWords = list(file.dateWords)
+        dayParts = list(file.dayParts)
+        currencies = list(file.currencies)
+        // Verbs, meals, contrasts and words of a time or a date are words
+        // around the food too, as in English and Vietnamese.
+        fillers = list(file.fillers + file.verbs + file.negatedVerbs + file.meals + file.contrasts + file.dateWords
+                       + file.dayParts + file.timeBefore)
+        // English names keep their "of", "with" (`PhraseLexicon.englishStopwords`).
+        stopwords = list(file.stopwords + PhraseLexicon.englishStopwords)
+        timeUnits = list(file.timeUnits)
+        hourUnits = list(file.hourUnits)
+        timeBefore = list(file.timeBefore)
+        var spellings: [String: String] = [:]
+        for (key, value) in file.spellings { spellings[key.lowercased()] = value.lowercased() }
+        self.spellings = spellings
+        // The English names' everyday words too ("coke"), the language's first.
+        synonyms = PhraseLexicon.synonyms.merging(folded(file.synonyms)) { _, own in own }
+        plainWords = PhraseLexicon.plainWords.union(file.plainWords.map { FoodTable.fold($0) })
+        friedWords = PhraseIndex.friedWords.union(file.friedWords.map { FoodTable.fold($0) })
+        var usual: [String: String] = [:]
+        for (words, id) in file.usual { usual[Self.words(of: words, elisions: elisions).map { FoodTable.fold($0) }.joined(separator: " ")] = id }
+        self.usual = usual
+        plurals = file.plurals.map { (FoodTable.fold($0.plural), FoodTable.fold($0.singular)) }.filter { !$0.0.isEmpty }
+        particles = file.particles.map { FoodTable.fold($0) }.filter { !$0.isEmpty }
+
+        numberWords = numbers.words.union(multipliers.words)
+        unitWords = self.units.words
+        let lists: [Set<String>] = [
+            self.units.words, numberWords, numberJoiners.words, fractions.words, halfAfter.words, links.words, inNames.words,
+            kcal.words, macros.words, joiners.words, verbs.words, negations.words, negatedVerbs.words, meals.words,
+            contrasts.words, leadJoiners.words, modifiers.words, dateWords.words, dayParts.words, currencies.words,
+            fillers.words, stopwords.words, timeUnits.words, hourUnits.words, timeBefore.words, Set(particles),
+            Set(spellings.keys.map { FoodTable.fold($0) }),
+        ]
+        lexicon = lists.reduce(into: Set<String>()) { $0.formUnion($1) }
+    }
+
+    /// A family's unit (`UnitFamily.names`): counted, by amount, or a spoon
+    /// with its grams, as English and Vietnamese count them.
+    static func unit(_ family: String) -> PhraseUnit? {
+        guard UnitFamily.bit(family) != 0 else { return nil }
+        switch family {
+        case "tbsp": return .spoon("tbsp", 15)
+        case "tsp": return .spoon("tsp", 5)
+        case "spoon": return .spoon("spoon", 15)
+        case "bowl", "plate", "serving", "glass", "handful", "pot", "pan", "basket": return .amount(family)
+        default: return .counted(family)
+        }
+    }
+
+    /// Weights and volumes every language writes so.
+    static let unitSymbols: [(String, PhraseUnit)] = [
+        ("g", .weight(1)), ("gr", .weight(1)), ("kg", .weight(1_000)), ("ml", .weight(1)), ("cl", .weight(10)),
+        ("dl", .weight(100)), ("l", .weight(1_000)), ("cc", .weight(1)), ("oz", .weight(28.35)), ("lb", .weight(453.6)),
+        ("lbs", .weight(453.6)),
+    ]
+    static let kcalSymbols = ["kcal", "kcals", "cal", "cals"]
+
+    /// A phrase's words as the lexer makes them: lowercase, apostrophes
+    /// out, apart at anything but letters, and an elided word (`elisions`,
+    /// folded) apart from the next: "pas d’eau" is "pas", "d", "eau".
+    static func words(of phrase: String, elisions: Set<String> = []) -> [String] {
+        var lower = phrase.lowercased()
+        if !elisions.isEmpty {
+            var apart = ""
+            // The word so far, its apostrophes in, as the lexer sees it.
+            var word = ""
+            for c in lower {
+                if PhraseLexer.apostrophes.contains(c), elisions.contains(FoodTable.fold(word)) {
+                    apart.append(" ")
+                    word = ""
+                } else {
+                    apart.append(c)
+                    if c.isLetter || PhraseLexer.apostrophes.contains(c) { word.append(c) } else { word = "" }
+                }
+            }
+            lower = apart
+        }
+        lower.removeAll(where: PhraseLexer.apostrophes.contains)
+        return lower.split(whereSeparator: { !$0.isLetter }).map(String.init)
+    }
+
+    /// Whether a word alone is a number word ("hai", "seven", "dos").
+    func isNumberWord(_ token: PhraseToken) -> Bool {
+        if isEnVi { return PhraseLexicon.viNumbers.value(of: token) != nil || PhraseLexicon.enNumbers[token.folded] != nil }
+        return !token.particle && (numbers.value(of: token) != nil || multipliers.value(of: token) != nil)
+    }
+
+    /// A word in the language's other number: "huevo" and "huevos", "nuez"
+    /// and "nueces" (folded).
+    func otherNumbers(of folded: String) -> [String] {
+        var variants: [String] = []
+        for (plural, singular) in plurals {
+            if folded.hasSuffix(plural), folded.count >= plural.count + 2 {
+                variants.append(String(folded.dropLast(plural.count)) + singular)
+            }
+            if folded.hasSuffix(singular), folded.count >= singular.count + 2 {
+                variants.append(String(folded.dropLast(singular.count)) + plural)
+            }
+        }
+        return variants
+    }
+
+    /// The language's words, read on first use and kept: nil for English
+    /// and Vietnamese, and a language without a file that reads.
+    static func named(_ tag: String) -> PhraseVocabulary? {
+        cache.vocabulary(tag)
+    }
+
+    private static let cache = Cache()
+
+    private nonisolated final class Cache: @unchecked Sendable {
+        private let lock = NSLock()
+        private var languages: [String: PhraseVocabulary?] = [:]
+
+        func vocabulary(_ tag: String) -> PhraseVocabulary? {
+            lock.lock()
+            defer { lock.unlock() }
+            if let known = languages[tag] { return known }
+            let vocabulary = FoodWords.named(tag).map(PhraseVocabulary.init)
+            languages[tag] = vocabulary
+            return vocabulary
+        }
+    }
 }
 
 // MARK: - Reading a phrase
@@ -774,6 +1272,8 @@ private nonisolated struct PhraseReader {
     let tokens: [PhraseToken]
     let index: PhraseIndex
     let language: String
+    /// The words read: the index's language's.
+    let vocabulary: PhraseVocabulary
     /// Words already matched in this phrase: deciding whether "với"/"and"
     /// joins a dish matches the same words again.
     private let memo = Memo()
@@ -791,12 +1291,13 @@ private nonisolated struct PhraseReader {
         self.tokens = tokens
         self.index = index
         self.language = language
-        let times = Self.times(in: tokens)
+        vocabulary = index.vocabulary
+        let times = Self.times(in: tokens, vocabulary: index.vocabulary)
         self.times = times
-        phraseFillers = Self.phraseFillers(in: tokens, times: times)
+        phraseFillers = Self.phraseFillers(in: tokens, times: times, vocabulary: index.vocabulary)
     }
 
-    private static func phraseFillers(in tokens: [PhraseToken], times: Set<Int>) -> Set<Int> {
+    private static func phraseFillers(in tokens: [PhraseToken], times: Set<Int>, vocabulary: PhraseVocabulary) -> Set<Int> {
         let all = Array(tokens.indices)
         var fillers = Set<Int>()
         // Nothing but fillers since the part began.
@@ -806,14 +1307,14 @@ private nonisolated struct PhraseReader {
             if tokens[k].kind == .hard {
                 onlyFillers = true
                 k += 1
-            } else if onlyFillers, let (_, length) = PhraseLexicon.leadJoiners.match(tokens, all, k) {
+            } else if onlyFillers, let (_, length) = vocabulary.leadJoiners.match(tokens, all, k) {
                 for t in k..<(k + length) { fillers.insert(t) }
                 k += length
-            } else if let (_, length) = PhraseLexicon.fillers.match(tokens, all, k), length > 1 {
+            } else if let (_, length) = vocabulary.fillers.match(tokens, all, k), length > 1 {
                 for t in k..<(k + length) { fillers.insert(t) }
                 k += length
             } else {
-                if !times.contains(k), PhraseLexicon.fillers.value(of: tokens[k]) == nil { onlyFillers = false }
+                if !times.contains(k), vocabulary.fillers.value(of: tokens[k]) == nil { onlyFillers = false }
                 k += 1
             }
         }
@@ -824,7 +1325,7 @@ private nonisolated struct PhraseReader {
     /// "7 giờ rưỡi", "sáu giờ", "12:30", "at 12 30", "7 am", "30 phút",
     /// "thứ 2", "ngày 5 tháng 11", "20/11", "30k", "25 nghìn đồng",
     /// "40.000đ", "$5", "3 dollars".
-    private static func times(in tokens: [PhraseToken]) -> Set<Int> {
+    private static func times(in tokens: [PhraseToken], vocabulary: PhraseVocabulary) -> Set<Int> {
         let all = Array(tokens.indices)
         func isWord(_ i: Int, _ words: PhraseList<Bool>) -> Bool {
             i >= 0 && i < tokens.count && words.value(of: tokens[i]) != nil
@@ -833,7 +1334,18 @@ private nonisolated struct PhraseReader {
             i >= 0 && i < tokens.count && tokens[i].kind == .word ? tokens[i].folded : ""
         }
         func isUnit(_ i: Int) -> Bool {
-            i < tokens.count && PhraseLexicon.units.match(tokens, all, i) != nil
+            i < tokens.count && vocabulary.units.match(tokens, all, i) != nil
+        }
+        /// Whether one of `words` ends right before `i` ("lúc" 7); in another
+        /// language one of a few words too ("a las" 8, 2026-12-15).
+        func endsBefore(_ i: Int, _ words: PhraseList<Bool>) -> Bool {
+            guard !vocabulary.isEnVi else { return isWord(i - 1, words) }
+            return (max(i - 4, 0)..<i).contains { words.match(tokens, all, $0)?.length == i - $0 }
+        }
+        /// Whether one of `words` starts at `i`.
+        func startsAt(_ i: Int, _ words: PhraseList<Bool>) -> Bool {
+            guard !vocabulary.isEnVi else { return isWord(i, words) }
+            return i < tokens.count && words.match(tokens, all, i) != nil
         }
         /// A number from `i`: its tokens, digits or words ("sáu", "mười
         /// lăm", "seven", "hai mươi lăm nghìn"); 0 when none.
@@ -841,8 +1353,7 @@ private nonisolated struct PhraseReader {
             guard i < tokens.count else { return 0 }
             if tokens[i].kind == .number { return tokens[i].value == nil && !tokens[i].isTime ? 0 : 1 }
             var j = i
-            while j < tokens.count, j - i < 6, tokens[j].kind == .word,
-                  PhraseLexicon.viNumbers.value(of: tokens[j]) != nil || PhraseLexicon.enNumbers[tokens[j].folded] != nil {
+            while j < tokens.count, j - i < 6, tokens[j].kind == .word, vocabulary.isNumberWord(tokens[j]) {
                 j += 1
             }
             return j - i
@@ -855,16 +1366,20 @@ private nonisolated struct PhraseReader {
             if tokens[j].kind == .number {
                 guard tokens[j].isPlainDigits, let value = tokens[j].value, value < 60 else { return 0 }
                 let next = j + 1
-                if glued || next >= tokens.count || tokens[next].kind != .word || isWord(next, PhraseLexicon.timeUnits)
-                    || isWord(next, PhraseLexicon.fillers) || (tokens[j].text.count == 2 && !isUnit(next)) {
+                if glued || next >= tokens.count || tokens[next].kind != .word || isWord(next, vocabulary.timeUnits)
+                    || isWord(next, vocabulary.fillers) || (tokens[j].text.count == 2 && !isUnit(next)) {
                     return 1
                 }
                 return 0
             }
-            // "rưỡi"; "mười lăm phút"
-            if let half = PhraseLexicon.viNumbers.value(of: tokens[j]), case .half = half { return 1 }
+            // "rưỡi"; "mười lăm phút"; "y media"
+            if vocabulary.isEnVi {
+                if let half = PhraseLexicon.viNumbers.value(of: tokens[j]), case .half = half { return 1 }
+            } else if let (_, half) = vocabulary.halfAfter.match(tokens, all, j) {
+                return half
+            }
             let words = number(j)
-            return words > 0 && isWord(j + words, PhraseLexicon.timeUnits) ? words : 0
+            return words > 0 && isWord(j + words, vocabulary.timeUnits) ? words : 0
         }
         var times = Set<Int>()
         var i = 0
@@ -883,9 +1398,9 @@ private nonisolated struct PhraseReader {
             var j = i + count
             let isDigits = token.kind == .number
             // A price: "30k", "25 nghìn (đồng)", "40.000đ", "3 dollars".
-            if let (_, length) = PhraseLexicon.currencies.match(tokens, all, j), !(folded(j) == "k" && folded(j + 1).hasPrefix("cal")) {
+            if let (_, length) = vocabulary.currencies.match(tokens, all, j), !(folded(j) == "k" && folded(j + 1).hasPrefix("cal")) {
                 var end = j + length
-                if let (_, more) = PhraseLexicon.currencies.match(tokens, all, end) { end += more }
+                if let (_, more) = vocabulary.currencies.match(tokens, all, end) { end += more }
                 let small = isDigits && folded(j) == "d" && (token.value ?? 0) < 1_000
                 if !small {
                     for t in i..<end { times.insert(t) }
@@ -893,30 +1408,31 @@ private nonisolated struct PhraseReader {
                     continue
                 }
             }
-            if !isDigits, ["nghin", "ngan"].contains(folded(j - 1)), !isUnit(j) {
+            if vocabulary.isEnVi, !isDigits, ["nghin", "ngan"].contains(folded(j - 1)), !isUnit(j) {
                 // "hai mươi lăm nghìn": a price.
                 for t in i..<j { times.insert(t) }
                 i = j
                 continue
             }
-            if isDigits, ["nghin", "ngan"].contains(folded(j)), !isUnit(j + 1) {
+            if vocabulary.isEnVi, isDigits, ["nghin", "ngan"].contains(folded(j)), !isUnit(j + 1) {
                 // "30 nghìn", "25 ngàn đồng"
                 var end = j + 1
-                if let (_, length) = PhraseLexicon.currencies.match(tokens, all, end) { end += length }
+                if let (_, length) = vocabulary.currencies.match(tokens, all, end) { end += length }
                 for t in i..<end { times.insert(t) }
                 i = end
                 continue
             }
             // A date: "thứ 2", "thứ bảy", "ngày 5", "tháng 11".
-            if i > 0, isWord(i - 1, PhraseLexicon.dateWords) {
+            if i > 0, endsBefore(i, vocabulary.dateWords) {
                 for t in i..<j { times.insert(t) }
                 i = j
                 continue
             }
-            if isWord(j, PhraseLexicon.timeUnits) || (folded(j) == "o" && folded(j + 1) == "clock") {
+            let oClock = vocabulary.isEnVi && folded(j) == "o" && folded(j + 1) == "clock"
+            if isWord(j, vocabulary.timeUnits) || oClock {
                 // "7 giờ", "7h", "7 am", "sáu giờ", "seven o'clock", "30 phút"
-                let hour = isWord(j, PhraseLexicon.hourUnits)
-                let wordCount = folded(j) == "o" ? 2 : 1
+                let hour = isWord(j, vocabulary.hourUnits)
+                let wordCount = oClock ? 2 : 1
                 for t in i..<(j + wordCount) { times.insert(t) }
                 j += wordCount
                 if hour {
@@ -924,13 +1440,14 @@ private nonisolated struct PhraseReader {
                     let length = minutes(j, glued: glued)
                     for t in j..<(j + length) { times.insert(t) }
                     j += length
-                    if length > 0, isWord(j, PhraseLexicon.timeUnits) {
+                    if length > 0, isWord(j, vocabulary.timeUnits) {
                         times.insert(j)
                         j += 1
                     }
                 }
-            } else if i > 0, isWord(i - 1, PhraseLexicon.timeBefore), isDigits || isWord(j, PhraseLexicon.dayParts) {
-                // "lúc 7", "at 7", "at 12 30"
+            } else if i > 0, endsBefore(i, vocabulary.timeBefore), isDigits || startsAt(j, vocabulary.dayParts),
+                      vocabulary.kcal.match(tokens, all, j) == nil {
+                // "lúc 7", "at 7", "at 12 30"; "around 600 calories" is no hour.
                 for t in i..<j { times.insert(t) }
                 if j < tokens.count, tokens[j].kind == .number, tokens[j].text.count == 2, minutes(j, glued: false) == 1 {
                     times.insert(j)
@@ -966,10 +1483,12 @@ private nonisolated struct PhraseReader {
         }
         segments.append(segment)
         // An amount alone after a food said without one is that food's:
-        // "cơm: 1 chén", "trứng, 2 quả".
+        // "cơm: 1 chén", "trứng, 2 quả". So are its calories ("phở, 450
+        // kcal"), but not after a list, whose total they may be ("cơm,
+        // trứng, 650 kcal").
         var parts: [[Int]] = []
         for seg in segments.map(withoutNegated) where !seg.isEmpty {
-            if let last = parts.last, isAmountOnly(seg), wantsAmount(last) {
+            if let last = parts.last, isAmountOnly(seg) ? wantsAmount(last) : isCalories(seg, after: parts) {
                 parts[parts.count - 1] = last + seg
             } else {
                 parts.append(seg)
@@ -998,32 +1517,55 @@ private nonisolated struct PhraseReader {
         var k = 0
         while k < seg.count {
             // "chả" in "bún chả" is food.
-            guard let (kind, length) = PhraseLexicon.negations.match(tokens, seg, k),
+            guard let (kind, length) = vocabulary.negations.match(tokens, seg, k),
                   !(tokens[seg[k]].folded == "cha" && index.isNamePair(tokens, seg, k)) else {
                 k += 1
                 continue
             }
             var j = k + length
             switch kind {
+            case .after:
+                // What wasn't eaten comes before, from the last "and", "but"
+                // or verb (2026-12-15): "パンを食べたけど | ご飯は食べなかった".
+                var start = k
+                while start > 0, !dropped.contains(seg[start - 1]), vocabulary.contrasts.match(tokens, seg, start - 1) == nil,
+                      vocabulary.joiners.match(tokens, seg, start - 1) == nil, vocabulary.verbs.match(tokens, seg, start - 1) == nil {
+                    start -= 1
+                }
+                for t in start..<j { dropped.insert(seg[t]) }
+                k = j
+                continue
             case .verb:
                 // "không ăn", "didn't even eat"
                 let before = j
-                while let (_, verb) = PhraseLexicon.negatedVerbs.match(tokens, seg, j) { j += verb }
+                while let (_, verb) = vocabulary.negatedVerbs.match(tokens, seg, j) { j += verb }
                 guard j > before else {
                     k += 1
+                    continue
+                }
+                // Nothing after the verb (2026-12-19): what wasn't eaten came
+                // before it, as with `.after` ("兩顆蛋，白飯沒吃").
+                if j == seg.count, k > 0 {
+                    var start = k
+                    while start > 0, !dropped.contains(seg[start - 1]), vocabulary.contrasts.match(tokens, seg, start - 1) == nil,
+                          vocabulary.joiners.match(tokens, seg, start - 1) == nil, vocabulary.verbs.match(tokens, seg, start - 1) == nil {
+                        start -= 1
+                    }
+                    for t in start..<j { dropped.insert(seg[t]) }
+                    k = j
                     continue
                 }
             case .alone:
                 break
             case .meal:
-                guard PhraseLexicon.meals.match(tokens, seg, j) != nil else {
+                guard vocabulary.meals.match(tokens, seg, j) != nil else {
                     k += 1
                     continue
                 }
             }
             // What wasn't eaten runs to "mà"/"but", or to another verb.
-            while j < seg.count, PhraseLexicon.contrasts.match(tokens, seg, j) == nil,
-                  PhraseLexicon.verbs.match(tokens, seg, j) == nil || index.isNamePair(tokens, seg, j) {
+            while j < seg.count, vocabulary.contrasts.match(tokens, seg, j) == nil,
+                  vocabulary.verbs.match(tokens, seg, j) == nil || index.isNamePair(tokens, seg, j) {
                 j += 1
             }
             for t in k..<j { dropped.insert(seg[t]) }
@@ -1032,12 +1574,13 @@ private nonisolated struct PhraseReader {
         return dropped.isEmpty ? seg : seg.filter { !dropped.contains($0) }
     }
 
-    /// An amount and nothing to eat: "1 chén", "2 quả".
-    private func isAmountOnly(_ seg: [Int]) -> Bool {
+    /// An amount and nothing to eat: "1 chén", "2 quả"; with `calories`,
+    /// "450 kcal".
+    private func isAmountOnly(_ seg: [Int], calories: Bool = false) -> Bool {
         var amount = false
         for element in elements(seg) {
             switch element {
-            case .amount(let value): if value.isQuantity { amount = true }
+            case .amount(let value): if calories ? value.kcal != nil : value.isQuantity { amount = true }
             case .words(let words): if words.contains(where: isFoodWord) { return false }
             case .joiner: return false
             }
@@ -1063,17 +1606,28 @@ private nonisolated struct PhraseReader {
         return food && !amount
     }
 
+    /// Whether a part is only the calories of the food said before it: the
+    /// one food there, without any of its own, and no more of a list.
+    private func isCalories(_ seg: [Int], after parts: [[Int]]) -> Bool {
+        guard let last = parts.last, isAmountOnly(seg, calories: true) else { return false }
+        let alone = read(last, limit: 2), together = read(last + seg, limit: 2)
+        guard alone.count == 1, alone[0].kcal == nil, together.count == 1, together[0].kcal != nil else { return false }
+        let before = parts.dropLast().last.map { read($0, limit: FoodPhraseParser.maxFoods) } ?? []
+        return before.isEmpty || before.last?.kcal != nil
+    }
+
     // MARK: Elements
 
-    /// Whether a token is a filler ("tôi", "ăn", "nhé", "for lunch", a time).
+    /// Whether a token is a filler ("tôi", "ăn", "nhé", "for lunch", a time,
+    /// a particle).
     func isFiller(_ i: Int) -> Bool {
-        times.contains(i) || phraseFillers.contains(i) || PhraseLexicon.fillers.value(of: tokens[i]) != nil
+        times.contains(i) || phraseFillers.contains(i) || vocabulary.fillers.value(of: tokens[i]) != nil || tokens[i].particle
     }
 
     /// Whether a token can name a food: a word, not a filler or a
     /// stopword ("and", "of").
     func isFoodWord(_ i: Int) -> Bool {
-        tokens[i].kind == .word && !isFiller(i) && PhraseLexicon.stopwords.value(of: tokens[i]) == nil
+        tokens[i].kind == .word && !isFiller(i) && vocabulary.stopwords.value(of: tokens[i]) == nil
     }
 
     private func isWord(_ seg: [Int], _ k: Int) -> Bool {
@@ -1140,7 +1694,7 @@ private nonisolated struct PhraseReader {
     /// ăn thêm…"). Never at the very end, and "thêm"/"plus" at the start is
     /// just a word.
     private func joiner(_ seg: [Int], _ k: Int, afterFood: Bool, afterAnything: Bool) -> (PhraseJoin, Int)? {
-        if let (join, length) = PhraseLexicon.joiners.match(tokens, seg, k) {
+        if let (join, length) = vocabulary.joiners.match(tokens, seg, k) {
             guard k + length < seg.count else { return nil }
             // Whether "with"/"and" inside a name ("fish and chips") is one
             // dish is decided when matching.
@@ -1148,7 +1702,7 @@ private nonisolated struct PhraseReader {
             // "thêm 2 trứng" at the start: a filler.
             return nil
         }
-        if afterFood, PhraseLexicon.verbs.match(tokens, seg, k) != nil, k + 1 < seg.count, !index.isNamePair(tokens, seg, k) {
+        if afterFood, vocabulary.verbs.match(tokens, seg, k) != nil, k + 1 < seg.count, !index.isNamePair(tokens, seg, k) {
             return (.and, 1)
         }
         return nil
@@ -1168,14 +1722,14 @@ private nonisolated struct PhraseReader {
             return (amount, 2)
         }
         // "kcal 450", "calo: 450"
-        if let (_, length) = PhraseLexicon.kcal.match(tokens, seg, k), let number = number(seg, k + length, fillers: fillers),
+        if let (_, length) = vocabulary.kcal.match(tokens, seg, k), let number = number(seg, k + length, fillers: fillers),
            unit(seg, k + length + number.length) == nil {
             amount.kcal = number.value
             amount.tokens = Array(seg[k..<(k + length + number.length)])
             return (amount, length + number.length)
         }
         // "protein 40g", "đạm 30": not after food words ("whey protein 30g").
-        if !afterFood, let (macro, length) = PhraseLexicon.macros.match(tokens, seg, k),
+        if !afterFood, let (macro, length) = vocabulary.macros.match(tokens, seg, k),
            let number = number(seg, k + length, fillers: fillers) {
             var end = k + length + number.length
             if let (unit, unitLength) = unit(seg, end), unit.kind == .weight, unit.grams == 1 { end += unitLength }
@@ -1183,7 +1737,29 @@ private nonisolated struct PhraseReader {
             amount.tokens = Array(seg[k..<end])
             return (amount, end - k)
         }
+        // A unit before its number (2026-12-15): "大さじ2".
+        if let (unit, length) = vocabulary.unitsBefore.match(tokens, seg, k), let number = number(seg, k + length, fillers: fillers) {
+            var end = k + length + number.length
+            var value = number.value
+            if let half = halfAfter(seg, end) {
+                value += 0.5
+                end += half
+            }
+            let unitTokens = Array(seg[k..<(k + length)])
+            if unit.kind == .weight {
+                amount.grams = value * (unit.grams ?? 1)
+                amount.gramsTokens = unitTokens
+            } else {
+                amount.quantity = value
+                amount.unit = unit
+                amount.unitTokens = unitTokens
+            }
+            end += link(seg, end)
+            amount.tokens = Array(seg[k..<end])
+            return (amount, end - k)
+        }
         guard let number = number(seg, k, fillers: fillers) else {
+            if afterFood, let found = unitAfterFood(seg, k) { return found }
             // Not right after another unit: "3 ly bia hơi" is beer.
             return afterUnit ? nil : containerAtStart(seg, k, afterFood: afterFood)
         }
@@ -1196,7 +1772,7 @@ private nonisolated struct PhraseReader {
             return (amount, end + 1 - k)
         }
         // "450 kcal"
-        if let (_, length) = PhraseLexicon.kcal.match(tokens, seg, end) {
+        if let (_, length) = vocabulary.kcal.match(tokens, seg, end) {
             amount.kcal = value
             end += length
             amount.tokens = Array(seg[k..<end])
@@ -1206,7 +1782,7 @@ private nonisolated struct PhraseReader {
         // "1 protein bar").
         var macroAt = end
         if let (unit, unitLength) = unit(seg, end), unit.kind == .weight, unit.grams == 1 { macroAt += unitLength }
-        if let (macro, length) = PhraseLexicon.macros.match(tokens, seg, macroAt),
+        if let (macro, length) = vocabulary.macros.match(tokens, seg, macroAt),
            !foodWord(seg, macroAt + length) {
             amount.macros[macro] = value
             end = macroAt + length
@@ -1229,22 +1805,29 @@ private nonisolated struct PhraseReader {
                 amount.unit = unit
                 amount.unitTokens = unitTokens
             }
-            if folded(seg, end) == "of" { end += 1 }
+            end += link(seg, end)
             amount.tokens = Array(seg[k..<end])
             return (amount, end - k)
         }
         // A bare number: only before a food. A number word right after food
         // words needs a unit ("thịt ba chỉ"); "a"/"an" needs a word after it.
-        if number.isWords && afterFood { return nil }
+        // In a language that says the count after the food without a unit,
+        // a number word ending the food counts ("사과 하나", "卵を二つ食べた",
+        // 2026-12-15); where the food's word comes first, only when its file
+        // says so (`countAfter`) and right after a food word ("telur dua",
+        // not "telur jam dua", 2026-12-20).
+        let countAfter = !vocabulary.isEnVi && (!vocabulary.headFirst || (vocabulary.countAfter && k > 0 && isFoodWord(seg[k - 1])))
+            && (!isWord(seg, end) || vocabulary.joiners.match(tokens, seg, end) != nil || !foodWord(seg, end))
+        if number.isWords && afterFood && !countAfter { return nil }
         guard isWord(seg, end) else {
             // Digits at the end count ("trứng 2"); words at the end don't
             // ("phở bò chín").
-            guard !number.isWords else { return nil }
+            guard !number.isWords || countAfter else { return nil }
             amount.quantity = value
             amount.tokens = Array(seg[k..<end])
             return (amount, end - k)
         }
-        if folded(seg, end) == "of" { end += 1 }
+        end += link(seg, end)
         amount.quantity = value
         amount.tokens = Array(seg[k..<end])
         return (amount, end - k)
@@ -1260,27 +1843,55 @@ private nonisolated struct PhraseReader {
             amount.quantity = 1.5
             end += half
         }
-        if folded(seg, end) == "of" { end += 1 }
+        end += link(seg, end)
         // Only before food words: "chai" alone is a food (masala chai).
         guard isWord(seg, end) else { return nil }
         amount.tokens = Array(seg[k..<end])
         return (amount, end - k)
     }
 
-    /// Whether a food word (not energy or a macro) is at `k` of `seg`.
-    private func foodWord(_ seg: [Int], _ k: Int) -> Bool {
-        k < seg.count && isFoodWord(seg[k]) && PhraseLexicon.kcal.match(tokens, seg, k) == nil && PhraseLexicon.macros.match(tokens, seg, k) == nil
+    /// A unit right after its food with no number, where the food ends: one
+    /// of them, as `containerAtStart` reads one before it ("bakso
+    /// semangkuk", "nasinya sepiring"). Only the units a language's file
+    /// lists (`unitsAfterFood`, 2026-12-20).
+    private func unitAfterFood(_ seg: [Int], _ k: Int) -> (PhraseAmount, Int)? {
+        guard k > 0, isFoodWord(seg[k - 1]), let (unit, length) = vocabulary.unitsAfterFood.match(tokens, seg, k) else { return nil }
+        let end = k + length
+        guard !isWord(seg, end) || vocabulary.joiners.match(tokens, seg, end) != nil || !foodWord(seg, end) else { return nil }
+        let unitTokens = Array(seg[k..<end])
+        return (PhraseAmount(unit: unit, unitTokens: unitTokens, tokens: unitTokens), length)
     }
 
-    /// "rưỡi" or "and a half" right after a unit: its token count.
+    /// Whether a food word (not energy or a macro) is at `k` of `seg`.
+    private func foodWord(_ seg: [Int], _ k: Int) -> Bool {
+        k < seg.count && isFoodWord(seg[k]) && vocabulary.kcal.match(tokens, seg, k) == nil && vocabulary.macros.match(tokens, seg, k) == nil
+    }
+
+    /// "rưỡi" or "and a half" right after a unit: its token count. In
+    /// another language its own words ("y media", "半").
     private func halfAfter(_ seg: [Int], _ k: Int) -> Int? {
+        guard vocabulary.isEnVi else { return vocabulary.halfAfter.match(tokens, seg, k)?.length }
         if let (word, _) = PhraseLexicon.viNumbers.match(tokens, seg, k), case .half = word { return 1 }
         if folded(seg, k) == "and", ["a", "an"].contains(folded(seg, k + 1)), folded(seg, k + 2) == "half" { return 3 }
         return nil
     }
 
+    /// The word between an amount and its food at `k` ("of", "de"): its
+    /// token count, 0 for none.
+    private func link(_ seg: [Int], _ k: Int) -> Int {
+        guard vocabulary.isEnVi else { return vocabulary.links.match(tokens, seg, k)?.length ?? 0 }
+        return folded(seg, k) == "of" ? 1 : 0
+    }
+
+    /// Whether word `k` sits between two numbers of a name: "3 in 1", "3
+    /// trong 1", "3 en 1".
+    private func isInName(_ seg: [Int], _ k: Int) -> Bool {
+        guard vocabulary.isEnVi else { return isWord(seg, k) && vocabulary.inNames.value(of: tokens[seg[k]]) != nil }
+        return ["in", "trong"].contains(folded(seg, k))
+    }
+
     private func unit(_ seg: [Int], _ k: Int) -> (value: PhraseUnit, length: Int)? {
-        PhraseLexicon.units.match(tokens, seg, k)
+        vocabulary.units.match(tokens, seg, k)
     }
 
     // MARK: Numbers
@@ -1301,10 +1912,10 @@ private nonisolated struct PhraseReader {
             var value = token.value ?? .infinity
             guard value >= 0 else { return nil }
             // "3 in 1", "3 trong 1": a name ("cà phê 3 trong 1").
-            if token.isPlainDigits, ["in", "trong"].contains(folded(seg, k + 1)), k + 2 < seg.count, tokens[seg[k + 2]].kind == .number {
+            if token.isPlainDigits, isInName(seg, k + 1), k + 2 < seg.count, tokens[seg[k + 2]].kind == .number {
                 return nil
             }
-            if k > 1, tokens[seg[k - 2]].kind == .number, ["in", "trong"].contains(folded(seg, k - 1)) { return nil }
+            if k > 1, tokens[seg[k - 2]].kind == .number, isInName(seg, k - 1) { return nil }
             var length = 1
             // "1 1/2"
             if k + 1 < seg.count, tokens[seg[k + 1]].kind == .number, let fraction = tokens[seg[k + 1]].value, fraction < 1,
@@ -1313,13 +1924,34 @@ private nonisolated struct PhraseReader {
                 length += 1
             }
             // "2 trăm", "5 chục", "2 dozen", "1 nghìn rưỡi"
-            if let (multiplier, used) = PhraseLexicon.multipliers.match(tokens, seg, k + length) {
+            if let (multiplier, used) = vocabulary.multipliers.match(tokens, seg, k + length) {
                 value *= multiplier
                 length += used
-                if let (word, _) = PhraseLexicon.viNumbers.match(tokens, seg, k + length), case .half = word, multiplier >= 100 {
+                if !vocabulary.isEnVi {
+                    // "2 docenas y media"
+                    if let (_, half) = vocabulary.halfAfter.match(tokens, seg, k + length) {
+                        value += multiplier / 2
+                        length += half
+                    }
+                } else if let (word, _) = PhraseLexicon.viNumbers.match(tokens, seg, k + length), case .half = word, multiplier >= 100 {
                     value += multiplier / 2
                     length += 1
                 }
+            }
+            if !vocabulary.isEnVi {
+                // "2 y medio", "1個半"
+                if let (_, half) = vocabulary.halfAfter.match(tokens, seg, k + length) {
+                    value += 0.5
+                    length += half
+                }
+                // "1 y 1/2"
+                if let (_, joiner) = vocabulary.numberJoiners.match(tokens, seg, k + length), k + length + joiner < seg.count,
+                   tokens[seg[k + length + joiner]].kind == .number, let fraction = tokens[seg[k + length + joiner]].value, fraction < 1,
+                   !tokens[seg[k + length + joiner]].isPlainDigits, value == value.rounded() {
+                    value += fraction
+                    length += joiner + 1
+                }
+                return Number(value: value, length: length, isWords: false)
             }
             // "1 rưỡi" (1.5)
             if let (word, _) = PhraseLexicon.viNumbers.match(tokens, seg, k + length), case .half = word {
@@ -1341,8 +1973,84 @@ private nonisolated struct PhraseReader {
             return Number(value: value, length: length, isWords: false)
         }
         guard token.kind == .word, !index.isNamePair(tokens, seg, k) else { return nil }
+        guard vocabulary.isEnVi else { return token.particle ? nil : wordNumber(seg, k) }
         if let number = viNumber(seg, k) { return number }
         return enNumber(seg, k)
+    }
+
+    /// A number in another language's words (2026-12-15), by its file's
+    /// values: "dos", "treinta y dos", "doscientos cincuenta", "dos mil
+    /// trescientos", "media", "un cuarto", "tres cuartos", "dos y medio",
+    /// "una docena", "二十三", "三百", "한", "스물세". A word adds to the
+    /// number before it when it fits under that number's last place
+    /// ("treinta" | "dos"; not "dos" | "tres"); a multiplier takes all of it
+    /// while it's smaller ("ciento veinte" | "mil", "二" | "十") and only its
+    /// last word otherwise ("一万" | "二" | "千"); "y" in a number joins it
+    /// only before a word that fits, so "veinte y treinta" stays two.
+    private func wordNumber(_ seg: [Int], _ k: Int) -> Number? {
+        var j = k
+        /// The number read so far without its last value word, and that word.
+        var section = 0.0
+        var pending = 0.0
+        var any = false
+        /// The multiplier read last, which a half after is half of ("una
+        /// docena y media").
+        var lastMultiplier: Double?
+        /// Whether a value word fits after what's read: under its last place.
+        func fits(_ value: Double) -> Bool {
+            let current = section + pending
+            guard any else { return true }
+            guard value >= 1, current >= 1, current == current.rounded(), value == value.rounded(), current < 1e12 else { return false }
+            var place = 1.0
+            var rest = current
+            while rest >= 10, rest.truncatingRemainder(dividingBy: 10) == 0 {
+                rest /= 10
+                place *= 10
+            }
+            return value < place
+        }
+        while j < seg.count, !tokens[seg[j]].particle {
+            if let (value, length) = vocabulary.numbers.match(tokens, seg, j) {
+                guard fits(value) else { break }
+                section += pending
+                pending = value
+                any = true
+                lastMultiplier = nil
+                j += length
+            } else if any, let (_, length) = vocabulary.numberJoiners.match(tokens, seg, j),
+                      let (value, _) = vocabulary.numbers.match(tokens, seg, j + length), fits(value) {
+                j += length
+            } else if let (multiplier, length) = vocabulary.multipliers.match(tokens, seg, j) {
+                let current = section + pending
+                if current < multiplier {
+                    section = (current == 0 ? 1 : current) * multiplier
+                } else {
+                    section += (pending == 0 ? 1 : pending) * multiplier
+                }
+                pending = 0
+                any = true
+                lastMultiplier = multiplier
+                j += length
+            } else {
+                break
+            }
+        }
+        var value = section + pending
+        // "tres cuartos", "un tercio"; "cuarto" alone is a quarter.
+        if let (under, length) = vocabulary.fractions.match(tokens, seg, j) {
+            value = (any ? value : 1) / under
+            any = true
+            lastMultiplier = nil
+            j += length
+        }
+        guard any else { return nil }
+        // "dos y medio"
+        if let (_, half) = vocabulary.halfAfter.match(tokens, seg, j) {
+            value += (lastMultiplier ?? 1) / 2
+            j += half
+        }
+        guard value > 0 else { return nil }
+        return Number(value: value, length: j - k, isWords: true)
     }
 
     private static let phanMarked = PhraseMarks.marked("phần")
@@ -2009,7 +2717,7 @@ private nonisolated struct PhraseReader {
         while let last = stripped.last, isFiller(last) { stripped.removeLast() }
         var content = contentWords(stripped)
         if content.count > Self.maxWords {
-            content = index.isVietnamese(content.map { tokens[$0] }, language: language)
+            content = index.headFirst(content.map { tokens[$0] }, language: language)
                 ? Array(content.prefix(Self.maxWords)) : Array(content.suffix(Self.maxWords))
         }
         let unitWords = unit.map { contentWords($0.1) } ?? []
@@ -2027,14 +2735,14 @@ private nonisolated struct PhraseReader {
 
         let unitInfo = unit?.0
         // Fried, battered or crispy said: a fried food may take the count.
-        let friedSaid = words.contains { PhraseIndex.friedWords.contains(tokens[$0].folded) }
+        let friedSaid = words.contains { vocabulary.friedWords.contains(tokens[$0].folded) }
         // The diacritics as typed, then without them (a wrong tone), then a
         // part of the words.
         var unmatched: [Int] = []
         var weak: Outcome?
         // A wrong tone only in two words or more: alone, "ờ" would be any
-        // "o".
-        for strict in [true, false] where strict || content.count >= 2 {
+        // "o". None where diacritics don't tell words apart.
+        for strict in [true, false] where strict || (content.count >= 2 && vocabulary.marksMatter) {
             var best: [Int: PhraseIndex.Ranked] = [:]
             var bestTry: [Int: Int] = [:]
             for (t, attempt) in tries.enumerated() {
@@ -2115,12 +2823,15 @@ private nonisolated struct PhraseReader {
     private func partialMatch(_ stripped: [Int], content: [Int], unit: PhraseUnit?, unitWords: [Int], bareCount: Bool) -> Outcome {
         let n = content.count
         guard n >= 2 else { return Outcome(nameTokens: stripped) }
-        let vietnameseOrder = index.isVietnamese(content.map { tokens[$0] }, language: language)
-        // Where a word that only changes the dish starts ("không hành").
-        let change = vietnameseOrder ? (1..<n).first { PhraseLexicon.modifiers.value(of: tokens[content[$0]]) != nil } : nil
+        let vietnameseOrder = index.headFirst(content.map { tokens[$0] }, language: language)
+        // Where a word that only changes the dish starts ("không hành"); in
+        // another language whichever end its head is (2026-12-15: "café |
+        // sin azúcar", "ご飯 | 大盛り").
+        let change = vietnameseOrder || !vocabulary.isEnVi
+            ? (1..<n).first { vocabulary.modifiers.value(of: tokens[content[$0]]) != nil } : nil
         // "bánh pizza", "bánh donut": "bánh" (cake, bread), typed with its
         // diacritics, before words borrowed as they are.
-        if tokens[content[0]].folded == "banh", tokens[content[0]].marked != nil,
+        if vocabulary.isEnVi, tokens[content[0]].folded == "banh", tokens[content[0]].marked != nil,
            content.dropFirst().allSatisfy({ tokens[$0].marked == nil }) {
             let query = content.dropFirst().map { index.queryWord(tokens[$0]) }
             var ranked = index.rank(query, strict: true, language: language)
@@ -2149,11 +2860,14 @@ private nonisolated struct PhraseReader {
                     }
                 }
                 if !unitWords.isEmpty { attempts.append((head + unitWords, true)) }
+            } else if let change, change == length {
+                // The words before a change, the head last: "ご飯 | 大盛り".
+                attempts.append((Array(content[..<change]), false))
             }
             let enough = length * 2 >= n || change == length
             // English words left out that only say it's the plain kind:
             // "whole | egg", "plain | yogurt".
-            let plainLeft = !vietnameseOrder && content[..<start].allSatisfy { PhraseLexicon.plainWords.contains(tokens[$0].folded) }
+            let plainLeft = !vietnameseOrder && content[..<start].allSatisfy { vocabulary.plainWords.contains(tokens[$0].folded) }
             var best: PhraseIndex.Ranked?
             var bestUnit = false
             var all: [Int] = []
@@ -2197,7 +2911,7 @@ private nonisolated struct PhraseReader {
     /// word said twice in a row once ("trứng trứng").
     private func contentWords(_ words: [Int]) -> [Int] {
         var content: [Int] = []
-        for word in words where tokens[word].kind == .word && PhraseLexicon.stopwords.value(of: tokens[word]) == nil {
+        for word in words where tokens[word].kind == .word && !tokens[word].particle && vocabulary.stopwords.value(of: tokens[word]) == nil {
             if let last = content.last, tokens[last].folded == tokens[word].folded { continue }
             content.append(word)
         }
@@ -2209,9 +2923,32 @@ private nonisolated struct PhraseReader {
 
 /// The table's names by word, for matching food words: each entry's
 /// Vietnamese and English names (whole, and outside parentheses) and other
-/// names, as folded word ids with their diacritics.
+/// names, as folded word ids with their diacritics. In another language
+/// (2026-12-15) its names (`FoodNames`) take the Vietnamese ones' place.
 private nonisolated final class PhraseIndex: Sendable {
     static let shared = PhraseIndex(table: .shared)
+
+    /// The table's index in a language's words, built on first use and
+    /// kept (2026-12-15).
+    static func forLanguage(_ vocabulary: PhraseVocabulary) -> PhraseIndex {
+        vocabulary.isEnVi ? shared : kept.index(vocabulary)
+    }
+
+    private static let kept = Kept()
+
+    private nonisolated final class Kept: @unchecked Sendable {
+        private let lock = NSLock()
+        private var indexes: [String: PhraseIndex] = [:]
+
+        func index(_ vocabulary: PhraseVocabulary) -> PhraseIndex {
+            lock.lock()
+            defer { lock.unlock() }
+            if let known = indexes[vocabulary.language] { return known }
+            let index = PhraseIndex(table: .shared, vocabulary: vocabulary, names: FoodNames.named(vocabulary.language))
+            indexes[vocabulary.language] = index
+            return index
+        }
+    }
 
     /// Where the word a name is about sits: first in Vietnamese ("phở" in
     /// "Phở bò tái"), last before a qualifier in English ("rice" in "Brown
@@ -2232,7 +2969,8 @@ private nonisolated final class PhraseIndex: Sendable {
 
     struct Key: Sendable {
         var entry: Int32
-        /// 0 Vietnamese name, 1 English name, 2 another name.
+        /// 0 Vietnamese name, 1 English name, 2 another name, 3 a name in
+        /// another app language (2026-12-15).
         var source: UInt8
         /// A whole name, not a part of one.
         var original: Bool
@@ -2298,6 +3036,12 @@ private nonisolated final class PhraseIndex: Sendable {
 
     let entries: [FoodEntry]
     let keys: [Key]
+    /// The words its names and phrases are read with.
+    let vocabulary: PhraseVocabulary
+    /// Splits a language's runs of letters into its words (2026-12-15);
+    /// nil for English and Vietnamese, and a language that needs nothing
+    /// split.
+    let segmenter: FoodPhraseSegmenter?
     /// Folded ids of `PhraseLexicon.plainWords`.
     let plain: Set<Int32>
     /// `usualIds` by folded words, as entry indices.
@@ -2308,7 +3052,8 @@ private nonisolated final class PhraseIndex: Sendable {
     let markIds: [String: Int32]
     /// Folded words that follow each other in a name outside parentheses.
     let pairs: Set<Int64>
-    /// Per word id: 1 in a Vietnamese name, 2 in an English one.
+    /// Per word id: 1 in a Vietnamese name, 2 in an English one, 4 in one
+    /// in another language.
     let languages: [UInt8]
     /// Per word id: written without diacritics in a Vietnamese name ("chay"
     /// in "bánh bao chay", "canh"), so typed so it means that word, not
@@ -2326,43 +3071,89 @@ private nonisolated final class PhraseIndex: Sendable {
     let pieceGrams: [Double?]
     let cupGrams: [Double?]
 
-    init(table: FoodTable) {
+    /// `vocabulary`: English and Vietnamese, or another language's words
+    /// with its names (`names`) in place of the Vietnamese ones.
+    init(table: FoodTable, vocabulary: PhraseVocabulary = .enVi, names: FoodNames? = nil) {
         let entries = table.entries
         var wordIds: [String: Int32] = [:]
         var markIds: [String: Int32] = [:]
         var cache: [Substring: (id: Int32, mark: Int32, stop: Bool)] = [:]
         /// A name's words, and whether each is a stopword ("of", "với").
         func words(_ name: String) -> [(id: Int32, mark: Int32, stop: Bool)] {
-            PhraseIndex.split(name).map { raw in
-                if let known = cache[raw] { return known }
-                let token = PhraseLexer.word(raw, range: raw.startIndex..<raw.endIndex)
-                let id: Int32
-                if let known = wordIds[token.folded] {
-                    id = known
-                } else {
-                    id = Int32(wordIds.count)
-                    wordIds[token.folded] = id
-                }
-                var mark: Int32 = -1
-                if let marked = token.marked {
-                    if let known = markIds[marked] {
-                        mark = known
-                    } else {
-                        mark = Int32(markIds.count)
-                        markIds[marked] = mark
-                    }
-                }
-                let word = (id: id, mark: mark, stop: PhraseLexicon.stopwords.value(of: token) != nil)
-                cache[raw] = word
-                return word
+            PhraseIndex.split(name).map(word)
+        }
+        func word(_ raw: Substring) -> (id: Int32, mark: Int32, stop: Bool) {
+            if let known = cache[raw] { return known }
+            let token = PhraseLexer.word(raw, range: raw.startIndex..<raw.endIndex, vocabulary: vocabulary)
+            let id: Int32
+            if let known = wordIds[token.folded] {
+                id = known
+            } else {
+                id = Int32(wordIds.count)
+                wordIds[token.folded] = id
             }
+            var mark: Int32 = -1
+            if let marked = token.marked {
+                if let known = markIds[marked] {
+                    mark = known
+                } else {
+                    mark = Int32(markIds.count)
+                    markIds[marked] = mark
+                }
+            }
+            let word = (id: id, mark: mark, stop: vocabulary.stopwords.value(of: token) != nil)
+            cache[raw] = word
+            return word
         }
 
         // Pass 1: which language each word is in.
         var languageBits: [Int32: UInt8] = [:]
-        for entry in entries {
-            for word in words(entry.vi) { languageBits[word.id, default: 0] |= 1 }
-            for word in words(entry.en) { languageBits[word.id, default: 0] |= 2 }
+        // Another language's names, as words with whether each is inside
+        // parentheses, and the head (`ownWords`).
+        var tokenizer: NLTokenizer?
+        var own: [String: (words: [(id: Int32, mark: Int32, stop: Bool)], inside: [Bool], head: Int)] = [:]
+        // Chinese and Japanese names are cut into words by the very splitter
+        // a phrase is cut by, or the two never meet: the system reads 燕麥片
+        // as one word alone and as two after 一碗 (2026-12-23). It knows the
+        // system's words of every name and the phrase words.
+        var splitter: FoodPhraseSegmenter?
+        if !vocabulary.isEnVi, vocabulary.segment {
+            var known = vocabulary.lexicon
+            for entry in entries {
+                for name in [names?.name(entry.id)].compactMap({ $0 }) + (names?.otherNames(entry.id) ?? []) {
+                    for piece in PhraseIndex.words(of: name, segmenting: vocabulary.language, tokenizer: &tokenizer) {
+                        known.insert(FoodTable.fold(String(piece.word)))
+                    }
+                }
+            }
+            splitter = FoodPhraseSegmenter(known: known, numbers: vocabulary.numberWords, units: vocabulary.unitWords, segments: true,
+                                           particles: vocabulary.particles, language: vocabulary.language)
+        }
+        func ownWords(_ name: String) -> (words: [(id: Int32, mark: Int32, stop: Bool)], inside: [Bool], head: Int) {
+            if let known = own[name] { return known }
+            let pieces = PhraseIndex.words(of: name, segmenting: vocabulary.segment ? vocabulary.language : nil, tokenizer: &tokenizer,
+                                           splitter: splitter)
+            var end = name.endIndex
+            for marker in ["(", "（", ",", "、", ":", "："] {
+                if let range = name.range(of: marker), range.lowerBound < end { end = range.lowerBound }
+            }
+            let head = max(pieces.filter { $0.word.startIndex < end }.count - 1, 0)
+            let result = (words: pieces.map { word($0.word) }, inside: pieces.map(\.inside), head: head)
+            own[name] = result
+            return result
+        }
+        if vocabulary.isEnVi {
+            for entry in entries {
+                for word in words(entry.vi) { languageBits[word.id, default: 0] |= 1 }
+                for word in words(entry.en) { languageBits[word.id, default: 0] |= 2 }
+            }
+        } else {
+            for entry in entries {
+                for word in words(entry.en) { languageBits[word.id, default: 0] |= 2 }
+                for name in [names?.name(entry.id)].compactMap({ $0 }) + (names?.otherNames(entry.id) ?? []) {
+                    for word in ownWords(name).words { languageBits[word.id, default: 0] |= 4 }
+                }
+            }
         }
         /// Another name's head: first when it reads as Vietnamese (any
         /// diacritics, or more words only Vietnamese names have), the
@@ -2388,12 +3179,17 @@ private nonisolated final class PhraseIndex: Sendable {
         var pairs = Set<Int64>()
         var seen: [[Int32]: Int] = [:]
         func addPairs(_ name: String) {
-            let list = words(name)
+            addPairs(words(name))
+        }
+        func addPairs(_ list: [(id: Int32, mark: Int32, stop: Bool)]) {
             for (a, b) in zip(list, list.dropFirst()) { pairs.insert(Int64(a.id) << 32 | Int64(b.id)) }
         }
         func add(_ name: String, entry: Int, source: UInt8, original: Bool, head: Head) {
-            let list = words(name)
-            let inside = PhraseIndex.insideParentheses(name)
+            addWords(words(name), inside: PhraseIndex.insideParentheses(name), length: name.count, entry: entry, source: source,
+                     original: original, head: head)
+        }
+        func addWords(_ list: [(id: Int32, mark: Int32, stop: Bool)], inside: [Bool], length: Int, entry: Int, source: UInt8,
+                      original: Bool, head: Head) {
             var content: [Int32] = []
             var marks: [Int32] = []
             var inParentheses: UInt64 = 0
@@ -2420,13 +3216,20 @@ private nonisolated final class PhraseIndex: Sendable {
             var keyHead = head
             if case .at = head { keyHead = .at(headIndex ?? content.count - 1) }
             keys.append(Key(entry: Int32(entry), source: source, original: original, words: content, marks: marks,
-                            head: keyHead, inParentheses: inParentheses, length: name.count))
+                            head: keyHead, inParentheses: inParentheses, length: length))
+        }
+        /// Another language's name (2026-12-15), its head first or last as
+        /// the language puts it.
+        func addOwn(_ name: String, entry: Int, source: UInt8, original: Bool, head: Head? = nil) {
+            let split = ownWords(name)
+            addWords(split.words, inside: split.inside, length: name.count, entry: entry, source: source, original: original,
+                     head: head ?? (vocabulary.headFirst ? .start : .at(split.head)))
         }
         // A name, and its part outside parentheses ("Bia chai" of "Bia chai
         // (450 ml)"). What's inside them is often a list of what's in the
         // dish ("Katsu curry (rice, curry, pork cutlet)"), never a name of its
         // own: the other names the parentheses give are in `aka`.
-        for (e, entry) in entries.enumerated() {
+        for (e, entry) in entries.enumerated() where vocabulary.isEnVi {
             seen = [:]
             let vi = PhraseIndex.outsideParentheses(entry.vi)
             add(entry.vi, entry: e, source: 0, original: true, head: .start)
@@ -2448,8 +3251,58 @@ private nonisolated final class PhraseIndex: Sendable {
                 if cafe != name { add(cafe, entry: e, source: 2, original: false, head: .start) }
             }
         }
+        // Another language (2026-12-15): its names, then the English ones,
+        // then the table's other names that don't read as Vietnamese (no
+        // Vietnamese words: "mi", "de" and "con" are Spanish ones too).
+        if !vocabulary.isEnVi {
+            var vietnamese = Set<String>()
+            var english = Set<String>()
+            for entry in entries {
+                for word in PhraseIndex.split(entry.vi) { vietnamese.insert(FoodTable.fold(String(word))) }
+                for word in PhraseIndex.split(entry.en) { english.insert(FoodTable.fold(String(word))) }
+            }
+            /// A name's words only Vietnamese names have, and only English ones.
+            func languageWords(_ name: String) -> (vi: Int, en: Int) {
+                var vi = 0
+                var en = 0
+                for word in PhraseIndex.split(name).map({ FoodTable.fold(String($0)) }) {
+                    if vietnamese.contains(word), !english.contains(word) { vi += 1 }
+                    if english.contains(word), !vietnamese.contains(word) { en += 1 }
+                }
+                return (vi, en)
+            }
+            for (e, entry) in entries.enumerated() {
+                seen = [:]
+                // A name the English one repeats ("Pizza") counts as the language's.
+                if let name = names?.name(entry.id) {
+                    addOwn(name, entry: e, source: 3, original: true)
+                    let outside = PhraseIndex.outsideAnyParentheses(name)
+                    if outside != name { addOwn(outside, entry: e, source: 3, original: false) }
+                    addPairs(ownWords(outside).words)
+                }
+                for aka in names?.otherNames(entry.id) ?? [] {
+                    addOwn(aka, entry: e, source: 3, original: true)
+                    addPairs(ownWords(aka).words)
+                }
+
+                let en = PhraseIndex.outsideParentheses(entry.en)
+                add(entry.en, entry: e, source: 1, original: true, head: .at(PhraseIndex.englishHead(entry.en)))
+                if en != entry.en { add(en, entry: e, source: 1, original: false, head: .at(PhraseIndex.englishHead(en))) }
+                addPairs(en)
+
+                for aka in entry.aka {
+                    // Not one that reads as Vietnamese: a letter only
+                    // Vietnamese writes, or more words only its names have.
+                    let counts = languageWords(aka)
+                    guard !PhraseIndex.hasVietnameseLetters(aka), counts.vi <= counts.en else { continue }
+                    addOwn(aka, entry: e, source: 2, original: true,
+                           head: counts.en > counts.vi ? .at(PhraseIndex.englishHead(aka)) : .either)
+                    addPairs(ownWords(aka).words)
+                }
+            }
+        }
         var plain = Set<Int32>()
-        for word in PhraseLexicon.plainWords {
+        for word in vocabulary.plainWords {
             if let id = wordIds[word] { plain.insert(id) }
         }
 
@@ -2464,7 +3317,8 @@ private nonisolated final class PhraseIndex: Sendable {
         // parentheses; never an English name with a borrowed word ("Banh mi
         // with pâté" doesn't make "banh" a word written so, nor "Beef pho
         // (tái lăn)" "pho"), nor a name borrowed as it is ("(Nom Banh Chok)").
-        for key in keys where key.source == 0 || (key.source == 2 && key.marks.contains(where: { $0 >= 0 })) {
+        let ownSource: UInt8 = vocabulary.isEnVi ? 0 : 3
+        for key in keys where key.source == ownSource || (key.source == 2 && key.marks.contains(where: { $0 >= 0 })) {
             for (p, id) in key.words.enumerated() where key.marks[p] < 0 && (p >= 64 || key.inParentheses & (UInt64(1) << UInt64(p)) == 0) {
                 plainVietnamese[Int(id)] = true
             }
@@ -2473,6 +3327,7 @@ private nonisolated final class PhraseIndex: Sendable {
         var families: [UInt64] = []
         var countable: [Bool] = []
         var fried: [Bool] = []
+        let friedIds = Set(vocabulary.isEnVi ? [] : vocabulary.friedWords.compactMap { wordIds[$0] })
         var pieceGrams: [Double?] = []
         var cupGrams: [Double?] = []
         for entry in entries {
@@ -2483,15 +3338,18 @@ private nonisolated final class PhraseIndex: Sendable {
             pieceGrams.append(piece)
             cupGrams.append(PhraseIndex.cupGramsById[entry.id])
             countable.append(entry.unit == .piece || bits & UnitFamily.pieces != 0 || piece != nil)
-            let named = PhraseIndex.split(entry.en + " " + entry.vi).map { FoodTable.fold(String($0)) }
-            fried.append(named.contains(where: PhraseIndex.friedWords.contains))
+            let named = PhraseIndex.split(vocabulary.isEnVi ? entry.en + " " + entry.vi : entry.en).map { FoodTable.fold(String($0)) }
+            // In another language its own name, not the Vietnamese one (2026-12-15).
+            let ownFried = !vocabulary.isEnVi && names?.name(entry.id).map { ownWords($0).words.contains { friedIds.contains($0.id) } } == true
+            fried.append(named.contains(where: vocabulary.friedWords.contains) || ownFried)
         }
 
         self.entries = entries
         self.keys = keys
+        self.vocabulary = vocabulary
         self.plain = plain
         var usual: [String: Int] = [:]
-        for (words, id) in PhraseIndex.usualIds {
+        for (words, id) in vocabulary.usual {
             if let e = entries.firstIndex(where: { $0.id == id }) { usual[words] = e }
         }
         self.usual = usual
@@ -2506,6 +3364,16 @@ private nonisolated final class PhraseIndex: Sendable {
         self.fried = fried
         self.pieceGrams = pieceGrams
         self.cupGrams = cupGrams
+        // The index's words and the phrase words, to split a language's runs by.
+        if let splitter {
+            segmenter = splitter
+        } else if !vocabulary.isEnVi, !vocabulary.particles.isEmpty {
+            segmenter = FoodPhraseSegmenter(known: Set(wordIds.keys).union(vocabulary.lexicon), numbers: vocabulary.numberWords,
+                                            units: vocabulary.unitWords, segments: vocabulary.segment,
+                                            particles: vocabulary.particles, language: vocabulary.language)
+        } else {
+            segmenter = nil
+        }
     }
 
     /// A name with "cà phê" written "cafe"; the name itself without it.
@@ -2639,6 +3507,48 @@ private nonisolated final class PhraseIndex: Sendable {
         return outside
     }
 
+    /// The same with full-width parentheses too, "（）" (2026-12-15).
+    static func outsideAnyParentheses(_ name: String) -> String {
+        outsideParentheses(name.replacingOccurrences(of: "（", with: "(").replacingOccurrences(of: "）", with: ")"))
+    }
+
+    /// A name's words in another language (2026-12-15), as `split` gives
+    /// them, with runs of Han and kana split by the system's tokenizer
+    /// where the language writes no spaces (`segmenting`: its tag), or by
+    /// `splitter`; and whether each is inside parentheses of either width.
+    static func words(of name: String, segmenting language: String?, tokenizer: inout NLTokenizer?,
+                      splitter: FoodPhraseSegmenter? = nil) -> [(word: Substring, inside: Bool)] {
+        var words: [(word: Substring, inside: Bool)] = []
+        var depth = 0
+        var i = name.startIndex
+        for run in split(name) {
+            while i < run.startIndex {
+                if name[i] == "(" || name[i] == "（" { depth += 1 }
+                if name[i] == ")" || name[i] == "）" { depth = max(depth - 1, 0) }
+                i = name.index(after: i)
+            }
+            i = run.endIndex
+            guard let language else {
+                words.append((run, depth > 0))
+                continue
+            }
+            for (range, isCJK) in FoodPhraseSegmenter.scriptRuns(of: name, in: run.startIndex..<run.endIndex) {
+                let pieces = !isCJK ? [range] : splitter?.split(name, range, tokenizer: &tokenizer).map(\.range)
+                    ?? FoodPhraseSegmenter.tokens(name, range, language: language, tokenizer: &tokenizer)
+                words += pieces.map { (name[$0], depth > 0) }
+            }
+        }
+        return words
+    }
+
+    /// Whether a name has a letter only Vietnamese writes: "đ", a horn
+    /// ("ơ", "ư"), a breve ("ă"), a hook above or a dot below ("ả", "ạ").
+    static func hasVietnameseLetters(_ name: String) -> Bool {
+        name.lowercased().decomposedStringWithCanonicalMapping.unicodeScalars.contains { scalar in
+            [0x0111, 0x031B, 0x0306, 0x0309, 0x0323].contains(scalar.value)
+        }
+    }
+
     /// The word index (all words) of an English name's head: the last word
     /// before the first qualifier, as `FoodTable.search` reads it.
     static func englishHead(_ name: String) -> Int {
@@ -2671,7 +3581,7 @@ private nonisolated final class PhraseIndex: Sendable {
 
     func queryWord(_ token: PhraseToken) -> QueryWord {
         var folded = token.folded
-        if wordIds[folded] == nil, token.marked == nil, let synonym = PhraseLexicon.synonyms[folded] { folded = synonym }
+        if wordIds[folded] == nil, token.marked == nil, let synonym = vocabulary.synonyms[folded] { folded = synonym }
         let id = wordIds[folded] ?? -1
         var ids: [Int32] = id >= 0 ? [id] : []
         // English plurals and singulars, never for a word with diacritics.
@@ -2686,10 +3596,30 @@ private nonisolated final class PhraseIndex: Sendable {
                 if let other = wordIds[variant], !ids.contains(other) { ids.append(other) }
             }
         }
+        // The language's own plurals and singulars (2026-12-15): "nueces", "nuez".
+        let otherNumbers = vocabulary.isEnVi || token.kind != .word ? [] : vocabulary.otherNumbers(of: folded)
+        for variant in otherNumbers {
+            if let other = wordIds[variant], !ids.contains(other) { ids.append(other) }
+        }
+        // A compound no name has, read as the end that says what it is
+        // (`FoodWords.compoundEnds`, 2026-12-19): "Käsebrötchen" as
+        // "Brötchen", three letters or more before it. Never one of the
+        // language's own words ("Abendbrot"), nor one a name has outside
+        // its parentheses ("Milchbrötchen").
+        if !vocabulary.compoundEnds.isEmpty, token.kind == .word, !token.particle,
+           let end = vocabulary.compoundEnds.first(where: { token.folded.hasSuffix($0) && token.folded.count - $0.count >= 3 }),
+           !vocabulary.lexicon.contains(token.folded), !ids.contains(where: isNameWord) {
+            var part = token
+            part.folded = end
+            part.marked = nil
+            return queryWord(part)
+        }
         // "eggs" counts "egg" as exactly what was typed: names of counted
         // foods are in the singular ("Boiled egg").
         var exact = id
-        if token.marked == nil, folded.hasSuffix("s"), folded.count >= 4 {
+        if id < 0, let singular = otherNumbers.lazy.compactMap({ self.wordIds[$0] }).first {
+            exact = singular
+        } else if token.marked == nil, folded.hasSuffix("s"), folded.count >= 4 {
             if let singular = wordIds[String(folded.dropLast())] { exact = singular }
             else if folded.hasSuffix("es"), let singular = wordIds[String(folded.dropLast(2))] { exact = singular }
             else if folded.hasSuffix("ies"), let singular = wordIds[String(folded.dropLast(3)) + "y"] { exact = singular }
@@ -2698,13 +3628,25 @@ private nonisolated final class PhraseIndex: Sendable {
         return QueryWord(folded: folded, ids: ids, id: exact, mark: mark, bareOnly: token.bareOnly)
     }
 
+    /// Whether a word is in a name outside its parentheses, not only in what
+    /// they describe ("Käsebrötchen" of "Pão de Queijo (brasilianisches
+    /// Käsebrötchen)").
+    private func isNameWord(_ id: Int32) -> Bool {
+        postings[Int(id)].contains { k in
+            let key = keys[Int(k)]
+            return key.words.indices.contains { p in
+                key.words[p] == id && (p >= 64 || key.inParentheses & (UInt64(1) << UInt64(p)) == 0)
+            }
+        }
+    }
+
     /// Whether word `k` and a word next to it follow each other in a name
     /// ("thịt ba chỉ", "chè ba màu", "mì ăn liền", "half-boiled egg"): then
     /// it's part of the food, not a number or a verb. Not before a unit
     /// ("hai quả").
     func isNamePair(_ tokens: [PhraseToken], _ seg: [Int], _ k: Int) -> Bool {
         guard let id = wordIds[tokens[seg[k]].folded] else { return false }
-        if k + 1 < seg.count, tokens[seg[k + 1]].kind == .word, PhraseLexicon.units.match(tokens, seg, k + 1) == nil,
+        if k + 1 < seg.count, tokens[seg[k + 1]].kind == .word, vocabulary.units.match(tokens, seg, k + 1) == nil,
            let next = wordIds[tokens[seg[k + 1]].folded], pairs.contains(Int64(id) << 32 | Int64(next)) {
             return true
         }
@@ -2730,6 +3672,25 @@ private nonisolated final class PhraseIndex: Sendable {
             }
         }
         return vi != en ? vi > en : language == "vi"
+    }
+
+    /// Whether typed words name their food first: as Vietnamese ones do
+    /// (`isVietnamese`); in another language (2026-12-15) as its names do,
+    /// unless more of the words are only in English names.
+    func headFirst(_ words: [PhraseToken], language: String) -> Bool {
+        guard !vocabulary.isEnVi else { return isVietnamese(words, language: language) }
+        guard vocabulary.headFirst else { return false }
+        var own = 0
+        var english = 0
+        for word in words {
+            guard let id = wordIds[word.folded] else { continue }
+            switch languages[Int(id)] {
+            case 4: own += 1
+            case 2: english += 1
+            default: break
+            }
+        }
+        return english <= own
     }
 
     /// Enough of a match to be that food: one word at a name's head, two
@@ -2815,7 +3776,7 @@ private nonisolated final class PhraseIndex: Sendable {
             var strong = 0
         }
         var best: [Int32: Best] = [:]
-        let languageSource: UInt8 = language == "vi" ? 0 : 1
+        let languageSource: UInt8 = !vocabulary.isEnVi ? 3 : language == "vi" ? 0 : 1
         var scratch = Scratch(count: query.count)
         for k in candidates {
             let key = keys[Int(k)]
@@ -2823,7 +3784,7 @@ private nonisolated final class PhraseIndex: Sendable {
             var entry = best[key.entry] ?? Best()
             // The Vietnamese and English names with the words ("pho" is in
             // both of the phở's, one of the phô mai's).
-            if found.folded.level >= 3, key.source < 2 { entry.kinds |= 1 << key.source }
+            if found.folded.level >= 3, key.source != 2 { entry.kinds |= 1 << key.source }
             if key.original && found.folded.together && found.folded.exactly { entry.strong += 1 }
             if let ranked = found.strict {
                 let inLanguage = key.source == languageSource

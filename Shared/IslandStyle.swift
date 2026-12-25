@@ -55,7 +55,7 @@ nonisolated enum IslandStyle: String, Codable, CaseIterable, Hashable, Sendable 
 /// Apple Health › Colors; the app's `StepsTone`, whose raw values these
 /// are), shared through the App Group (2026-11-30 review: one steps colour
 /// everywhere — the island and the Lock Screen card drew a fixed teal while
-/// Today's card, the dock and Progress drew the pick). The app also stamps
+/// Today and Progress drew the pick). The app also stamps
 /// it on the Today activity's state, as it does the style, so unsigned lab
 /// builds (no shared App Group) draw it too. Each look decides how to use
 /// it (`WidgetTheme.steps`; minimal stays monochrome).

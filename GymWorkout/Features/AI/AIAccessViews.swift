@@ -25,6 +25,17 @@ struct AISignInPrompt: View {
     @State private var isWorking = false
 
     var body: some View {
+        // Half a small iPhone is too short for the longer languages: "Not
+        // now" stays within reach (2026-12-23).
+        ScrollView {
+            form
+        }
+        .scrollBounceBehavior(.basedOnSize)
+        .presentationDetents([.medium])
+        .presentationBackground(DS.surface)
+    }
+
+    private var form: some View {
         VStack(spacing: 0) {
             Image(systemName: "person.crop.circle.badge.checkmark")
                 .font(.system(size: 40, weight: .regular))
@@ -75,13 +86,11 @@ struct AISignInPrompt: View {
             Button(String(localized: "Not now")) { dismiss() }
                 .font(.ui(15, .semibold))
                 .foregroundStyle(DS.silver.opacity(0.7))
-                .padding(.top, 14)
-            Spacer(minLength: 0)
+                .padding(.vertical, 14)
         }
         .padding(.horizontal, 24)
         .frame(maxWidth: 460)
-        .presentationDetents([.medium])
-        .presentationBackground(DS.surface)
+        .frame(maxWidth: .infinity)
     }
 
     private func finish(_ result: Result<ASAuthorization, Error>) async {
@@ -123,7 +132,7 @@ struct AIConsentSheet: View {
                     // uid (functions/src/openai.ts), which MUSQ could work out again,
                     // so it's called coded, not anonymous.
                     ("hand.raised", String(localized: "Only a coded ID made from your account goes with it, so OpenAI can spot abuse: not your name, email, workouts, body measurements or health answers.")),
-                    ("trash", String(localized: "MUSQ doesn't keep the photo. The meal you save stays on this \(DS.deviceNoun).")),
+                    ("trash", String(localized: "MUSQ's server doesn't keep the photo. The meal you save, with a small copy of its photo, stays on this \(DS.deviceNoun).")),
                 ]
             case .goalPhoto:
                 return [

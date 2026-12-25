@@ -810,7 +810,8 @@ private struct FriendCodeChip: View {
 
 private extension View {
     func bottomBarPadding() -> some View {
-        padding(.horizontal, DS.Metric.gutter)
+        clearOfLogButton(rowWidth: 640, inset: DS.Metric.gutter)
+            .padding(.horizontal, DS.Metric.gutter)
             .padding(.top, 10)
             .padding(.bottom, 8)
             .frame(maxWidth: 640)

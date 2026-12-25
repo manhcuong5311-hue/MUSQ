@@ -2,9 +2,9 @@
 //  TrainNavigation.swift
 //  GymWorkout
 //
-//  Navigation shared by the Train and Muscles tabs: both can open a muscle
-//  group's preset, an exercise's sets, and the full 3D trainer; the Muscles
-//  tab also opens the workout history.
+//  Navigation shared by the Train and Progress tabs: both can open a muscle
+//  group's preset, an exercise's sets, and the full 3D trainer; the Progress
+//  tab also opens its own pages and the workout history.
 //
 
 import SwiftUI
@@ -20,6 +20,8 @@ enum TrainRoute: Hashable {
     case session(UUID)
     /// One exercise across every day it was done, read-only.
     case exerciseHistory(String)
+    /// A page behind one of the Progress tab's tiles.
+    case progress(ProgressPage)
 }
 
 /// Owns a tab's navigation path so screens deep in the stack can push after
@@ -37,8 +39,8 @@ extension View {
     /// the exercise's row on the group's list when a tap on the row opened
     /// them (2026-11-29, `MotionKit`): the row's `ZoomButton` carries the
     /// route its tap pushes (`MusclePresetView`), so the trainer opened from
-    /// the exercise's own page slides in as before, as do the other pages.
-    /// Without a zoom on the stack (Progress) none zoom.
+    /// the exercise's own page slides in as before. Progress's pages zoom
+    /// out of their tiles the same way (2026-12-23); the others slide.
     func trainDestinations() -> some View {
         navigationDestination(for: TrainRoute.self) { route in
             switch route {
@@ -58,6 +60,9 @@ extension View {
                 SessionHistoryView(sessionID: id)
             case .exerciseHistory(let name):
                 ExerciseHistoryView(exerciseName: name)
+            case .progress(let page):
+                ProgressPageView(page: page)
+                    .zoomDestination(id: route)
             }
         }
     }
@@ -66,32 +71,39 @@ extension View {
 // MARK: - Wording
 
 /// Recovery wording in one place. Always phrased as an estimate.
+///
+/// Muscle parts sit in label slots ("Recovering: Front delts"), never
+/// inside a sentence, and every day case has a sentence of its own
+/// (2026-12-15), so each language words them its own way.
 enum RecoveryText {
     static func trainedAgo(_ date: Date, now: Date = Date()) -> String {
         let hours = now.timeIntervalSince(date) / 3600
         if hours < 1 { return String(localized: "Trained less than an hour ago") }
         if hours < 24 {
-            let h = Int(hours)
-            return h == 1 ? String(localized: "Trained 1 hour ago") : String(localized: "Trained \(h) hours ago")
+            return String(localized: "Trained \(Int(hours)) hours ago",
+                          comment: "Recovery: whole hours since a muscle was trained, 1 to 23: Trained 1 hour ago, Trained 5 hours ago")
         }
-        let calendar = Calendar.current
-        let days = calendar.dateComponents([.day], from: calendar.startOfDay(for: date),
-                                           to: calendar.startOfDay(for: now)).day ?? 0
-        return days <= 1 ? String(localized: "Trained yesterday") : String(localized: "Trained \(days) days ago")
+        let days = Calendar.current.days(from: date, to: now)
+        return days <= 1 ? String(localized: "Trained yesterday")
+            : String(localized: "Trained \(days) days ago", comment: "Recovery: days since a muscle was trained, 2 or more")
     }
 
-    /// "Today", "Yesterday", "Mon 21 Sep".
-    static func day(_ date: Date, now: Date = Date()) -> String {
+    /// "Today", "Yesterday", "Mon 21 Sep". `asLabel` for a day that
+    /// stands on its own, a title or a row that opens with it: a language
+    /// that writes weekdays in lower case puts its capital on there
+    /// ("Jue, 17 dic"); inside a sentence it stays "jue, 17 dic".
+    static func day(_ date: Date, now: Date = Date(), asLabel: Bool = false) -> String {
         let calendar = Calendar.current
         if calendar.isDate(date, inSameDayAs: now) { return String(localized: "Today") }
         if let yesterday = calendar.date(byAdding: .day, value: -1, to: now),
            calendar.isDate(date, inSameDayAs: yesterday) { return String(localized: "Yesterday") }
-        return date.formatted(.dateTime.weekday(.abbreviated).day().month(.abbreviated))
+        let format = Date.FormatStyle.dateTime.weekday(.abbreviated).day().month(.abbreviated)
+        return date.formatted(asLabel ? format.sentenceStart : format)
     }
 
     static func hours(_ value: Double) -> String {
-        let h = Int(value.rounded(.up))
-        return h == 1 ? String(localized: "1 hour") : String(localized: "\(h) hours")
+        String(localized: "\(Int(value.rounded(.up))) hours",
+               comment: "Recovery sheet: hours, rounded up, 1 or more: 1 hour, 35 hours")
     }
 
     static func remaining(_ hours: Double) -> String {
@@ -100,60 +112,100 @@ enum RecoveryText {
 
     // MARK: Parts
 
-    /// "Front delts", "Side delts & rear delts", "Lats, upper back & lower back".
+    /// "Front delts", "Side delts, Rear delts": the parts' names for a
+    /// label slot, each as its title.
     static func list(_ parts: [MusclePart]) -> String {
-        let titles = parts.enumerated().map { $0.offset == 0 ? $0.element.title : $0.element.title.lowercased() }
-        guard let last = titles.last else { return "" }
-        return titles.count == 1 ? last
-            : String(localized: "\(titles.dropLast().joined(separator: ", ")) & \(last)",
-                     comment: "Adds the last muscle to a list: “chest & abs”, “Lats, upper back & lower back”")
+        L10n.labelList(parts.map(\.title))
     }
 
-    /// "Front delts recovering" / "Side delts & rear delts recovering".
+    /// "Recovering: Front delts", "Recovering: Side delts, Rear delts".
     static func recovering(_ parts: [MusclePart]) -> String {
-        String(localized: "\(list(parts)) recovering", comment: "Muscles still recovering: “Front delts recovering”")
+        String(localized: "Recovering: \(list(parts))",
+               comment: "Label, then the muscles still recovering, each as its title: “Recovering: Front delts”, “Recovering: Side delts, Rear delts”")
     }
 
-    /// "Side delts & rear delts ready".
+    /// "Ready: Side delts, Rear delts".
     static func ready(_ parts: [MusclePart]) -> String {
-        String(localized: "\(list(parts)) ready", comment: "Muscles recovered: “Side delts & rear delts ready”")
+        String(localized: "Ready: \(list(parts))",
+               comment: "Label, then the muscles recovered, each as its title: “Ready: Side delts, Rear delts”")
     }
 
-    /// "today", "yesterday", "on Mon 21 Sep" — for the middle of a sentence.
-    /// Decided on the dates, as `day`'s words are in the current language.
-    static func dayPhrase(_ date: Date, now: Date = Date()) -> String {
-        let calendar = Calendar.current
-        if calendar.isDate(date, inSameDayAs: now) {
-            return String(localized: "today", comment: "A day inside a sentence: “Trained today”")
+    /// The day a sentence is about: today, yesterday, or another day by its
+    /// date ("Mon 21 Sep"). Each case has whole sentences of its own, so a
+    /// language words the day where and how it needs to. Decided on the
+    /// dates, as `day`'s words are in the current language.
+    enum DayCase {
+        case today, yesterday
+        /// Another day, as `day(_:now:)` writes it: "Mon 21 Sep".
+        case date(String)
+
+        init(_ date: Date, now: Date = Date()) {
+            let calendar = Calendar.current
+            if calendar.isDate(date, inSameDayAs: now) {
+                self = .today
+            } else if let yesterday = calendar.date(byAdding: .day, value: -1, to: now),
+                      calendar.isDate(date, inSameDayAs: yesterday) {
+                self = .yesterday
+            } else {
+                self = .date(RecoveryText.day(date, now: now))
+            }
         }
-        if let yesterday = calendar.date(byAdding: .day, value: -1, to: now),
-           calendar.isDate(date, inSameDayAs: yesterday) {
-            return String(localized: "yesterday", comment: "A day inside a sentence: “Trained yesterday”")
-        }
-        return String(localized: "on \(day(date, now: now))",
-                      comment: "A day inside a sentence: “on Wednesday”, “on Mon 21 Sep”")
     }
 
-    /// Recent load that doesn't hold the group back, in a few words:
-    /// "Front delts helped yesterday", "Lower back trained yesterday".
+    /// Recent load that doesn't hold the group back, as a label: "Front
+    /// delts: helped yesterday", "Lower back: trained yesterday".
     static func sideNote(_ record: MusclePartRecord, now: Date = Date()) -> String {
-        let when = dayPhrase(record.lastTrainedAt, now: now)
-        return record.kind == .indirect
-            ? String(localized: "\(record.part.title) helped \(when)",
-                     comment: "A muscle worked by another group's exercises, then when: “Front delts helped yesterday”")
-            : String(localized: "\(record.part.title) trained \(when)",
-                     comment: "A muscle, then when it was trained: “Lower back trained yesterday”")
+        let part = record.part.title
+        let helped = record.kind == .indirect
+        switch DayCase(record.lastTrainedAt, now: now) {
+        case .today:
+            return helped
+                ? String(localized: "\(part): helped today",
+                         comment: "A muscle worked by another group's exercises today, as a label: “Front delts: helped today”")
+                : String(localized: "\(part): trained today",
+                         comment: "A muscle trained today, as a label: “Lower back: trained today”")
+        case .yesterday:
+            return helped
+                ? String(localized: "\(part): helped yesterday",
+                         comment: "A muscle worked by another group's exercises yesterday, as a label: “Front delts: helped yesterday”")
+                : String(localized: "\(part): trained yesterday",
+                         comment: "A muscle trained yesterday, as a label: “Lower back: trained yesterday”")
+        case .date(let day):
+            return helped
+                ? String(localized: "\(part): helped on \(day)",
+                         comment: "A muscle worked by another group's exercises, as a label, then a date: “Front delts: helped on Mon 21 Sep”")
+                : String(localized: "\(part): trained on \(day)",
+                         comment: "A muscle trained on a day, as a label, then a date: “Lower back: trained on Mon 21 Sep”")
+        }
     }
 
     /// How the part was worked that day: "Trained yesterday", "Helped
     /// yesterday", "Helped a lot yesterday".
     static func load(_ record: MusclePartRecord, now: Date = Date()) -> String {
-        let when = dayPhrase(record.lastTrainedAt, now: now)
-        switch record.kind {
-        case .direct: return String(localized: "Trained \(when)", comment: "How a muscle was worked, then when: “Trained yesterday”")
-        case .heavyIndirect:
-            return String(localized: "Helped a lot \(when)", comment: "How a muscle was worked, then when: “Helped a lot yesterday”")
-        case .indirect: return String(localized: "Helped \(when)", comment: "How a muscle was worked, then when: “Helped yesterday”")
+        switch (record.kind, DayCase(record.lastTrainedAt, now: now)) {
+        case (.direct, .today):
+            return String(localized: "Trained today", comment: "Recovery sheet: how a muscle was worked, and when")
+        case (.direct, .yesterday):
+            return String(localized: "Trained yesterday")
+        case (.direct, .date(let day)):
+            return String(localized: "Trained on \(day)",
+                          comment: "Recovery sheet: how a muscle was worked, then a date: “Trained on Mon 21 Sep”")
+        case (.heavyIndirect, .today):
+            return String(localized: "Helped a lot today",
+                          comment: "Recovery sheet: a muscle that helped other exercises in many sets today")
+        case (.heavyIndirect, .yesterday):
+            return String(localized: "Helped a lot yesterday",
+                          comment: "Recovery sheet: a muscle that helped other exercises in many sets yesterday")
+        case (.heavyIndirect, .date(let day)):
+            return String(localized: "Helped a lot on \(day)",
+                          comment: "Recovery sheet: a muscle that helped other exercises in many sets, then a date: “Helped a lot on Mon 21 Sep”")
+        case (.indirect, .today):
+            return String(localized: "Helped today", comment: "Recovery sheet: a muscle that helped other exercises today")
+        case (.indirect, .yesterday):
+            return String(localized: "Helped yesterday", comment: "Recovery sheet: a muscle that helped other exercises yesterday")
+        case (.indirect, .date(let day)):
+            return String(localized: "Helped on \(day)",
+                          comment: "Recovery sheet: a muscle that helped other exercises, then a date: “Helped on Mon 21 Sep”")
         }
     }
 }

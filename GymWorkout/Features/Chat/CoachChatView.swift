@@ -4,8 +4,8 @@
 //
 //  The "Ask MUSQ" chat: questions about training (technique,
 //  programming, recovery, eating for training) answered with the user's
-//  plan and recent workouts in mind. The bar that opens it sits at the top
-//  of the Today tab. Open to everyone since 2026-11-27 (owner: "Free 5 lần
+//  plan and recent workouts in mind. It opens from the button in Today's
+//  title row. Open to everyone since 2026-11-27 (owner: "Free 5 lần
 //  ask Ai 1 ngày"): 5 questions a day free, 10 on Premium, 30 on Pro
 //  (`Purchases.Tier.chatPerDay`). Sign in with Apple first, then the
 //  consent, which names OpenAI, before anything leaves the phone (the
@@ -23,42 +23,6 @@
 //
 
 import SwiftUI
-
-// MARK: - The Today bar
-
-/// The coach's entry at the top of Today: a field-like bar, outlined so it
-/// never competes with the page's one filled button. Opens the chat for
-/// everyone: free members have a few questions a day.
-struct AskCoachBar: View {
-    var action: () -> Void
-
-    var body: some View {
-        Button(action: action) {
-            HStack(spacing: 10) {
-                Image(systemName: "sparkles")
-                    .font(.system(size: 15, weight: .semibold))
-                    .foregroundStyle(DS.silver.opacity(0.85))
-                Text("Ask MUSQ about your training", comment: "The coach chat's bar on Today")
-                    .font(.ui(15))
-                    .foregroundStyle(DS.silver.opacity(0.62))
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.85)
-                Spacer(minLength: 8)
-                Image(systemName: "arrow.up.circle")
-                    .font(.system(size: 17, weight: .regular))
-                    .foregroundStyle(DS.silver.opacity(0.5))
-            }
-            .padding(.horizontal, 16)
-            .frame(height: 48)
-            .background(Capsule().fill(DS.surface))
-            .overlay(Capsule().strokeBorder(DS.silver.opacity(0.10), lineWidth: 1))
-            .contentShape(Capsule())
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel(String(localized: "Ask MUSQ about your training"))
-        .accessibilityHint(String(localized: "Opens the coach chat"))
-    }
-}
 
 // MARK: - The chat
 
@@ -217,6 +181,8 @@ struct CoachChatView: View {
             .sheet(isPresented: $showsUpgrade) {
                 PremiumView(reason: .coach, profile: store.profile)
                     .environment(purchases)
+                    // After a purchase, "Ask the coach" comes back here (2026-12-16).
+                    .environment(\.paidActionReach, .over(.coach))
             }
             .sheet(item: $consentMode) { mode in
                 CoachConsentSheet(mode: mode, consented: $consented, includeHealth: $includeHealth) { agreed in
@@ -380,9 +346,28 @@ struct CoachChatView: View {
             }
             return line
         }
-        let cleaned = lines.joined(separator: "\n")
-        return (try? AttributedString(markdown: cleaned, options: .init(interpretedSyntax: .inlineOnlyPreservingWhitespace)))
-            ?? AttributedString(cleaned)
+        // Korean writes a range with "~" ("8~12회"), and Markdown takes two of
+        // them for a line through the words, dropping both (2026-12-23).
+        let marked = lines.map(closingBold).joined(separator: "\n")
+            .replacingOccurrences(of: #"(?<!\\)~"#, with: #"\\~"#, options: .regularExpression)
+        return (try? AttributedString(markdown: marked, options: .init(interpretedSyntax: .inlineOnlyPreservingWhitespace)))
+            ?? AttributedString(lines.joined(separator: "\n"))
+    }
+
+    /// A line's bold parts, each with a hair space where Markdown needs one
+    /// to see the stars: between a mark inside them and a letter outside.
+    /// Japanese and Chinese write none there ("**たんぱく質（1.6 g）**を"), and
+    /// the stars stayed on the screen (2026-12-23).
+    private static func closingBold(_ line: String) -> String {
+        var parts = line.components(separatedBy: "**")
+        guard parts.count >= 3, parts.count % 2 == 1 else { return line }
+        func isMark(_ c: Character?) -> Bool { c.map { $0.isPunctuation || $0.isSymbol } ?? false }
+        func isWord(_ c: Character?) -> Bool { c.map { $0.isLetter || $0.isNumber } ?? false }
+        for i in stride(from: 1, to: parts.count, by: 2) {
+            if isMark(parts[i].first), isWord(parts[i - 1].last) { parts[i - 1] += "\u{200A}" }
+            if isMark(parts[i].last), isWord(parts[i + 1].first) { parts[i + 1] = "\u{200A}" + parts[i + 1] }
+        }
+        return parts.joined(separator: "**")
     }
 
     private var thinking: some View {
@@ -549,8 +534,8 @@ struct CoachChatView: View {
         guard let left = chat.remainingToday, chat.remainingDay.map({ Calendar.current.isDateInToday($0) }) == true else {
             return caution
         }
-        let count = left == 1 ? String(localized: "1 question left today")
-            : String(localized: "\(left) questions left today", comment: "The coach's daily limit: 28 questions left today")
+        let count = String(localized: "\(left) questions left today",
+                           comment: "The coach's daily limit, from the server (0 to 30): 1 question left today, 28 questions left today")
         return "\(count) · \(caution)"
     }
 

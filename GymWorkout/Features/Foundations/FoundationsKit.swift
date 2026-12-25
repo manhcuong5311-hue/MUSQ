@@ -11,6 +11,8 @@
 //  the real lift's own page when a lesson's "Open" is tapped. It carries its
 //  own `Paywall` too, so a paywall asked for in there (a tip, or a mistake on
 //  the real lift's page) shows over the course rather than behind it.
+//  A tip outside the course opens alone, with no course page under it
+//  (`FoundationsTipOpener`, 2026-12-18).
 //
 
 import SwiftUI
@@ -50,8 +52,16 @@ final class FoundationsRouter {
 
 /// The course, full screen; `start` opens straight onto a lesson, with the
 /// course page under it.
+///
+/// `alone` (2026-12-18) opens that lesson with nothing under it, for a tip
+/// outside the course (`Foundations.looseTips`) opened from a lift's Setup
+/// or its muscle group's row: its close button, and Done at its end (it has
+/// no next lesson), close the cover, back onto where it was opened. Alone,
+/// the lesson plays as it is; `FoundationsTipOpener` offers a locked tip to
+/// a free account before it gets here.
 struct FoundationsCover: View {
     var start: String? = nil
+    var alone = false
 
     @Environment(WorkoutStore.self) private var store
     @Environment(Purchases.self) private var purchases
@@ -60,7 +70,7 @@ struct FoundationsCover: View {
 
     var body: some View {
         NavigationStack(path: $router.path) {
-            FoundationsCourseView()
+            root
                 .navigationDestination(for: FoundationsRoute.self) { route in
                     switch route {
                     case .lesson(let id):
@@ -87,11 +97,63 @@ struct FoundationsCover: View {
                 .environment(purchases)
         }
         .onAppear {
-            if let start, router.path.isEmpty, let lesson = Foundations.lesson(start) {
+            if !alone, let start, router.path.isEmpty, let lesson = Foundations.lesson(start) {
                 router.open(lesson, premium: purchases.isPremium)
             }
         }
     }
+
+    /// The stack's first page: the course, or the lesson alone.
+    @ViewBuilder private var root: some View {
+        if alone, let start, let lesson = Foundations.lesson(start) {
+            FoundationsLessonView(lesson: lesson)
+        } else {
+            FoundationsCourseView()
+        }
+    }
+}
+
+/// Opens a tip from outside the course (2026-12-18): set `tip` to one. With
+/// Premium or Pro it plays at once, full screen and alone; a free account
+/// gets the tip's offer first (`FoundationsUnlockSheet`, then the paywall),
+/// as a locked tip on the course does, and a purchase there goes straight on
+/// to the tip.
+struct FoundationsTipOpener: ViewModifier {
+    @Binding var tip: Foundations.Lesson?
+
+    @Environment(Purchases.self) private var purchases
+    @State private var router = FoundationsRouter()
+    @State private var playing: Foundations.Lesson?
+
+    func body(content: Content) -> some View {
+        content
+            .onChange(of: tip) { _, asked in
+                guard let asked else { return }
+                tip = nil
+                if purchases.isPremium { playing = asked } else { router.unlock = asked }
+            }
+            // Bought, the offer puts the tip on `router.path` and closes
+            // (`FoundationsUnlockSheet`); there is no stack out here, so the
+            // tip plays once the offer has gone.
+            .sheet(item: $router.unlock, onDismiss: {
+                if case .lesson(let id)? = router.path.last { playing = Foundations.lesson(id) }
+                router.path = []
+            }) { offer in
+                FoundationsUnlockSheet(tip: offer)
+                    .environment(router)
+            }
+            .fullScreenCover(item: $playing) { FoundationsCover(start: $0.id, alone: true) }
+    }
+}
+
+/// Where a page asks for a tip outside the course (2026-12-18). A page that
+/// sets one (`\.foundationsTipAsk`) keeps its `FoundationsTipOpener` on its
+/// root, so the offer, its paywall and the lesson stay up when the window
+/// changes: turning an 11-inch iPad drops the lift page's Setup section, and
+/// a sheet whose modifier leaves the tree closes, mid-purchase too. A tip
+/// row or tile with none opens the tip itself.
+@Observable final class FoundationsTipAsk {
+    var tip: Foundations.Lesson?
 }
 
 /// A part's colour: green right, amber wrong, white for the real lift and
@@ -174,12 +236,15 @@ struct FoundationsTipName: View {
         if locked, let hole = format.range(of: "%@") {
             let before = format[..<hole.lowerBound].trimmingCharacters(in: .whitespaces)
             let after = format[hole.upperBound...].trimmingCharacters(in: .whitespaces)
+            // The words around the name take the room first and the blurred name
+            // takes any cut: in a narrow tile (105 pt on a 375-pt phone) an equal
+            // split cut es "Consejo:" to "Consej…".
             HStack(spacing: 4) {
-                if !before.isEmpty { Text(verbatim: before) }
+                if !before.isEmpty { Text(verbatim: before).layoutPriority(1) }
                 Text(verbatim: FT(title))
                     .blur(radius: 4.5)
                     .accessibilityHidden(true)
-                if !after.isEmpty { Text(verbatim: after) }
+                if !after.isEmpty { Text(verbatim: after).layoutPriority(1) }
             }
         } else {
             Text(String(format: format, FT(title)))
@@ -274,4 +339,6 @@ extension EnvironmentValues {
     /// True inside the course: an exercise page opened from a lesson does not
     /// offer the course again (`FoundationsBaseMoveLine`).
     @Entry var insideFoundations = false
+    /// The page's tip ask, if it keeps one (`FoundationsTipAsk`).
+    @Entry var foundationsTipAsk: FoundationsTipAsk? = nil
 }

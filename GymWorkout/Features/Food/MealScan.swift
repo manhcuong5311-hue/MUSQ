@@ -9,11 +9,10 @@
 //  DailyStore on this device; the photo is never kept.
 //
 //  Typed meals (2026-11-22): anyone can type a meal in from the quick log
-//  (`QuickLogSheet`, "Log food" here), free. They carry a TYPED badge, and
-//  show their macros only when some were given. Since 2026-11-23 the quick
-//  log finds each food said or typed in MUSQ's food table and works out its
-//  calories and macros on the device, so "Log food" is the way in for every
-//  member, and Pro members have "Scan a meal" beside it.
+//  (`QuickLogSheet`), free. Opened, they carry a TYPED badge. Since 2026-11-23
+//  the quick log finds each food said or typed in MUSQ's food table and works
+//  out its calories and macros on the device, so it's the way in for every
+//  member, and Pro members have the scan beside it (`FoodView`).
 //
 //  The food table (2026-11-22, owner-approved rules): the server matches the
 //  foods it recognizes to MUSQ's food table (`FoodTable`) and works out their
@@ -56,349 +55,18 @@ enum AIGate {
     }
 }
 
-// MARK: - Today block
-
-/// Today's meals and what they add up to against the plan, with the ways in
-/// to logging one by words (free, on the device) and to a scan (Pro's).
-struct TodayMealsSection: View {
-    var metrics: TodayMetrics
-    /// Which ways in show under the meals.
-    enum Chips { case all, scanOnly, none }
-    /// `.scanOnly` on the Food page, whose big "Add food" button already
-    /// logs a meal by words: the scan (Pro's, or its paywall) stays in reach.
-    var chips: Chips = .all
-
-    @Environment(DailyStore.self) private var daily
-    @Environment(Purchases.self) private var purchases
-    @Environment(Paywall.self) private var paywall
-    @Environment(\.colorScheme) private var scheme
-    @State private var showsScan = false
-    /// The quick log's Food tab: what was eaten, said or typed, found in
-    /// MUSQ's food table.
-    @State private var showsFoodLog = false
-    #if DEBUG
-    /// Where the section starts on screen, for `-quicklog.preview meals`.
-    @State private var previewTop: CGFloat = 0
-    #endif
-    @State private var gate: AIGate?
-    /// Signed in or agreed in a gate sheet: carry on once it has closed,
-    /// since a new sheet can't open while one is still closing.
-    @State private var resumesAfterGate = false
-    /// The meal a tap opened, to change or delete.
-    @State private var editingMeal: MealEntry?
-
-    var body: some View {
-        let meals = daily.meals(on: metrics.now)
-        let eaten = daily.eaten(on: metrics.now)
-        VStack(alignment: .leading, spacing: 10) {
-            HStack(alignment: .firstTextBaseline) {
-                Text("Meals", comment: "Today: the day's logged meals")
-                    .font(.ui(20, .bold))
-                    .tracking(-0.3)
-                    .foregroundStyle(DS.silver)
-                    .accessibilityAddTraits(.isHeader)
-                Spacer(minLength: 8)
-                if let target = metrics.calories {
-                    Text("\(eaten.kcal.formatted()) / \(target.formatted()) kcal", comment: "Meals eaten against the plan: 1,240 / 2,020 kcal")
-                        .font(.ui(13.5, .semibold))
-                        .monospacedDigit()
-                        .foregroundStyle(DS.silver.opacity(0.65))
-                }
-            }
-            VStack(alignment: .leading, spacing: 0) {
-                if meals.isEmpty {
-                    Text(!AIService.isLive
-                         ? String(localized: "Say or type what you ate: MUSQ finds each food and works out its calories and macros. It counts toward your Balance.",
-                                  comment: "Today's meals, none yet: logging by words, the only way in")
-                         : canScan
-                         ? String(localized: "Photograph a meal, or say or type what you ate: MUSQ works out the calories and macros for you to check.",
-                                  comment: "Today's meals, none yet, for a member with meal scans")
-                         : String(localized: "Say or type what you ate, and MUSQ works out the calories and macros. Reading a meal from a photo is part of MUSQ Pro.",
-                                  comment: "Today's meals, none yet, for a member without meal scans"))
-                        .font(.ui(14))
-                        .foregroundStyle(DS.silver.opacity(0.65))
-                        .fixedSize(horizontal: false, vertical: true)
-                        .padding(.vertical, 14)
-                } else {
-                    // By meal of the day (2026-11-28): breakfast, lunch,
-                    // dinner, then snacks, each under its name and total.
-                    let groups = MealSlot.allCases.compactMap { slot -> (slot: MealSlot, meals: [MealEntry])? in
-                        let group = meals.filter { $0.mealSlot == slot }
-                        return group.isEmpty ? nil : (slot, group)
-                    }
-                    ForEach(groups, id: \.slot) { group in
-                        HStack(alignment: .firstTextBaseline) {
-                            TodayEyebrow(text: group.slot.groupTitle, size: 10)
-                            Spacer(minLength: 8)
-                            Text("\(group.meals.reduce(0) { $0 + $1.kcal }.formatted()) kcal",
-                                 comment: "Food page: what a meal of the day adds up to: 650 kcal")
-                                .font(.ui(11.5, .semibold))
-                                .monospacedDigit()
-                                .foregroundStyle(DS.silver.opacity(0.5))
-                        }
-                        .padding(.top, group.slot == groups.first?.slot ? 12 : 16)
-                        .accessibilityElement(children: .combine)
-                        .accessibilityAddTraits(.isHeader)
-                        ForEach(group.meals) { meal in
-                            // A tap opens it to change or delete.
-                            Button {
-                                editingMeal = meal
-                            } label: {
-                                MealRow(meal: meal)
-                                    .contentShape(Rectangle())
-                            }
-                            .buttonStyle(.plain)
-                            .dsHover(.highlight, radius: 10)
-                            .accessibilityHint(String(localized: "Opens it to change or delete",
-                                                      comment: "VoiceOver hint on a logged meal on Today"))
-                            .contextMenu {
-                                Button(String(localized: "Delete meal"), systemImage: "trash", role: .destructive) {
-                                    withAnimation { daily.deleteMeal(id: meal.id) }
-                                    MealPhotoStore.delete(for: meal.id)
-                                }
-                            }
-                            if meal.id != group.meals.last?.id { Hairline(opacity: 0.07) }
-                        }
-                    }
-                    if let target = metrics.calories {
-                        Hairline(opacity: 0.07)
-                        // A typed meal often has calories only: its zero
-                        // grams aren't "no protein" (MealRow's rule).
-                        MacroSummary(eaten: eaten, targetKcal: target, protein: metrics.protein, fat: metrics.fat, carbs: metrics.carbs,
-                                     macroMeals: meals.filter { MacroSummary.carriesMacros($0) }.count, mealCount: meals.count)
-                            .padding(.vertical, 12)
-                    }
-                }
-                // Logging by words is free for everyone; the scan is Pro's.
-                if chips == .all {
-                    ViewThatFits(in: .horizontal) {
-                        HStack(spacing: 8) { mealChips }
-                        VStack(alignment: .leading, spacing: 0) { mealChips }
-                    }
-                    .padding(.bottom, 8)
-                } else if chips == .scanOnly, AIService.isLive {
-                    scanChip
-                        .padding(.bottom, 8)
-                }
-            }
-            .padding(.horizontal, 16)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .background(RoundedRectangle(cornerRadius: 20, style: .continuous).fill(DS.surface)
-                .shadow(color: .black.opacity(scheme == .dark ? 0 : 0.05), radius: 16, y: 6))
-            .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous)
-                .strokeBorder(DS.silver.opacity(scheme == .dark ? 0.08 : 0.04), lineWidth: 1))
-        }
-        .sheet(isPresented: $showsScan) {
-            MealScanSheet()
-                .environment(daily)
-        }
-        .sheet(isPresented: $showsFoodLog) {
-            QuickLogSheet(kind: .food)
-                .environment(daily)
-        }
-        .sheet(item: $gate, onDismiss: resume) { gate in
-            switch gate {
-            case .signIn: AISignInPrompt { resumesAfterGate = true }
-            case .consent: AIConsentSheet(feature: .meal) { resumesAfterGate = true }
-            case .paywall, .ready: EmptyView()
-            }
-        }
-        .sheet(item: $editingMeal) { meal in
-            MealEditSheet(meal: meal)
-                .environment(daily)
-        }
-        // The food table, then the phrase reader's index, read off the main
-        // thread as Today opens: a meal opened in the editor reads the
-        // table on the main thread, and the quick log reads phrases.
-        .task {
-            await Task.detached(priority: .userInitiated) { _ = FoodTable.shared.version }.value
-            await Task.detached(priority: .utility) { FoodPhraseParser.prepare() }.value
-            // Pictures of meals deleted elsewhere (the quick log) or no
-            // longer in the log.
-            let logged = Set(daily.meals.map(\.id))
-            await Task.detached(priority: .background) { MealPhotoStore.prune(keeping: logged) }.value
-        }
-        #if DEBUG
-        .onGeometryChange(for: CGFloat.self) { $0.frame(in: .global).minY } action: { previewTop = $0 }
-        // `-mealscan.preview`: the scan sheet, or the editor on a logged
-        // meal (`edit…`), opens on fixtures, which it takes itself
-        // (`MealScanPreview.takePending`). `-quicklog.preview`: the quick
-        // log's Food tab on words (`QuickLogLaunchPreview`), or Today
-        // scrolled to this section (`meals`). The self-tests run once the
-        // table and the index are read off the main thread, as in Release.
-        .task {
-            await Task.detached(priority: .userInitiated) { FoodPhraseParser.prepare() }.value
-            MealScanPreview.checkSavedMeals()
-            if let preview = QuickLogLaunchPreview.requested, !QuickLogLaunchPreview.hasOpened {
-                QuickLogLaunchPreview.hasOpened = true
-                if preview == .meals {
-                    // Once Today has laid out.
-                    try? await Task.sleep(for: .milliseconds(900))
-                    QuickLogLaunchPreview.scroll(toTop: previewTop)
-                } else {
-                    showsFoodLog = true
-                }
-                return
-            }
-            guard let preview = MealScanPreview.requested, !MealScanPreview.hasOpened else { return }
-            MealScanPreview.hasOpened = true
-            if preview.opensEditor {
-                editingMeal = MealScanPreview.savedMeal(locale: AIService.appLocale)
-            } else {
-                showsScan = true
-            }
-        }
-        #endif
-    }
-
-    /// "Log food" for everyone: said or typed, found in the food table on
-    /// the device. The scan needs the AI service, live in every build since
-    /// 1.4 (the privacy go-live): a Pro member's comes first, beside "Log
-    /// food"; anyone else's comes after it and opens the paywall.
-    @ViewBuilder
-    private var mealChips: some View {
-        if AIService.isLive && canScan { scanChip }
-        QuickChip(title: String(localized: "Log food", comment: "Today: log a meal by saying or typing what was eaten"),
-                  symbol: "fork.knife") { showsFoodLog = true }
-            .accessibilityHint(String(localized: "Say or type what you ate", comment: "VoiceOver hint on Today's Log food"))
-        if AIService.isLive && !canScan { scanChip }
-    }
-
-    private var scanChip: some View {
-        QuickChip(title: String(localized: "Scan a meal", comment: "Today: a short chip that opens the meal scan (Pro); also the scan sheet's title"),
-                  symbol: "camera.viewfinder") { start() }
-    }
-
-    private func resume() {
-        guard resumesAfterGate else { return }
-        resumesAfterGate = false
-        start()
-    }
-
-    /// Meal scans come with Pro only (Premium has none, since each scan
-    /// costs money); the paywall offers Pro to everyone else.
-    private var canScan: Bool { (purchases.tier.ai?.mealScansPerDay ?? 0) > 0 }
-
-    private func start() {
-        switch AIGate.check(isPremium: canScan, consent: .meal) {
-        case .ready: showsScan = true
-        case .paywall: paywall.show(.mealScan)
-        case .signIn: gate = .signIn
-        case .consent: gate = .consent
-        }
-    }
-}
-
 extension AIGate: Identifiable {
     var id: Self { self }
-}
-
-/// One logged meal: what, when, and its energy.
-private struct MealRow: View {
-    var meal: MealEntry
-
-    /// For whether it came from one of My meals; optional for previews.
-    @Environment(DailyStore.self) private var daily: DailyStore?
-
-    var body: some View {
-        HStack(alignment: .center, spacing: 10) {
-            // The scanned meal's small picture, when one was kept.
-            if let thumb = MealPhotoStore.photo(for: meal.id) {
-                Image(uiImage: thumb)
-                    .resizable()
-                    .scaledToFill()
-                    .frame(width: 44, height: 44)
-                    .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
-                    .accessibilityHidden(true)
-            }
-            VStack(alignment: .leading, spacing: 2) {
-                HStack(spacing: 6) {
-                    Text(meal.title.isEmpty ? String(localized: "Meal") : meal.title)
-                        .font(.ui(15.5, .semibold))
-                        .foregroundStyle(DS.silver)
-                        .lineLimit(2)
-                    // A meal typed in by hand says so (see QuickLogSheet).
-                    MealSourceBadge(source: meal.source,
-                                    fromSavedMeal: daily?.isLoggedFromSavedMeal(meal) ?? (meal.savedMealID != nil))
-                }
-                // A typed meal without macros shows its time only, not "P 0 g".
-                Text(meal.detailLine)
-                    .font(.ui(12.5))
-                    .monospacedDigit()
-                    .foregroundStyle(DS.silver.opacity(0.6))
-            }
-            Spacer(minLength: 8)
-            BigValue(value: meal.kcal.formatted(), unit: String(localized: "kcal", comment: "Unit: kilocalories, beside a meal's energy"),
-                     size: 18)
-        }
-        .padding(.vertical, 12)
-        .accessibilityElement(children: .combine)
-    }
-}
-
-/// Eaten against the plan, with what's left. The macros only from meals
-/// that carry them: none says so instead of "Protein 0 g", and some marks
-/// the totals as partial.
-private struct MacroSummary: View {
-    var eaten: (kcal: Int, proteinG: Int, fatG: Int, carbsG: Int)
-    var targetKcal: Int
-    var protein: Int?
-    var fat: Int?
-    var carbs: Int?
-    /// Today's meals with macros (`carriesMacros`), of `mealCount`.
-    var macroMeals: Int
-    var mealCount: Int
-
-    /// Whether a meal's macros mean something, food by food
-    /// (`MealEntry.carriesMacros`, the rule `MealEntry.detailLine` uses).
-    static func carriesMacros(_ meal: MealEntry) -> Bool {
-        meal.carriesMacros
-    }
-
-    var body: some View {
-        let left = targetKcal - eaten.kcal
-        VStack(alignment: .leading, spacing: 8) {
-            ProgressBar(value: Double(eaten.kcal) / Double(max(targetKcal, 1)), color: DS.silver.opacity(0.85))
-            Text(left >= 0
-                 ? String(localized: "\(left.formatted()) kcal left today", comment: "Meals: 780 kcal left today")
-                 : String(localized: "\((-left).formatted()) kcal over today's plan", comment: "Meals: 120 kcal over today's plan"))
-                .font(.ui(13, .semibold))
-                .monospacedDigit()
-                .foregroundStyle(DS.silver.opacity(0.75))
-            if macroMeals == 0 {
-                Text(String(localized: "Macros not logged", comment: "Today's meals: none of them has protein, fat or carbs, only calories"))
-                    .font(.ui(12.5, .medium))
-                    .foregroundStyle(DS.silver.opacity(0.55))
-            } else {
-                HStack(spacing: 14) {
-                    macro(String(localized: "Protein", comment: "Macro"), eaten.proteinG, protein)
-                    macro(String(localized: "Fat", comment: "Macro"), eaten.fatG, fat)
-                    macro(String(localized: "Carbs", comment: "Macro"), eaten.carbsG, carbs)
-                }
-                if macroMeals < mealCount {
-                    Text(String(localized: "Macros from \(macroMeals) of \(mealCount) meals",
-                                comment: "Today's macro totals are partial: only some meals have protein, fat and carbs; Macros from 2 of 3 meals"))
-                        .font(.ui(12))
-                        .foregroundStyle(DS.silver.opacity(0.5))
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-            }
-        }
-    }
-
-    private func macro(_ name: String, _ grams: Int, _ target: Int?) -> some View {
-        Text(target.map { String(localized: "\(name) \(grams)/\($0) g", comment: "Macro eaten of target: Protein 90/148 g") }
-             ?? String(localized: "\(name) \(grams) g", comment: "A macro and its grams: Protein 150 g"))
-            .font(.ui(12.5, .medium))
-            .monospacedDigit()
-            .foregroundStyle(DS.silver.opacity(0.65))
-    }
 }
 
 // MARK: - Scan sheet
 
 /// Pick or take a photo, wait for the read, check and adjust, log.
 struct MealScanSheet: View {
+    /// The meal of the day it was opened for, from Today's next action
+    /// (2026-12-24); nil goes by the time.
+    var slot: MealSlot? = nil
+
     @Environment(DailyStore.self) private var daily
     @Environment(WorkoutStore.self) private var store
     @Environment(Purchases.self) private var purchases
@@ -454,8 +122,9 @@ struct MealScanSheet: View {
     @State private var pendingRead: Task<Void, Never>?
     @Environment(\.openURL) private var openURL
 
-    /// The member's language, for the food table's names and words.
-    private var locale: String { AIService.appLocale }
+    /// The member's language, for the food table's names and words
+    /// (`FoodLanguage.tag`: "en" or "vi", or another with its food names).
+    private var locale: String { FoodLanguage.tag }
 
     /// "Fix with AI": back on the photo step with the note open, to say
     /// what's off and read the meal again; the result stays until then.
@@ -464,6 +133,9 @@ struct MealScanSheet: View {
     @State private var reviewedPhoto: UIImage?
     /// When the meal was eaten: when its result came, unless changed.
     @State private var eatenAt = Date()
+    /// The time the result came with; another one is the member's own, and
+    /// then the meal goes by it.
+    @State private var readAt = Date()
     /// The limit shown from what the server said earlier today
     /// (`MealScanQuota`), before any photo.
     @State private var limitFromMemory = false
@@ -518,6 +190,8 @@ struct MealScanSheet: View {
         // or picked from its library button, comes in as a library pick does.
         .inAppCamera(isPresented: $showsCamera, .mealScan) { image in
             photo = image
+            // A library pick still loading is older than this one.
+            loadID = nil
             loadFailed = false
         }
         .sheet(isPresented: $showsSignIn) { AISignInPrompt { read() } }
@@ -525,7 +199,13 @@ struct MealScanSheet: View {
         .sheet(isPresented: $showsPro, onDismiss: { if purchases.isPro { phase = .choose } }) {
             PremiumView(reason: .mealScan, profile: store.profile)
                 .environment(purchases)
+                // After a purchase, "Scan your next meal" comes back here (2026-12-16).
+                .environment(\.paidActionReach, .over(.mealScan))
         }
+        // A swipe down doesn't drop a meal being read or its result, nor the
+        // scan it used (2026-12-25): the close button does, or Log meal.
+        .interactiveDismissDisabled(phase == .reading || !foods.isEmpty)
+        .dsSheetSizing(.tall)
     }
 
     // MARK: Phases
@@ -677,7 +357,8 @@ struct MealScanSheet: View {
     @ViewBuilder
     private var remainingLine: some View {
         if let remaining {
-            Text(remaining == 1 ? String(localized: "1 scan left today") : String(localized: "\(remaining) scans left today"))
+            Text(String(localized: "\(remaining) scans left today",
+                        comment: "Meal scan: the scans left today, from the server (0 to 20): 1 scan left today, 18 scans left today"))
                 .font(.ui(12.5))
                 .monospacedDigit()
                 .foregroundStyle(DS.silver.opacity(0.5))
@@ -789,8 +470,10 @@ struct MealScanSheet: View {
                  : purchases.isPro
                  ? String(localized: "That's today's meal scans. More tomorrow.")
                  : (purchases.tier.ai?.mealScansPerDay ?? 0) == 0
-                    ? String(localized: "Meal scans come with MUSQ Pro, up to \(Purchases.Tier.pro.ai?.mealScansPerDay ?? 20) meals a day.")
-                    : String(localized: "You've used today's meal scans on Premium. Pro reads up to \(Purchases.Tier.pro.ai?.mealScansPerDay ?? 20) meals a day."))
+                    ? String(localized: "Meal scans come with MUSQ Pro, up to \(Purchases.Tier.pro.ai?.mealScansPerDay ?? 20) meals a day.",
+                             comment: "Meal scan without Pro: the number is Pro's meal scans a day, 20 (never 1)")
+                    : String(localized: "You've used today's meal scans on Premium. Pro reads up to \(Purchases.Tier.pro.ai?.mealScansPerDay ?? 20) meals a day.",
+                             comment: "Meal scan on Premium, out of scans today: the number is Pro's meal scans a day, 20 (never 1)"))
                 .font(.ui(15))
                 .foregroundStyle(DS.silver.opacity(0.8))
                 .fixedSize(horizontal: false, vertical: true)
@@ -950,7 +633,10 @@ struct MealScanSheet: View {
         }
         // The first result's time is when the meal was eaten, unless the
         // member changes it; a fix keeps the time set.
-        if reviewedPhoto == nil { eatenAt = Date() }
+        if reviewedPhoto == nil {
+            eatenAt = Date()
+            readAt = eatenAt
+        }
         reviewedPhoto = photo
         fixing = false
         title = scan.title
@@ -990,7 +676,12 @@ struct MealScanSheet: View {
         micMessage = nil
         wantsListening = true
         Task {
-            await voice.start(locale: VoiceInput.appLocale)
+            await voice.start(locale: VoiceInput.appLocale) {
+                // A call, an alarm or leaving the app cut the mic: what it
+                // heard goes in the note, as after a tap.
+                wantsListening = false
+                Task { await finishListening(saysNothingHeard: false) }
+            }
             // Tapped off (or the photo read) as the mic came on.
             if !wantsListening && voice.state == .listening { await finishListening(saysNothingHeard: false) }
         }
@@ -1152,7 +843,8 @@ struct MealScanSheet: View {
         let readNote = aiNote.trimmingCharacters(in: .whitespacesAndNewlines)
         let meal = MealEntry(date: min(eatenAt, Date()), title: title.trimmingCharacters(in: .whitespacesAndNewlines),
                              items: foods.map(\.logged), confidence: confidence,
-                             aiNote: readNote.isEmpty ? nil : readNote, memberNote: memberNote.isEmpty ? nil : memberNote)
+                             aiNote: readNote.isEmpty ? nil : readNote, memberNote: memberNote.isEmpty ? nil : memberNote,
+                             slot: eatenAt == readAt ? slot : nil)
         daily.addMeal(meal)
         // A small picture of it, on this device only, for the meal's row
         // and editor.
@@ -1297,9 +989,15 @@ extension MealReviewFood {
         }
         let serving = counted ? nil : (Self.positive(item.servingGrams) ?? entry?.size.g)
         let wordEntry = entry ?? Self.wordEntry(for: item, byPiece: byPiece, size: counted ? piece : serving ?? 0, in: table)
-        self.init(id: item.id, name: item.name, portion: item.portion, ref: item.ref,
+        // In an app language the table has no names in, the AI named the
+        // food in it: a table food takes the app's own name for it when it
+        // has one (2026-12-15), and its size word only beside a name in its
+        // language (`tableSizeWord(_:beside:locale:)`).
+        let name = Self.ownName(of: Self.sameUnitEntry(for: item, byPiece: byPiece, in: table)) ?? item.name
+        self.init(id: item.id, name: name, portion: item.portion, ref: item.ref,
                   basis: item.basis ?? (item.ref == nil ? "estimate" : "table"),
-                  control: counted ? .count : .amount, entry: entry, sizeWord: wordEntry?.sizeWord(locale),
+                  control: counted ? .count : .amount, entry: entry,
+                  sizeWord: wordEntry.flatMap { Self.tableSizeWord($0, beside: name, locale: locale) },
                   countsPortions: counted && !byPiece, pieceGrams: piece, servingGrams: serving,
                   sliderBase: serving ?? max(readGrams, 1), startGrams: readGrams, startCount: count,
                   start: FoodEntry.Values(kcal: max(item.kcal, 0), proteinG: max(item.proteinG, 0),
@@ -1318,6 +1016,14 @@ extension MealReviewFood {
                                       in table: FoodTable) -> FoodEntry? {
         guard let tableVersion, tableVersion == table.version else { return nil }
         return sameUnitEntry(for: item, byPiece: byPiece, in: table)
+    }
+
+    /// A table food's name from the app's food names (`FoodNames`), in an
+    /// app language other than English and Vietnamese; nil otherwise, or
+    /// when they haven't got it, and the scan's name stands.
+    private nonisolated static func ownName(of entry: FoodEntry?) -> String? {
+        guard !AppLanguage.isReviewed, let entry else { return nil }
+        return FoodNames.named(AppLanguage.tag)?.name(entry.id)
     }
 
     /// The bundled entry a table food names, counted or by amount as the

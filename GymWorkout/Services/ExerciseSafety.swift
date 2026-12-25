@@ -140,9 +140,12 @@ struct ExerciseSafety: Hashable {
     func tag(for name: String) -> String? {
         let hits = concerns(for: name)
         guard let first = hits.first else { return nil }
-        let more = hits.count > 1 ? " +\(hits.count - 1)" : ""
-        return String(localized: "NOT ADVISED · \(first.tag)\(more)",
-                      comment: "Library tag: an exercise not advised for the user's answers, e.g. NOT ADVISED · KNEE")
+        guard hits.count > 1 else {
+            return String(localized: "NOT ADVISED · \(first.tag)",
+                          comment: "Library tag: an exercise not advised for the user's answers, e.g. NOT ADVISED · KNEE")
+        }
+        return String(localized: "NOT ADVISED · \(first.tag) +\(hits.count - 1)",
+                      comment: "Library tag: an exercise not advised for the user's answers, then how many more answers (1 or more): NOT ADVISED · KNEE +1")
     }
 
     /// The target with the rep floor applied: 6-10 becomes 10-12.
@@ -233,20 +236,24 @@ struct ExerciseSafety: Hashable {
         let n = name.lowercased()
         func has(_ words: String...) -> Bool { words.contains { n.contains($0) } }
         let olympic = pattern == .olympicLift || has("push press", "overhead squat")
-        let impact = has("jump", "burpee", "plyometric", "medicine ball slam", "chest pass", "medicine ball push-up")
-        let maximalPull = has("deficit deadlift", "snatch-grip deadlift", "rack pull", "block pull")
+        // "step shuffle" (2026-12-20): the Lateral Step Shuffle hops across a step like the jumps.
+        let impact = has("jump", "step shuffle", "burpee", "plyometric", "medicine ball slam", "chest pass",
+                         "medicine ball push-up")
+        // "deficit" (2026-12-22): the Smith deficit deadlifts too, stiff-leg and sumo.
+        let maximalPull = (has("deficit") && has("deadlift"))
+            || has("snatch-grip deadlift", "rack pull", "block pull")
         let weightedBodyweight = has("weighted pull-up", "weighted chin-up", "weighted chest dip")
 
         switch concern {
         case .knee:
             // Landings, Olympic catches, deep single-leg squats, twisting
             // lunges, and lunges that brake on the front knee.
-            return has("jump", "burpee") || olympic
+            return has("jump", "step shuffle", "burpee") || olympic
                 || has("pistol", "sissy", "cossack", "cyclist squat", "curtsy", "front-foot-elevated")
                 || has("walking lunge", "forward lunge") || name == "Lunge"
 
         case .lowerBack:
-            if olympic || has("jump", "burpee", "medicine ball slam") || maximalPull { return true }
+            if olympic || has("jump", "step shuffle", "burpee", "medicine ball slam") || maximalPull { return true }
             // Barbell hinges, good mornings and swings.
             if pattern == .hinge && (["BARBELL", "TRAP BAR"].contains(equipment) || has("good morning", "kettlebell swing")) {
                 return true
@@ -272,15 +279,17 @@ struct ExerciseSafety: Hashable {
             }
             // Loaded bending and twisting, and hip-flexor pulls on the spine.
             return has("sit-up", "v-up", "toe touch crunch", "russian twist", "landmine 180", "windmill",
-                       "hanging leg raise", "toe-to-bar", "lying leg raise", "flutter kick", "scissor kick",
-                       "ab wheel", "stability ball rollout", "body saw", "side bend")
+                       "hanging leg raise", "toe-to-bar", "lying leg raise", "seated leg raise", "flutter kick",
+                       "scissor kick", "ab wheel", "stability ball rollout", "body saw", "side bend")
 
         case .shoulder:
             if olympic { return true }
             if pattern == .verticalPress && !has("landmine") { return true }
             if pattern == .uprightRow || pattern == .dip { return true }
-            if has("pullover", "behind-the-neck", "lu raise", "overhead carry", "overhead cable curl") { return true }
+            if has("pullover", "behind-the-neck", "lu raise", "around the world", "overhead carry", "overhead cable curl") { return true }
             if pattern == .tricepsExtension && has("overhead") { return true }
+            // The arms hooked behind the rollers, far behind the body (2026-12-22).
+            if has("seated leg raise") { return true }
             return has("wide-grip chest press", "archer", "plyometric push-up", "medicine ball push-up",
                        "weighted pull-up", "weighted chin-up", "toe-to-bar", "battle rope slams", "medicine ball slam")
 
@@ -315,7 +324,8 @@ struct ExerciseSafety: Hashable {
                        "cable rotation", "landmine rotation", "mountain climber") {
                 return true
             }
-            if has("pistol", "cossack", "single-leg romanian deadlift", "archer") { return true }
+            // Balance on one leg, or most of the weight on one side.
+            if has("pistol", "cossack", "single-leg romanian deadlift", "wall romanian deadlift", "archer") { return true }
             // Lying face down.
             if has("lying leg curl", "single-leg curl", "seal row", "chest-supported dumbbell row",
                    "kneeling chest-supported row", "chest-supported t-bar row", "reverse hyperextension",
@@ -340,7 +350,7 @@ struct ExerciseSafety: Hashable {
                        "wood chop", "cable rotation", "landmine rotation", "mountain climber")
 
         case .postpartumImpact:
-            return has("jump", "burpee")
+            return has("jump", "step shuffle", "burpee")
         }
     }
 

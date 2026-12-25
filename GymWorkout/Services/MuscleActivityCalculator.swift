@@ -55,10 +55,27 @@ struct MuscleActivity: Identifiable, Hashable {
             ? String(Int(effectiveSets)) : effectiveSets.formatted(.number.precision(.fractionLength(1)))
     }
 
-    /// "14 sets", "1 set".
+    /// A whole number of effective sets, nil for a half (3.5), so a whole
+    /// count can choose its plural form in the catalog (2026-12-15).
+    var wholeSets: Int? {
+        effectiveSets.rounded() == effectiveSets ? Int(effectiveSets) : nil
+    }
+
+    /// "14 sets", "1 set", "3.5 sets".
     var setsLabel: String {
-        effectiveSets == 1 ? String(localized: "1 set", comment: "Effective sets of a muscle group")
-            : String(localized: "\(setsValue) sets", comment: "Effective sets of a muscle group; can be a half (3.5)")
+        if let whole = wholeSets {
+            return String(localized: "\(whole) sets", comment: "Effective sets of a muscle group, a whole number, 0 or more: 1 set, 14 sets")
+        }
+        return String(localized: "\(setsValue) sets", comment: "Effective sets of a muscle group, a half in the locale's format (3.5)")
+    }
+
+    /// "14 SETS", "1 SET", "3.5 SETS" for caps labels: keys of their own,
+    /// so no code changes a translation's case.
+    var setsCapsLabel: String {
+        if let whole = wholeSets {
+            return String(localized: "\(whole) SETS", comment: "Caps: effective sets of a muscle group, a whole number, 0 or more: 1 SET, 14 SETS")
+        }
+        return String(localized: "\(setsValue) SETS", comment: "Caps: effective sets of a muscle group, a half in the locale's format (3.5 SETS)")
     }
 }
 
@@ -129,6 +146,26 @@ struct MuscleActivityCalculator {
         return totals
     }
 
+    /// Effective completed sets per chest head (upper, middle, lower) in
+    /// `start ..< end`, counted as `chest(from:period:)` counts them: for the
+    /// Progress figure's rolling days (2026-12-23).
+    func chestSets(from sessions: [WorkoutSession], start: Date, end: Date) -> [Double] {
+        var sets: [Double] = [0, 0, 0]
+        for session in sessions {
+            for exercise in session.exercises {
+                guard let weight = exercise.contributions.first(where: { $0.muscle == .chest })?.weight else { continue }
+                let heads = exercise.chestHeads ?? ChestPaint.heads(forExerciseNamed: exercise.exerciseName)
+                let shares = heads.map { [$0.upper, $0.middle, $0.lower].map { Self.share($0) } } ?? [weight, weight, weight]
+                for set in exercise.sets where set.isCompleted {
+                    let at = set.completedAt ?? session.day
+                    guard at >= start, at < end else { continue }
+                    for i in 0..<3 { sets[i] += shares[i] }
+                }
+            }
+        }
+        return sets
+    }
+
     /// Effective completed sets per chest head inside `period`, levelled on
     /// the period's group cut-offs. The heads come from the logged snapshot,
     /// else the exercise's model, else its chest rows (`ChestPaint`); a lift
@@ -181,12 +218,23 @@ struct MuscleActivityCalculator {
                     : String(localized: "Not trained this month")
                 items.append(AttentionItem(activity: entry, reason: reason))
             case .low:
-                let one = entry.effectiveSets == 1, sets = entry.setsValue
-                let reason = period == .week
-                    ? (one ? String(localized: "1 effective set this week")
-                        : String(localized: "\(sets) effective sets this week"))
-                    : (one ? String(localized: "1 effective set this month")
-                        : String(localized: "\(sets) effective sets this month"))
+                // A whole count takes its plural form from the catalog; a
+                // half (3.5) is a number in the locale's format.
+                let reason: String
+                switch (period, entry.wholeSets) {
+                case (.week, let whole?):
+                    reason = String(localized: "\(whole) effective sets this week",
+                                    comment: "Why a muscle group needs attention: a whole number of effective sets, 1 or more: 1 effective set this week")
+                case (.week, nil):
+                    reason = String(localized: "\(entry.setsValue) effective sets this week",
+                                    comment: "Why a muscle group needs attention: effective sets, a half in the locale's format (3.5)")
+                case (_, let whole?):
+                    reason = String(localized: "\(whole) effective sets this month",
+                                    comment: "Why a muscle group needs attention: a whole number of effective sets, 1 or more: 1 effective set this month")
+                case (_, nil):
+                    reason = String(localized: "\(entry.setsValue) effective sets this month",
+                                    comment: "Why a muscle group needs attention: effective sets, a half in the locale's format (3.5)")
+                }
                 items.append(AttentionItem(activity: entry, reason: reason))
             case .trained, .high:
                 // Clearly behind the other trained groups in the same area.

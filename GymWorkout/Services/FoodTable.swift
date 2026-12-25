@@ -12,6 +12,10 @@
 //  sent anywhere. Entries come and go with the table: nothing here assumes
 //  a particular id.
 //
+//  Names and size words in English and Vietnamese come from the table; in
+//  another food language (`FoodLanguage.tag`, 2026-12-15) from its own
+//  app-only file (`FoodNames`), else English.
+//
 
 import Foundation
 
@@ -76,11 +80,27 @@ nonisolated struct FoodEntry: Hashable, Identifiable, Sendable {
     /// Per 100 g, like `per100`.
     var hidden100: Hidden?
 
-    /// The name in the member's language ("vi" or "en").
-    func name(_ locale: String) -> String { locale == "vi" ? vi : en }
+    /// The name in the member's language: "vi" or "en", or since 2026-12-15
+    /// another food language (`FoodLanguage.tag`), whose name comes from its
+    /// food names (`FoodNames`), else the English one.
+    func name(_ locale: String) -> String {
+        switch locale {
+        case "vi": return vi
+        case "en": return en
+        default: return FoodNames.named(locale)?.name(id) ?? en
+        }
+    }
 
-    /// "egg" / "quả" for a counted food, "bowl" / "tô" for a serving.
-    func sizeWord(_ locale: String) -> String { locale == "vi" ? size.vi : size.en }
+    /// "egg" / "quả" for a counted food, "bowl" / "tô" for a serving; in
+    /// another food language its own word (`FoodNames`), else the English
+    /// one.
+    func sizeWord(_ locale: String) -> String {
+        switch locale {
+        case "vi": return size.vi
+        case "en": return size.en
+        default: return FoodNames.named(locale)?.sizeWord(size.en) ?? size.en
+        }
+    }
 
     /// per100 × grams / 100.
     func values(grams: Double) -> Values {
@@ -96,16 +116,29 @@ nonisolated struct FoodEntry: Hashable, Identifiable, Sendable {
 
     /// The country a dish comes from, in the member's language ("Japan",
     /// "Nhật Bản"), so two dishes of one name can be told apart; nil for a
-    /// plain food and an international dish.
+    /// plain food and an international dish. In an app language other than
+    /// English and Vietnamese, the system's name in that language, with or
+    /// without food names for it (2026-12-15).
     func cuisineName(_ locale: String) -> String? {
         // Two letters: "intl" isn't a country.
         guard kind == "dish", let code = cuisine, code.count == 2 else { return nil }
         let region = code.uppercased()
-        // The system says "China mainland"; a cuisine is just Chinese.
-        if region == "CN" { return locale == "vi" ? "Trung Quốc" : "China" }
-        guard var name = Locale(identifier: locale).localizedString(forRegionCode: region), !name.isEmpty else { return nil }
+        let language = AppLanguage.isReviewed ? locale : AppLanguage.tag
+        // The system says "China mainland"; a cuisine is just Chinese. In
+        // another language the String Catalog's word (2026-12-15).
+        if region == "CN" {
+            switch language {
+            case "vi": return "Trung Quốc"
+            case "en": return "China"
+            default: return String(localized: "China", comment: "A dish's country in the food search, beside its amount: China, not “China mainland” (as Japan, Vietnam)")
+            }
+        }
+        guard var name = Locale(identifier: language).localizedString(forRegionCode: region), !name.isEmpty else { return nil }
         // "Myanmar (Burma)" as "Myanmar".
         if let qualifier = name.range(of: " (") { name = String(name[..<qualifier.lowerBound]) }
+        if language != "en", language != "vi", let qualifier = name.range(of: "（") ?? name.range(of: "(") {
+            name = String(name[..<qualifier.lowerBound]).trimmingCharacters(in: .whitespaces)
+        }
         return name
     }
 }
@@ -134,7 +167,9 @@ nonisolated final class FoodTable: Sendable {
         self.version = version
         self.entries = unique
         self.positions = positions
-        keys = unique.map(SearchKey.keys(for:))
+        // With the food language's own names too, when the app has them.
+        let names = FoodNames.current
+        keys = unique.map { SearchKey.keys(for: $0, names: names) }
     }
 
     /// Reads a compiled table; entries it can't read are left out rather
@@ -166,7 +201,8 @@ nonisolated final class FoodTable: Sendable {
 
     // MARK: Search
 
-    /// Entries whose English or Vietnamese name, another name or category
+    /// Entries whose English or Vietnamese name (or the food language's own,
+    /// `FoodNames`), another name or category
     /// matches, best first. A whole name beats a whole word (or the words
     /// typed, together), which beats a name's start, a word's start, every
     /// word typed, anywhere in a name, then the letters run together. The
@@ -337,7 +373,31 @@ nonisolated enum FoodAmount {
         let number = Self.count(count, spoken: spoken)
         guard !word.isEmpty else { return number }
         guard takesCount(word) else { return nil }
-        return "\(number) \(locale == "en" && count > 1 ? plural(word) : word)"
+        let form = Self.form(of: word, count: count, locale: locale)
+        // Japanese writes its counter right after the number: "1杯".
+        if locale == "ja", form.first?.isASCII == false { return number + form }
+        return "\(number) \(form)"
+    }
+
+    /// A size word in the form a count needs: English in the plural past
+    /// one ("½ egg", "1½ eggs"); Vietnamese has no plural; another food
+    /// language's own word in its form (`FoodNames`, 2026-12-15), and an
+    /// English word it has none for in the English plural.
+    static func form(of word: String, count: Double, locale: String) -> String {
+        switch locale {
+        case "en": return count > 1 ? plural(word) : word
+        case "vi": return word
+        default: return FoodNames.named(locale)?.form(of: word, count: count) ?? (count > 1 ? plural(word) : word)
+        }
+    }
+
+    /// The whole number an amount as shown rounds up to, at least 1 ("½" and
+    /// "1" are 1, "1½" is 2): the catalog's plural forms of "serving",
+    /// "piece" and "times" go by it, so English says "½ serving", "1½
+    /// servings" as it always has (2026-12-15).
+    static func pluralCount(_ shown: Double) -> Int {
+        guard shown.isFinite, shown > 1 else { return 1 }
+        return Int(min(shown, 1_000_000).rounded(.up))
     }
 
     /// One piece or serving: "1 bowl", "1 ổ"; the word alone when it carries
@@ -564,8 +624,9 @@ private nonisolated struct SearchKey: Sendable {
             }
             switch source {
             case .name("vi"): head = 0
-            case .name: head = Self.englishHead(raw)
-            case .otherName, .category: head = nil
+            case .name("en"): head = Self.englishHead(raw)
+            // Another language's name (2026-12-15): where its head is isn't known.
+            case .name, .otherName, .category: head = nil
             }
         }
 
@@ -684,10 +745,17 @@ private nonisolated struct SearchKey: Sendable {
         return outside
     }
 
-    static func keys(for entry: FoodEntry) -> [SearchKey] {
+    /// `names`: the food language's own (`FoodNames.current`), whose name
+    /// counts as the member's language's and whose other names as other
+    /// names (2026-12-15); none in English and Vietnamese.
+    static func keys(for entry: FoodEntry, names: FoodNames? = nil) -> [SearchKey] {
         var keys = [SearchKey(entry.vi, source: .name("vi")), SearchKey(entry.en, source: .name("en"))]
         keys += entry.aka.map { SearchKey($0, source: .otherName) }
         keys.append(entry.category.flatMap { SearchKey($0, source: .category) })
+        if let names, let name = names.name(entry.id) {
+            keys.append(SearchKey(name, source: .name(names.language)))
+            keys += names.otherNames(entry.id).map { SearchKey($0, source: .otherName) }
+        }
         return keys.compactMap { $0 }
     }
 
