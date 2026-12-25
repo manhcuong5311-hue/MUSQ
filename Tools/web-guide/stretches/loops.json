@@ -1,0 +1,814 @@
+{
+ "marching-in-place": {
+  "res": "MarchingInPlace",
+  "yaw": 0.5,
+  "pitch": 0.0,
+  "zoom": 1.025,
+  "off": [
+   -0.057,
+   0.012,
+   -0.031
+  ],
+  "still": 0.67,
+  "frames": 64,
+  "fps": 24.0
+ },
+ "arm-circles": {
+  "res": "ArmCircles",
+  "yaw": 0.7,
+  "pitch": 0.0,
+  "zoom": 1.024,
+  "off": [
+   0.019,
+   0.013,
+   0.016
+  ],
+  "still": 6.83,
+  "frames": 191,
+  "fps": 24.0
+ },
+ "standing-trunk-rotation": {
+  "res": "StandingTrunkRotation",
+  "yaw": 0.3,
+  "pitch": 0.0,
+  "zoom": 1.032,
+  "off": [
+   -0.009,
+   0.013,
+   -0.003
+  ],
+  "still": 2.67,
+  "frames": 95,
+  "fps": 24.0
+ },
+ "hip-hinge": {
+  "res": "HipHingeStretch",
+  "yaw": 1.4,
+  "pitch": 0.0,
+  "zoom": 1.019,
+  "off": [
+   -0.005,
+   0.008,
+   -0.028
+  ],
+  "still": 1.67,
+  "frames": 191,
+  "fps": 24.0
+ },
+ "knee-to-wall-ankle": {
+  "res": "KneeToWallAnkle",
+  "yaw": 1.7,
+  "pitch": 0.0,
+  "zoom": 1.045,
+  "off": [
+   -0.015,
+   0.015,
+   0.119
+  ],
+  "still": 1.33,
+  "frames": 64,
+  "fps": 24.0
+ },
+ "front-back-leg-swings": {
+  "res": "FrontBackLegSwings",
+  "yaw": 1.57,
+  "pitch": 0.0,
+  "zoom": 1.02,
+  "off": [
+   -0.0,
+   0.005,
+   -0.069
+  ],
+  "still": 2.67,
+  "frames": 191,
+  "fps": 24.0
+ },
+ "lateral-leg-swings": {
+  "res": "LateralLegSwings",
+  "yaw": 2.7,
+  "pitch": 0.0,
+  "zoom": 1.016,
+  "off": [
+   0.11,
+   -0.002,
+   -0.052
+  ],
+  "still": 2.67,
+  "frames": 191,
+  "fps": 24.0
+ },
+ "reverse-lunge-reach": {
+  "res": "ReverseLungeReach",
+  "yaw": 1.4,
+  "pitch": 0.0,
+  "zoom": 0.98,
+  "off": [
+   0.026,
+   -0.013,
+   0.153
+  ],
+  "still": 6.33,
+  "frames": 191,
+  "fps": 24.0
+ },
+ "worlds-greatest": {
+  "res": "WorldsGreatestStretch",
+  "yaw": -1.2,
+  "pitch": 0.0,
+  "zoom": 1.078,
+  "off": [
+   -0.004,
+   0.071,
+   0.01
+  ],
+  "still": 4.0,
+  "frames": 191,
+  "fps": 24.0
+ },
+ "adductor-rock-back": {
+  "res": "AdductorRockBack",
+  "yaw": 2.6,
+  "pitch": 0.08,
+  "zoom": 1.062,
+  "off": [
+   0.028,
+   0.385,
+   0.019
+  ],
+  "still": 2.0,
+  "frames": 95,
+  "fps": 24.0
+ },
+ "cat-cow": {
+  "res": "CatCow",
+  "yaw": -1.2,
+  "pitch": 0.12,
+  "zoom": 1.383,
+  "off": [
+   -0.147,
+   0.392,
+   0.248
+  ],
+  "still": 6.0,
+  "frames": 191,
+  "fps": 24.0
+ },
+ "open-book": {
+  "res": "OpenBook",
+  "yaw": -1.34,
+  "pitch": 0.34,
+  "zoom": 1.415,
+  "off": [
+   -0.158,
+   0.358,
+   0.121
+  ],
+  "still": 4.0,
+  "frames": 191,
+  "fps": 24.0
+ },
+ "lower-trunk-rotation": {
+  "res": "LowerTrunkRotation",
+  "yaw": -0.79,
+  "pitch": 0.42,
+  "zoom": 1.221,
+  "off": [
+   -0.221,
+   0.463,
+   -0.071
+  ],
+  "still": 6.0,
+  "frames": 191,
+  "fps": 24.0
+ },
+ "wall-angels": {
+  "res": "WallAngels",
+  "yaw": -0.5,
+  "pitch": 0.0,
+  "zoom": 0.904,
+  "off": [
+   -0.067,
+   -0.057,
+   0.037
+  ],
+  "still": 4.0,
+  "frames": 191,
+  "fps": 24.0
+ },
+ "rack-chest-stretch": {
+  "res": "RackChestStretch",
+  "yaw": -0.35,
+  "pitch": 0.0,
+  "zoom": 1.039,
+  "off": [
+   0.043,
+   0.02,
+   -0.016
+  ],
+  "still": 2.5,
+  "frames": 191,
+  "fps": 24.0
+ },
+ "cross-body-shoulder": {
+  "res": "CrossBodyShoulderStretch",
+  "yaw": 0.5,
+  "pitch": 0.0,
+  "zoom": 1.027,
+  "off": [
+   -0.065,
+   0.013,
+   -0.035
+  ],
+  "still": 1.67,
+  "frames": 191,
+  "fps": 24.0
+ },
+ "overhead-triceps": {
+  "res": "OverheadTricepsStretch",
+  "yaw": 0.8,
+  "pitch": 0.0,
+  "zoom": 0.944,
+  "off": [
+   -0.059,
+   -0.029,
+   -0.06
+  ],
+  "still": 1.5,
+  "frames": 191,
+  "fps": 24.0
+ },
+ "bench-lat-stretch": {
+  "res": "BenchLatStretch",
+  "yaw": 1.57,
+  "pitch": 0.0,
+  "zoom": 1.261,
+  "off": [
+   0.0,
+   0.265,
+   0.182
+  ],
+  "still": 6.17,
+  "frames": 191,
+  "fps": 24.0
+ },
+ "half-kneeling-hip-flexor": {
+  "res": "HalfKneelingHipFlexorStretch",
+  "yaw": 1.57,
+  "pitch": 0.0,
+  "zoom": 1.353,
+  "off": [
+   0.0,
+   0.181,
+   0.182
+  ],
+  "still": 4.5,
+  "frames": 191,
+  "fps": 24.0
+ },
+ "supine-hamstring": {
+  "res": "SupineHamstringStretch",
+  "yaw": 1.57,
+  "pitch": 0.0,
+  "zoom": 1.024,
+  "off": [
+   -0.0,
+   0.196,
+   -0.001
+  ],
+  "still": 3.67,
+  "frames": 191,
+  "fps": 24.0
+ },
+ "figure-four-glute": {
+  "res": "FigureFourGluteStretch",
+  "yaw": 1.3,
+  "pitch": 0.0,
+  "zoom": 1.172,
+  "off": [
+   0.006,
+   0.331,
+   0.02
+  ],
+  "still": 4.0,
+  "frames": 191,
+  "fps": 24.0
+ },
+ "wall-calf": {
+  "res": "WallCalfStretch",
+  "yaw": 1.75,
+  "pitch": 0.0,
+  "zoom": 1.004,
+  "off": [
+   -0.017,
+   0.011,
+   0.094
+  ],
+  "still": 7.0,
+  "frames": 191,
+  "fps": 24.0
+ },
+ "neck-side-bend": {
+  "res": "NeckSideBendStretch",
+  "yaw": 0.35,
+  "pitch": 0.0,
+  "zoom": 0.967,
+  "off": [
+   -0.09,
+   -0.02,
+   -0.033
+  ],
+  "still": 2.0,
+  "frames": 191,
+  "fps": 24.0
+ },
+ "rack-biceps": {
+  "res": "RackBicepsStretch",
+  "yaw": -0.35,
+  "pitch": 0.0,
+  "zoom": 1.03,
+  "off": [
+   0.089,
+   0.012,
+   -0.032
+  ],
+  "still": 2.5,
+  "frames": 191,
+  "fps": 24.0
+ },
+ "wrist-flexor-extensor": {
+  "res": "WristFlexorExtensorStretch",
+  "yaw": 0.6,
+  "pitch": 0.0,
+  "zoom": 1.025,
+  "off": [
+   -0.055,
+   0.013,
+   -0.038
+  ],
+  "still": 4.17,
+  "frames": 191,
+  "fps": 24.0
+ },
+ "clasped-hands-chest": {
+  "res": "ClaspedHandsChestOpener",
+  "yaw": 1.2,
+  "pitch": 0.0,
+  "zoom": 1.021,
+  "off": [
+   0.028,
+   0.009,
+   0.072
+  ],
+  "still": 2.5,
+  "frames": 191,
+  "fps": 24.0
+ },
+ "rack-upper-back": {
+  "res": "RackUpperBackStretch",
+  "yaw": 1.75,
+  "pitch": 0.0,
+  "zoom": 1.02,
+  "off": [
+   0.006,
+   0.004,
+   -0.032
+  ],
+  "still": 2.33,
+  "frames": 191,
+  "fps": 24.0
+ },
+ "standing-side-bend": {
+  "res": "StandingSideBend",
+  "yaw": 0.2,
+  "pitch": 0.0,
+  "zoom": 0.859,
+  "off": [
+   0.067,
+   -0.079,
+   0.014
+  ],
+  "still": 4.67,
+  "frames": 191,
+  "fps": 24.0
+ },
+ "childs-pose": {
+  "res": "ChildsPose",
+  "yaw": 1.57,
+  "pitch": 0.0,
+  "zoom": 1.26,
+  "off": [
+   0.0,
+   0.42,
+   0.151
+  ],
+  "still": 2.33,
+  "frames": 191,
+  "fps": 24.0
+ },
+ "cobra": {
+  "res": "CobraStretch",
+  "yaw": 1.4,
+  "pitch": 0.0,
+  "zoom": 0.948,
+  "off": [
+   0.028,
+   0.257,
+   0.162
+  ],
+  "still": 2.33,
+  "frames": 191,
+  "fps": 24.0
+ },
+ "double-knee-to-chest": {
+  "res": "DoubleKneeToChest",
+  "yaw": 1.57,
+  "pitch": 0.0,
+  "zoom": 1.075,
+  "off": [
+   0.0,
+   0.356,
+   0.028
+  ],
+  "still": 2.0,
+  "frames": 191,
+  "fps": 24.0
+ },
+ "standing-quad-stretch": {
+  "res": "StandingQuadStretch",
+  "yaw": 1.3,
+  "pitch": 0.0,
+  "zoom": 1.021,
+  "off": [
+   0.022,
+   0.008,
+   0.079
+  ],
+  "still": 3.33,
+  "frames": 191,
+  "fps": 24.0
+ },
+ "butterfly": {
+  "res": "ButterflyStretch",
+  "yaw": 0.35,
+  "pitch": 0.0,
+  "zoom": 2.019,
+  "off": [
+   0.086,
+   0.542,
+   0.032
+  ],
+  "still": 2.33,
+  "frames": 191,
+  "fps": 24.0
+ },
+ "bench-shin": {
+  "res": "BenchShinStretch",
+  "yaw": 1.6,
+  "pitch": 0.0,
+  "zoom": 1.275,
+  "off": [
+   0.002,
+   0.136,
+   -0.075
+  ],
+  "still": 6.67,
+  "frames": 191,
+  "fps": 24.0
+ },
+ "standing-sleeper": {
+  "res": "StandingSleeperStretch",
+  "yaw": -0.5,
+  "pitch": 0.0,
+  "zoom": 1.054,
+  "off": [
+   0.035,
+   0.024,
+   -0.019
+  ],
+  "still": 2.5,
+  "frames": 191,
+  "fps": 24.0
+ },
+ "racked-bar-lat": {
+  "res": "RackedBarLatStretch",
+  "yaw": 1.57,
+  "pitch": 0.0,
+  "zoom": 1.019,
+  "off": [
+   -0.0,
+   0.006,
+   -0.237
+  ],
+  "still": 4.17,
+  "frames": 191,
+  "fps": 24.0
+ },
+ "pigeon-pose": {
+  "res": "PigeonPose",
+  "yaw": 1.0,
+  "pitch": 0.22,
+  "zoom": 1.419,
+  "off": [
+   0.149,
+   0.387,
+   0.072
+  ],
+  "still": 4.12,
+  "frames": 191,
+  "fps": 24.0
+ },
+ "ninety-ninety-hip": {
+  "res": "NinetyNinetyHipStretch",
+  "yaw": 0.9,
+  "pitch": 0.35,
+  "zoom": 1.628,
+  "off": [
+   0.078,
+   0.426,
+   -0.152
+  ],
+  "still": 4.12,
+  "frames": 191,
+  "fps": 24.0
+ },
+ "frog-stretch": {
+  "res": "FrogStretch",
+  "yaw": -2.53,
+  "pitch": 0.15,
+  "zoom": 1.318,
+  "off": [
+   0.13,
+   0.558,
+   0.194
+  ],
+  "still": 4.12,
+  "frames": 191,
+  "fps": 24.0
+ },
+ "couch-stretch": {
+  "res": "CouchStretch",
+  "yaw": 1.2,
+  "pitch": 0.0,
+  "zoom": 1.462,
+  "off": [
+   0.009,
+   0.221,
+   0.024
+  ],
+  "still": 4.12,
+  "frames": 191,
+  "fps": 24.0
+ },
+ "side-lunge-stretch": {
+  "res": "SideLungeStretch",
+  "yaw": -0.3,
+  "pitch": 0.0,
+  "zoom": 1.069,
+  "off": [
+   -0.054,
+   0.036,
+   0.017
+  ],
+  "still": 4.12,
+  "frames": 191,
+  "fps": 24.0
+ },
+ "deep-squat-hold": {
+  "res": "DeepSquatHold",
+  "yaw": -0.55,
+  "pitch": 0.0,
+  "zoom": 1.038,
+  "off": [
+   0.012,
+   0.02,
+   -0.007
+  ],
+  "still": 4.12,
+  "frames": 191,
+  "fps": 24.0
+ },
+ "happy-baby": {
+  "res": "HappyBaby",
+  "yaw": -0.6,
+  "pitch": 0.3,
+  "zoom": 1.428,
+  "off": [
+   -0.146,
+   0.399,
+   -0.05
+  ],
+  "still": 4.12,
+  "frames": 191,
+  "fps": 24.0
+ },
+ "supine-spinal-twist": {
+  "res": "SupineSpinalTwist",
+  "yaw": -0.8,
+  "pitch": 0.8,
+  "zoom": 1.173,
+  "off": [
+   -0.221,
+   0.268,
+   -0.168
+  ],
+  "still": 4.12,
+  "frames": 191,
+  "fps": 24.0
+ },
+ "seated-figure-four": {
+  "res": "SeatedFigureFourStretch",
+  "yaw": 1.2,
+  "pitch": 0.0,
+  "zoom": 1.269,
+  "off": [
+   -0.103,
+   0.146,
+   -0.265
+  ],
+  "still": 4.12,
+  "frames": 191,
+  "fps": 24.0
+ },
+ "crossed-leg-side-bend": {
+  "res": "CrossedLegSideBend",
+  "yaw": 1.0,
+  "pitch": 0.0,
+  "zoom": 0.878,
+  "off": [
+   0.017,
+   -0.074,
+   0.026
+  ],
+  "still": 4.12,
+  "frames": 191,
+  "fps": 24.0
+ },
+ "seated-hamstring": {
+  "res": "SeatedSingleLegHamstringStretch",
+  "yaw": 1.2,
+  "pitch": 0.1,
+  "zoom": 1.657,
+  "off": [
+   0.043,
+   0.435,
+   -0.011
+  ],
+  "still": 4.12,
+  "frames": 191,
+  "fps": 24.0
+ },
+ "bench-hamstring": {
+  "res": "BenchHamstringStretch",
+  "yaw": 1.75,
+  "pitch": 0.0,
+  "zoom": 1.038,
+  "off": [
+   0.03,
+   -0.007,
+   -0.163
+  ],
+  "still": 4.12,
+  "frames": 191,
+  "fps": 24.0
+ },
+ "seated-straddle": {
+  "res": "SeatedStraddleStretch",
+  "yaw": -0.48,
+  "pitch": 0.15,
+  "zoom": 1.191,
+  "off": [
+   -0.025,
+   0.331,
+   -0.043
+  ],
+  "still": 4.12,
+  "frames": 191,
+  "fps": 24.0
+ },
+ "half-split": {
+  "res": "HalfSplit",
+  "yaw": 1.2,
+  "pitch": 0.0,
+  "zoom": 1.129,
+  "off": [
+   -0.025,
+   0.195,
+   -0.065
+  ],
+  "still": 4.12,
+  "frames": 191,
+  "fps": 24.0
+ },
+ "downward-dog": {
+  "res": "DownwardDog",
+  "yaw": -2.0,
+  "pitch": 0.0,
+  "zoom": 1.248,
+  "off": [
+   0.051,
+   0.328,
+   0.111
+  ],
+  "still": 4.12,
+  "frames": 191,
+  "fps": 24.0
+ },
+ "step-calf": {
+  "res": "StepCalfStretch",
+  "yaw": 2.2,
+  "pitch": 0.0,
+  "zoom": 0.982,
+  "off": [
+   0.016,
+   -0.064,
+   -0.021
+  ],
+  "still": 4.12,
+  "frames": 191,
+  "fps": 24.0
+ },
+ "standing-forward-fold": {
+  "res": "StandingForwardFold",
+  "yaw": -2.1,
+  "pitch": 0.0,
+  "zoom": 1.008,
+  "off": [
+   -0.031,
+   0.002,
+   -0.053
+  ],
+  "still": 4.12,
+  "frames": 191,
+  "fps": 24.0
+ },
+ "thread-the-needle": {
+  "res": "ThreadTheNeedle",
+  "yaw": 1.2,
+  "pitch": 0.25,
+  "zoom": 1.397,
+  "off": [
+   0.209,
+   0.459,
+   0.213
+  ],
+  "still": 4.12,
+  "frames": 191,
+  "fps": 24.0
+ },
+ "seated-spinal-twist": {
+  "res": "SeatedSpinalTwist",
+  "yaw": 2.1,
+  "pitch": 0.1,
+  "zoom": 1.484,
+  "off": [
+   -0.044,
+   0.413,
+   0.158
+  ],
+  "still": 4.12,
+  "frames": 191,
+  "fps": 24.0
+ },
+ "childs-pose-side-reach": {
+  "res": "ChildsPoseSideReach",
+  "yaw": 1.0,
+  "pitch": 0.45,
+  "zoom": 1.774,
+  "off": [
+   0.296,
+   0.603,
+   -0.077
+  ],
+  "still": 4.12,
+  "frames": 191,
+  "fps": 24.0
+ },
+ "dead-hang": {
+  "res": "DeadHang",
+  "yaw": -2.77,
+  "pitch": 0.0,
+  "zoom": 0.879,
+  "off": [
+   0.027,
+   -0.093,
+   0.011
+  ],
+  "still": 4.12,
+  "frames": 191,
+  "fps": 24.0
+ },
+ "neck-flexion": {
+  "res": "NeckFlexionStretch",
+  "yaw": -2.3,
+  "pitch": 0.0,
+  "zoom": 1.003,
+  "off": [
+   0.005,
+   -0.001,
+   0.005
+  ],
+  "still": 4.12,
+  "frames": 191,
+  "fps": 24.0
+ }
+}

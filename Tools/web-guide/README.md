@@ -1,4 +1,4 @@
-# Web exercise guide (2026-10-22)
+# musq.app (2026-10-22, app pages 2026-12-25)
 
 The public 3D exercise guide at <https://musq.app/>, built into the GitHub
 Pages repo `musq-site` (a sibling of this repo; `CNAME` is musq.app). The hub
@@ -8,10 +8,48 @@ redirects home; the hand-written support page is `/support/`, next to
 `privacy.html` and `terms.html`. It moved there from
 `manhcuong5311-hue.github.io/musq/` on 2026-10-29, where `move_to_musq_app.py`
 turned the old pages into redirects (run once, done). The app repo is named
-`MUSQ`, so the site repo can't be `musq` (GitHub names ignore case). It shows
-app models in 3D on the web, collects a launch waitlist and links back to the
-app. The first round has 20 pages: 5 chest, 10 legs (the app files the
-Deadlift under legs) and 5 back.
+`MUSQ`, so the site repo can't be `musq` (GitHub names ignore case).
+
+What it holds, in English and six more languages:
+
+| Page | What | Made by |
+| --- | --- | --- |
+| `/` | the app inside phones, then the guides by muscle | `build_site.py`, `pages.tour` |
+| `/exercises/<slug>/` | 30 lifts in 3D | `build_site.py`, `page_copy*.py` |
+| `/exercises/library/` | every exercise of the live app | `build_site.py` |
+| `/foundations/`, `/foundations/<move>/` | the x-ray course, ten moves | `pages.py`, `course.py` |
+| `/stretches/`, `/stretches/<group>/` | 58 stretches in nine groups | `pages.py`, `course.py` |
+| `/stretches/<stretch>/` | one stretch each, English only (57) | `pages.py` |
+
+## Building and publishing
+
+```
+python3 build_site.py            # every page, sitemap.xml, robots.txt (~7 s)
+python3 check_site.py            # links, structured data, sitemap, hreflang, titles
+python3 check_site.py --texts    # the translations of page_text/
+```
+
+Then commit and push `musq-site` (GitHub Pages is live after about a minute),
+tell IndexNow and Google (see "Search engines"). Raise `VERSION` in
+`build_site.py` when `style.css` or `app.js` changed, and `MODIFIED` when the
+pages' content did. `phrases.py` keeps Japanese and Chinese headings from
+breaking inside a word.
+
+### Which app version the site shows
+
+Two commits of this repo in `build_site.py`:
+
+- `LIVE_REV`: the version people can download today. The number of exercises,
+  their names and the library come from it, so the site never promises lifts a
+  new download doesn't have.
+- `WEB_REV`, `WEB_VERSION`: the newest version. The screens in the phones, the
+  lessons and the stretches come from it. While it differs from `LIVE_REV` the
+  home page says that this version is on its way to the App Store.
+
+**When Apple releases a version**: set `LIVE_REV` to its commit, build, check,
+publish. (On 2026-12-25 1.7 = `5d1c092` was live and 1.8 = `f244f48` waited for
+review.) `curl -s "https://itunes.apple.com/lookup?id=6816021196&country=us"`
+names the live version.
 
 ## Adding exercises
 
@@ -19,7 +57,9 @@ Deadlift under legs) and 5 back.
    path under `Resources/Models` (no extension), the shared body file it
    references (`AnatomyBody` or `AnatomyBodyV2`) and the app's framing yaw.
 2. Add its copy to `page_copy.py` (search snippet, intro, steps, sets/rest,
-   FAQ). The form cues, mistakes and muscle rows come from `SampleData.swift`.
+   FAQ) and its translations (`page_copy_<lang>_*.py`). The form cues, mistakes
+   and muscle rows come from `SampleData.swift`; the longer cue text the app no
+   longer keeps comes from `CUE_REV`, corrected in `cue_fixes.py`.
    Match the steps to the model the page shows (the app's "Dumbbell Row" is the
    two-dumbbell bent-over row, for example).
 3. `./build_models.sh <slug> ...` — Blender 5.1 imports the slim usdc with
@@ -42,7 +82,52 @@ Deadlift under legs) and 5 back.
    viewer's first frame) and `-pose` at the thumbnails' pose time. Then
    `python3 images.py` writes `poster.webp`, `card.webp` and the 1200×630
    `og.jpg`.
-5. `python3 build_site.py` writes every page, `sitemap.xml` and `robots.txt`.
+   A lift whose best view is not the app's yaw has its angle in
+   `web_orbit.json`.
+5. Build, check, publish.
+
+When the app's models or coaching change, compare the page with the model
+again: on 2026-12-25 nine web models were older than the app's and several
+steps described another variant of the lift.
+
+## The app in phones (home page)
+
+- `app_screens.py` makes `exercises/assets/app/<lang>-<screen>.webp` from the
+  raw screens of the App Store pictures (`Tools/store-screenshots`), and the
+  empty phone that lies over them. The headlines are the store's own
+  (`Tools/store-screenshots/words`).
+- The first phone holds the live 3D Back Squat. Its labels sit on the model's
+  skin (`hero_points.json`); after a change of that model or its camera run
+  `capture/hero_points.js` in the page's console and paste the result.
+- Say what is Premium and what is Pro next to the feature, as the store does.
+
+## Foundations and stretches
+
+The lines, cues, muscles and names come from the app (`course.py`,
+`app_strings.py` for the translations). What the web adds is in `page_text/`:
+`en.py`, the same shape in every other language, and `stretch_steps.py` for the
+single stretch pages.
+
+- Lesson films: `zsh lessons/make_films.sh <scratch>` (about 2 minutes) draws
+  them with RealityKit from the app's own models, without words, so one film
+  serves every language. The lines beside a film carry their moments.
+- Stretch loops: `stretches/loops.py` (Blender's Python) fits the framing of
+  each stretch to a square, `stretches/stretch_video.swift` films it in the
+  app's light. How to run both is at the top of each file.
+- `python3 place_media.py <lessons> <stretches>` puts films, posters and share
+  pictures into the site. `course.py` picks the poster frames, `place_media.py`
+  the frames of the share pictures (`SHARE`: the mistake beside the right form).
+- A lesson's address takes `?t=<seconds>` and starts its film there; search
+  engines use it for the parts of a lesson (`Clip`).
+
+## Languages
+
+`/vi/ /es/ /pt/ /ja/ /ko/ /zh/` (`/zh/` is Traditional Chinese, `zh-Hant`).
+`T()` looks a sentence up by its English in `page_text/<lang>.py`, then in
+`site_<lang>.py`; the build names every sentence without a translation.
+Exercise and stretch names stay English. A new language needs `site_xx.py`,
+`page_copy_xx_*.py`, `page_text/xx.py` and its row in `LANGS`, `LANG_NAMES`
+and `OG_LOCALE`.
 
 `wordmark.py` (Blender) made `assets/musq-wordmark.svg` and `wordmark.json`
 from the same text as the models' print; rerun only to change the logo.
@@ -70,39 +155,18 @@ grey studio (`DS.modelGroundInner`/`Outer`/`Spot`). Stills in `lab/`.
   app.js). Before the gate (2026-10-29) PageSpeed timed out on every 3D
   page; after it, lat pulldown scored 99/100/100/100 and the home page
   93/100/100/100 on mobile.
-- App videos ("Inside the app", `DEMOS` in `build_site.py`): screen
-  recordings from the harness simulator, shown in a phone frame.
-  - `musq-app-cues-low-to-high-cable-fly.mp4` (2026-10-23, re-shot after
-    the cable handle fix): the trainer
-    (`HARNESS_EXERCISE="Low-to-High Cable Fly"`, `DEBUG_PREMIUM=1` so the
-    mistake shows instead of the paywall) with its five cues riding on the
-    joints. The simulator tool's `touch_path` turns the lifter (a drag the
-    viewport's width is one turn: +95 pt to the side, −143 pt to the other
-    three-quarter, +48 pt back to the front, eased). Then it taps the "Hands
-    meet at chin height" label, "Show Common Mistake" and "Done". The loop
-    is three reps (23.88 s; one rep is 7.96 s), so its two ends are the same
-    pose. Pick the start so the front-view holds before the first drag and
-    after Done add up to three reps minus the action between them.
-    Recorded with the studio-light look.
-  - `musq-app-xray-shoulder-blades.mp4` (2026-10-22): the full
-    `XRayDemoView` for the bench press, the 16 s loop. The harness has no
-    branch for it; add one to a mirror's ContentView:
-    `else if let res = env["HARNESS_XRAY_SCREEN"], let demo = [XRayDemos.benchScapula, XRayDemos.backBarSetup, XRayDemos.deadliftSetup].first(where: { $0.resource == res }) { XRayDemoView(demo: demo, exerciseName: "Barbell Bench Press") }`
-    (with the same environment objects as the `HARNESS_EXERCISE` branch).
-  - Steps: `LAB=<scratch> Tools/lab/build.sh`; dark appearance and
-    `simctl status_bar … --time 9:41`; `simctl io <sim> recordVideo` around
-    the launch; find the loop with `swift vid.swift frames`; then
-    `swift vid.swift encode <mov> <mp4> <start> <seconds> 720 1600000` and
-    save the first frame as the `.webp` poster.
-- Waitlist: the Google Sheet "MUSQ Waitlist" in manhcuong531@gmail.com with
+- Waitlist: the Google Sheet "MUSQ Waitlist" in the owner's Drive with
   the bound Apps Script in `waitlist/Code.gs`, deployed as a web app (execute
   as me, anyone can call). GET returns only the count; POST adds a valid,
   new email (honeypot field, formula-safe). The endpoint and the sheet link
   are at the top of `build_site.py`. `/waitlist/` (noindex) opens the
   sheet and can turn on a "View emails" link next to the count on the
   owner's own device.
-- Launch: set `APP_STORE` in `build_site.py` and rebuild: the forms turn into
-  a download button and Safari shows the smart app banner.
+- Launch: `APP_STORE` in `build_site.py` is set since the app is out: download
+  buttons instead of the waitlist forms, and Safari's smart app banner.
+- Visits: Cloudflare Web Analytics (`ANALYTICS`), no cookies.
+- Preview: `capture/server.py <site> 4174` (the `musq-capture` config) also
+  sends parts of a file, which films need to jump to a moment.
 - Search engines: Google Search Console has the Domain property
   `sc-domain:musq.app` (verified by a DNS TXT record at Namecheap; the
   sitemap is submitted). Bing and the other IndexNow engines read the key
@@ -110,5 +174,5 @@ grey studio (`DS.modelGroundInner`/`Outer`/`Spot`). Stills in `lab/`.
   pushing a rebuild, POST `{"host": "musq.app", "key": …, "keyLocation":
   "https://musq.app/<key>.txt", "urlList": [the sitemap URLs]}` to
   `https://api.indexnow.org/indexnow` (202 = accepted). Google has no such
-  API for normal pages; use URL inspection → Request indexing (about 10 a
-  day) for new or changed pages.
+  API for normal pages: resubmit the sitemap in Search Console, then URL
+  inspection → Request indexing for the main new pages (11 a day).
