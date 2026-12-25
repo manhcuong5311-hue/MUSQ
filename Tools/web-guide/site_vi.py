@@ -8,6 +8,7 @@ Content.strings, keyed by the English); the page copy lives in
 page_copy_vi_*.py. Style: Tools/localization/vi_glossary.md (exercise names
 stay English).
 """
+import json
 import re
 import subprocess
 from pathlib import Path
@@ -34,10 +35,13 @@ def _table(rev):
     return _TABLES[rev]
 
 
+_FIXES = json.loads((Path(__file__).resolve().parent / 'vi_src/cue_fixes_vi.json').read_text())
+
+
 def content(s, rev=None):
     """The app's Vietnamese for an English data string (current table first,
     then the table at rev, which still has the full cue text)."""
-    for table in (_table(None),) + ((_table(rev),) if rev else ()):
+    for table in (_table(None), _FIXES) + ((_table(rev),) if rev else ()):
         if s in table:
             return table[s]
     return s

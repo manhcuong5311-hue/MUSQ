@@ -1,6 +1,6 @@
 """Turns the capture shots into the site's pictures.
 
-    python3 images.py [--site <site root>]
+    python3 images.py [slug ...] [--site <site root>]
 
 capture/shots/<slug>-poster.png (t=0, the viewer's own framing) -> poster.webp
 capture/shots/<slug>-pose.png  (the clip's most telling pose)   -> card.webp, og.jpg
@@ -11,7 +11,12 @@ from pathlib import Path
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 HERE = Path(__file__).resolve().parent
-SITE = Path(sys.argv[sys.argv.index('--site') + 1]) if '--site' in sys.argv else HERE.parent.parent.parent / 'musq-site'
+ARGS = sys.argv[1:]
+SITE = HERE.parent.parent.parent / 'musq-site'
+if '--site' in ARGS:
+    at = ARGS.index('--site')
+    SITE = Path(ARGS[at + 1])
+    del ARGS[at:at + 2]
 SHOTS = HERE / 'capture/shots'
 OUT = SITE / 'exercises'
 WORD = json.loads((HERE / 'wordmark.json').read_text())
@@ -125,6 +130,8 @@ def main():
     rows = [l.split('\t') for l in (HERE / 'exercises.tsv').read_text().splitlines() if l.strip()]
     src = (HERE.parent.parent / 'GymWorkout/Models/SampleData.swift').read_text()
     for slug, name, model, body, yaw in rows:
+        if ARGS and slug not in ARGS:
+            continue
         m = re.search(r'Exercise\(name: "' + re.escape(name) + r'", category: \.(\w+),\s*primaryMuscle: "[^"]+", equipment: "([^"]+)",', src)
         poster = Image.open(SHOTS / f'{slug}-poster.png').convert('RGBA')
         poster.resize((960, 960), Image.LANCZOS).save(OUT / slug / 'poster.webp', quality=80, method=6)

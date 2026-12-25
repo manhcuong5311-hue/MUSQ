@@ -7,16 +7,19 @@ from page_copy_ja_*.py. Exercise names stay English.
 import json
 from pathlib import Path
 
+import app_strings
+
 HERE = Path(__file__).resolve().parent
 _UI = json.loads((HERE / 'ja_src/ui_ja.json').read_text())
 UI = _UI['ui']
 _DATA = {**_UI['muscles'], **_UI['equipment']}
 for n in (1, 2):
     _DATA.update(json.loads((HERE / f'ja_src/cues_ja_{n}.json').read_text()))
+_DATA.update(json.loads((HERE / 'ja_src/cue_fixes_ja.json').read_text()))
 
 
 def content(s, rev=None):
-    return _DATA.get(s, s)
+    return _DATA.get(s) or app_strings.content('ja').get(s, s)
 
 
 def copy():

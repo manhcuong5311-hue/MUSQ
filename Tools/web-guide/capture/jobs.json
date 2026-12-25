@@ -36,7 +36,7 @@
  },
  {
   "slug": "romanian-deadlift",
-  "orbit": "0deg 75deg auto",
+  "orbit": "65deg 75deg auto",
   "pose": 1.33
  },
  {
@@ -51,7 +51,7 @@
  },
  {
   "slug": "bulgarian-split-squat",
-  "orbit": "0deg 75deg auto",
+  "orbit": "55deg 75deg auto",
   "pose": 1.33
  },
  {
@@ -61,7 +61,7 @@
  },
  {
   "slug": "walking-lunge",
-  "orbit": "0deg 75deg auto",
+  "orbit": "55deg 75deg auto",
   "pose": 2.04
  },
  {
@@ -76,7 +76,7 @@
  },
  {
   "slug": "pull-up",
-  "orbit": "149deg 75deg auto",
+  "orbit": "165deg 75deg auto",
   "pose": 1.33
  },
  {
@@ -126,7 +126,7 @@
  },
  {
   "slug": "rope-pushdown",
-  "orbit": "34deg 75deg auto",
+  "orbit": "80deg 75deg auto",
   "pose": 1.33
  },
  {
@@ -146,7 +146,7 @@
  },
  {
   "slug": "hanging-leg-raise",
-  "orbit": "74deg 75deg auto",
+  "orbit": "57deg 75deg auto",
   "pose": 1.33
  }
 ]

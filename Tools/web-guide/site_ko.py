@@ -7,16 +7,19 @@ from page_copy_ko_*.py. Exercise names stay English.
 import json
 from pathlib import Path
 
+import app_strings
+
 HERE = Path(__file__).resolve().parent
 _UI = json.loads((HERE / 'ko_src/ui_ko.json').read_text())
 UI = _UI['ui']
 _DATA = {**_UI['muscles'], **_UI['equipment']}
 for n in (1, 2):
     _DATA.update(json.loads((HERE / f'ko_src/cues_ko_{n}.json').read_text()))
+_DATA.update(json.loads((HERE / 'ko_src/cue_fixes_ko.json').read_text()))
 
 
 def content(s, rev=None):
-    return _DATA.get(s, s)
+    return _DATA.get(s) or app_strings.content('ko').get(s, s)
 
 
 def copy():

@@ -34,10 +34,17 @@ const shot = async (name) => {
 log('dpr ' + devicePixelRatio);
 for (const j of jobs) {
   const loaded = new Promise((r) => mv.addEventListener('load', r, { once: true }));
-  mv.cameraOrbit = j.orbit;
   mv.src = `/exercises/${j.slug}/musq-${j.slug}.glb`;
   await loaded;
+  // The orbit only reaches the camera with the element's next update; jumping
+  // before that shot every lift from the angle of the one before it.
+  mv.cameraOrbit = j.orbit;
+  await mv.updateComplete;
+  await settle();
   mv.jumpCameraToGoal();
+  await settle();
+  const want = parseFloat(j.orbit), got = mv.getCameraOrbit().theta * 180 / Math.PI;
+  if (Math.abs(((got - want) % 360 + 540) % 360 - 180) > 1) { log(j.slug + ' WRONG ANGLE ' + got.toFixed(0) + ' for ' + want); continue; }
   mv.play(); mv.pause();
   mv.currentTime = 0;
   await shot(j.slug + '-poster.png');

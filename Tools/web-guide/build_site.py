@@ -18,6 +18,7 @@ HERE = Path(__file__).resolve().parent
 REPO = HERE.parent.parent
 SITE = Path(sys.argv[sys.argv.index('--site') + 1]) if '--site' in sys.argv else REPO.parent / 'musq-site'
 sys.path.insert(0, str(HERE))
+from cue_fixes import FIXES  # noqa: E402
 from page_copy import COPY  # noqa: E402
 import site_vi as VI  # noqa: E402
 import site_es as ES  # noqa: E402
@@ -38,10 +39,14 @@ SHEET = 'https://docs.google.com/spreadsheets/d/1iWA8FGSIdB87abxytSHKNgFU_w1bwua
 APP_STORE = 'https://apps.apple.com/app/musq/id6816021196'
 APP_ID = '6816021196'
 MODEL_VIEWER = 'https://cdn.jsdelivr.net/npm/@google/model-viewer@4.1.0/dist/model-viewer.min.js'
+# The commit of the app version that is live on the App Store. The library lists
+# its exercises, so the site never promises lifts a new download doesn't have.
+# 1.7 = 5d1c092 (465 exercises), 1.8 = f244f48 (486).
+LIVE_REV = '5d1c092'
 PUBLISHED = '2026-10-22'
-MODIFIED = '2026-12-10'
+MODIFIED = '2026-12-25'
 GROUPS = {'chest': 'Chest', 'legs': 'Legs', 'back': 'Back', 'shoulders': 'Shoulders', 'arms': 'Arms', 'core': 'Abs'}
-VERSION = '12'
+VERSION = '13'
 # Also pasted into the hand-written support/, privacy.html and terms.html.
 ICON_LINKS = ['<link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48">',
               f'<link rel="icon" href="{GUIDE}assets/icon-192.png" sizes="192x192" type="image/png">',
@@ -80,7 +85,7 @@ def lv(level):
 
 def eq(equipment):
     if not L:
-        return nice(equipment)
+        return equip_label(equipment)
     v = L.content(nice(equipment))
     return v if v != nice(equipment) else nice(L.content(equipment))
 
@@ -126,12 +131,14 @@ e = lambda s: html.escape(str(s), quote=True)
 
 # On 2026-12-06 the app cut its cue cards to the title and the mistake. The web
 # keeps the full coaching (intro, why, the fix) from the last app version that
-# had it, so the guides don't lose their text.
+# had it, with later corrections in cue_fixes.py; titles and mistakes always
+# come from the current app.
 CUE_REV = 'f60f6af'
 _CUES = None
 
 
 def cue_text(name, field):
+    """The longer coaching text of an exercise: cue id -> intro, why, correct."""
     global _CUES
     if _CUES is None:
         import subprocess
@@ -144,16 +151,15 @@ def cue_text(name, field):
             if not m:
                 continue
             text = block_from(old, old.index('(', m.end() - 1))
-            _CUES[nm] = [{k: field(block_from(text, cm.end() - 1), k) for k in ('title', 'intro', 'why', 'mistake', 'correct')}
-                         for cm in re.finditer(r'TechniqueCue\(', text)]
-    return _CUES.get(name)
+            segs = [block_from(text, cm.end() - 1) for cm in re.finditer(r'TechniqueCue\(', text)]
+            _CUES[nm] = {field(s, 'id'): {k: field(s, k) for k in ('intro', 'why', 'correct')} for s in segs}
+    fixes = FIXES.get(name, {})
+    assert set(fixes) <= set(_CUES[name]), f'{name}: cue_fixes.py names a cue that does not exist'
+    return {k: {**v, **fixes.get(k, {})} for k, v in _CUES[name].items()}
 
 
 def app_data():
     src = (REPO / 'GymWorkout/Models/SampleData.swift').read_text()
-    lib = src[src.index('static let exercises: [Exercise] = ['):]
-    lib = lib[:lib.index('\n    ]\n')]
-    app_count = len(re.findall(r'Exercise\(name: "', lib))
     STR = r'"((?:[^"\\]|\\.)*)"'
 
     def block(start):
@@ -191,22 +197,25 @@ def app_data():
                        r'equipment: "([^"]+)",\s*difficulty: \.(\w+)', src)
         m = re.search(r'static let ' + contents[name] + r'\s*=\s*', src)
         text = block(src.index('(', m.end() - 1))
-        cues = cue_text(name, field) or []
-        if not cues:
-            for cm in re.finditer(r'TechniqueCue\(', text):
-                seg = block_from(text, cm.end() - 1)
-                cues.append({k: field(seg, k) for k in ('title', 'intro', 'why', 'mistake', 'correct')})
+        longer = cue_text(name, field)
+        cues = []
+        for cm in re.finditer(r'TechniqueCue\(', text):
+            seg = block_from(text, cm.end() - 1)
+            cues.append({'title': field(seg, 'title'), 'mistake': field(seg, 'mistake'), **longer[field(seg, 'id')]})
+        assert cues and all(all(c.values()) for c in cues), f'{name}: a cue has an empty line'
         act = [dict(name=n, rank=r, fraction=float(f)) for n, r, f in
                re.findall(r'MuscleActivation\(name: "([^"]+)", rank: \.(\w+), fraction: ([0-9.]+)\)', text)]
         act.sort(key=lambda a: (a['rank'] != 'primary', -a['fraction']))
         rows.append(dict(slug=slug, name=name, yaw=float(yaw), group=ex.group(1), primary=ex.group(2),
                          equipment=ex.group(3), level=ex.group(4), cues=cues, muscles=act, **COPY[name]))
-    return rows, app_count
+    return rows
 
 
 def library(rows):
-    """Every exercise in the app's library, sorted into SECTIONS."""
-    src = (REPO / 'GymWorkout/Models/SampleData.swift').read_text()
+    """Every exercise people get from the App Store today, sorted into SECTIONS."""
+    import subprocess
+    src = subprocess.run(['git', '-C', str(REPO), 'show', LIVE_REV + ':GymWorkout/Models/SampleData.swift'],
+                         capture_output=True, text=True, check=True).stdout
     lib = src[src.index('static let exercises: [Exercise] = ['):]
     lib = lib[:lib.index('\n    ]\n')]
     guides = {r['name']: r['slug'] for r in rows}
@@ -389,8 +398,13 @@ def footer():
 '''
 
 
-def orbit(yaw):
-    return f'{round(-math.degrees(yaw))}deg 75deg auto'
+# Lifts that open at another angle than in the app, where a post or the stack
+# covers the lifter. capture/jobs.py shoots the posters from the same angles.
+WEB_ORBIT = json.loads((HERE / 'web_orbit.json').read_text())
+
+
+def orbit(x):
+    return f'{WEB_ORBIT.get(x["slug"], round(-math.degrees(x["yaw"])))}deg 75deg auto'
 
 
 def viewer(x, eager=False):
@@ -402,7 +416,7 @@ def viewer(x, eager=False):
         f'poster="{poster}"' if has_poster else '',
         f'alt="{alt}"',
         'camera-controls', 'touch-action="pan-y"', 'disable-zoom', 'autoplay',
-        f'camera-orbit="{orbit(x["yaw"])}"', 'max-camera-orbit="auto 98deg auto"',
+        f'camera-orbit="{orbit(x)}"', 'max-camera-orbit="auto 98deg auto"',
         'interaction-prompt="none"', 'shadow-intensity="1"', 'shadow-softness="0.9"',
         'exposure="1.05"', 'environment-image="neutral"', 'tone-mapping="neutral"',
         'loading="eager"' if eager else 'loading="auto"',
@@ -799,12 +813,11 @@ def loc_rows(rows, mod):
 
 def main():
     global ALT
-    rows, app_count = app_data()
+    rows = app_data()
     for x in rows:
         for m in x['muscles']:
             m['rank_label'] = m['rank']
-    sections, listed = library(rows)
-    assert listed == app_count
+    sections, app_count = library(rows)
     icons()
     pages = []
     langs = ['en', *LANGS]
