@@ -70,7 +70,8 @@ after(() => P.setPushSender(undefined));
 test("a phone registers, changes hands, and is forgotten only by its owner", { skip: !ON }, async () => {
   const [a, b] = [await member("reg_a"), await member("reg_b")];
   await phone(a, "p1", { kinds: ["training", "ads"], lang: "vi-VN" });
-  assert.deepEqual([(await device("p1"))!.uid, (await device("p1"))!.kinds, (await device("p1"))!.lang], [a, ["training"], "vi"]);
+  // The tag as sent, matched to a text table on each send (2026-12-15).
+  assert.deepEqual([(await device("p1"))!.uid, (await device("p1"))!.kinds, (await device("p1"))!.lang], [a, ["training"], "vi-VN"]);
   await phone(b, "p1");
   assert.equal((await device("p1"))!.uid, b, "the phone follows who signed in last");
   await phone(a, "p1", { kinds: [] });

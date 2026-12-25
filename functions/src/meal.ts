@@ -8,6 +8,10 @@
  * stepper for counted foods, a gram slider for foods by amount. Pro only:
  * 20 photos a day by default, none on Premium (config.ts). The photo isn't
  * kept anywhere by MUSQ.
+ *
+ * Names, portions, title and note come in the member's language (input.ts
+ * LANGUAGES), and the answer says which one (`language`, a new field older
+ * apps ignore; 2026-12-15).
  */
 import { HttpsError, onCall } from "firebase-functions/v2/https";
 import { logger } from "firebase-functions/v2";
@@ -15,7 +19,7 @@ import type { ResponseCreateParamsNonStreaming, ResponseInputText } from "openai
 import { REGION, mockOpenAI, type AIConfig } from "./config.js";
 import { requireMember } from "./access.js";
 import { period, take } from "./quota.js";
-import { image, locale as readLocale, mimeType, text, type Locale } from "./input.js";
+import { LANGUAGES, image, language as readLanguage, mimeType, text, type Language } from "./input.js";
 import { OPENAI_API_KEY, callOptions, isReasoningModel, openai, refusalText, safetyId, supportsCacheBreakpoints } from "./openai.js";
 import { failure, settle } from "./settle.js";
 import { HIDDEN_KEYS, foodTable, type FoodEntry, type FoodTable, type Hidden } from "./foodTable.js";
@@ -78,23 +82,23 @@ export function mealInstructions(table: FoodTable | null): string {
   ].join("\n");
 }
 
-export function languageLine(locale: Locale): string {
-  return `Write names, portions, title and note in ${locale === "vi" ? "Vietnamese" : "English"}.`;
+export function languageLine(language: Language): string {
+  return `Write names, portions, title and note in ${LANGUAGES[language]}.`;
 }
 
 /** What a scan sends besides the photo: the developer message, the
  *  answer's schema and the prompt-cache settings. The fixed part of the
  *  developer message ends at an explicit cache breakpoint and the member's
- *  language comes after it, so English and Vietnamese scans share one
- *  cached prefix (kept 12 hours). Without a table the prompt is too short
- *  to cache, and nothing is marked. */
-export function mealPrompt(locale: Locale, table: FoodTable | null, model: string) {
+ *  language comes after it, so scans in every language share one cached
+ *  prefix (kept 12 hours). Without a table the prompt is too short to
+ *  cache, and nothing is marked. */
+export function mealPrompt(language: Language, table: FoodTable | null, model: string) {
   const cache = table !== null && supportsCacheBreakpoints(model);
   const developer: ResponseInputText[] = [
     // Ends with a line break, inside the cached prefix, so the language
     // line never runs into the last table line, however the parts are joined.
     { type: "input_text", text: `${mealInstructions(table)}\n`, ...(cache ? { prompt_cache_breakpoint: { mode: "explicit" as const } } : {}) },
-    { type: "input_text", text: languageLine(locale) },
+    { type: "input_text", text: languageLine(language) },
   ];
   return {
     developer,
@@ -113,7 +117,7 @@ export function mealPrompt(locale: Locale, table: FoodTable | null, model: strin
  *  answer's schema, and the cache, privacy and reasoning settings. The
  *  member goes as a hashed id only. */
 export function mealRequest(
-  locale: Locale,
+  language: Language,
   table: FoodTable | null,
   config: Pick<AIConfig, "mealModel" | "mealReasoning">,
   uid: string,
@@ -121,7 +125,7 @@ export function mealRequest(
   note: string | undefined,
 ): ResponseCreateParamsNonStreaming {
   const model = config.mealModel;
-  const prompt = mealPrompt(locale, table, model);
+  const prompt = mealPrompt(language, table, model);
   return {
     model,
     input: [
@@ -291,10 +295,20 @@ function believed(grams: number, countGrams: number, kcal: number, entry: FoodEn
   return "grams";
 }
 
+/** A table food's name: the table's own in English and Vietnamese; in a
+ *  language the table has no names in yet, the model's, written in that
+ *  language, else the English one (2026-12-15). The app can name it by its
+ *  ref instead once it has names in that language. */
+export function tableName(entry: FoodEntry, language: Language, modelName: string): string {
+  if (language === "vi") return entry.vi;
+  if (language === "en") return entry.en;
+  return modelName.trim() || entry.en;
+}
+
 /** The item from the table entry, or undefined when the entry can't be
  *  trusted for it. `count` is the model's (0 for none); `capped`, whether
  *  its grams were cut to MAX_GRAMS. */
-function fromTable(model: Estimate, count: number, capped: boolean, entry: FoodEntry, locale: Locale):
+function fromTable(model: Estimate, count: number, capped: boolean, entry: FoodEntry, language: Language):
   { item: MealItem; countFixed: boolean; gramsFixed: boolean } | undefined {
   const piece = entry.unit === "piece";
   const kcal = checkedKcal(model);
@@ -343,7 +357,7 @@ function fromTable(model: Estimate, count: number, capped: boolean, entry: FoodE
   const per = (value: number, max: number) => round((value * grams) / 100, max);
   return {
     item: {
-      name: (locale === "vi" ? entry.vi : entry.en).slice(0, 80),
+      name: tableName(entry, language, model.name).slice(0, 80),
       portion: model.portion,
       grams,
       kcal: per(entry.per100.kcal, 5000),
@@ -370,7 +384,7 @@ type Outcome = "table" | "rejected" | "unknownRef" | "estimate";
 
 interface ReadItem { item: MealItem; outcome: Outcome; countFixed: boolean; gramsFixed: boolean }
 
-function readItem(value: unknown, table: FoodTable | null, locale: Locale): ReadItem {
+function readItem(value: unknown, table: FoodTable | null, language: Language): ReadItem {
   const raw = (value && typeof value === "object" ? value : {}) as Record<string, unknown>;
   const weight = wholeGrams(nonNegative(raw.grams));
   const model: Estimate = {
@@ -387,7 +401,7 @@ function readItem(value: unknown, table: FoodTable | null, locale: Locale): Read
   const count = Math.min(thousandths(nonNegative(raw.count)), MAX_COUNT);
   const ref = table && typeof raw.ref === "string" ? raw.ref.trim().toLowerCase() : "";
   const entry = ref ? table?.entries.get(ref) : undefined;
-  const grounded = entry ? fromTable(model, count, weight.capped, entry, locale) : undefined;
+  const grounded = entry ? fromTable(model, count, weight.capped, entry, language) : undefined;
   if (grounded) return { ...grounded, outcome: "table" };
   // The model's own estimate: its count, and one piece its grams over it.
   // A counted one with no grams keeps grams 0 (and pieceGrams 0): the app
@@ -418,9 +432,9 @@ const hasAmount = (item: MealItem) => item.grams > 0 || item.count !== null || i
 /** Bounds every number, grounds each food in the table when there is one
  *  (its name then in the member's language), leaves out foods with no
  *  amount, and adds the totals and the table's version. */
-export function readMeal(raw: Record<string, unknown>, table: FoodTable | null = null, locale: Locale = "en"): { meal: Meal; stats: MealStats } {
+export function readMeal(raw: Record<string, unknown>, table: FoodTable | null = null, language: Language = "en"): { meal: Meal; stats: MealStats } {
   const named = (Array.isArray(raw.items) ? raw.items : []).slice(0, 12)
-    .map((i) => readItem(i, table, locale))
+    .map((i) => readItem(i, table, language))
     .filter((r) => r.item.name);
   const read = named.filter((r) => hasAmount(r.item));
   const isFood = raw.isFood === true && read.length > 0;
@@ -451,13 +465,13 @@ export function readMeal(raw: Record<string, unknown>, table: FoodTable | null =
   };
 }
 
-export function shapeMeal(raw: Record<string, unknown>, table: FoodTable | null = null, locale: Locale = "en"): Meal {
-  return readMeal(raw, table, locale).meal;
+export function shapeMeal(raw: Record<string, unknown>, table: FoodTable | null = null, language: Language = "en"): Meal {
+  return readMeal(raw, table, language).meal;
 }
 
 /** The meal for the app, with the grounding counts logged. */
-function groundedMeal(raw: Record<string, unknown>, table: FoodTable | null, locale: Locale, uid: string): Meal {
-  const { meal, stats } = readMeal(raw, table, locale);
+function groundedMeal(raw: Record<string, unknown>, table: FoodTable | null, language: Language, uid: string): Meal {
+  const { meal, stats } = readMeal(raw, table, language);
   logger.info("scanMeal grounding", { uid, table: table !== null, ...stats });
   return meal;
 }
@@ -485,7 +499,7 @@ export const scanMeal = onCall(
     const data = (request.data ?? {}) as Record<string, unknown>;
     const photo = image(data.image, 4 * 1024 * 1024);
     const note = text(data.note, 200);
-    const language = readLocale(data.locale);
+    const language = readLanguage(data.locale);
     const day = period("day", data.timeZone);
     // Read once per instance; null (no grounding) when switched off in
     // config/ai or when it can't be read.
@@ -496,16 +510,16 @@ export const scanMeal = onCall(
     try {
       // Built in the emulator too, so a mock scan runs the request code.
       const body = mealRequest(language, table, member.config, member.uid, photo, note);
-      if (mockOpenAI()) return { ...groundedMeal(MOCK_MEAL, table, language, member.uid), remainingToday };
+      if (mockOpenAI()) return { ...groundedMeal(MOCK_MEAL, table, language, member.uid), remainingToday, language };
       const model = member.config.mealModel;
       const result = await openai().responses.create(body, callOptions(70_000, response?.signal));
       answered = true;
       const cutOff = result.status === "incomplete" ? result.incomplete_details?.reason : undefined;
-      logger.info("scanMeal usage", { uid: member.uid, model, status: result.status, cutOff, usage: result.usage });
+      logger.info("scanMeal usage", { uid: member.uid, model, language, status: result.status, cutOff, usage: result.usage });
       // A refusal is an answer: the photo isn't something it will read as a
       // meal. It costs the scan, like a photo with no food in it.
       if (refusalText(result) !== undefined || cutOff === "content_filter") {
-        return { ...shapeMeal({ isFood: false }), remainingToday };
+        return { ...shapeMeal({ isFood: false }), remainingToday, language };
       }
       // Cut off or not JSON: a failed read (settled below).
       if (cutOff) throw new Error(`meal answer cut off (${cutOff})`);
@@ -518,7 +532,7 @@ export const scanMeal = onCall(
         raw = undefined;
       }
       if (!raw || typeof raw !== "object") throw new Error("meal answer not JSON");
-      return { ...groundedMeal(raw as Record<string, unknown>, table, language, member.uid), remainingToday };
+      return { ...groundedMeal(raw as Record<string, unknown>, table, language, member.uid), remainingToday, language };
     } catch (error) {
       const gaveBack = await settle(member, "meal", day, error, answered);
       if (!(error instanceof HttpsError)) logger.error("scanMeal failed", { uid: member.uid, error: String(error) });

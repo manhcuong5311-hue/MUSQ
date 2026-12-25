@@ -4,12 +4,6 @@
  */
 import { HttpsError } from "firebase-functions/v2/https";
 
-export type Locale = "en" | "vi";
-
-export function locale(value: unknown): Locale {
-  return value === "vi" ? "vi" : "en";
-}
-
 export function text(value: unknown, max: number): string | undefined {
   if (typeof value !== "string") return undefined;
   const trimmed = value.trim();
@@ -153,4 +147,68 @@ export function chatContext(value: unknown): Record<string, unknown> | undefined
     recentWorkouts,
     health: health ? { joints: strings(health.joints, 10, 40), conditions: strings(health.conditions, 12, 40) } : undefined,
   };
+}
+
+// MARK: - Language
+
+/** The languages the AI writes in, by the app's lproj tag, with the name
+ *  the prompts use (2026-12-15). Fixed English names, not
+ *  Intl.DisplayNames, so a prompt stays the same across Node updates. The
+ *  tag the app sent never goes into a prompt, only one of these names. */
+export const LANGUAGES = {
+  en: "English",
+  vi: "Vietnamese",
+  es: "Spanish",
+  "pt-BR": "Brazilian Portuguese",
+  ja: "Japanese",
+  ko: "Korean",
+  "zh-Hant": "Traditional Chinese",
+  de: "German",
+  fr: "French",
+  it: "Italian",
+  id: "Indonesian",
+} as const;
+
+export type Language = keyof typeof LANGUAGES;
+
+const LANGUAGE_TAGS = Object.keys(LANGUAGES) as Language[];
+
+/** Tags read as another one: Portuguese as Brazilian, the Chinese of
+ *  Taiwan, Hong Kong and Macau as Traditional, and "in", the old (Java and
+ *  Android) code for Indonesian, as id. Simplified Chinese (zh-Hans, zh-CN,
+ *  plain zh) has none, so it never gets Traditional characters. */
+const LANGUAGE_ALIASES: Readonly<Record<string, string>> = { pt: "pt-BR", "zh-tw": "zh-Hant", "zh-hk": "zh-Hant", "zh-mo": "zh-Hant", in: "id" };
+
+/** The longest of `tags` that `tag` (lower case) is, or starts with as
+ *  whole subtags: "vi-vn" starts with "vi", "video" doesn't. */
+function longestPrefix<T extends string>(tag: string, tags: readonly T[]): T | undefined {
+  let best: T | undefined;
+  for (const candidate of tags) {
+    const lower = candidate.toLowerCase();
+    if ((tag === lower || tag.startsWith(`${lower}-`)) && (best === undefined || candidate.length > best.length)) best = candidate;
+  }
+  return best;
+}
+
+/** `value`, a language tag, as one of `tags`: the same tag, else the
+ *  longest one it starts with (vi-VN is vi, es-419 es, zh-Hant-TW
+ *  zh-Hant), else the one an alias gives (pt is pt-BR; zh-TW, zh-HK and
+ *  zh-MO are zh-Hant; in and in-ID are id). Case is ignored and "_" reads
+ *  as "-". Anything but a string of up to 35 characters matches none. The
+ *  Friends pushes use it with their own table's tags (friendsPushRules.ts
+ *  readLang). */
+export function matchLanguage<T extends string>(value: unknown, tags: readonly T[]): T | undefined {
+  if (typeof value !== "string" || value.length > 35) return undefined;
+  const tag = value.replace(/_/g, "-").toLowerCase();
+  const own = longestPrefix(tag, tags);
+  if (own !== undefined) return own;
+  const alias = longestPrefix(tag, Object.keys(LANGUAGE_ALIASES));
+  const target = alias === undefined ? undefined : LANGUAGE_ALIASES[alias].toLowerCase();
+  return tags.find((t) => t.toLowerCase() === target);
+}
+
+/** The language a request asks for (its `locale`), English for one the
+ *  server doesn't write. Builds 1.6 and 1.7 send only "en" or "vi". */
+export function language(value: unknown): Language {
+  return matchLanguage(value, LANGUAGE_TAGS) ?? "en";
 }

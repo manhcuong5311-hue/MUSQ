@@ -5,18 +5,22 @@
  * lists, which the app's bubble renders. 5 questions a day without a plan
  * (signed in with Apple, owner 2026-11-27), 10 on Premium and 30 on Pro by
  * default (config.ts; the app's Purchases.Tier says the same).
+ *
+ * The reply names the language it is written in (`language`, input.ts
+ * LANGUAGES: English for a tag the server doesn't write), and says
+ * `filtered: true` when OpenAI's filter stopped the answer (2026-12-15).
+ * Both are new fields, which older apps ignore.
  */
 import { HttpsError, onCall } from "firebase-functions/v2/https";
 import { logger } from "firebase-functions/v2";
 import { REGION, mockOpenAI } from "./config.js";
 import { requireChatMember } from "./access.js";
 import { period, take } from "./quota.js";
-import { chatContext, chatMessages, locale as readLocale, type Locale } from "./input.js";
+import { LANGUAGES, chatContext, chatMessages, language as readLanguage, type Language } from "./input.js";
 import { OPENAI_API_KEY, callOptions, isReasoningModel, openai, safetyId } from "./openai.js";
 import { failure, settle } from "./settle.js";
 
-export function chatInstructions(locale: Locale, context: Record<string, unknown> | undefined): string {
-  const language = locale === "vi" ? "Vietnamese" : "English";
+export function chatInstructions(language: Language, context: Record<string, unknown> | undefined): string {
   return [
     "You are MUSQ Coach, the training assistant inside the MUSQ workout app.",
     "Answer only about training: exercise technique, programming and progression, sets and reps, recovery, warm-ups, mobility, cardio for fitness, and nutrition for training (calories, protein, meal timing, hydration).",
@@ -33,28 +37,41 @@ export function chatInstructions(locale: Locale, context: Record<string, unknown
     // as the member's current daily target.
     "The plan in the member data comes from their onboarding answers. If they use Apple Health, the Today tab can show a different daily calorie, fat and carb target, because their average steps set the activity level there; protein is the same in both. When you give calories, fat or carbs, say they come from their plan answers and that the daily target on Today wins if it differs.",
     "Format: plain text. Use **bold** for key words and lines starting with \"- \" for lists. No headings, tables, code blocks, links or emojis. Keep it short and practical: under 120 words unless they ask for detail.",
-    `Reply in ${language}.`,
+    `Reply in ${LANGUAGES[language]}.`,
     context ? `Member data (JSON): ${JSON.stringify(context)}` : "No member data was shared.",
   ].join("\n");
 }
 
-/** What the coach says when OpenAI's content filter stopped its answer. */
-export function filteredReply(locale: Locale): string {
-  return locale === "vi"
-    ? "Mình không giúp được câu này. Bạn hỏi mình về tập luyện nhé."
-    : "I can't help with that one. Ask me about your training instead.";
+/** What the coach says when OpenAI's content filter stopped its answer.
+ *  English for a language with no sentence here: the reply says
+ *  `filtered: true`, so the app can show its own words instead
+ *  (2026-12-15). */
+const FILTERED: { readonly en: string } & Readonly<Partial<Record<Language, string>>> = {
+  en: "I can't help with that one. Ask me about your training instead.",
+  vi: "Mình không giúp được câu này. Bạn hỏi mình về tập luyện nhé.",
+};
+
+export function filteredReply(language: Language): string {
+  return FILTERED[language] ?? FILTERED.en;
 }
+
+/** Where a sentence ends: ". ", "! " or "? ", and in the other languages
+ *  also the Chinese and Japanese full stops, which no space follows
+ *  (2026-12-15). English and Vietnamese answers are cut as before. */
+const SENTENCE_ENDS = [". ", "! ", "? "];
+const CJK_SENTENCE_ENDS = ["。", "！", "？"];
 
 /** An answer cut off at the token limit, trimmed back to its last full
  *  line (or sentence) and marked with an ellipsis, with any unclosed
  *  **bold** closed. */
-export function trimCutOff(reply: string): string {
+export function trimCutOff(reply: string, language: Language = "en"): string {
   let text = reply;
   const lastBreak = text.lastIndexOf("\n");
   if (lastBreak > text.length / 2) {
     text = text.slice(0, lastBreak);
   } else {
-    const sentence = Math.max(text.lastIndexOf(". "), text.lastIndexOf("! "), text.lastIndexOf("? "));
+    const ends = language === "en" || language === "vi" ? SENTENCE_ENDS : [...SENTENCE_ENDS, ...CJK_SENTENCE_ENDS];
+    const sentence = Math.max(...ends.map((end) => text.lastIndexOf(end)));
     if (sentence > text.length / 2) text = text.slice(0, sentence + 1);
   }
   text = text.trimEnd();
@@ -71,7 +88,7 @@ export const aiChat = onCall(
     const data = (request.data ?? {}) as Record<string, unknown>;
     const messages = chatMessages(data.messages);
     const context = chatContext(data.context);
-    const language = readLocale(data.locale);
+    const language = readLanguage(data.locale);
     // The free plan counts its questions per UTC day: a zone the phone sends
     // could otherwise be switched to count one day two or three times.
     const day = period("day", member.tier === "free" ? undefined : data.timeZone);
@@ -79,7 +96,7 @@ export const aiChat = onCall(
 
     let answered = false;
     try {
-      if (mockOpenAI()) return { reply: MOCK_REPLY, remainingToday };
+      if (mockOpenAI()) return { reply: MOCK_REPLY, remainingToday, language };
       const model = member.config.chatModel;
       const result = await openai().responses.create({
         model,
@@ -98,11 +115,11 @@ export const aiChat = onCall(
       }, callOptions(70_000, response?.signal));
       answered = true;
       const cutOff = result.status === "incomplete" ? result.incomplete_details?.reason : undefined;
-      logger.info("aiChat usage", { uid: member.uid, model, status: result.status, cutOff, usage: result.usage });
-      if (cutOff === "content_filter") return { reply: filteredReply(language), remainingToday };
+      logger.info("aiChat usage", { uid: member.uid, model, language, status: result.status, cutOff, usage: result.usage });
+      if (cutOff === "content_filter") return { reply: filteredReply(language), remainingToday, filtered: true, language };
       const reply = result.output_text.trim();
       if (!reply) throw new Error(`empty reply (${result.status}${cutOff ? `, ${cutOff}` : ""})`);
-      return { reply: cutOff ? trimCutOff(reply) : reply, remainingToday };
+      return { reply: cutOff ? trimCutOff(reply, language) : reply, remainingToday, language };
     } catch (error) {
       const gaveBack = await settle(member, "chat", day, error, answered);
       if (!(error instanceof HttpsError)) logger.error("aiChat failed", { uid: member.uid, error: String(error) });

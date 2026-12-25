@@ -260,6 +260,30 @@ check("scanMeal keeps the model's estimate for foods outside the table, counted 
 const mealVi = await call("scanMeal", { image: png, locale: "vi", timeZone: "Asia/Ho_Chi_Minh" }, tester.token);
 const viTable = (mealVi.result?.items ?? []).filter((i) => i.basis === "table");
 check("table foods are named in the member's language", viTable.length === 2 && viTable.every((i) => i.name === entries.get(i.ref)?.vi), JSON.stringify(mealVi.result?.items?.map((i) => i.name) ?? mealVi.error));
+check("scans say which language they're in", meal.result?.language === "en" && mealVi.result?.language === "vi", `${meal.result?.language} ${mealVi.result?.language}`);
+
+// Languages past English and Vietnamese (2026-12-15), on an account of
+// their own (the tester's scans are counted above). The tag is read on the
+// server and sent back; a table food keeps the model's own name (the mock's
+// English ones here) in a language the table has no names in.
+const linguist = await signUp(`linguist${Date.now()}@test.dev`);
+await setDoc(`testers/${linguist.uid}`, { note: "smoke test" });
+const mockNames = new Map([["vn.pho_bo_tai", "Beef pho"], ["egg_boiled", "Boiled egg"]]); // meal.ts MOCK_MEAL
+const mealEs = await call("scanMeal", { image: png, locale: "es-419", timeZone: "Asia/Ho_Chi_Minh" }, linguist.token);
+const esTable = (mealEs.result?.items ?? []).filter((i) => i.basis === "table");
+check("a Spanish scan says es, its table foods keep the model's names",
+  mealEs.result?.language === "es" && esTable.length === 2 && esTable.every((i) => i.name === mockNames.get(i.ref)),
+  JSON.stringify(mealEs.result?.items?.map((i) => i.name) ?? mealEs.error));
+const mealPt = await call("scanMeal", { image: png, locale: "pt", timeZone: "Asia/Ho_Chi_Minh" }, linguist.token);
+check("Portuguese reads as Brazilian Portuguese", mealPt.result?.language === "pt-BR", JSON.stringify(mealPt.result?.language ?? mealPt.error));
+const mealHans = await call("scanMeal", { image: png, locale: "zh-Hans", timeZone: "Asia/Ho_Chi_Minh" }, linguist.token);
+const hansTable = (mealHans.result?.items ?? []).filter((i) => i.basis === "table");
+check("Simplified Chinese gets English, with the table's English names",
+  mealHans.result?.language === "en" && hansTable.length === 2 && hansTable.every((i) => i.name === entries.get(i.ref)?.en),
+  JSON.stringify(mealHans.result?.items?.map((i) => i.name) ?? mealHans.error));
+const chatJa = await call("aiChat", { ...ask, locale: "ja-JP" }, linguist.token);
+check("aiChat says which language it answered in", typeof chatJa.result?.reply === "string" && chatJa.result.language === "ja" && chatJa.result.filtered === undefined,
+  JSON.stringify(chatJa.result ?? chatJa.error).slice(0, 160));
 const badMeal = await call("scanMeal", { image: "abc" }, tester.token);
 check("scanMeal rejects a non-image", badMeal.error?.status === "INVALID_ARGUMENT", badMeal.error?.message);
 

@@ -1,0 +1,156 @@
+{
+  "en": {
+    "list": { "two": " and ", "middle": ", ", "last": ", and " },
+    "parts": { "chest": "chest", "back": "back", "shoulders": "shoulders", "arms": "arms", "legs": "legs", "abs": "abs", "all": "full body" },
+    "start": {
+      "plain": "Training {parts} now.",
+      "plainNoParts": "Training now.",
+      "live": "Training {parts} now, at the same time as you.",
+      "liveNoParts": "Training now, at the same time as you.",
+      "same": "Training {parts} now, same as you today.",
+      "shared": "Training {parts} now. You train {shared} today too."
+    },
+    "cheer": "Cheering you on {emoji}",
+    "nudge": { "train": "Time to train! 💪", "water": "Drink some water 💧", "meal": "Log your meal 🍽️", "cheer": "You've got this 🔥" }
+  },
+  "vi": {
+    "list": { "two": " và ", "middle": ", ", "last": " và " },
+    "parts": { "chest": "ngực", "back": "lưng", "shoulders": "vai", "arms": "tay", "legs": "chân", "abs": "bụng", "all": "toàn thân" },
+    "start": {
+      "plain": "Đang tập {parts}.",
+      "plainNoParts": "Đang tập.",
+      "live": "Đang tập {parts} cùng lúc với bạn.",
+      "liveNoParts": "Đang tập cùng lúc với bạn.",
+      "same": "Đang tập {parts}, giống bạn hôm nay.",
+      "shared": "Đang tập {parts}. Hôm nay bạn cũng tập {shared}."
+    },
+    "cheer": "Đang cổ vũ bạn {emoji}",
+    "nudge": { "train": "Đến giờ tập rồi! 💪", "water": "Uống nước đi nào 💧", "meal": "Ghi bữa ăn nhé 🍽️", "cheer": "Bạn làm được mà 🔥" }
+  },
+  "es": {
+    "list": "intl",
+    "parts": { "chest": "pecho", "back": "espalda", "shoulders": "hombros", "arms": "brazos", "legs": "piernas", "abs": "abdomen", "all": "cuerpo completo" },
+    "start": {
+      "plain": "Entrenando ahora: {parts}.",
+      "plainNoParts": "Entrenando ahora.",
+      "live": "Entrenando ahora: {parts}, a la vez que tú.",
+      "liveNoParts": "Entrenando ahora, a la vez que tú.",
+      "same": "Entrenando ahora: {parts}, igual que tú hoy.",
+      "shared": "Entrenando ahora: {parts}. Tú también entrenas hoy: {shared}."
+    },
+    "cheer": "Te animo {emoji}",
+    "nudge": { "train": "¡Hora de entrenar! 💪", "water": "Bebe agua 💧", "meal": "Registra tu comida 🍽️", "cheer": "¡Tú puedes! 🔥" }
+  },
+  "pt-BR": {
+    "list": "intl",
+    "parts": { "chest": "peito", "back": "costas", "shoulders": "ombros", "arms": "braços", "legs": "pernas", "abs": "abdômen", "all": "corpo inteiro" },
+    "start": {
+      "plain": "Treinando agora: {parts}.",
+      "plainNoParts": "Treinando agora.",
+      "live": "Treinando agora: {parts}, ao mesmo tempo que você.",
+      "liveNoParts": "Treinando agora, ao mesmo tempo que você.",
+      "same": "Treinando agora: {parts}, igual a você hoje.",
+      "shared": "Treinando agora: {parts}. Você também treina hoje: {shared}."
+    },
+    "cheer": "Torcendo por você {emoji}",
+    "nudge": { "train": "Hora de treinar! 💪", "water": "Beba água 💧", "meal": "Registre sua refeição 🍽️", "cheer": "Você consegue 🔥" }
+  },
+  "ko": {
+    "list": "intl",
+    "parts": { "chest": "가슴", "back": "등", "shoulders": "어깨", "arms": "팔", "legs": "하체", "abs": "복근", "all": "전신" },
+    "start": {
+      "plain": "지금 운동 중: {parts}.",
+      "plainNoParts": "지금 운동 중이에요.",
+      "live": "지금 나와 같은 시간에 운동 중: {parts}.",
+      "liveNoParts": "지금 나와 같은 시간에 운동 중이에요.",
+      "same": "지금 운동 중: {parts}. 오늘 나와 같은 부위예요.",
+      "shared": "지금 운동 중: {parts}. 오늘 나도 운동하는 부위: {shared}."
+    },
+    "cheer": "응원하고 있어요 {emoji}",
+    "nudge": { "train": "운동할 시간이에요! 💪", "water": "물 한 잔 마셔요 💧", "meal": "식사를 기록하세요 🍽️", "cheer": "할 수 있어요 🔥" }
+  },
+  "ja": {
+    "list": "intl",
+    "parts": { "chest": "胸", "back": "背中", "shoulders": "肩", "arms": "腕", "legs": "脚", "abs": "腹筋", "all": "全身" },
+    "start": {
+      "plain": "今トレーニング中：{parts}",
+      "plainNoParts": "今トレーニング中",
+      "live": "同じタイミングでトレーニング中：{parts}",
+      "liveNoParts": "同じタイミングでトレーニング中",
+      "same": "今トレーニング中：{parts}。今日は同じ部位です。",
+      "shared": "今トレーニング中：{parts}。今日の予定も同じです：{shared}"
+    },
+    "cheer": "応援しています {emoji}",
+    "nudge": { "train": "トレーニングの時間！💪", "water": "水分補給しましょう 💧", "meal": "食事を記録しましょう 🍽️", "cheer": "きっとできます 🔥" }
+  },
+  "zh-Hant": {
+    "list": "intl",
+    "parts": { "chest": "胸", "back": "背", "shoulders": "肩", "arms": "手臂", "legs": "腿", "abs": "核心", "all": "全身" },
+    "start": {
+      "plain": "正在訓練：{parts}。",
+      "plainNoParts": "正在訓練。",
+      "live": "正在訓練：{parts}，和你同一時間。",
+      "liveNoParts": "正在訓練，和你同一時間。",
+      "same": "正在訓練：{parts}，和你今天練的一樣。",
+      "shared": "正在訓練：{parts}。你今天也要練：{shared}。"
+    },
+    "cheer": "幫你加油 {emoji}",
+    "nudge": { "train": "該訓練囉！💪", "water": "喝點水吧 💧", "meal": "記錄這一餐 🍽️", "cheer": "你做得到 🔥" }
+  },
+  "de": {
+    "list": "intl",
+    "parts": { "chest": "Brust", "back": "Rücken", "shoulders": "Schultern", "arms": "Arme", "legs": "Beine", "abs": "Bauch", "all": "Ganzkörper" },
+    "start": {
+      "plain": "Trainiert gerade: {parts}.",
+      "plainNoParts": "Trainiert gerade.",
+      "live": "Trainiert gerade: {parts}. Gleichzeitig mit dir.",
+      "liveNoParts": "Trainiert gerade, gleichzeitig mit dir.",
+      "same": "Trainiert gerade: {parts}. Wie du heute.",
+      "shared": "Trainiert gerade: {parts}. Du trainierst heute auch: {shared}."
+    },
+    "cheer": "Feuert dich an {emoji}",
+    "nudge": { "train": "Zeit fürs Training! 💪", "water": "Trink etwas Wasser 💧", "meal": "Trag deine Mahlzeit ein 🍽️", "cheer": "Du schaffst das 🔥" }
+  },
+  "fr": {
+    "list": "intl",
+    "parts": { "chest": "pectoraux", "back": "dos", "shoulders": "épaules", "arms": "bras", "legs": "jambes", "abs": "abdos", "all": "corps entier" },
+    "start": {
+      "plain": "Entraînement en cours : {parts}.",
+      "plainNoParts": "Entraînement en cours.",
+      "live": "Entraînement en cours : {parts}, en même temps que toi.",
+      "liveNoParts": "Entraînement en cours, en même temps que toi.",
+      "same": "Entraînement en cours : {parts}, comme toi aujourd’hui.",
+      "shared": "Entraînement en cours : {parts}. Toi aussi aujourd’hui : {shared}."
+    },
+    "cheer": "T’encourage {emoji}",
+    "nudge": { "train": "À l’entraînement ! 💪", "water": "Bois un peu d’eau 💧", "meal": "Note ton repas 🍽️", "cheer": "Tu vas y arriver 🔥" }
+  },
+  "it": {
+    "list": "intl",
+    "parts": { "chest": "petto", "back": "schiena", "shoulders": "spalle", "arms": "braccia", "legs": "gambe", "abs": "addome", "all": "corpo intero" },
+    "start": {
+      "plain": "Allenamento in corso: {parts}.",
+      "plainNoParts": "Allenamento in corso.",
+      "live": "Allenamento in corso: {parts}, in contemporanea con te.",
+      "liveNoParts": "Allenamento in corso, in contemporanea con te.",
+      "same": "Allenamento in corso: {parts}, come te oggi.",
+      "shared": "Allenamento in corso: {parts}. Oggi alleni anche: {shared}."
+    },
+    "cheer": "Fa il tifo per te {emoji}",
+    "nudge": { "train": "È ora di allenarsi! 💪", "water": "Bevi un po’ d’acqua 💧", "meal": "Registra il pasto 🍽️", "cheer": "Ce la puoi fare 🔥" }
+  },
+  "id": {
+    "list": "intl",
+    "parts": { "chest": "dada", "back": "punggung", "shoulders": "bahu", "arms": "lengan", "legs": "kaki", "abs": "perut", "all": "seluruh tubuh" },
+    "start": {
+      "plain": "Sedang latihan: {parts}.",
+      "plainNoParts": "Sedang latihan.",
+      "live": "Sedang latihan: {parts}, bersamaan denganmu.",
+      "liveNoParts": "Sedang latihan bersamaan denganmu.",
+      "same": "Sedang latihan: {parts}, sama seperti latihanmu hari ini.",
+      "shared": "Sedang latihan: {parts}. Kamu juga latihan hari ini: {shared}."
+    },
+    "cheer": "Menyemangatimu {emoji}",
+    "nudge": { "train": "Waktunya latihan! 💪", "water": "Minum air dulu 💧", "meal": "Catat makananmu 🍽️", "cheer": "Kamu pasti bisa 🔥" }
+  }
+}

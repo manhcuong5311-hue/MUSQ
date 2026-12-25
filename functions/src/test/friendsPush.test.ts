@@ -17,7 +17,7 @@ test("what a phone registers is checked", () => {
   for (const bad of [undefined, 7, "", "short", "a/b/c/d/e/f/g/h/i/j/k", "x".repeat(65)]) assert.throws(() => readFid(bad), /fid invalid/);
   assert.deepEqual(readKinds(["nudge", "training", "ads", "training"]), ["training", "nudge"]);
   assert.deepEqual([readKinds(undefined), readKinds("training"), readKinds([])], [[], [], []]);
-  assert.deepEqual(["vi", "vi-VN", "en", "fr", undefined, "video"].map(readLang), ["vi", "vi", "en", "en", "en", "en"]);
+  assert.deepEqual(["vi", "vi-VN", "en", "fr", "it", "it-IT", "id", "in-ID", "nl", undefined, "video"].map(readLang), ["vi", "vi", "en", "fr", "it", "it", "id", "id", "en", "en", "en"]);
   assert.deepEqual(["Asia/Ho_Chi_Minh", "Mars/Base", 7, "x".repeat(70)].map(readTimeZone), ["Asia/Ho_Chi_Minh", "UTC", "UTC", "UTC"]);
 });
 

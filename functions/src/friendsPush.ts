@@ -12,6 +12,8 @@
  * Firestore (server-only):
  * - pushDevices/{fid}: uid, kinds, lang, timeZone, updatedAt, expireAt (+60
  *   days). Keyed by the phone, so it follows whoever signed in there last.
+ *   lang is the tag the phone sent ("vi", "pt-BR"; "en" or "vi" in docs
+ *   from before 2026-12-15), matched to a text table on each send.
  * - pushCounters/{uid}: announced (the last day of theirs whose workout
  *   friends were told of), day and starts (their own day and how many
  *   "training" notifications they got that day), expireAt (+3 days)
@@ -32,7 +34,7 @@ import { MAX_FRIENDS, type NudgeKind, type Reaction } from "./friendsRules.js";
 import type { Training } from "./friendsTrainingRules.js";
 import {
   DEVICE_TTL_MS, MAX_DEVICES, STARTS_PER_DAY, apnsOf, cheerBody, isQuiet, localTime, nudgeBody, readFid, readKinds, readLang,
-  readTimeZone, readerDay, startBody, type PushKind, type PushLang, type PushNote,
+  readTimeZone, readerDay, startBody, storedLang, type PushKind, type PushLang, type PushNote,
 } from "./friendsPushRules.js";
 // Only used inside functions: friends.ts imports this module for its hooks,
 // so nothing of it may run while this one loads.
@@ -76,7 +78,7 @@ export async function pushSet(db: Firestore, uid: string, data: unknown, now = D
     const others = mine.docs.filter((doc) => doc.id !== ref.id).sort((a, b) => ms(b.get("updatedAt")) - ms(a.get("updatedAt")));
     for (const doc of others.slice(MAX_DEVICES - 1)) tx.delete(doc.ref);
     tx.set(ref, {
-      uid, kinds, lang: readLang(d.lang), timeZone: readTimeZone(d.timeZone),
+      uid, kinds, lang: storedLang(d.lang), timeZone: readTimeZone(d.timeZone),
       updatedAt: Timestamp.fromMillis(now), expireAt: Timestamp.fromMillis(now + DEVICE_TTL_MS),
     });
   });
