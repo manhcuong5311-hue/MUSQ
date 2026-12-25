@@ -5,13 +5,67 @@
       "comment" : "Bundle display name",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MUSQ"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
             "value" : "MUSQ"
           }
         },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MUSQ"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MUSQ"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MUSQ"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MUSQ"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MUSQ"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MUSQ"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MUSQ"
+          }
+        },
         "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MUSQ"
+          }
+        },
+        "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "MUSQ"
@@ -23,10 +77,64 @@
       "comment" : "Bundle name",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MUSQ"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
             "value" : "GymWorkout"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MUSQ"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MUSQ"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MUSQ"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MUSQ"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MUSQ"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MUSQ"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MUSQ"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MUSQ"
           }
         }
       }
@@ -35,16 +143,70 @@
       "comment" : "Privacy - Camera Usage Description",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MUSQ nutzt die Kamera, wenn du eine Mahlzeit zum Eintragen fotografierst, ein Foto von dir für dein Zielfoto aufnimmst oder ein Foto machst, um es mit deinen Freunden zu teilen."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
             "value" : "MUSQ uses the camera when you photograph a meal to log it, take a photo of yourself for your goal photo, or snap a photo to share with your friends."
           }
         },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MUSQ usa la cámara cuando fotografías una comida para registrarla, te tomas una foto para tu foto objetivo o tomas una foto para compartirla con tus amigos."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MUSQ utilise l’appareil photo quand tu photographies un repas pour le noter, quand tu prends une photo de toi pour ta photo objectif ou quand tu prends une photo à partager avec tes amis."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MUSQ memakai kamera saat kamu memotret makanan untuk dicatat, mengambil foto dirimu untuk foto target, atau memotret foto untuk dibagikan ke teman."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MUSQ usa la fotocamera quando fotografi un pasto per registrarlo, scatti una tua foto per la foto obiettivo o una foto da condividere con i tuoi amici."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MUSQは、食事を撮影して記録するとき、目標写真用に自分を撮影するとき、フレンドと共有する写真を撮るときにカメラを使用します。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MUSQ는 식사를 촬영해 기록하거나, 목표 사진용으로 직접 사진을 찍거나, 친구에게 공유할 사진을 찍을 때 카메라를 사용해요."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O MUSQ usa a câmera quando você fotografa uma refeição para registrá-la, tira uma foto sua para a foto do objetivo ou tira uma foto rápida para compartilhar com seus amigos."
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "MUSQ dùng camera khi bạn chụp ảnh bữa ăn để ghi lại, chụp ảnh chính bạn để làm ảnh mục tiêu, hoặc chụp ảnh check-in để đăng cho bạn bè."
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MUSQ 會在你拍攝餐點來記錄、拍攝自己的目標照片，或拍照分享給好友時使用相機。"
           }
         }
       }
@@ -53,16 +215,70 @@
       "comment" : "Privacy - Health Share Usage Description",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MUSQ liest deine Schritte, Gehstrecke, aktive Energie, deinen Schlaf und deine Trainings aus Apple Health, um deinen Tag anzuzeigen und deinen Kalorienplan an deine Bewegung anzupassen. Die Daten bleiben auf diesem Gerät und werden nie an Werbetreibende gesendet; dein Schlaf geht nur dann an den KI-Coach (über den Server von MUSQ an OpenAI), wenn du ihn in eine Frage einbeziehst."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
             "value" : "MUSQ reads your steps, walking distance, active energy, sleep and workouts from Apple Health to show your day and fit your calorie plan to how much you move. It stays on this device and is never sent to advertisers; your sleep goes to the AI coach (through MUSQ's server to OpenAI) only if you include it in a question."
           }
         },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MUSQ lee tus pasos, la distancia caminada, la energía activa, el sueño y los entrenamientos de Apple Health para mostrar tu día y ajustar tu plan de calorías a cuánto te mueves. Se queda en este dispositivo y nunca se envía a anunciantes; tu sueño solo llega al entrenador con IA (a través del servidor de MUSQ hasta OpenAI) si lo incluyes en una pregunta."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MUSQ lit tes pas, la distance parcourue à pied, l’énergie active, le sommeil et les séances depuis Apple Health pour afficher ta journée et adapter ton plan calorique à ton activité. Ces données restent sur cet appareil et ne sont jamais envoyées aux annonceurs ; ton sommeil n’est transmis au coach IA (via le serveur de MUSQ, puis OpenAI) que si tu l’inclus dans une question."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MUSQ membaca langkah, jarak berjalan, energi aktif, tidur, dan latihanmu dari Apple Health untuk menampilkan harimu dan menyesuaikan rencana kalori dengan seberapa banyak kamu bergerak. Data ini tetap di perangkat ini dan tidak pernah dikirim ke pengiklan; data tidurmu dikirim ke pelatih AI (lewat server MUSQ ke OpenAI) hanya jika kamu menyertakannya dalam pertanyaan."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MUSQ legge da Apple Health passi, distanza percorsa a piedi, energia attiva, sonno e allenamenti, per mostrarti la giornata e adattare il piano calorico a quanto ti muovi. I dati restano su questo dispositivo e non vengono mai inviati a inserzionisti; il sonno va al coach IA (tramite il server di MUSQ a OpenAI) solo se lo includi in una domanda."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MUSQは、ヘルスケアから歩数、歩行距離、アクティブエネルギー、睡眠、ワークアウトを読み取り、1日の状況を表示してカロリープランを活動量に合わせます。データはこのデバイス上にとどまり、広告主に送信されることはありません。睡眠データは、質問に含めた場合にのみ、AIコーチ（MUSQのサーバー経由でOpenAI）に送られます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MUSQ는 Apple Health에서 걸음, 걷기 거리, 활동 에너지, 수면, 운동 기록을 읽어 하루를 보여 주고 활동량에 맞게 칼로리 계획을 조정해요. 이 정보는 이 기기에 보관되며 광고주에게 전송되지 않아요. 수면 정보는 질문에 포함하는 경우에만 AI 코치에게 전달돼요(MUSQ 서버를 거쳐 OpenAI로)."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O MUSQ lê seus passos, distância de caminhada, energia ativa, sono e treinos do Apple Health para mostrar seu dia e ajustar seu plano de calorias ao quanto você se movimenta. Tudo fica neste dispositivo e nunca é enviado a anunciantes; seu sono vai para o treinador com IA (pelo servidor do MUSQ até a OpenAI) só se você o incluir em uma pergunta."
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "MUSQ đọc số bước, quãng đường đi bộ, năng lượng hoạt động, giấc ngủ và các buổi tập từ Apple Health để hiện tổng quan trong ngày và điều chỉnh kế hoạch calo theo mức vận động của bạn. Dữ liệu chỉ ở trên thiết bị này và không bao giờ được gửi cho nhà quảng cáo; dữ liệu giấc ngủ chỉ được gửi đến huấn luyện viên AI (qua máy chủ của MUSQ đến OpenAI) nếu bạn đưa nó vào một câu hỏi."
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MUSQ 會從 Apple Health 讀取你的步數、步行距離、動態能量、睡眠和訓練，用來顯示你的一天，並依你的活動量調整熱量計畫。資料會保存在這部裝置上，絕不會傳給廣告商；只有在你把睡眠資料放進提問時，才會傳給 AI 教練（經由 MUSQ 的伺服器傳到 OpenAI）。"
           }
         }
       }
@@ -71,16 +287,70 @@
       "comment" : "Privacy - Health Update Usage Description",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MUSQ liest nur aus Apple Health (Schritte, Schlaf, aktive Energie und Trainings) und speichert dort nie etwas."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
             "value" : "MUSQ only reads from Apple Health (steps, sleep, active energy and workouts) and never saves anything to it."
           }
         },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MUSQ solo lee de Apple Health (pasos, sueño, energía activa y entrenamientos) y nunca guarda nada en él."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MUSQ lit seulement les données d’Apple Health (pas, sommeil, énergie active et séances) et n’y enregistre jamais rien."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MUSQ hanya membaca dari Apple Health (langkah, tidur, energi aktif, dan latihan) dan tidak pernah menyimpan apa pun ke dalamnya."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MUSQ legge soltanto da Apple Health (passi, sonno, energia attiva e allenamenti) e non vi salva mai nulla."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MUSQはヘルスケア（歩数、睡眠、アクティブエネルギー、ワークアウト）から読み取るだけで、ヘルスケアには何も保存しません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MUSQ는 Apple Health에서 읽기만 하며(걸음, 수면, 활동 에너지, 운동) 아무것도 저장하지 않아요."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O MUSQ só lê dados do Apple Health (passos, sono, energia ativa e treinos) e nunca salva nada nele."
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "MUSQ chỉ đọc từ Apple Health (số bước, giấc ngủ, năng lượng hoạt động và các buổi tập) và không bao giờ ghi gì vào đó."
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MUSQ 只會讀取 Apple Health 的資料（步數、睡眠、動態能量和訓練），絕不會寫入任何資料。"
           }
         }
       }
@@ -89,16 +359,70 @@
       "comment" : "Privacy - Microphone Usage Description",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MUSQ hört nur zu, solange das Mikrofon an ist, um Wasser, einen Spaziergang oder eine Mahlzeit per Sprache einzutragen. Die Worte werden auf deinem Gerät erkannt, und die Audioaufnahme wird nie gespeichert oder gesendet."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
             "value" : "MUSQ listens only while the mic is on, to log water, a walk or a meal by voice. The words are recognized on your device and the audio is never saved or sent."
           }
         },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MUSQ escucha solo mientras el micrófono está activado, para registrar agua, una caminata o una comida por voz. Las palabras se reconocen en tu dispositivo y el audio nunca se guarda ni se envía."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MUSQ n’écoute que lorsque le micro est activé, pour noter l’eau, une marche ou un repas à la voix. Les mots sont reconnus sur ton appareil et l’audio n’est jamais enregistré ni envoyé."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MUSQ mendengarkan hanya saat mikrofon menyala, untuk mencatat air, jalan kaki, atau makanan lewat suara. Ucapanmu dikenali di perangkat dan audionya tidak pernah disimpan atau dikirim."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MUSQ ascolta solo mentre il microfono è attivo, per registrare acqua, una camminata o un pasto a voce. Le parole vengono riconosciute sul tuo dispositivo e l’audio non viene mai salvato né inviato."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MUSQは、マイクがオンの間だけ音声を聞き取り、水分、ウォーキング、食事を音声で記録します。話した言葉はデバイス上で認識され、音声が保存や送信されることはありません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MUSQ는 마이크가 켜져 있는 동안에만 소리를 듣고, 음성으로 물, 걷기, 식사를 기록하는 데 사용해요. 음성은 기기에서 인식되며 오디오는 저장되거나 전송되지 않아요."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O MUSQ só escuta enquanto o microfone está ligado, para registrar água, uma caminhada ou uma refeição por voz. As palavras são reconhecidas no seu dispositivo e o áudio nunca é salvo nem enviado."
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "MUSQ chỉ nghe khi micrô đang bật, để ghi nước, đi bộ hoặc bữa ăn bằng giọng nói. Lời nói được nhận dạng ngay trên thiết bị của bạn, âm thanh không bao giờ được lưu hay gửi đi."
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MUSQ 只在麥克風開啟時聆聽，用語音記錄喝水、步行或餐點。語音會在你的裝置上辨識，音訊絕不會儲存或傳送。"
           }
         }
       }
@@ -107,16 +431,70 @@
       "comment" : "Privacy - Photo Library Additions Usage Description",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MUSQ sichert dein Zielfoto in deiner Fotomediathek, wenn du darum bittest."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
             "value" : "MUSQ saves your goal photo to your library when you ask it to."
           }
         },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MUSQ guarda tu foto objetivo en tu biblioteca de fotos cuando se lo pides."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MUSQ enregistre ta photo objectif dans ta photothèque quand tu le demandes."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MUSQ menyimpan foto targetmu ke pustaka foto saat kamu memintanya."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MUSQ salva la tua foto obiettivo in Foto quando glielo chiedi."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MUSQは、目標写真の保存を指示したときに、写真ライブラリに保存します。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MUSQ는 요청할 때 목표 사진을 사진 보관함에 저장해요."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O MUSQ salva a foto do seu objetivo na sua biblioteca de fotos quando você pedir."
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "MUSQ lưu ảnh mục tiêu vào Ảnh khi bạn yêu cầu."
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MUSQ 會在你要求時，把你的目標照片儲存到相簿。"
           }
         }
       }
@@ -125,16 +503,70 @@
       "comment" : "Privacy - Speech Recognition Usage Description",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MUSQ wandelt, was du sagst, auf deinem Gerät in Text um, für einen Eintrag von Wasser, Spaziergang oder Mahlzeit oder für die Notiz eines Mahlzeiten-Scans. Die Audioaufnahme wird nie gespeichert oder gesendet; die Notiz eines Mahlzeiten-Scans wird mit dem Scan gesendet, wenn du auf „Mahlzeit erkennen“ tippst."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
             "value" : "MUSQ turns what you say into text on your device, for a water, walk or meal log or a meal scan's note. The audio is never saved or sent; a meal scan's note goes with the scan when you tap Read this meal."
           }
         },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MUSQ convierte lo que dices en texto en tu dispositivo, para registrar agua, una caminata o una comida, o para la nota de un escaneo de comidas. El audio nunca se guarda ni se envía; la nota de un escaneo se envía con el escaneo cuando tocas Analizar esta comida."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MUSQ transforme ce que tu dis en texte sur ton appareil, pour noter de l’eau, une marche ou un repas, ou pour la note d’un scan de repas. L’audio n’est jamais enregistré ni envoyé ; la note d’un scan de repas part avec le scan quand tu touches « Analyser ce repas »."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MUSQ mengubah ucapanmu menjadi teks di perangkat, untuk catatan air, jalan kaki, atau makanan, atau catatan pemindaian makanan. Audionya tidak pernah disimpan atau dikirim; catatan pemindaian makanan dikirim bersama pemindaian saat kamu mengetuk “Analisis makanan ini”."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MUSQ trasforma in testo quello che dici, sul tuo dispositivo, per registrare acqua, una camminata o un pasto, oppure per la nota di una scansione del pasto. L’audio non viene mai salvato né inviato; la nota di una scansione del pasto parte con la scansione quando tocchi “Analizza questo pasto”."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MUSQは、水分、ウォーキング、食事の記録や食事スキャンのメモのために、話した内容をデバイス上でテキストに変換します。音声が保存や送信されることはありません。食事スキャンのメモは、「この食事を分析」をタップしたときにスキャンと一緒に送られます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MUSQ는 물, 걷기, 식사 기록이나 식사 스캔 메모를 위해 말한 내용을 기기에서 텍스트로 바꿔요. 오디오는 저장되거나 전송되지 않으며, 식사 스캔 메모는 \"이 식사 분석\"을 탭하면 스캔과 함께 전송돼요."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O MUSQ transforma o que você diz em texto no seu dispositivo, para registrar água, uma caminhada ou uma refeição, ou para a nota de um escaneamento de refeição. O áudio nunca é salvo nem enviado; a nota de um escaneamento vai junto com ele quando você toca em Analisar esta refeição."
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "MUSQ chuyển lời bạn nói thành chữ ngay trên thiết bị, để ghi nước, đi bộ, bữa ăn hoặc ghi chú khi quét bữa ăn. Âm thanh không bao giờ được lưu hay gửi đi; ghi chú chỉ được gửi kèm lượt quét khi bạn chạm Nhận diện bữa ăn này."
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MUSQ 會在你的裝置上把你說的話轉成文字，用於記錄喝水、步行或餐點，或餐點掃描的備註。音訊絕不會儲存或傳送；你點一下「分析這餐」時，餐點掃描的備註會隨掃描一起送出。"
           }
         }
       }
@@ -143,16 +575,70 @@
       "comment" : "Privacy - Tracking Usage Description",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deine Daten werden verwendet, um dir relevantere Werbung zu zeigen. Wenn du ablehnst, ändert sich in MUSQ sonst nichts."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
             "value" : "Your data is used to show ads that are more relevant to you. Saying no doesn't change anything else in MUSQ."
           }
         },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tus datos se usan para mostrarte anuncios más relevantes. Si dices que no, no cambia nada más en MUSQ."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tes données servent à afficher des publicités plus pertinentes pour toi. Refuser ne change rien d’autre dans MUSQ."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Datamu dipakai untuk menampilkan iklan yang lebih relevan bagimu. Menolak tidak mengubah hal lain di MUSQ."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I tuoi dati vengono usati per mostrarti annunci più pertinenti. Se rifiuti, nel resto di MUSQ non cambia nulla."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "データは、より関連性の高い広告を表示するために使用されます。許可しなくても、MUSQのほかの機能に影響はありません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "데이터는 나에게 더 맞는 광고를 보여 주는 데 사용돼요. 허용하지 않아도 MUSQ의 다른 부분은 달라지지 않아요."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seus dados são usados para mostrar anúncios mais relevantes para você. Se você disser não, nada mais muda no MUSQ."
+          }
+        },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dữ liệu của bạn được dùng để hiện quảng cáo phù hợp hơn với bạn. Từ chối cũng không thay đổi gì khác trong MUSQ."
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的資料會用來顯示更符合你的廣告。選擇不允許，不會影響 MUSQ 的其他功能。"
           }
         }
       }

@@ -12,10 +12,21 @@ no translation yet, and writes translations into the table.
                                        FILE maps English -> translation (or id ->
                                        translation with ids from `extract`);
                                        rewrites the table in source order
+  content.py batches OUTDIR [--lang vi] [--size 800] [--prefix content-]
+                    [--pill-budget FILE]
+                                       the strings missing in --lang as translation
+                                       batches (JSON), an exercise's strings
+                                       together, lifts grouped by library category;
+                                       each item has its field, where it shows,
+                                       its kind and, for short kinds, a length
+                                       limit (`max`, `target`; pills from
+                                       `pills.py budget --out FILE`)
 
 Exercise names are never extracted: they stay English in every language.
+Names (NAME_FIELDS: muscles, equipment) are not batched: they come from
+Tools/localization/<lang>_names.json (`merge` that file as it is).
 """
-import argparse, hashlib, json, os, re, sys
+import argparse, hashlib, json, math, os, re, sys
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
 APP = os.path.join(ROOT, 'GymWorkout')
@@ -79,14 +90,24 @@ def literals(src):
             raise SystemExit(f'multi-line string at line {line}: not handled')
         if c == '"':
             j = i + 1
+            interpolated = False
             while src[j] != '"':
                 if src[j] == '\\':
                     if src[j + 1] == '(':
-                        raise SystemExit(f'interpolated string at line {line}: not handled')
+                        # "XRay_thumb_\(demo.resource).jpg" (2026-12-16): built
+                        # in code, never a shown data string, so it is skipped.
+                        interpolated, depth, j = True, 1, j + 2
+                        while depth:
+                            if src[j] == '"':
+                                raise SystemExit(f'string inside an interpolation at line {line}: not handled')
+                            depth += {'(': 1, ')': -1}.get(src[j], 0)
+                            j += 1
+                        continue
                     j += 2
                 else:
                     j += 1
-            found.append((src[i + 1:j], i, j + 1, line))
+            if not interpolated:
+                found.append((src[i + 1:j], i, j + 1, line))
             for k in range(i + 1, j): code[k] = '_'
             i = j + 1; continue
         i += 1
@@ -217,6 +238,178 @@ def write_table(lang, entries, table):
     return len(written), len(stale)
 
 
+# ------------------------------------------------------------------ batches
+
+CATEGORY_ORDER = ['chest', 'back', 'shoulders', 'arms', 'legs', 'core', 'other']
+
+# Where each field shows, for the translator.
+FIELD_HELP = {
+    'pill': 'Cue pill on the 3D model: a short imperative label pinned to a joint. One English label has one '
+            'translation in every lift that uses it. Aim for one line (budget.one_line Latin characters at '
+            '12 pt); shrinking to budget.shrunk is fine; past `target` it wraps to two lines (a warning: write a '
+            'terser label); past `max` it is too long for two lines (an error).',
+    'stance': 'A stance option over the 3D viewport, upper-cased in a segmented control shared by `options` '
+              'options on a 355 pt phone: past `target` it wraps.',
+    'cue-title': 'Technique cue title: heading of the cue in the list and sheet, and, upper-cased, the mistake '
+                 'banner "COMMON MISTAKE · TITLE" over the model. At most `max` characters so the banner never '
+                 'truncates on a small phone.',
+    'cue-mistake': 'The common mistake, shown in words when the cue\'s pill is tapped (and as a ghost on the model '
+                   'with Premium): it describes exactly what the mistake looks like.',
+    'setup-step': 'One short imperative step in the swipe-up setup drawer: how to get into position for this '
+                  'exercise, as its own 3D model does it.',
+    'stance-note': 'Note under the stance picker, two lines at 12 pt: what this stance changes and what the model '
+                   'shows. Keep it near the English length.',
+    'comparison': 'Correct-vs-mistake comparison copy (not shown in this build; kept for when the comparison comes '
+                  'back on the live model). Translate as written.',
+    'badge': 'A short badge of the correct-vs-mistake comparison (not shown in this build).',
+    'xray-title': 'Title of an x-ray setup demo screen.',
+    'xray-caption': 'Caption under the x-ray demo, 13 pt, centered, at most two lines on a 355 pt phone.',
+    'xray-chip': 'A moment chip under the x-ray demo (tap to jump there): one or two words.',
+    'xray-legend': 'Legend beside a colour dot under the x-ray demo, one line (may shrink to 0.8).',
+    'prose': 'Coaching text shown on the exercise screens.',
+}
+
+# Stance options share the control's width on a 355 pt phone: characters
+# per option at 8.5 pt mono (viewport inset 10, track padding 3, spacing 4,
+# item padding 4), by the number of options.
+STANCE_ROOM = {2: 28, 3: 18, 4: 13, 5: 10}
+
+
+def categories():
+    """Exercise name -> library category, from the Exercise(name:category:) list."""
+    src = open(os.path.join(APP, 'Models', 'SampleData.swift'), encoding='utf-8').read()
+    out = {}
+    for m in re.finditer(r'Exercise\(\s*name:\s*"((?:[^"\\]|\\.)*)"\s*,\s*category:\s*\.(\w+)', src):
+        out.setdefault(unescape(m.group(1)), m.group(2))
+    return out
+
+
+def stance_options():
+    """Stance label -> the most options it shares a control with."""
+    src = open(os.path.join(APP, 'Models', 'SampleData.swift'), encoding='utf-8').read()
+    start = src.find('stancesByExercise:')
+    body = src[start:]
+    out = {}
+    for m in re.finditer(r'"((?:[^"\\]|\\.)*)"\s*:\s*\[\s*\n\s*ExerciseStance', body):
+        end = body.find('\n        ]', m.end())
+        labels = [unescape(x) for x in re.findall(r'ExerciseStance\(label:\s*"((?:[^"\\]|\\.)*)"', body[m.start():end])]
+        for label in labels:
+            out[label] = max(out.get(label, 0), len(labels))
+    return out
+
+
+def kind_of(e, budget, stances):
+    f = e['field']
+    if f == 'label':
+        if e['block'] == 'stancesByExercise' or (e['en'] in stances and e['en'] not in budget):
+            return 'stance'
+        return 'pill'
+    if f == 'title':
+        return 'xray-title' if e['file'].endswith('XRayDemos.swift') else 'cue-title'
+    return {'mistake': 'cue-mistake', 'setup': 'setup-step', 'note': 'stance-note',
+            'correctBadge': 'badge', 'mistakeBadge': 'badge',
+            'correctCue': 'comparison', 'mistakeCue': 'comparison',
+            'correctNote': 'comparison', 'mistakeNote': 'comparison',
+            'chip': 'xray-chip', 'caption': 'xray-caption', 'summary': 'xray-caption',
+            'boneLabel': 'xray-legend', 'muscleLabel': 'xray-legend'}.get(f, 'prose')
+
+
+def limits(kind, en, budget, stances):
+    """(max, target, extra): an error above max, a warning above target."""
+    n = len(en)
+    if kind == 'pill':
+        b = budget.get(en)
+        if b:
+            one, shrunk = b['latin_chars'], b['latin_chars_shrunk']
+            return max(2 * one - 4, shrunk + 2), shrunk, {'budget': {'one_line': one, 'shrunk': shrunk,
+                                                                      'lifts': b.get('lifts')}}
+        return math.ceil(n * 1.6) + 4, math.ceil(n * 1.2) + 2, {}
+    if kind == 'stance':
+        k = stances.get(en, 2)
+        room = STANCE_ROOM.get(k, STANCE_ROOM[5])
+        return max(room, n + 2), room, {'options': k}
+    if kind == 'cue-title':
+        return 30, min(30, math.ceil(n * 1.25) + 2), {}
+    if kind == 'xray-title':
+        return math.ceil(n * 1.4) + 6, math.ceil(n * 1.2) + 2, {}
+    if kind == 'xray-chip':
+        return 14, min(14, n + 4), {}
+    if kind == 'xray-caption':
+        return max(80, n + 4), max(72, n), {}
+    if kind == 'xray-legend':
+        return max(30, n + 2), max(24, n), {}
+    if kind == 'badge':
+        return math.ceil(n * 1.4) + 4, math.ceil(n * 1.2) + 2, {}
+    if kind == 'stance-note':
+        return None, math.ceil(n * 1.15) + 2, {}
+    return None, None, {}
+
+
+def make_batches(entries, lang, outdir, size=800, prefix='content-', budget_file=None):
+    table = read_table(lang)
+    budget = {}
+    if budget_file:
+        budget = json.load(open(budget_file, encoding='utf-8')).get('labels', {})
+    stances = stance_options()
+    cats = categories()
+    missing = [e for e in entries if e['en'] not in table]
+    names = [e for e in missing if e['field'] in NAME_FIELDS]
+    todo = [e for e in missing if e['field'] not in NAME_FIELDS]
+
+    def category(name):
+        return cats.get(name) or cats.get(re.sub(r'\s*\([^)]*\)\s*$', '', name))
+
+    blocks = {}
+    for e in todo:
+        blocks.setdefault(e['block'], []).append(e)
+    order = {}
+    for i, (block, es) in enumerate(blocks.items()):
+        seen = [category(x) for e in es for x in e['exercises']]
+        counts = {}
+        for c in seen:
+            if c: counts[c] = counts.get(c, 0) + 1
+        c = max(counts, key=lambda k: (counts[k], -CATEGORY_ORDER.index(k) if k in CATEGORY_ORDER else 0)) \
+            if counts and block != 'stancesByExercise' else 'other'
+        order[block] = (CATEGORY_ORDER.index(c) if c in CATEGORY_ORDER else len(CATEGORY_ORDER), i, c)
+
+    batches, cur = [], []
+    for block in sorted(blocks, key=lambda b: order[b][:2]):
+        es = blocks[block]
+        if cur and len(cur) + len(es) > size:
+            batches.append(cur); cur = []
+        cur += es
+    if cur: batches.append(cur)
+
+    os.makedirs(outdir, exist_ok=True)
+    for i, b in enumerate(batches, 1):
+        name = f'{prefix}{i:02d}'
+        items = []
+        for e in b:
+            kind = kind_of(e, budget, stances)
+            mx, tg, extra = limits(kind, e['en'], budget, stances)
+            item = {'id': e['id'], 'source': 'content', 'en': e['en'], 'en_shape': 'string', 'output': 'string',
+                    'field': e['field'], 'kind': kind, 'help': FIELD_HELP.get(kind, FIELD_HELP['prose']),
+                    'exercises': e['exercises'], 'block': e['block'], 'category': order[e['block']][2],
+                    'where': f'{e["file"]}:{e["line"]}', 'uses': e['uses']}
+            if mx is not None: item['max'] = mx
+            if tg is not None: item['target'] = tg
+            item.update(extra)
+            items.append(item)
+        doc = {'batch': name, 'lang': lang, 'source': 'content', 'count': len(items),
+               'output': 'A JSON object {id: translation}, one string per item (ids are content.py extract '
+                         'ids; `content.py merge OUT --lang LANG` reads it).',
+               'items': items}
+        json.dump(doc, open(os.path.join(outdir, name + '.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+        cats_in = {}
+        for e in b: cats_in[order[e['block']][2]] = cats_in.get(order[e['block']][2], 0) + 1
+        nblocks = len({e['block'] for e in b})
+        print(f'{name}: {len(b):4d} strings, {sum(len(e["en"].split()) for e in b):6d} words, {nblocks} blocks, '
+              + ', '.join(f'{k} {v}' for k, v in cats_in.items()))
+    print(f'{len(todo)} strings in {len(batches)} batches; {len(names)} names not batched '
+          f'(Tools/localization/{lang}_names.json)')
+    return batches
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest='cmd', required=True)
@@ -224,6 +417,9 @@ def main():
     c = sub.add_parser('check'); c.add_argument('--lang', default='vi'); c.add_argument('--list', action='store_true')
     m = sub.add_parser('merge'); m.add_argument('file'); m.add_argument('--lang', default='vi')
     m.add_argument('--drop-stale', action='store_true')
+    b = sub.add_parser('batches'); b.add_argument('outdir'); b.add_argument('--lang', default='vi')
+    b.add_argument('--size', type=int, default=800); b.add_argument('--prefix', default='content-')
+    b.add_argument('--pill-budget', help='pills.py budget --out FILE, for the pills\' limits')
     args = ap.parse_args()
 
     entries = distinct(extract())
@@ -261,6 +457,8 @@ def main():
             table = {k: v for k, v in table.items() if k in current}
         n, stale = write_table(args.lang, entries, table)
         print(f'{added} added or changed; table has {n} current + {stale} stale')
+    elif args.cmd == 'batches':
+        make_batches(entries, args.lang, args.outdir, args.size, args.prefix, args.pill_budget)
 
 
 if __name__ == '__main__':

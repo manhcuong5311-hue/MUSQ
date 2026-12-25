@@ -1,0 +1,8405 @@
+{
+ "version": 1,
+ "language": "de",
+ "sizes": {
+  "alfajor": {
+   "one": "Alfajor",
+   "other": "Alfajores"
+  },
+  "appetizer": {
+   "one": "Vorspeise",
+   "other": "Vorspeisen"
+  },
+  "apple": {
+   "one": "Apfel",
+   "other": "Äpfel"
+  },
+  "arepa": {
+   "one": "Arepa",
+   "other": "Arepas"
+  },
+  "bag": {
+   "one": "Tüte",
+   "other": "Tüten"
+  },
+  "bagel": {
+   "one": "Bagel",
+   "other": "Bagels"
+  },
+  "ball": {
+   "one": "Bällchen",
+   "other": "Bällchen"
+  },
+  "banana": {
+   "one": "Banane",
+   "other": "Bananen"
+  },
+  "bar": {
+   "one": "Riegel",
+   "other": "Riegel"
+  },
+  "basket serving": {
+   "one": "Körbchen",
+   "other": "Körbchen"
+  },
+  "biscuit": {
+   "one": "Keks",
+   "other": "Kekse"
+  },
+  "block": {
+   "one": "Block",
+   "other": "Blöcke"
+  },
+  "bottle": {
+   "one": "Flasche",
+   "other": "Flaschen"
+  },
+  "bowl": {
+   "one": "Schüssel",
+   "other": "Schüsseln"
+  },
+  "box": {
+   "one": "Box",
+   "other": "Boxen"
+  },
+  "breast": {
+   "one": "Bruststück",
+   "other": "Bruststücke"
+  },
+  "brigadeiro": {
+   "one": "Brigadeiro",
+   "other": "Brigadeiros"
+  },
+  "brownie": {
+   "one": "Brownie",
+   "other": "Brownies"
+  },
+  "bun": {
+   "one": "Brötchen",
+   "other": "Brötchen"
+  },
+  "bunny chow": {
+   "one": "Bunny Chow",
+   "other": "Bunny Chows"
+  },
+  "burger": {
+   "one": "Burger",
+   "other": "Burger"
+  },
+  "burrito": {
+   "one": "Burrito",
+   "other": "Burritos"
+  },
+  "cake": {
+   "one": "Stück",
+   "other": "Stück"
+  },
+  "calzone": {
+   "one": "Calzone",
+   "other": "Calzoni"
+  },
+  "can": {
+   "one": "Dose",
+   "other": "Dosen"
+  },
+  "candy": {
+   "one": "Bonbon",
+   "other": "Bonbons"
+  },
+  "carrot": {
+   "one": "Karotte",
+   "other": "Karotten"
+  },
+  "chapati": {
+   "one": "Chapati",
+   "other": "Chapatis"
+  },
+  "chicken quarter": {
+   "one": "Hähnchenviertel",
+   "other": "Hähnchenviertel"
+  },
+  "churro": {
+   "one": "Churro",
+   "other": "Churros"
+  },
+  "clay pot": {
+   "one": "Tontopf",
+   "other": "Tontöpfe"
+  },
+  "coconut": {
+   "one": "Kokosnuss",
+   "other": "Kokosnüsse"
+  },
+  "cone": {
+   "one": "Tüte",
+   "other": "Tüten"
+  },
+  "cookie": {
+   "one": "Keks",
+   "other": "Kekse"
+  },
+  "coxinha": {
+   "one": "Coxinha",
+   "other": "Coxinhas"
+  },
+  "cracker": {
+   "one": "Cracker",
+   "other": "Cracker"
+  },
+  "crepe": {
+   "one": "Crêpe",
+   "other": "Crêpes"
+  },
+  "croissant": {
+   "one": "Croissant",
+   "other": "Croissants"
+  },
+  "croquette": {
+   "one": "Krokette",
+   "other": "Kroketten"
+  },
+  "crêpe": {
+   "one": "Crêpe",
+   "other": "Crêpes"
+  },
+  "cucumber": {
+   "one": "Gurke",
+   "other": "Gurken"
+  },
+  "cup": {
+   "one": "Tasse",
+   "other": "Tassen"
+  },
+  "cutlet": {
+   "one": "Schnitzel",
+   "other": "Schnitzel"
+  },
+  "date": {
+   "one": "Dattel",
+   "other": "Datteln"
+  },
+  "donut": {
+   "one": "Donut",
+   "other": "Donuts"
+  },
+  "doughnut": {
+   "one": "Berliner",
+   "other": "Berliner"
+  },
+  "drumstick": {
+   "one": "Unterkeule",
+   "other": "Unterkeulen"
+  },
+  "duck leg": {
+   "one": "Entenkeule",
+   "other": "Entenkeulen"
+  },
+  "dumpling": {
+   "one": "Teigtasche",
+   "other": "Teigtaschen"
+  },
+  "ear": {
+   "one": "Kolben",
+   "other": "Kolben"
+  },
+  "egg": {
+   "one": "Ei",
+   "other": "Eier"
+  },
+  "egg white": {
+   "one": "Eiweiß",
+   "other": "Eiweiß"
+  },
+  "empanada": {
+   "one": "Empanada",
+   "other": "Empanadas"
+  },
+  "enchilada": {
+   "one": "Enchilada",
+   "other": "Enchiladas"
+  },
+  "entree": {
+   "one": "Hauptgericht",
+   "other": "Hauptgerichte"
+  },
+  "fillet": {
+   "one": "Filet",
+   "other": "Filets"
+  },
+  "fish": {
+   "one": "Fisch",
+   "other": "Fische"
+  },
+  "fish cake": {
+   "one": "Fischküchlein",
+   "other": "Fischküchlein"
+  },
+  "flan": {
+   "one": "Flan",
+   "other": "Flans"
+  },
+  "fritter": {
+   "one": "Küchlein",
+   "other": "Küchlein"
+  },
+  "fruit": {
+   "one": "Frucht",
+   "other": "Früchte"
+  },
+  "galette": {
+   "one": "Galette",
+   "other": "Galettes"
+  },
+  "glass": {
+   "one": "Glas",
+   "other": "Gläser"
+  },
+  "guava": {
+   "one": "Guave",
+   "other": "Guaven"
+  },
+  "handful": {
+   "one": "Handvoll",
+   "other": "Handvoll"
+  },
+  "hot dog": {
+   "one": "Hotdog",
+   "other": "Hotdogs"
+  },
+  "jar": {
+   "one": "Glas",
+   "other": "Gläser"
+  },
+  "kiwi": {
+   "one": "Kiwi",
+   "other": "Kiwis"
+  },
+  "knuckle": {
+   "one": "Haxe",
+   "other": "Haxen"
+  },
+  "lamington": {
+   "one": "Lamington",
+   "other": "Lamingtons"
+  },
+  "large cracker": {
+   "one": "Krabbenchip",
+   "other": "Krabbenchips"
+  },
+  "leg quarter": {
+   "one": "Hähnchenkeule",
+   "other": "Hähnchenkeulen"
+  },
+  "macaron": {
+   "one": "Macaron",
+   "other": "Macarons"
+  },
+  "madeleine": {
+   "one": "Madeleine",
+   "other": "Madeleines"
+  },
+  "mandarin": {
+   "one": "Mandarine",
+   "other": "Mandarinen"
+  },
+  "mandazi": {
+   "one": "Mandazi",
+   "other": "Mandazis"
+  },
+  "mango": {
+   "one": "Mango",
+   "other": "Mangos"
+  },
+  "medium cup": {
+   "one": "mittlerer Becher",
+   "other": "mittlere Becher"
+  },
+  "medium order": {
+   "one": "mittlere Portion",
+   "other": "mittlere Portionen"
+  },
+  "milanesa": {
+   "one": "Milanesa",
+   "other": "Milanesas"
+  },
+  "mooncake": {
+   "one": "Mondkuchen",
+   "other": "Mondkuchen"
+  },
+  "muffin": {
+   "one": "Muffin",
+   "other": "Muffins"
+  },
+  "nugget": {
+   "one": "Nugget",
+   "other": "Nuggets"
+  },
+  "omelette": {
+   "one": "Omelett",
+   "other": "Omeletts"
+  },
+  "open sandwich": {
+   "one": "Smørrebrød",
+   "other": "Smørrebrød"
+  },
+  "orange": {
+   "one": "Orange",
+   "other": "Orangen"
+  },
+  "order": {
+   "one": "Portion",
+   "other": "Portionen"
+  },
+  "pack": {
+   "one": "Packung",
+   "other": "Packungen"
+  },
+  "packet": {
+   "one": "Päckchen",
+   "other": "Päckchen"
+  },
+  "pan": {
+   "one": "Pfanne",
+   "other": "Pfannen"
+  },
+  "pancake": {
+   "one": "Pfannkuchen",
+   "other": "Pfannkuchen"
+  },
+  "panna cotta": {
+   "one": "Panna Cotta",
+   "other": "Panna Cottas"
+  },
+  "parcel": {
+   "one": "Bündel",
+   "other": "Bündel"
+  },
+  "pastry": {
+   "one": "Gebäckstück",
+   "other": "Gebäckstücke"
+  },
+  "pasty": {
+   "one": "Pasty",
+   "other": "Pasties"
+  },
+  "pat": {
+   "one": "Stückchen",
+   "other": "Stückchen"
+  },
+  "patty": {
+   "one": "Patty",
+   "other": "Patties"
+  },
+  "peach": {
+   "one": "Pfirsich",
+   "other": "Pfirsiche"
+  },
+  "pear": {
+   "one": "Birne",
+   "other": "Birnen"
+  },
+  "pepper": {
+   "one": "Paprikaschote",
+   "other": "Paprikaschoten"
+  },
+  "persimmon": {
+   "one": "Kaki",
+   "other": "Kakis"
+  },
+  "pie": {
+   "one": "Pie",
+   "other": "Pies"
+  },
+  "piece": {
+   "one": "Stück",
+   "other": "Stück"
+  },
+  "pita": {
+   "one": "Pita",
+   "other": "Pitas"
+  },
+  "pizza": {
+   "one": "Pizza",
+   "other": "Pizzen"
+  },
+  "plate": {
+   "one": "Teller",
+   "other": "Teller"
+  },
+  "plum": {
+   "one": "Pflaume",
+   "other": "Pflaumen"
+  },
+  "portion": {
+   "one": "Portion",
+   "other": "Portionen"
+  },
+  "pot": {
+   "one": "Schälchen",
+   "other": "Schälchen"
+  },
+  "potato": {
+   "one": "Kartoffel",
+   "other": "Kartoffeln"
+  },
+  "pretzel": {
+   "one": "Brezel",
+   "other": "Brezeln"
+  },
+  "quesadilla": {
+   "one": "Quesadilla",
+   "other": "Quesadillas"
+  },
+  "ramekin": {
+   "one": "Förmchen",
+   "other": "Förmchen"
+  },
+  "rib": {
+   "one": "Rippchen",
+   "other": "Rippchen"
+  },
+  "rice ball": {
+   "one": "Reisball",
+   "other": "Reisbälle"
+  },
+  "ring": {
+   "one": "Ring",
+   "other": "Ringe"
+  },
+  "roll": {
+   "one": "Stück",
+   "other": "Stück"
+  },
+  "roti": {
+   "one": "Roti",
+   "other": "Rotis"
+  },
+  "sachet": {
+   "one": "Beutel",
+   "other": "Beutel"
+  },
+  "sandwich": {
+   "one": "Sandwich",
+   "other": "Sandwiches"
+  },
+  "sausage": {
+   "one": "Würstchen",
+   "other": "Würstchen"
+  },
+  "schnitzel": {
+   "one": "Schnitzel",
+   "other": "Schnitzel"
+  },
+  "scone": {
+   "one": "Scone",
+   "other": "Scones"
+  },
+  "scoop": {
+   "one": "Kugel",
+   "other": "Kugeln"
+  },
+  "serving": {
+   "one": "Portion",
+   "other": "Portionen"
+  },
+  "shake": {
+   "one": "Shake",
+   "other": "Shakes"
+  },
+  "sheet": {
+   "one": "Blatt",
+   "other": "Blätter"
+  },
+  "shot": {
+   "one": "Shot",
+   "other": "Shots"
+  },
+  "side": {
+   "one": "Beilage",
+   "other": "Beilagen"
+  },
+  "side dish": {
+   "one": "Beilage",
+   "other": "Beilagen"
+  },
+  "side order": {
+   "one": "Beilage",
+   "other": "Beilagen"
+  },
+  "side portion": {
+   "one": "Beilage",
+   "other": "Beilagen"
+  },
+  "skewer": {
+   "one": "Spieß",
+   "other": "Spieße"
+  },
+  "slice": {
+   "one": "Scheibe",
+   "other": "Scheiben"
+  },
+  "small bag": {
+   "one": "Tütchen",
+   "other": "Tütchen"
+  },
+  "small bowl": {
+   "one": "Schälchen",
+   "other": "Schälchen"
+  },
+  "small box": {
+   "one": "Schachtel",
+   "other": "Schachteln"
+  },
+  "small bunch": {
+   "one": "kleine Rispe",
+   "other": "kleine Rispen"
+  },
+  "small dish": {
+   "one": "Schale",
+   "other": "Schalen"
+  },
+  "small pack": {
+   "one": "Päckchen",
+   "other": "Päckchen"
+  },
+  "small plate": {
+   "one": "Tellerchen",
+   "other": "Tellerchen"
+  },
+  "steak": {
+   "one": "Steak",
+   "other": "Steaks"
+  },
+  "stick": {
+   "one": "Stange",
+   "other": "Stangen"
+  },
+  "stone bowl": {
+   "one": "Steinschüssel",
+   "other": "Steinschüsseln"
+  },
+  "sweet potato": {
+   "one": "Süßkartoffel",
+   "other": "Süßkartoffeln"
+  },
+  "tablespoon": {
+   "one": "Esslöffel",
+   "other": "Esslöffel"
+  },
+  "taco": {
+   "one": "Taco",
+   "other": "Tacos"
+  },
+  "tamale": {
+   "one": "Tamal",
+   "other": "Tamales"
+  },
+  "tart": {
+   "one": "Törtchen",
+   "other": "Törtchen"
+  },
+  "teaspoon": {
+   "one": "Teelöffel",
+   "other": "Teelöffel"
+  },
+  "tender": {
+   "one": "Streifen",
+   "other": "Streifen"
+  },
+  "thigh": {
+   "one": "Oberkeule",
+   "other": "Oberkeulen"
+  },
+  "toast": {
+   "one": "Toast",
+   "other": "Toasts"
+  },
+  "tomato": {
+   "one": "Tomate",
+   "other": "Tomaten"
+  },
+  "topping": {
+   "one": "Klecks",
+   "other": "Kleckse"
+  },
+  "tortilla": {
+   "one": "Tortilla",
+   "other": "Tortillas"
+  },
+  "wafer": {
+   "one": "Waffel",
+   "other": "Waffeln"
+  },
+  "waffle": {
+   "one": "Waffel",
+   "other": "Waffeln"
+  },
+  "wedge": {
+   "one": "Ecke",
+   "other": "Ecken"
+  },
+  "wing": {
+   "one": "Flügel",
+   "other": "Flügel"
+  },
+  "wing piece": {
+   "one": "Flügelchen",
+   "other": "Flügelchen"
+  },
+  "wrap": {
+   "one": "Wrap",
+   "other": "Wraps"
+  },
+  "éclair": {
+   "one": "Éclair",
+   "other": "Éclairs"
+  }
+ },
+ "foods": {
+  "us.hamburger": {
+   "name": "Hamburger",
+   "aka": [
+    "Burger",
+    "Rindfleisch-Burger",
+    "Beefburger"
+   ]
+  },
+  "us.cheeseburger": {
+   "name": "Cheeseburger",
+   "aka": [
+    "Cheese Burger"
+   ]
+  },
+  "us.double_cheeseburger": {
+   "name": "Doppelter Cheeseburger",
+   "aka": [
+    "Double Cheeseburger",
+    "Double Cheese Burger"
+   ]
+  },
+  "us.bacon_cheeseburger": {
+   "name": "Bacon-Cheeseburger",
+   "aka": [
+    "Bacon Burger",
+    "Baconburger"
+   ]
+  },
+  "us.fried_chicken_drumstick": {
+   "name": "Frittierte Hähnchen-Unterkeule",
+   "aka": [
+    "frittierte Unterkeule",
+    "Fried-Chicken-Keule"
+   ]
+  },
+  "us.fried_chicken_thigh": {
+   "name": "Frittierte Hähnchen-Oberkeule",
+   "aka": [
+    "frittierter Hähnchen-Oberschenkel",
+    "Fried-Chicken-Oberkeule"
+   ]
+  },
+  "us.fried_chicken_breast": {
+   "name": "Frittierte Hähnchenbrust",
+   "aka": [
+    "Fried-Chicken-Brust"
+   ]
+  },
+  "us.chicken_nuggets": {
+   "name": "Hähnchen-Nuggets",
+   "aka": [
+    "Nuggets",
+    "Chicken Nuggets",
+    "Chicken Nugget"
+   ]
+  },
+  "us.french_fries": {
+   "name": "Pommes frites",
+   "aka": [
+    "Pommes",
+    "Fritten",
+    "Fast-Food-Pommes"
+   ]
+  },
+  "us.hot_dog": {
+   "name": "Hotdog mit Ketchup und Senf",
+   "aka": [
+    "Hotdog",
+    "Hot Dog",
+    "Würstchen im Brötchen"
+   ]
+  },
+  "us.pepperoni_pizza_slice": {
+   "name": "Pizzastück mit Pepperoni (große Pizza)",
+   "aka": [
+    "Pepperoni-Pizza"
+   ]
+  },
+  "us.chicken_tenders": {
+   "name": "Hähnchenstreifen (Tenders)",
+   "aka": [
+    "Chicken Strips",
+    "Chicken Fingers",
+    "Hähnchen-Tenders"
+   ]
+  },
+  "us.crispy_chicken_sandwich": {
+   "name": "Crispy-Chicken-Burger",
+   "aka": [
+    "Chicken Burger",
+    "Hähnchenburger",
+    "Knuspriges Hähnchen-Sandwich"
+   ]
+  },
+  "us.onion_rings": {
+   "name": "Zwiebelringe (frittiert)",
+   "aka": [
+    "Onion Rings",
+    "Frittierte Zwiebelringe"
+   ]
+  },
+  "us.milkshake": {
+   "name": "Milchshake (normaler 12-oz-Becher)",
+   "aka": [
+    "Shake",
+    "Vanille-Milchshake",
+    "Erdbeer-Milchshake",
+    "Milkshake"
+   ]
+  },
+  "us.bbq_pork_ribs": {
+   "name": "Schweinerippchen mit BBQ-Sauce",
+   "aka": [
+    "Baby Back Ribs",
+    "Barbecue-Rippchen",
+    "BBQ-Rippchen"
+   ]
+  },
+  "us.pulled_pork_sandwich": {
+   "name": "Pulled-Pork-Sandwich",
+   "aka": [
+    "Pulled-Pork-Burger",
+    "BBQ-Pulled-Pork-Sandwich"
+   ]
+  },
+  "us.mac_and_cheese": {
+   "name": "Mac & Cheese (Käsemakkaroni)",
+   "aka": [
+    "Mac & Cheese",
+    "Mac n Cheese",
+    "Makkaroni mit Käse"
+   ]
+  },
+  "us.buffalo_wings": {
+   "name": "Buffalo Wings (Hähnchenflügel)",
+   "aka": [
+    "Hot Wings",
+    "Chicken Wings",
+    "Chickenwings"
+   ]
+  },
+  "us.caesar_salad": {
+   "name": "Caesar-Salat",
+   "aka": [
+    "Caesar",
+    "Caesar Salad",
+    "Cäsarsalat"
+   ]
+  },
+  "us.cobb_salad": {
+   "name": "Cobb-Salat",
+   "aka": [
+    "Cobb",
+    "Cobb Salad"
+   ]
+  },
+  "us.club_sandwich": {
+   "name": "Club-Sandwich",
+   "aka": [
+    "Clubsandwich",
+    "Turkey Club",
+    "Doppeldecker-Sandwich"
+   ]
+  },
+  "us.blt_sandwich": {
+   "name": "BLT-Sandwich (Speck, Salat, Tomate)",
+   "aka": [
+    "BLT",
+    "Sandwich mit Speck, Salat und Tomate"
+   ]
+  },
+  "us.grilled_cheese": {
+   "name": "Gegrilltes Käsesandwich",
+   "aka": [
+    "Grilled Cheese",
+    "Käsetoast"
+   ]
+  },
+  "us.pb_and_j": {
+   "name": "Erdnussbutter-Marmeladen-Sandwich",
+   "aka": [
+    "PB&J",
+    "Erdnussbutter-Sandwich"
+   ]
+  },
+  "us.philly_cheesesteak": {
+   "name": "Philly Cheesesteak",
+   "aka": [
+    "Cheesesteak",
+    "Philly Cheese Steak"
+   ]
+  },
+  "us.chili_con_carne": {
+   "name": "Chili con Carne",
+   "aka": [
+    "Rindfleisch-Chili"
+   ]
+  },
+  "us.clam_chowder": {
+   "name": "Clam Chowder (Muschelsuppe nach New-England-Art)",
+   "aka": [
+    "Clam Chowder",
+    "Chowder",
+    "Muschelsuppe",
+    "New England Clam Chowder"
+   ]
+  },
+  "us.ribeye_steak": {
+   "name": "Rib-Eye-Steak",
+   "aka": [
+    "Ribeye",
+    "Ribeye Steak",
+    "Entrecôte"
+   ]
+  },
+  "us.meatloaf": {
+   "name": "Hackbraten",
+   "aka": [
+    "Meatloaf",
+    "Meat Loaf"
+   ]
+  },
+  "us.mashed_potatoes": {
+   "name": "Kartoffelpüree",
+   "aka": [
+    "Kartoffelbrei",
+    "Stampfkartoffeln",
+    "Erdäpfelpüree"
+   ]
+  },
+  "us.coleslaw": {
+   "name": "Coleslaw (amerikanischer Krautsalat)",
+   "aka": [
+    "Cole Slaw",
+    "Amerikanischer Krautsalat"
+   ]
+  },
+  "us.cornbread": {
+   "name": "Maisbrot (Cornbread)",
+   "aka": [
+    "Cornbread",
+    "Corn Bread"
+   ]
+  },
+  "us.general_tso_chicken": {
+   "name": "Hähnchen nach General-Tso-Art",
+   "aka": [
+    "General Tso's Chicken",
+    "General Tso Chicken",
+    "General Tao Chicken"
+   ]
+  },
+  "us.orange_chicken": {
+   "name": "Orangen-Hähnchen",
+   "aka": [
+    "Orange Chicken",
+    "Chinesisches Orangenhähnchen"
+   ]
+  },
+  "us.pancakes": {
+   "name": "Pancakes mit Butter und Sirup",
+   "aka": [
+    "Pancake",
+    "Hotcakes",
+    "Flapjacks",
+    "Amerikanische Pfannkuchen"
+   ]
+  },
+  "us.waffle": {
+   "name": "Waffel mit Butter und Sirup",
+   "aka": [
+    "Amerikanische Waffel"
+   ]
+  },
+  "us.bacon_eggs_breakfast": {
+   "name": "Frühstück mit Speck und Eiern, dazu Toast",
+   "aka": [
+    "Eier mit Speck",
+    "Amerikanisches Frühstück",
+    "Spiegeleier mit Speck und Toast"
+   ]
+  },
+  "us.bagel_cream_cheese": {
+   "name": "Bagel mit Frischkäse",
+   "aka": [
+    "Bagel and Schmear",
+    "Bagel mit Cream Cheese"
+   ]
+  },
+  "us.avocado_toast": {
+   "name": "Avocadotoast",
+   "aka": [
+    "Avocado-Toast",
+    "Toast mit Avocado",
+    "Zerdrückte Avocado auf Toast"
+   ]
+  },
+  "us.glazed_donut": {
+   "name": "Donut mit Zuckerglasur",
+   "aka": [
+    "Glazed Donut",
+    "Doughnut",
+    "Donut"
+   ]
+  },
+  "us.blueberry_muffin": {
+   "name": "Heidelbeermuffin",
+   "aka": [
+    "Muffin",
+    "Blaubeermuffin",
+    "Blueberry Muffin"
+   ]
+  },
+  "us.brownie": {
+   "name": "Schokoladen-Brownie",
+   "aka": [
+    "Brownie",
+    "Brownies"
+   ]
+  },
+  "us.chocolate_chip_cookie": {
+   "name": "Cookie mit Schokostückchen (groß)",
+   "aka": [
+    "Cookie",
+    "Chocolate Chip Cookie",
+    "Schokoladen-Cookie"
+   ]
+  },
+  "us.apple_pie": {
+   "name": "Apple Pie (amerikanischer Apfelkuchen)",
+   "aka": [
+    "Apple Pie"
+   ]
+  },
+  "us.cheesecake": {
+   "name": "New-York-Cheesecake",
+   "aka": [
+    "Cheesecake",
+    "Frischkäsekuchen",
+    "New York Cheesecake"
+   ]
+  },
+  "us.chicken_burrito": {
+   "name": "Burrito mit Hähnchen, Reis und Bohnen",
+   "aka": [
+    "Burrito",
+    "Mission Burrito"
+   ]
+  },
+  "us.burrito_bowl": {
+   "name": "Burrito Bowl mit Hähnchen",
+   "aka": [
+    "Burrito Bowl",
+    "Burrito-Schüssel"
+   ]
+  },
+  "us.nachos": {
+   "name": "Nachos mit Rindfleisch und Käse",
+   "aka": [
+    "Nachos Supreme",
+    "Überbackene Nachos",
+    "Loaded Nachos"
+   ]
+  },
+  "us.poke_bowl": {
+   "name": "Poke Bowl mit Ahi-Thunfisch",
+   "aka": [
+    "Poke",
+    "Poké Bowl",
+    "Thunfisch-Poke"
+   ]
+  },
+  "br.acai_bowl": {
+   "name": "Açaí-Bowl mit Granola und Obst",
+   "aka": [
+    "Açaí na Tigela",
+    "Acai",
+    "Açaí",
+    "Acai Bowl"
+   ]
+  },
+  "ca.poutine": {
+   "name": "Poutine (kanadische Fritten mit Käsebruch und Sauce)",
+   "aka": [
+    "Poutine Frites"
+   ]
+  },
+  "mx.taco_al_pastor": {
+   "name": "Taco al Pastor",
+   "aka": [
+    "Tacos al Pastor",
+    "Taco Pastor"
+   ]
+  },
+  "mx.taco_carnitas": {
+   "name": "Taco mit Carnitas",
+   "aka": [
+    "Tacos de Carnitas",
+    "Carnitas-Taco"
+   ]
+  },
+  "mx.taco_carne_asada": {
+   "name": "Taco mit Carne Asada",
+   "aka": [
+    "Tacos de Carne Asada",
+    "Steak-Taco"
+   ]
+  },
+  "mx.enchilada_chicken": {
+   "name": "Enchilada mit Hähnchen",
+   "aka": [
+    "Enchiladas de Pollo",
+    "Enchiladas",
+    "Hähnchen-Enchilada"
+   ]
+  },
+  "mx.quesadilla_cheese": {
+   "name": "Quesadilla mit Käse",
+   "aka": [
+    "Quesadilla",
+    "Käse-Quesadilla"
+   ]
+  },
+  "mx.chilaquiles": {
+   "name": "Chilaquiles mit Hähnchen",
+   "aka": [
+    "Chilaquiles verdes",
+    "Chilaquiles rojos"
+   ]
+  },
+  "mx.tamal": {
+   "name": "Tamal (gefüllter Maisteig im Maisblatt)",
+   "aka": [
+    "Tamale",
+    "Tamales"
+   ]
+  },
+  "mx.pozole": {
+   "name": "Pozole rojo",
+   "aka": [
+    "Pozole",
+    "Posole"
+   ]
+  },
+  "mx.guacamole_chips": {
+   "name": "Guacamole mit Tortilla-Chips",
+   "aka": [
+    "Chips und Guacamole",
+    "Guacamole"
+   ]
+  },
+  "mx.elote": {
+   "name": "Elote (mexikanischer Straßenmais)",
+   "aka": [
+    "Mexikanischer Straßenmais",
+    "Elotes"
+   ]
+  },
+  "mx.churros": {
+   "name": "Churro",
+   "aka": [
+    "Churros"
+   ]
+  },
+  "mx.horchata": {
+   "name": "Horchata",
+   "aka": [
+    "Agua de Horchata"
+   ]
+  },
+  "mx.mole_poblano": {
+   "name": "Hähnchen in Mole poblano mit Reis",
+   "aka": [
+    "Mole poblano",
+    "Pollo en Mole"
+   ]
+  },
+  "mx.huevos_rancheros": {
+   "name": "Huevos Rancheros",
+   "aka": [
+    "Eier nach Ranch-Art"
+   ]
+  },
+  "mx.arroz_rojo": {
+   "name": "Mexikanischer roter Reis",
+   "aka": [
+    "Arroz rojo",
+    "Spanischer Reis",
+    "Mexikanischer Reis"
+   ]
+  },
+  "mx.frijoles_refritos": {
+   "name": "Gebratenes Bohnenmus (Frijoles refritos)",
+   "aka": [
+    "Frijoles refritos",
+    "Refried Beans",
+    "Bohnenmus"
+   ]
+  },
+  "jm.jerk_chicken_rice_peas": {
+   "name": "Jerk-Hähnchen mit Reis und Bohnen",
+   "aka": [
+    "Jerk Chicken",
+    "Rice and Peas"
+   ]
+  },
+  "jm.beef_patty": {
+   "name": "Jamaikanische Rindfleischpastete",
+   "aka": [
+    "Beef Patty",
+    "Jamaican Patty",
+    "Jamaika-Pastete"
+   ]
+  },
+  "cu.cuban_sandwich": {
+   "name": "Cuban Sandwich",
+   "aka": [
+    "Cubano",
+    "Sándwich cubano",
+    "Kubanisches Sandwich"
+   ]
+  },
+  "pr.mofongo": {
+   "name": "Mofongo",
+   "aka": [
+    "Mofongo con chicharrón"
+   ]
+  },
+  "br.feijoada": {
+   "name": "Feijoada mit Reis, Grünkohl und Farofa",
+   "aka": [
+    "Feijoada completa"
+   ]
+  },
+  "br.pao_de_queijo": {
+   "name": "Pão de Queijo (brasilianisches Käsebrötchen)",
+   "aka": [
+    "Pao de Queijo"
+   ]
+  },
+  "br.coxinha": {
+   "name": "Coxinha (Hähnchenkrokette)",
+   "aka": [
+    "Coxinha de frango"
+   ]
+  },
+  "br.picanha": {
+   "name": "Gegrillte Picanha",
+   "aka": [
+    "Picanha",
+    "Hüftdeckel"
+   ]
+  },
+  "br.brigadeiro": {
+   "name": "Brigadeiro",
+   "aka": [
+    "Brigadeiros"
+   ]
+  },
+  "ar.asado": {
+   "name": "Argentinischer Asado-Teller (Rippe, Flanke, Chorizo, Morcilla)",
+   "aka": [
+    "Asado",
+    "Parrillada"
+   ]
+  },
+  "ar.empanada": {
+   "name": "Empanada mit Rindfleisch",
+   "aka": [
+    "Empanada de carne",
+    "Empanadas"
+   ]
+  },
+  "ar.milanesa": {
+   "name": "Milanesa (paniertes Rinderschnitzel)",
+   "aka": [
+    "Milanesa de carne",
+    "paniertes Rinderschnitzel"
+   ]
+  },
+  "ar.choripan": {
+   "name": "Choripán",
+   "aka": [
+    "Choripan",
+    "Chorizo-Sandwich"
+   ]
+  },
+  "ar.alfajor": {
+   "name": "Alfajor (Schokoladenüberzug, Dulce de Leche)",
+   "aka": [
+    "Alfajores"
+   ]
+  },
+  "pe.ceviche": {
+   "name": "Ceviche mit Süßkartoffel und Mais",
+   "aka": [
+    "Cebiche",
+    "Ceviche de pescado",
+    "Fisch-Ceviche"
+   ]
+  },
+  "pe.lomo_saltado": {
+   "name": "Lomo saltado",
+   "aka": [
+    "Lomo saltado de carne"
+   ]
+  },
+  "pe.aji_de_gallina": {
+   "name": "Ají de Gallina mit Reis",
+   "aka": [
+    "Aji de gallina"
+   ]
+  },
+  "pe.pollo_a_la_brasa": {
+   "name": "Pollo a la Brasa (Viertelhähnchen mit Fritten)",
+   "aka": [
+    "Peruanisches Brathähnchen",
+    "Pollo a la brasa"
+   ]
+  },
+  "co.bandeja_paisa": {
+   "name": "Bandeja Paisa",
+   "aka": [
+    "Bandeja antioqueña"
+   ]
+  },
+  "co.arepa_queso": {
+   "name": "Kolumbianische Arepa mit Butter und Käse",
+   "aka": [
+    "Arepa",
+    "Arepa con queso"
+   ]
+  },
+  "ve.arepa_reina_pepiada": {
+   "name": "Arepa Reina Pepiada",
+   "aka": [
+    "Reina Pepiada",
+    "Gefüllte Arepa"
+   ]
+  },
+  "ve.pabellon_criollo": {
+   "name": "Pabellón Criollo",
+   "aka": [
+    "Pabellon"
+   ]
+  },
+  "et.doro_wat_injera": {
+   "name": "Doro Wat mit Injera",
+   "aka": [
+    "Doro Wot",
+    "Doro wat"
+   ]
+  },
+  "et.misir_wat_injera": {
+   "name": "Misir Wat mit Injera",
+   "aka": [
+    "Misir Wot",
+    "Wat mit roten Linsen"
+   ]
+  },
+  "ng.jollof_rice": {
+   "name": "Jollof-Reis",
+   "aka": [
+    "Jollof",
+    "Party-Jollof"
+   ]
+  },
+  "ng.egusi_pounded_yam": {
+   "name": "Egusi-Suppe mit Pounded Yam",
+   "aka": [
+    "Egusi Soup",
+    "Pounded Yam mit Egusi"
+   ]
+  },
+  "ng.suya": {
+   "name": "Suya (gewürzter Rindfleischspieß)",
+   "aka": [
+    "Rindfleisch-Suya",
+    "Tsire"
+   ]
+  },
+  "ng.puff_puff": {
+   "name": "Puff-Puff",
+   "aka": [
+    "Puff Puff",
+    "Bofrot",
+    "Mikate"
+   ]
+  },
+  "ng.dodo": {
+   "name": "Gebratene reife Kochbanane",
+   "aka": [
+    "Dodo",
+    "Maduros",
+    "Kelewele",
+    "Plátanos maduros"
+   ]
+  },
+  "ng.akara": {
+   "name": "Akara (Schwarzaugenbohnen-Bällchen)",
+   "aka": [
+    "Akara",
+    "Acarajé",
+    "Koose"
+   ]
+  },
+  "gh.waakye": {
+   "name": "Waakye-Teller mit Shito, Gari und Ei",
+   "aka": [
+    "Waakye"
+   ]
+  },
+  "ke.ugali_sukuma_wiki": {
+   "name": "Ugali mit Sukuma Wiki",
+   "aka": [
+    "Ugali",
+    "Sukuma wiki"
+   ]
+  },
+  "ke.nyama_choma": {
+   "name": "Nyama Choma (gegrillte Ziege) mit Kachumbari",
+   "aka": [
+    "Nyama choma"
+   ]
+  },
+  "ke.chapati": {
+   "name": "Kenianisches Chapati (Chapo)",
+   "aka": [
+    "Chapo",
+    "Chapati aus Kenia"
+   ]
+  },
+  "ke.mandazi": {
+   "name": "Mandazi",
+   "aka": [
+    "Maandazi",
+    "Swahili-Brötchen"
+   ]
+  },
+  "za.bobotie": {
+   "name": "Bobotie mit gelbem Reis",
+   "aka": [
+    "Bobotie"
+   ]
+  },
+  "za.bunny_chow": {
+   "name": "Bunny Chow (Viertelbrot, Hammelcurry)",
+   "aka": [
+    "Bunny",
+    "Bunny Chow mit Hammelcurry"
+   ]
+  },
+  "za.boerewors_roll": {
+   "name": "Boerewors im Brötchen",
+   "aka": [
+    "Boerie Roll",
+    "Boerewors"
+   ]
+  },
+  "sn.thieboudienne": {
+   "name": "Thieboudienne (Fisch mit Reis)",
+   "aka": [
+    "Ceebu jën",
+    "Thiéboudienne",
+    "Thieb"
+   ]
+  },
+  "au.meat_pie": {
+   "name": "Australische Fleischpastete (Meat Pie)",
+   "aka": [
+    "Aussie Meat Pie",
+    "Fleischpastete"
+   ]
+  },
+  "au.sausage_roll": {
+   "name": "Australisches Würstchen im Blätterteig",
+   "aka": [
+    "Aussie Sausage Roll",
+    "Sausage Rolls"
+   ]
+  },
+  "au.sausage_sizzle": {
+   "name": "Sausage Sizzle (gegrillte Wurst im Brot)",
+   "aka": [
+    "Snag im Brot",
+    "Wurst im Brot"
+   ]
+  },
+  "au.chicken_parmigiana": {
+   "name": "Hähnchen-Parmigiana",
+   "aka": [
+    "Parmi",
+    "Parma",
+    "Chicken Parmi"
+   ]
+  },
+  "au.lamington": {
+   "name": "Lamington",
+   "aka": [
+    "Lamingtons"
+   ]
+  },
+  "nz.pavlova": {
+   "name": "Pavlova",
+   "aka": [
+    "Pav"
+   ]
+  },
+  "au.chocolate_coated_biscuit": {
+   "name": "Keks mit Schokoladenüberzug und Cremefüllung",
+   "aka": [
+    "Schokokeks"
+   ]
+  },
+  "cn.har_gow": {
+   "name": "Garnelen-Teigtasche (Har Gow)",
+   "aka": [
+    "Har Gow",
+    "Ha Gau",
+    "Xia Jiao",
+    "蝦餃",
+    "Kristall-Garnelen-Teigtasche"
+   ]
+  },
+  "cn.siu_mai": {
+   "name": "Teigtasche mit Schwein und Garnelen (Siu Mai)",
+   "aka": [
+    "Siu Mai",
+    "Shumai",
+    "Shao Mai",
+    "燒賣",
+    "Siew Mai"
+   ]
+  },
+  "cn.char_siu_bao": {
+   "name": "Gedämpftes Brötchen mit BBQ-Schwein (Char Siu Bao)",
+   "aka": [
+    "Char Siu Bao",
+    "Cha Siu Bao",
+    "叉燒包",
+    "Char Siew Pau",
+    "Barbecue-Schwein-Brötchen"
+   ]
+  },
+  "cn.cheung_fun_shrimp": {
+   "name": "Reisnudelrolle mit Garnelen (Cheung Fun)",
+   "aka": [
+    "Cheung Fun",
+    "Chee Cheong Fun",
+    "腸粉",
+    "Har Cheung",
+    "Reisnudelrolle"
+   ]
+  },
+  "hk.egg_tart": {
+   "name": "Hongkong-Eiertörtchen",
+   "aka": [
+    "Dan Tat",
+    "Daan Taat",
+    "蛋撻",
+    "Eiercremetörtchen"
+   ]
+  },
+  "cn.turnip_cake": {
+   "name": "Gebratener Rübenkuchen",
+   "aka": [
+    "Lo Bak Go",
+    "Luo Bo Gao",
+    "蘿蔔糕",
+    "Rettichkuchen"
+   ]
+  },
+  "cn.chicken_feet_black_bean": {
+   "name": "Dim-Sum-Hühnerfüße in schwarzer Bohnensauce",
+   "aka": [
+    "Fung Jao",
+    "Phönixkrallen",
+    "鳳爪",
+    "豉汁鳳爪",
+    "Gedämpfte Hühnerfüße"
+   ]
+  },
+  "cn.lo_mai_gai": {
+   "name": "Klebreis mit Hähnchen im Lotusblatt (Lo Mai Gai)",
+   "aka": [
+    "Lo Mai Gai",
+    "Lor Mai Kai",
+    "糯米雞",
+    "Nuo Mi Ji",
+    "Klebreis im Lotusblatt"
+   ]
+  },
+  "cn.spring_roll_dim_sum": {
+   "name": "Dim-Sum-Frühlingsrolle",
+   "aka": [
+    "Chun Juan",
+    "春卷",
+    "Frühlingsrolle"
+   ]
+  },
+  "cn.char_siu_rice": {
+   "name": "Char-Siu-Reis (BBQ-Schwein auf Reis)",
+   "aka": [
+    "Char Siu Fan",
+    "叉燒飯",
+    "Char Siew Rice",
+    "Reis mit gegrilltem Schwein"
+   ]
+  },
+  "cn.roast_duck_rice": {
+   "name": "Reis mit gebratener Ente",
+   "aka": [
+    "Siu Ngaap Faan",
+    "燒鴨飯",
+    "Entenreis"
+   ]
+  },
+  "hk.wonton_noodle_soup": {
+   "name": "Wonton-Nudelsuppe nach Hongkong-Art (Wonton Mein)",
+   "aka": [
+    "Wonton Mein",
+    "Wan Tan Mee",
+    "雲吞麵",
+    "Wonton-Nudeln",
+    "Sai Yung"
+   ]
+  },
+  "cn.congee_century_egg_pork": {
+   "name": "Reisbrei mit Tausendjährigem Ei und Schwein",
+   "aka": [
+    "Pei Dan Sau Yuk Juk",
+    "皮蛋瘦肉粥",
+    "Congee mit Tausendjährigem Ei",
+    "Jook"
+   ]
+  },
+  "cn.beef_chow_fun": {
+   "name": "Chow Fun mit Rindfleisch (trocken gebratene Ho Fun)",
+   "aka": [
+    "Gon Chow Ngau Ho",
+    "乾炒牛河",
+    "Beef Ho Fun",
+    "Beef Chow Fun"
+   ]
+  },
+  "cn.yangzhou_fried_rice": {
+   "name": "Yangzhou-Bratreis nach Hongkong-Art (Restaurantteller)",
+   "aka": [
+    "Yeung Chow Fried Rice",
+    "揚州炒飯",
+    "Yang Chow Reis",
+    "Spezial-Bratreis"
+   ]
+  },
+  "cn.sweet_sour_pork": {
+   "name": "Süßsaures Schweinefleisch (Gu Lou Yuk)",
+   "aka": [
+    "Gu Lou Yuk",
+    "咕嚕肉",
+    "Schweinefleisch süß-sauer",
+    "Tang Cu Li Ji"
+   ]
+  },
+  "cn.steamed_fish": {
+   "name": "Kantonesisch gedämpfter Fisch mit Ingwer, Frühlingszwiebel und Soja",
+   "aka": [
+    "Ching Jing Yu",
+    "清蒸魚",
+    "Gedämpfter Fisch",
+    "Gedämpfter Wolfsbarsch"
+   ]
+  },
+  "cn.mapo_tofu": {
+   "name": "Mapo Tofu",
+   "aka": [
+    "Mapo Doufu",
+    "麻婆豆腐",
+    "Ma Po Tofu"
+   ]
+  },
+  "cn.kung_pao_chicken": {
+   "name": "Kung-Pao-Hähnchen",
+   "aka": [
+    "Gong Bao Ji Ding",
+    "宮保雞丁",
+    "Kung Po Chicken",
+    "gà Kung Pao",
+    "Gong-Bao-Hähnchen"
+   ]
+  },
+  "cn.twice_cooked_pork": {
+   "name": "Zweimal gegartes Schweinefleisch (Hui Guo Rou)",
+   "aka": [
+    "Hui Guo Rou",
+    "回鍋肉",
+    "Doppelt gekochtes Schweinefleisch"
+   ]
+  },
+  "cn.dan_dan_noodles": {
+   "name": "Dan-Dan-Nudeln",
+   "aka": [
+    "Dan Dan Mian",
+    "擔擔麵",
+    "Dandan-Nudeln",
+    "Sichuan-Nudeln"
+   ]
+  },
+  "cn.mala_hot_pot": {
+   "name": "Sichuan-Mala-Hotpot für eine Person",
+   "aka": [
+    "Huo Guo",
+    "火鍋",
+    "Mala-Hotpot",
+    "Chongqing-Hotpot"
+   ]
+  },
+  "cn.yu_xiang_eggplant": {
+   "name": "Aubergine mit Fischaroma (Yu Xiang Qie Zi)",
+   "aka": [
+    "Yu Xiang Qie Zi",
+    "魚香茄子",
+    "Sichuan-Aubergine",
+    "Aubergine in Knoblauchsauce"
+   ]
+  },
+  "cn.shui_zhu_yu": {
+   "name": "Sichuan-Fisch, gekocht in Chiliöl (Shui Zhu Yu)",
+   "aka": [
+    "Shui Zhu Yu",
+    "水煮魚",
+    "Gekochter Fisch in Chiliöl",
+    "Sichuan-Fisch in heißem Öl"
+   ]
+  },
+  "cn.jiaozi_boiled": {
+   "name": "Gekochte Jiaozi (Teigtasche mit Schwein und Kohl)",
+   "aka": [
+    "Jiaozi",
+    "Shui Jiao",
+    "水餃",
+    "Chinesische Teigtaschen",
+    "Gekochte Teigtaschen"
+   ]
+  },
+  "cn.guotie": {
+   "name": "Gebratene Teigtasche mit Schwein (Potsticker, Guotie)",
+   "aka": [
+    "Guotie",
+    "鍋貼",
+    "Potstickers",
+    "Jian Jiao",
+    "Gebratene Teigtaschen"
+   ]
+  },
+  "cn.baozi_pork": {
+   "name": "Gedämpftes Brötchen mit Schwein (Baozi)",
+   "aka": [
+    "Baozi",
+    "Rou Bao",
+    "包子",
+    "Schweinefleisch-Brötchen",
+    "Bao"
+   ]
+  },
+  "cn.peking_duck_roll": {
+   "name": "Pekingente, im dünnen Pfannkuchen gerollt",
+   "aka": [
+    "Pekingente",
+    "Beijing Kao Ya",
+    "北京烤鴨"
+   ]
+  },
+  "cn.zhajiangmian": {
+   "name": "Pekinger Nudeln mit gebratener Sojabohnenpaste (Zhajiangmian)",
+   "aka": [
+    "Zha Jiang Mian",
+    "炸醬麵",
+    "Nudeln mit gebratener Sauce",
+    "Pekinger Zhajiang-Nudeln"
+   ]
+  },
+  "cn.lanzhou_beef_noodles": {
+   "name": "Lanzhou-Rindfleisch-Nudelsuppe (handgezogen)",
+   "aka": [
+    "Lanzhou Lamian",
+    "蘭州牛肉麵",
+    "Lanzhou Niu Rou Mian",
+    "Handgezogene Rindfleischnudeln"
+   ]
+  },
+  "cn.jianbing": {
+   "name": "Jianbing (chinesischer Frühstücks-Crêpe)",
+   "aka": [
+    "Jianbing Guozi",
+    "煎餅果子",
+    "Jian Bing",
+    "Chinesischer Crêpe"
+   ]
+  },
+  "cn.youtiao": {
+   "name": "Youtiao (frittierte chinesische Teigstange)",
+   "aka": [
+    "Youtiao",
+    "油條",
+    "Yau Ja Gwai",
+    "Chinesische Teigstange"
+   ]
+  },
+  "cn.soy_milk_sweet": {
+   "name": "Gesüßte chinesische Sojamilch (Dou Jiang)",
+   "aka": [
+    "Dou Jiang",
+    "豆漿",
+    "Sojabohnenmilch",
+    "Tau Cheong"
+   ]
+  },
+  "cn.scallion_pancake": {
+   "name": "Frühlingszwiebelfladen (Cong You Bing)",
+   "aka": [
+    "Cong You Bing",
+    "蔥油餅",
+    "Frühlingszwiebelkuchen"
+   ]
+  },
+  "cn.xiaolongbao": {
+   "name": "Xiaolongbao (Suppen-Teigtasche)",
+   "aka": [
+    "Xiao Long Bao",
+    "小籠包",
+    "Suppenteigtaschen",
+    "XLB",
+    "bánh bao súp"
+   ]
+  },
+  "cn.shengjian_bao": {
+   "name": "Gebratenes Brötchen mit Schwein (Shengjian Bao)",
+   "aka": [
+    "Sheng Jian Bao",
+    "生煎包",
+    "Gebratene Suppenbrötchen",
+    "Shengjian Mantou"
+   ]
+  },
+  "cn.tomato_egg_stir_fry": {
+   "name": "Chinesische Tomaten-Ei-Pfanne",
+   "aka": [
+    "Xi Hong Shi Chao Ji Dan",
+    "番茄炒蛋",
+    "西紅柿炒雞蛋",
+    "Tomate mit Ei"
+   ]
+  },
+  "cn.biang_biang_noodles": {
+   "name": "Handgezogene Nudeln mit Chiliöl (Biang Biang, You Po Mian)",
+   "aka": [
+    "Biang Biang Mian",
+    "油潑麵",
+    "You Po Mian",
+    "Handgezogene Nudeln",
+    "Xi'an-Nudeln",
+    "Lamian"
+   ]
+  },
+  "cn.malatang": {
+   "name": "Malatang (scharf-prickelnde Suppe mit gewählten Zutaten)",
+   "aka": [
+    "Malatang",
+    "麻辣燙",
+    "Mala Tang",
+    "Mala-Suppe"
+   ]
+  },
+  "cn.hong_shao_rou": {
+   "name": "Rot geschmorter Schweinebauch (Hong Shao Rou)",
+   "aka": [
+    "Hong Shao Rou",
+    "紅燒肉",
+    "Chinesischer Schmorbauch"
+   ]
+  },
+  "cn.wonton_soup": {
+   "name": "Chinesische Wonton-Suppe",
+   "aka": [
+    "Huntun",
+    "餛飩湯",
+    "云吞汤",
+    "Wontonsuppe"
+   ]
+  },
+  "cn.hot_sour_soup": {
+   "name": "Sauer-scharfe Suppe",
+   "aka": [
+    "Suan La Tang",
+    "酸辣湯",
+    "Pekingsuppe"
+   ]
+  },
+  "cn.mantou": {
+   "name": "Einfaches gedämpftes Brötchen (Mantou)",
+   "aka": [
+    "Mantou",
+    "饅頭",
+    "Chinesisches Dampfbrot",
+    "bánh bao chay",
+    "Man Tou"
+   ]
+  },
+  "cn.zongzi_pork": {
+   "name": "Zongzi mit Schwein (Klebreis im Bambusblatt)",
+   "aka": [
+    "Zongzi",
+    "粽子",
+    "Joong",
+    "Bak Chang",
+    "Klebreispyramide",
+    "bánh ú"
+   ]
+  },
+  "cn.lamb_skewer": {
+   "name": "Xinjiang-Lammspieß mit Kreuzkümmel",
+   "aka": [
+    "Yang Rou Chuan",
+    "羊肉串",
+    "Chuanr",
+    "Lamm-Kebab",
+    "Xinjiang-Lammspieß"
+   ]
+  },
+  "cn.gai_lan_oyster_sauce": {
+   "name": "Chinesischer Brokkoli mit Austernsauce",
+   "aka": [
+    "Gai-Lan-Gemüse",
+    "芥蘭",
+    "Kai Lan",
+    "蠔油芥蘭"
+   ]
+  },
+  "cn.soy_sauce_chow_mein": {
+   "name": "Gebratene Nudeln mit Sojasauce (Si Yau Wong Chow Mein)",
+   "aka": [
+    "Si Yau Wong Chow Min",
+    "豉油皇炒麵",
+    "Sojasauce-Chow-Mein"
+   ]
+  },
+  "tw.beef_noodle_soup": {
+   "name": "Taiwanische geschmorte Rindfleisch-Nudelsuppe",
+   "aka": [
+    "Niu Rou Mian",
+    "牛肉麵",
+    "Taiwan-Rindfleischnudeln",
+    "Hong Shao Niu Rou Mian"
+   ]
+  },
+  "tw.lu_rou_fan": {
+   "name": "Taiwanischer Reis mit geschmortem Schwein (Lu Rou Fan)",
+   "aka": [
+    "Lu Rou Fan",
+    "滷肉飯",
+    "Lor Bak Png",
+    "Reis mit geschmortem Schwein"
+   ]
+  },
+  "tw.gua_bao": {
+   "name": "Taiwanisches Brötchen mit Schweinebauch (Gua Bao)",
+   "aka": [
+    "Gua Bao",
+    "割包",
+    "刈包",
+    "Taiwanischer Hamburger",
+    "Schweinebauch-Bao",
+    "Kua Pao"
+   ]
+  },
+  "tw.oyster_omelette": {
+   "name": "Taiwanisches Austernomelett (O-A-Chian)",
+   "aka": [
+    "O-A-Tsian",
+    "蚵仔煎",
+    "Austern-Omelett",
+    "Oh Chien"
+   ]
+  },
+  "tw.popcorn_chicken": {
+   "name": "Taiwanisches Popcorn-Hähnchen (Yan Su Ji)",
+   "aka": [
+    "Yan Su Ji",
+    "鹽酥雞",
+    "Taiwanisches Salz-Pfeffer-Hähnchen",
+    "Popcorn Chicken"
+   ]
+  },
+  "tw.bubble_milk_tea": {
+   "name": "Taiwanischer Bubble Tea mit Milch (Perlenmilchtee)",
+   "aka": [
+    "Boba Tea",
+    "珍珠奶茶",
+    "Zhen Zhu Nai Cha",
+    "Bubble Milk Tea",
+    "Bubble Tea",
+    "Tapioka-Milchtee"
+   ]
+  },
+  "tw.pineapple_cake": {
+   "name": "Taiwanischer Ananaskuchen",
+   "aka": [
+    "Feng Li Su",
+    "鳳梨酥",
+    "Ananasgebäck",
+    "Ananas-Shortcake"
+   ]
+  },
+  "tw.fried_chicken_cutlet": {
+   "name": "Taiwanisches frittiertes Hähnchenschnitzel (Ji Pai)",
+   "aka": [
+    "Ji Pai",
+    "雞排",
+    "Taiwanisches Hähnchen-Steak",
+    "XXL Fried Chicken"
+   ]
+  },
+  "tw.stinky_tofu": {
+   "name": "Frittierter Stinktofu mit eingelegtem Kohl",
+   "aka": [
+    "Chou Doufu",
+    "臭豆腐",
+    "Stinktofu",
+    "stinkender Tofu"
+   ]
+  },
+  "hk.pineapple_bun": {
+   "name": "Hongkong-Ananasbrötchen (Bo Lo Bao)",
+   "aka": [
+    "Bo Lo Bao",
+    "菠蘿包",
+    "Ananasbrötchen",
+    "Bolo Bun"
+   ]
+  },
+  "hk.milk_tea": {
+   "name": "Hongkong-Milchtee",
+   "aka": [
+    "Nai Cha",
+    "港式奶茶",
+    "Seidenstrumpf-Milchtee",
+    "HK-Milchtee"
+   ]
+  },
+  "hk.egg_waffle": {
+   "name": "Hongkong-Eierwaffel (Gai Daan Zai)",
+   "aka": [
+    "Gai Daan Zai",
+    "雞蛋仔",
+    "Eierbällchen",
+    "Bubble-Waffel",
+    "Eggette"
+   ]
+  },
+  "hk.curry_fish_balls": {
+   "name": "Hongkong-Fischbällchen in Curry",
+   "aka": [
+    "Gaa Lei Yu Daan",
+    "咖喱魚蛋",
+    "Curry-Fischbällchen",
+    "Fischbällchen in Currysauce"
+   ]
+  },
+  "hk.french_toast": {
+   "name": "Hongkong-French-Toast mit Erdnussbutter",
+   "aka": [
+    "Sai Do Si",
+    "西多士",
+    "HK French Toast",
+    "French Toast nach Hongkong-Art",
+    "Armer Ritter nach Hongkong-Art"
+   ]
+  },
+  "cn.mooncake_lotus_yolk": {
+   "name": "Kantonesischer Mondkuchen (Lotuspaste, gesalzenes Eigelb)",
+   "aka": [
+    "Mondkuchen",
+    "月餅",
+    "Yue Bing",
+    "Mondkuchen mit Lotuspaste"
+   ]
+  },
+  "it.pizza_margherita": {
+   "name": "Pizza Margherita, ganz (neapolitanisch)",
+   "aka": [
+    "Pizza Margherita",
+    "Pizza Napoletana",
+    "Neapolitanische Pizza"
+   ]
+  },
+  "it.pizza_margherita_slice": {
+   "name": "Pizza Margherita, Stück",
+   "aka": [
+    "Pizzastück",
+    "Pizza al taglio",
+    "Stück Pizza"
+   ]
+  },
+  "it.pizza_salame": {
+   "name": "Salamipizza (Diavola), ganz",
+   "aka": [
+    "Pizza Diavola",
+    "Pizza Salame piccante",
+    "Scharfe Salami-Pizza"
+   ]
+  },
+  "it.pizza_quattro_formaggi": {
+   "name": "Pizza Quattro Formaggi (vier Käse), ganz",
+   "aka": [
+    "Pizza 4 Formaggi",
+    "Pizza Quattro Formaggi",
+    "Vier-Käse-Pizza"
+   ]
+  },
+  "it.spaghetti_bolognese": {
+   "name": "Spaghetti Bolognese",
+   "aka": [
+    "Spaghetti al ragù",
+    "Spag Bol",
+    "Tagliatelle al ragù",
+    "Pasta Bolognese",
+    "Spaghetti mit Hackfleischsauce"
+   ]
+  },
+  "it.spaghetti_carbonara": {
+   "name": "Spaghetti Carbonara",
+   "aka": [
+    "Pasta alla Carbonara",
+    "Carbonara"
+   ]
+  },
+  "it.lasagna": {
+   "name": "Lasagne Bolognese",
+   "aka": [
+    "Lasagne al forno",
+    "Lasagne alla bolognese",
+    "Lasagne"
+   ]
+  },
+  "it.risotto_funghi": {
+   "name": "Pilzrisotto",
+   "aka": [
+    "Risotto ai funghi",
+    "Risotto ai porcini",
+    "Steinpilzrisotto"
+   ]
+  },
+  "it.pasta_pesto": {
+   "name": "Pasta mit Pesto alla Genovese",
+   "aka": [
+    "Trofie al pesto",
+    "Linguine al pesto",
+    "Pasta al pesto",
+    "Nudeln mit Pesto"
+   ]
+  },
+  "it.penne_arrabbiata": {
+   "name": "Penne Arrabbiata",
+   "aka": [
+    "Penne all'arrabbiata",
+    "Pasta Arrabbiata"
+   ]
+  },
+  "it.gnocchi_pomodoro": {
+   "name": "Kartoffel-Gnocchi mit Tomatensauce",
+   "aka": [
+    "Gnocchi al pomodoro",
+    "Gnocchi al sugo",
+    "Gnocchi"
+   ]
+  },
+  "it.caprese": {
+   "name": "Caprese-Salat",
+   "aka": [
+    "Insalata Caprese",
+    "Caprese",
+    "Tomate-Mozzarella"
+   ]
+  },
+  "it.bruschetta": {
+   "name": "Bruschetta mit Tomate",
+   "aka": [
+    "Bruschetta al pomodoro",
+    "Bruschetta"
+   ]
+  },
+  "it.minestrone": {
+   "name": "Minestrone (italienische Gemüsesuppe)",
+   "aka": [
+    "Minestrone",
+    "Minestrone alla genovese"
+   ]
+  },
+  "it.tiramisu": {
+   "name": "Tiramisu",
+   "aka": [
+    "Tiramisù"
+   ]
+  },
+  "it.panna_cotta": {
+   "name": "Panna Cotta mit Beerensauce",
+   "aka": [
+    "Panna cotta"
+   ]
+  },
+  "it.gelato": {
+   "name": "Gelato (Eiskugel)",
+   "aka": [
+    "Gelato",
+    "Italienisches Eis"
+   ]
+  },
+  "it.espresso": {
+   "name": "Espresso",
+   "aka": [
+    "Caffè",
+    "Espresso-Shot"
+   ]
+  },
+  "it.cappuccino": {
+   "name": "Cappuccino (Vollmilch)",
+   "aka": [
+    "Cappuccino"
+   ]
+  },
+  "it.focaccia": {
+   "name": "Focaccia",
+   "aka": [
+    "Focaccia genovese",
+    "Focaccia al rosmarino",
+    "Rosmarin-Focaccia"
+   ]
+  },
+  "it.calzone": {
+   "name": "Calzone (Schinken, Ricotta, Mozzarella)",
+   "aka": [
+    "Pizza Calzone"
+   ]
+  },
+  "it.arancini": {
+   "name": "Arancino (frittierter Reisball mit Ragù)",
+   "aka": [
+    "Arancina",
+    "Arancini al ragù",
+    "Supplì",
+    "Arancini"
+   ]
+  },
+  "it.spaghetti_aglio_olio": {
+   "name": "Spaghetti Aglio, Olio e Peperoncino",
+   "aka": [
+    "Aglio e olio",
+    "Spaghetti Aglio Olio"
+   ]
+  },
+  "it.spaghetti_frutti_di_mare": {
+   "name": "Spaghetti mit Meeresfrüchten (Frutti di Mare)",
+   "aka": [
+    "Spaghetti ai frutti di mare",
+    "Spaghetti allo scoglio",
+    "Spaghetti alle vongole",
+    "Meeresfrüchte-Pasta"
+   ]
+  },
+  "it.ravioli_burro_salvia": {
+   "name": "Ravioli mit Ricotta und Spinat in Butter und Salbei",
+   "aka": [
+    "Ravioli burro e salvia",
+    "Ravioli ricotta e spinaci"
+   ]
+  },
+  "it.cannolo": {
+   "name": "Cannolo Siciliano",
+   "aka": [
+    "Cannoli",
+    "Cannolo"
+   ]
+  },
+  "fr.croissant": {
+   "name": "Croissant (Butter)",
+   "aka": [
+    "Croissant au beurre",
+    "Buttercroissant"
+   ]
+  },
+  "fr.pain_au_chocolat": {
+   "name": "Pain au Chocolat",
+   "aka": [
+    "Schokocroissant",
+    "Schokoladencroissant",
+    "Chocolatine"
+   ]
+  },
+  "fr.tartine_beurre": {
+   "name": "Baguette mit Butter (Tartine), Viertelbaguette",
+   "aka": [
+    "Tartine beurrée",
+    "Baguette mit Butter",
+    "Tartine"
+   ]
+  },
+  "fr.jambon_beurre": {
+   "name": "Baguette mit Schinken und Butter (Jambon-Beurre)",
+   "aka": [
+    "Jambon-Beurre",
+    "Sandwich parisien",
+    "Schinkenbaguette"
+   ]
+  },
+  "fr.croque_monsieur": {
+   "name": "Croque Monsieur",
+   "aka": [
+    "Croque-Monsieur",
+    "Überbackenes Schinken-Käse-Sandwich"
+   ]
+  },
+  "fr.croque_madame": {
+   "name": "Croque Madame (mit Spiegelei)",
+   "aka": [
+    "Croque-Madame"
+   ]
+  },
+  "fr.quiche_lorraine": {
+   "name": "Quiche Lorraine",
+   "aka": [
+    "Quiche"
+   ]
+  },
+  "fr.crepe_nutella": {
+   "name": "Süße Crêpe mit Schokoladen-Haselnuss-Creme",
+   "aka": [
+    "Nutella-Crêpe",
+    "Crêpe mit Nutella",
+    "Schoko-Crêpe",
+    "Crêpe"
+   ]
+  },
+  "fr.galette_complete": {
+   "name": "Buchweizen-Galette mit Schinken, Ei und Käse (Galette Complète)",
+   "aka": [
+    "Galette complète",
+    "Galette bretonne",
+    "Galette de sarrasin"
+   ]
+  },
+  "fr.ratatouille": {
+   "name": "Ratatouille",
+   "aka": [
+    "Ratatouille niçoise"
+   ]
+  },
+  "fr.boeuf_bourguignon": {
+   "name": "Boeuf Bourguignon (Rindfleisch in Rotwein)",
+   "aka": [
+    "Bœuf Bourguignon",
+    "Rindfleisch nach Burgunder Art"
+   ]
+  },
+  "fr.coq_au_vin": {
+   "name": "Coq au Vin (Hähnchen in Rotwein)",
+   "aka": [
+    "Hähnchen in Rotwein"
+   ]
+  },
+  "fr.soupe_oignon": {
+   "name": "Französische Zwiebelsuppe (überbacken)",
+   "aka": [
+    "Soupe à l'oignon gratinée",
+    "Gratinée",
+    "Zwiebelsuppe"
+   ]
+  },
+  "fr.steak_frites": {
+   "name": "Steak Frites",
+   "aka": [
+    "Bavette Frites",
+    "Steak mit Pommes"
+   ]
+  },
+  "fr.salade_nicoise": {
+   "name": "Salade Niçoise",
+   "aka": [
+    "Nizza-Salat",
+    "Niçoise-Salat"
+   ]
+  },
+  "fr.creme_brulee": {
+   "name": "Crème brûlée",
+   "aka": [
+    "Creme brulee"
+   ]
+  },
+  "fr.macaron": {
+   "name": "Macaron",
+   "aka": [
+    "Macaron parisien",
+    "Französisches Macaron",
+    "Macarons"
+   ]
+  },
+  "fr.eclair": {
+   "name": "Schokoladen-Éclair",
+   "aka": [
+    "Éclair au chocolat",
+    "Eclair",
+    "Schokoeclair"
+   ]
+  },
+  "fr.confit_de_canard": {
+   "name": "Confierte Entenkeule",
+   "aka": [
+    "Confit de canard",
+    "Cuisse de canard confite",
+    "Entenconfit"
+   ]
+  },
+  "fr.mousse_chocolat": {
+   "name": "Schokoladenmousse",
+   "aka": [
+    "Mousse au chocolat",
+    "Schokomousse"
+   ]
+  },
+  "fr.madeleine": {
+   "name": "Madeleine",
+   "aka": [
+    "Madeleines"
+   ]
+  },
+  "es.paella_valenciana": {
+   "name": "Paella Valenciana (Hähnchen und Kaninchen)",
+   "aka": [
+    "Paella valenciana",
+    "Paella"
+   ]
+  },
+  "es.paella_marisco": {
+   "name": "Paella mit Meeresfrüchten",
+   "aka": [
+    "Paella de marisco",
+    "Meeresfrüchte-Paella",
+    "Paella de mariscos"
+   ]
+  },
+  "es.tortilla_espanola": {
+   "name": "Spanische Tortilla (Tortilla de patatas), Stück",
+   "aka": [
+    "Tortilla española",
+    "Tortilla de patatas",
+    "Spanisches Kartoffelomelett",
+    "Pincho de tortilla"
+   ]
+  },
+  "es.patatas_bravas": {
+   "name": "Patatas Bravas",
+   "aka": [
+    "Bravas"
+   ]
+  },
+  "es.gazpacho": {
+   "name": "Gazpacho",
+   "aka": [
+    "Gazpacho andaluz"
+   ]
+  },
+  "es.jamon_serrano": {
+   "name": "Serrano-Schinken (Jamón)",
+   "aka": [
+    "Jamón serrano",
+    "Jamón",
+    "Jamón ibérico",
+    "Spanischer Rohschinken"
+   ]
+  },
+  "es.churros_chocolate": {
+   "name": "Churros mit heißer Schokolade (Portion mit Tasse)",
+   "aka": [
+    "Churros con chocolate",
+    "Porras con chocolate"
+   ]
+  },
+  "pt.pastel_de_nata": {
+   "name": "Pastel de Nata (portugiesisches Puddingtörtchen)",
+   "aka": [
+    "Pastéis de nata",
+    "Pastel de Belém",
+    "Portugiesisches Eiercremetörtchen"
+   ]
+  },
+  "pt.bacalhau_a_bras": {
+   "name": "Bacalhau à Brás (Klippfisch mit Ei und Kartoffelstroh)",
+   "aka": [
+    "Bacalhau a bras"
+   ]
+  },
+  "pt.francesinha": {
+   "name": "Francesinha (Fleisch-Sandwich aus Porto mit Sauce)",
+   "aka": [
+    "Francesinha"
+   ]
+  },
+  "es.croquetas_jamon": {
+   "name": "Schinkenkrokette (Croqueta de Jamón)",
+   "aka": [
+    "Croquetas de jamón",
+    "Croqueta",
+    "Croquetas",
+    "Schinkenkroketten"
+   ]
+  },
+  "es.gambas_al_ajillo": {
+   "name": "Knoblauchgarnelen (Gambas al Ajillo)",
+   "aka": [
+    "Gambas al ajillo",
+    "Gambas al pil pil",
+    "Knoblauch-Garnelen"
+   ]
+  },
+  "es.pan_con_tomate": {
+   "name": "Brot mit Tomate und Olivenöl (Pan con Tomate)",
+   "aka": [
+    "Pan con tomate",
+    "Pa amb tomàquet",
+    "Tostada con tomate",
+    "Tomatenbrot"
+   ]
+  },
+  "es.flan": {
+   "name": "Flan (Karamell-Eierpudding)",
+   "aka": [
+    "Flan de huevo",
+    "Crème caramel",
+    "Pudim Flan"
+   ]
+  },
+  "gr.gyros_pita": {
+   "name": "Gyros-Pita mit Schwein",
+   "aka": [
+    "Gyros Pita",
+    "Pita Gyros",
+    "Gyros"
+   ]
+  },
+  "gr.souvlaki": {
+   "name": "Souvlaki vom Schwein, Spieß",
+   "aka": [
+    "Souvlaki",
+    "Kalamaki",
+    "Schweinespieß"
+   ]
+  },
+  "gr.moussaka": {
+   "name": "Moussaka",
+   "aka": [
+    "Mousakas"
+   ]
+  },
+  "gr.greek_salad": {
+   "name": "Griechischer Salat (Horiatiki)",
+   "aka": [
+    "Horiatiki",
+    "Choriatiki",
+    "Bauernsalat"
+   ]
+  },
+  "gr.spanakopita": {
+   "name": "Spanakopita (Spinat-Feta-Pastete)",
+   "aka": [
+    "Spanakopita",
+    "Spinatpastete"
+   ]
+  },
+  "gr.tzatziki": {
+   "name": "Tzatziki",
+   "aka": [
+    "Cacık"
+   ]
+  },
+  "gr.yogurt_honey_walnuts": {
+   "name": "Griechischer Joghurt mit Honig und Walnüssen",
+   "aka": [
+    "Yiaourti me meli"
+   ]
+  },
+  "gb.full_english": {
+   "name": "Englisches Frühstück (Full English)",
+   "aka": [
+    "Full English Breakfast",
+    "Fry-up",
+    "Full Breakfast",
+    "Full Irish"
+   ]
+  },
+  "gb.fish_and_chips": {
+   "name": "Fish & Chips (Kabeljau im Backteig, Pommes)",
+   "aka": [
+    "Fish & Chips",
+    "Fish 'n' Chips",
+    "Kabeljau mit Pommes"
+   ]
+  },
+  "gb.shepherds_pie": {
+   "name": "Shepherd's Pie (Hackfleisch-Kartoffel-Auflauf)",
+   "aka": [
+    "Shepherds Pie",
+    "Cottage Pie"
+   ]
+  },
+  "gb.sunday_roast": {
+   "name": "Sonntagsbraten mit Roastbeef",
+   "aka": [
+    "Sunday Roast",
+    "Roastbeef-Menü",
+    "Sunday Lunch",
+    "Roast Dinner"
+   ]
+  },
+  "gb.bangers_and_mash": {
+   "name": "Bangers & Mash (Würstchen, Püree, Zwiebelsauce)",
+   "aka": [
+    "Bangers and mash",
+    "Würstchen mit Kartoffelpüree"
+   ]
+  },
+  "gb.beans_on_toast": {
+   "name": "Baked Beans auf Toast",
+   "aka": [
+    "Beans on Toast"
+   ]
+  },
+  "gb.scone_jam_cream": {
+   "name": "Scone mit Marmelade und Clotted Cream (Cream Tea)",
+   "aka": [
+    "Cream Tea",
+    "Scone mit Clotted Cream",
+    "Scones mit Marmelade und Sahne"
+   ]
+  },
+  "ie.irish_stew": {
+   "name": "Irish Stew (Lamm und Kartoffeln)",
+   "aka": [
+    "Irischer Eintopf",
+    "Stobhach"
+   ]
+  },
+  "gb.cornish_pasty": {
+   "name": "Cornish Pasty",
+   "aka": [
+    "Pasty",
+    "Cornwall-Pastete"
+   ]
+  },
+  "gb.sausage_roll": {
+   "name": "Britisches Würstchen im Blätterteig",
+   "aka": [
+    "Sausage Roll"
+   ]
+  },
+  "gb.chicken_tikka_masala": {
+   "name": "Britisches Chicken Tikka Masala (Curryhaus, nur Curry)",
+   "aka": [
+    "CTM",
+    "Tikka Masala"
+   ]
+  },
+  "gb.bacon_butty": {
+   "name": "Speck-Sandwich (Bacon Butty)",
+   "aka": [
+    "Bacon Butty",
+    "Bacon Sandwich",
+    "Bacon Roll",
+    "Bacon Bap",
+    "Speckbrötchen"
+   ]
+  },
+  "gb.jacket_potato_beans_cheese": {
+   "name": "Ofenkartoffel mit Bohnen und Käse",
+   "aka": [
+    "Jacket Potato",
+    "Ofenkartoffel mit Baked Beans und Käse"
+   ]
+  },
+  "gb.victoria_sponge": {
+   "name": "Victoria Sponge Cake, Stück",
+   "aka": [
+    "Victoria Sponge",
+    "Victoria Sandwich"
+   ]
+  },
+  "gb.sticky_toffee_pudding": {
+   "name": "Sticky Toffee Pudding",
+   "aka": [
+    "STP",
+    "Toffee-Pudding"
+   ]
+  },
+  "at.wiener_schnitzel": {
+   "name": "Wiener Schnitzel (paniertes Kalbsschnitzel)",
+   "aka": [
+    "Schnitzel",
+    "Kalbsschnitzel",
+    "Escalope viennoise"
+   ]
+  },
+  "de.bratwurst_roll": {
+   "name": "Bratwurst im Brötchen",
+   "aka": [
+    "Rostbratwurst im Brötchen",
+    "Thüringer Rostbratwurst",
+    "Bratwurstsemmel",
+    "Bratwurst-Brötchen"
+   ]
+  },
+  "de.currywurst": {
+   "name": "Currywurst",
+   "aka": []
+  },
+  "de.brezel": {
+   "name": "Brezel (Laugenbrezel)",
+   "aka": [
+    "Laugenbrezel",
+    "Brezn",
+    "Breze",
+    "Soft Pretzel"
+   ]
+  },
+  "de.sauerbraten": {
+   "name": "Sauerbraten mit Rotkohl und Kartoffelklößen",
+   "aka": [
+    "Rheinischer Sauerbraten",
+    "Sauerbraten mit Rotkraut und Knödeln"
+   ]
+  },
+  "de.kartoffelsalat": {
+   "name": "Deutscher Kartoffelsalat (Essig-Dressing)",
+   "aka": [
+    "Kartoffelsalat",
+    "Schwäbischer Kartoffelsalat",
+    "Erdäpfelsalat"
+   ]
+  },
+  "at.apfelstrudel": {
+   "name": "Apfelstrudel, Stück",
+   "aka": [
+    "Apfelstrudel",
+    "Strudel",
+    "Apple Strudel"
+   ]
+  },
+  "de.black_forest_cake": {
+   "name": "Schwarzwälder Kirschtorte, Stück",
+   "aka": [
+    "Black Forest Cake",
+    "Schwarzwälder"
+   ]
+  },
+  "ch.rosti": {
+   "name": "Rösti (Schweizer Kartoffelrösti)",
+   "aka": [
+    "Röschti",
+    "Rosti",
+    "Kartoffelrösti"
+   ]
+  },
+  "ch.cheese_fondue": {
+   "name": "Käsefondue mit Brot, für eine Person",
+   "aka": [
+    "Fondue moitié-moitié",
+    "Fondue savoyarde",
+    "Käsefondue",
+    "Fondue"
+   ]
+  },
+  "de.schweinshaxe": {
+   "name": "Gebratene Schweinshaxe",
+   "aka": [
+    "Schweinshaxe",
+    "Schweinshaxn",
+    "Haxe",
+    "Schweinsstelze",
+    "Stelze"
+   ]
+  },
+  "de.kasespatzle": {
+   "name": "Käsespätzle (mit Röstzwiebeln)",
+   "aka": [
+    "Kässpätzle",
+    "Kasnocken",
+    "Käsespätzle"
+   ]
+  },
+  "at.sachertorte": {
+   "name": "Sachertorte, Stück",
+   "aka": [
+    "Sachertorte",
+    "Sacher-Torte"
+   ]
+  },
+  "at.kaiserschmarrn": {
+   "name": "Kaiserschmarrn mit Zwetschgenkompott",
+   "aka": [
+    "Kaiserschmarren",
+    "Kaiserschmarrn"
+   ]
+  },
+  "de.berliner": {
+   "name": "Berliner (Krapfen mit Marmeladenfüllung)",
+   "aka": [
+    "Krapfen",
+    "Kreppel",
+    "Berliner Pfannkuchen",
+    "Pączek"
+   ]
+  },
+  "at.gulasch": {
+   "name": "Gulasch (Rindfleisch mit Paprika)",
+   "aka": [
+    "Rindsgulasch",
+    "Saftgulasch",
+    "Pörkölt",
+    "Goulash",
+    "Rindergulasch"
+   ]
+  },
+  "hu.gulyas": {
+   "name": "Ungarische Gulaschsuppe (Gulyásleves)",
+   "aka": [
+    "Gulyásleves",
+    "Gulyás",
+    "Gulaschsuppe"
+   ]
+  },
+  "nl.stroopwafel": {
+   "name": "Stroopwafel",
+   "aka": [
+    "Sirupwaffel"
+   ]
+  },
+  "be.liege_waffle": {
+   "name": "Belgische Waffel (Lütticher)",
+   "aka": [
+    "Gaufre de Liège",
+    "Belgian Waffle",
+    "Lütticher Waffel",
+    "Gaufre"
+   ]
+  },
+  "be.frites_mayo": {
+   "name": "Belgische Pommes mit Mayonnaise",
+   "aka": [
+    "Frites mayo",
+    "Frieten met mayonaise",
+    "Patat met",
+    "Belgische Fritten",
+    "Pommes mit Mayo"
+   ]
+  },
+  "nl.bitterballen": {
+   "name": "Bitterbal (frittierte Rindfleisch-Ragout-Kugel)",
+   "aka": [
+    "Bitterballen",
+    "Bitterbal",
+    "Kroket"
+   ]
+  },
+  "be.moules_frites": {
+   "name": "Muscheln mit Pommes (Moules-Frites)",
+   "aka": [
+    "Moules-frites",
+    "Mosselen met friet",
+    "Moules marinière",
+    "Muscheln und Pommes"
+   ]
+  },
+  "nl.poffertjes": {
+   "name": "Poffertjes mit Butter und Puderzucker",
+   "aka": [
+    "Poffertjes"
+   ]
+  },
+  "pl.pierogi": {
+   "name": "Pierogi (Kartoffel und Käse) mit Röstzwiebeln",
+   "aka": [
+    "Pierogi ruskie",
+    "Vareniki",
+    "Pierogi",
+    "Perogies",
+    "Wareniki"
+   ]
+  },
+  "ua.borscht": {
+   "name": "Borschtsch (Rote-Bete-Suppe mit Rindfleisch und saurer Sahne)",
+   "aka": [
+    "Borscht",
+    "Barszcz",
+    "Borsch",
+    "Borschtsch"
+   ]
+  },
+  "ru.beef_stroganoff": {
+   "name": "Boeuf Stroganoff",
+   "aka": [
+    "Beef Stroganoff",
+    "Bœuf Stroganoff",
+    "Befstroganow",
+    "Rinderstroganoff"
+   ]
+  },
+  "ru.pelmeni": {
+   "name": "Pelmeni mit saurer Sahne",
+   "aka": [
+    "Pelmeny",
+    "Russische Teigtaschen",
+    "Pelmeni"
+   ]
+  },
+  "ru.blini": {
+   "name": "Blin (russischer Crêpe), pur",
+   "aka": [
+    "Blini",
+    "Bliny"
+   ]
+  },
+  "ua.chicken_kiev": {
+   "name": "Hähnchen Kiew",
+   "aka": [
+    "Chicken Kiev",
+    "Chicken Kyiv",
+    "Kotelett Kiew",
+    "Kiewer Kotelett",
+    "Kotleta po-kyivsky"
+   ]
+  },
+  "ru.olivier_salad": {
+   "name": "Olivier-Salat (Russischer Salat)",
+   "aka": [
+    "Salat Olivier",
+    "Salat Olivye",
+    "Russischer Salat",
+    "Ensaladilla rusa",
+    "Olivier"
+   ]
+  },
+  "ru.syrniki": {
+   "name": "Syrniki (gebratene Quarktaler)",
+   "aka": [
+    "Syrnyky",
+    "Quarkkeulchen",
+    "Quarkpuffer"
+   ]
+  },
+  "pl.kotlet_schabowy": {
+   "name": "Kotlet Schabowy (paniertes Schweineschnitzel)",
+   "aka": [
+    "Kotlet schabowy",
+    "Schabowy",
+    "Polnisches Schweineschnitzel"
+   ]
+  },
+  "pl.golabki": {
+   "name": "Gołąbki (Kohlroulade in Tomatensauce)",
+   "aka": [
+    "Gołąbki",
+    "Golabki",
+    "Holubtsi",
+    "Golubtsy",
+    "Kohlrouladen"
+   ]
+  },
+  "hu.langos": {
+   "name": "Lángos mit saurer Sahne und Käse",
+   "aka": [
+    "Lángos",
+    "Langos"
+   ]
+  },
+  "se.kottbullar": {
+   "name": "Schwedische Fleischbällchen mit Püree, Sahnesauce und Preiselbeeren",
+   "aka": [
+    "Köttbullar",
+    "Schwedische Köttbullar",
+    "Köttbullar med potatismos"
+   ]
+  },
+  "dk.smorrebrod_herring": {
+   "name": "Smørrebrød mit eingelegtem Hering",
+   "aka": [
+    "Smørrebrød med sild",
+    "Sildemad",
+    "Belegtes Brot mit Hering"
+   ]
+  },
+  "dk.smorrebrod_roastbeef": {
+   "name": "Smørrebrød mit Roastbeef und Remoulade",
+   "aka": [
+    "Smørrebrød med roastbeef",
+    "Roastbeefmad"
+   ]
+  },
+  "se.gravlax": {
+   "name": "Gravlax mit Senf-Dill-Sauce",
+   "aka": [
+    "Gravlax",
+    "Gravad Lax",
+    "Gravlaks",
+    "Gebeizter Lachs"
+   ]
+  },
+  "se.kanelbulle": {
+   "name": "Zimtschnecke (Kanelbulle)",
+   "aka": [
+    "Kanelbulle",
+    "Kanelsnurre",
+    "Zimtbrötchen",
+    "Korvapuusti"
+   ]
+  },
+  "no.fiskesuppe": {
+   "name": "Norwegische Fischsuppe mit Sahne (Fiskesuppe)",
+   "aka": [
+    "Fiskesuppe",
+    "Bergensk fiskesuppe",
+    "Norwegische Fischsuppe"
+   ]
+  },
+  "dk.wienerbrod": {
+   "name": "Dänisches Plundergebäck (Wienerbrød)",
+   "aka": [
+    "Wienerbrød",
+    "Spandauer",
+    "Plundergebäck",
+    "Danish"
+   ]
+  },
+  "it.fettuccine_alfredo": {
+   "name": "Fettuccine Alfredo (Pasta in Sahnesauce)",
+   "aka": [
+    "Fettuccine Alfredo",
+    "Pasta Alfredo",
+    "Pasta in Sahnesauce",
+    "Fettuccine al burro"
+   ]
+  },
+  "apple": {
+   "name": "Apfel",
+   "aka": []
+  },
+  "banana": {
+   "name": "Banane",
+   "aka": []
+  },
+  "orange": {
+   "name": "Orange",
+   "aka": [
+    "Apfelsine"
+   ]
+  },
+  "tangerine": {
+   "name": "Mandarine (Tangerine)",
+   "aka": [
+    "Clementine"
+   ]
+  },
+  "mango": {
+   "name": "Mango, reif",
+   "aka": []
+  },
+  "pear": {
+   "name": "Birne",
+   "aka": []
+  },
+  "asian_pear": {
+   "name": "Nashi-Birne",
+   "aka": [
+    "Nashi",
+    "Asiatische Birne"
+   ]
+  },
+  "kiwi": {
+   "name": "Kiwi",
+   "aka": []
+  },
+  "peach": {
+   "name": "Pfirsich",
+   "aka": []
+  },
+  "plum": {
+   "name": "Pflaume",
+   "aka": [
+    "Zwetschge"
+   ]
+  },
+  "persimmon": {
+   "name": "Kaki",
+   "aka": [
+    "Persimone"
+   ]
+  },
+  "guava": {
+   "name": "Guave",
+   "aka": []
+  },
+  "avocado": {
+   "name": "Avocado",
+   "aka": []
+  },
+  "dragon_fruit": {
+   "name": "Drachenfrucht",
+   "aka": [
+    "Pitaya",
+    "Pitahaya"
+   ]
+  },
+  "rambutan": {
+   "name": "Rambutan",
+   "aka": []
+  },
+  "papaya": {
+   "name": "Papaya, reif",
+   "aka": []
+  },
+  "durian": {
+   "name": "Durian",
+   "aka": []
+  },
+  "jackfruit": {
+   "name": "Jackfrucht",
+   "aka": []
+  },
+  "longan": {
+   "name": "Longan",
+   "aka": []
+  },
+  "lychee": {
+   "name": "Litschi",
+   "aka": [
+    "Lychee"
+   ]
+  },
+  "mangosteen": {
+   "name": "Mangostan",
+   "aka": [
+    "Mangostane"
+   ]
+  },
+  "pomelo": {
+   "name": "Pomelo",
+   "aka": []
+  },
+  "watermelon": {
+   "name": "Wassermelone",
+   "aka": []
+  },
+  "grapes": {
+   "name": "Weintrauben",
+   "aka": [
+    "Trauben"
+   ]
+  },
+  "strawberries": {
+   "name": "Erdbeeren",
+   "aka": []
+  },
+  "blueberries": {
+   "name": "Heidelbeeren",
+   "aka": [
+    "Blaubeeren"
+   ]
+  },
+  "pineapple": {
+   "name": "Ananas",
+   "aka": []
+  },
+  "cantaloupe": {
+   "name": "Cantaloupe-Melone",
+   "aka": [
+    "Zuckermelone",
+    "Netzmelone"
+   ]
+  },
+  "honeydew": {
+   "name": "Honigmelone",
+   "aka": []
+  },
+  "cherries": {
+   "name": "Kirschen",
+   "aka": [
+    "Süßkirschen"
+   ]
+  },
+  "sapodilla": {
+   "name": "Sapotille",
+   "aka": [
+    "Breiapfel"
+   ]
+  },
+  "custard_apple": {
+   "name": "Zuckerapfel (Zimtapfel)",
+   "aka": [
+    "Rahmapfel",
+    "Schuppenannone",
+    "Custard Apple"
+   ]
+  },
+  "soursop": {
+   "name": "Stachelannone",
+   "aka": [
+    "Soursop",
+    "Graviola"
+   ]
+  },
+  "rose_apple": {
+   "name": "Wachsapfel (Rosenapfel)",
+   "aka": [
+    "Jambuse"
+   ]
+  },
+  "star_fruit": {
+   "name": "Sternfrucht",
+   "aka": [
+    "Karambole"
+   ]
+  },
+  "pomegranate": {
+   "name": "Granatapfelkerne",
+   "aka": [
+    "Granatapfel"
+   ]
+  },
+  "star_apple": {
+   "name": "Sternapfel",
+   "aka": [
+    "Caimito"
+   ]
+  },
+  "broccoli_boiled": {
+   "name": "Brokkoli, gekocht oder gedämpft",
+   "aka": [
+    "Brokkoli"
+   ]
+  },
+  "cauliflower_boiled": {
+   "name": "Blumenkohl, gekocht",
+   "aka": [
+    "Blumenkohl",
+    "Karfiol"
+   ]
+  },
+  "cabbage_boiled": {
+   "name": "Kohl, gekocht",
+   "aka": [
+    "gekochter Weißkohl",
+    "gekochter Kohl"
+   ]
+  },
+  "cabbage_raw": {
+   "name": "Weißkohl, roh, geraspelt",
+   "aka": [
+    "geraspelter Kohl"
+   ]
+  },
+  "carrot_raw": {
+   "name": "Karotte, roh",
+   "aka": [
+    "Möhre",
+    "Rüebli",
+    "Karottensticks"
+   ]
+  },
+  "carrot_boiled": {
+   "name": "Karotten, gekocht",
+   "aka": [
+    "gekochte Möhren",
+    "gekochte Karotten"
+   ]
+  },
+  "cucumber": {
+   "name": "Gurke",
+   "aka": [
+    "Salatgurke"
+   ]
+  },
+  "tomato": {
+   "name": "Tomate",
+   "aka": [
+    "Paradeiser"
+   ]
+  },
+  "cherry_tomatoes": {
+   "name": "Kirschtomaten",
+   "aka": [
+    "Cherrytomaten"
+   ]
+  },
+  "lettuce": {
+   "name": "Kopfsalat",
+   "aka": [
+    "Blattsalat"
+   ]
+  },
+  "side_salad": {
+   "name": "Grüner Salat, pur",
+   "aka": [
+    "Salat",
+    "Gartensalat",
+    "Beilagensalat"
+   ]
+  },
+  "side_salad_vinaigrette": {
+   "name": "Grüner Salat mit Vinaigrette",
+   "aka": [
+    "Salat mit Dressing"
+   ]
+  },
+  "side_salad_sesame": {
+   "name": "Grüner Salat mit Dressing aus geröstetem Sesam",
+   "aka": [
+    "Salat mit Sesamdressing"
+   ]
+  },
+  "spinach_boiled": {
+   "name": "Spinat, gekocht",
+   "aka": [
+    "Blattspinat"
+   ]
+  },
+  "bok_choy_boiled": {
+   "name": "Pak Choi, gekocht",
+   "aka": [
+    "Bok Choy",
+    "gekochter Pak Choi"
+   ]
+  },
+  "mustard_greens_boiled": {
+   "name": "Senfblätter, gekocht",
+   "aka": [
+    "Senfkohl",
+    "Blattsenf"
+   ]
+  },
+  "green_beans_boiled": {
+   "name": "Grüne Bohnen, gekocht",
+   "aka": [
+    "Brechbohnen",
+    "Fisolen",
+    "Prinzessbohnen"
+   ]
+  },
+  "bean_sprouts": {
+   "name": "Sojasprossen, roh",
+   "aka": [
+    "Bohnensprossen",
+    "Mungobohnensprossen"
+   ]
+  },
+  "pumpkin_boiled": {
+   "name": "Kürbis, gekocht",
+   "aka": [
+    "Hokkaido",
+    "Kabocha"
+   ]
+  },
+  "bottle_gourd_boiled": {
+   "name": "Flaschenkürbis, gekocht",
+   "aka": [
+    "Kalebasse"
+   ]
+  },
+  "eggplant_boiled": {
+   "name": "Aubergine, gekocht oder gedämpft",
+   "aka": [
+    "Melanzani",
+    "gedämpfte Aubergine"
+   ]
+  },
+  "okra_boiled": {
+   "name": "Okra, gekocht",
+   "aka": [
+    "Okraschoten"
+   ]
+  },
+  "amaranth_boiled": {
+   "name": "Amarant-Blätter, gekocht",
+   "aka": [
+    "Amarantblätter",
+    "Amarant"
+   ]
+  },
+  "sweet_potato_leaves_boiled": {
+   "name": "Süßkartoffelblätter, gekocht",
+   "aka": [
+    "Süßkartoffelblätter"
+   ]
+  },
+  "radish_boiled": {
+   "name": "Daikon-Rettich, gekocht",
+   "aka": [
+    "Daikon",
+    "gekochter Rettich"
+   ]
+  },
+  "corn_sweet_cob": {
+   "name": "Maiskolben, gekocht",
+   "aka": [
+    "Zuckermais",
+    "Maiskolben"
+   ]
+  },
+  "corn_waxy_cob": {
+   "name": "Klebmais-Kolben, gekocht",
+   "aka": [
+    "Klebmais",
+    "Wachsmais"
+   ]
+  },
+  "potato_boiled": {
+   "name": "Kartoffel, gekocht",
+   "aka": [
+    "Salzkartoffeln",
+    "gekochte Kartoffel",
+    "gekochter Erdapfel"
+   ]
+  },
+  "potato_baked": {
+   "name": "Ofenkartoffel, ungeschält",
+   "aka": [
+    "Backkartoffel",
+    "Ofenkartoffel"
+   ]
+  },
+  "sweet_potato_boiled": {
+   "name": "Süßkartoffel, gekocht",
+   "aka": [
+    "gekochte Süßkartoffel",
+    "Batate"
+   ]
+  },
+  "taro_boiled": {
+   "name": "Taro, gekocht oder gedämpft",
+   "aka": [
+    "Taro"
+   ]
+  },
+  "cassava_boiled": {
+   "name": "Maniok, gekocht",
+   "aka": [
+    "Cassava",
+    "Yuca"
+   ]
+  },
+  "mushrooms_boiled": {
+   "name": "Champignons, gekocht",
+   "aka": [
+    "gekochte Pilze"
+   ]
+  },
+  "enoki": {
+   "name": "Enoki-Pilze",
+   "aka": [
+    "Enoki",
+    "Samtfußrübling"
+   ]
+  },
+  "bell_pepper": {
+   "name": "Paprika, roh",
+   "aka": [
+    "Paprikaschote"
+   ]
+  },
+  "asparagus_boiled": {
+   "name": "Spargel, gekocht",
+   "aka": [
+    "grüner Spargel"
+   ]
+  },
+  "kale_raw": {
+   "name": "Grünkohl, roh",
+   "aka": [
+    "Federkohl",
+    "Kale"
+   ]
+  },
+  "peas_boiled": {
+   "name": "Erbsen, gekocht",
+   "aka": [
+    "grüne Erbsen"
+   ]
+  },
+  "mixed_veg_boiled": {
+   "name": "Gemüsemischung (Karotte, Mais, Erbsen), gekocht",
+   "aka": [
+    "Mischgemüse"
+   ]
+  },
+  "intl.stir_fried_vegetables": {
+   "name": "Pfannengemüse (gemischt)",
+   "aka": [
+    "Rau xào",
+    "Gebratenes Gemüse",
+    "Gemüsepfanne"
+   ]
+  },
+  "chayote_boiled": {
+   "name": "Chayote, gekocht",
+   "aka": [
+    "Chayote"
+   ]
+  },
+  "kohlrabi_boiled": {
+   "name": "Kohlrabi, gekocht",
+   "aka": []
+  },
+  "gai_lan_boiled": {
+   "name": "Chinesischer Brokkoli (Gai Lan), gekocht",
+   "aka": [
+    "Gai Lan"
+   ]
+  },
+  "rice_brown_cooked": {
+   "name": "Naturreis, gekocht",
+   "aka": [
+    "Vollkornreis",
+    "brauner Reis"
+   ]
+  },
+  "sticky_rice": {
+   "name": "Klebreis, gedämpft",
+   "aka": [
+    "Klebreis",
+    "Sticky Rice"
+   ]
+  },
+  "oatmeal_water": {
+   "name": "Haferbrei mit Wasser gekocht",
+   "aka": [
+    "Haferbrei",
+    "Porridge"
+   ]
+  },
+  "oats_dry": {
+   "name": "Haferflocken, trocken",
+   "aka": [
+    "Haferflocken",
+    "Kernige Haferflocken"
+   ]
+  },
+  "bread_white": {
+   "name": "Toastbrot",
+   "aka": [
+    "Weißbrot",
+    "Toast"
+   ]
+  },
+  "bread_wholewheat": {
+   "name": "Vollkornbrot",
+   "aka": [
+    "Vollkorntoast",
+    "Brot"
+   ]
+  },
+  "bread_multigrain": {
+   "name": "Mehrkornbrot",
+   "aka": [
+    "Mehrkorntoast"
+   ]
+  },
+  "baguette_slice": {
+   "name": "Baguettescheibe (3 cm)",
+   "aka": [
+    "Baguette",
+    "Stangenweißbrot"
+   ]
+  },
+  "tortilla_flour": {
+   "name": "Weizentortilla (20 cm)",
+   "aka": [
+    "Tortilla",
+    "Wrap"
+   ]
+  },
+  "bagel": {
+   "name": "Bagel, natur",
+   "aka": [
+    "Bagel"
+   ]
+  },
+  "pasta_cooked": {
+   "name": "Nudeln, gekocht (Spaghetti, Makkaroni)",
+   "aka": [
+    "Nudeln",
+    "Spaghetti",
+    "Pasta",
+    "Makkaroni"
+   ]
+  },
+  "pasta_wholewheat_cooked": {
+   "name": "Vollkornnudeln, gekocht",
+   "aka": [
+    "Vollkornpasta"
+   ]
+  },
+  "rice_noodles_cooked": {
+   "name": "Reisnudeln, natur (Bún)",
+   "aka": [
+    "Reisnudeln",
+    "Bún",
+    "Reisvermicelli"
+   ]
+  },
+  "egg_noodles_cooked": {
+   "name": "Eiernudeln, gekocht",
+   "aka": [
+    "Eiernudeln"
+   ]
+  },
+  "instant_noodles": {
+   "name": "Instantnudeln (trocken, mit Würzpulver)",
+   "aka": [
+    "Instant-Ramen"
+   ]
+  },
+  "glass_noodles_cooked": {
+   "name": "Glasnudeln, gekocht",
+   "aka": [
+    "Glasnudeln",
+    "Cellophannudeln"
+   ]
+  },
+  "quinoa_cooked": {
+   "name": "Quinoa, gekocht",
+   "aka": [
+    "Quinoa"
+   ]
+  },
+  "granola": {
+   "name": "Granola",
+   "aka": [
+    "Knuspermüsli"
+   ]
+  },
+  "corn_flakes": {
+   "name": "Cornflakes",
+   "aka": []
+  },
+  "cereal_with_milk": {
+   "name": "Frühstückscerealien mit Milch",
+   "aka": [
+    "Müsli mit Milch",
+    "Cerealien mit Milch"
+   ]
+  },
+  "rice_cake_puffed": {
+   "name": "Reiswaffel",
+   "aka": [
+    "Puffreiswaffel"
+   ]
+  },
+  "chicken_breast_grilled": {
+   "name": "Hähnchenbrust, gegrillt (ohne Haut)",
+   "aka": [
+    "gegrillte Hähnchenbrust",
+    "gegrillte Hühnerbrust",
+    "Pouletbrust",
+    "Hähnchen",
+    "Poulet"
+   ]
+  },
+  "chicken_breast_boiled": {
+   "name": "Hähnchenbrust, gekocht",
+   "aka": [
+    "gekochte Hähnchenbrust",
+    "pochierte Hähnchenbrust"
+   ]
+  },
+  "chicken_breast_pan_fried": {
+   "name": "Hähnchenbrust, in Öl gebraten",
+   "aka": [
+    "gebratene Hähnchenbrust"
+   ]
+  },
+  "chicken_thigh_roasted": {
+   "name": "Hähnchenschenkel, gebraten, mit Haut",
+   "aka": [
+    "Hähnchenoberkeule",
+    "gebratene Oberkeule"
+   ]
+  },
+  "chicken_thigh_skinless": {
+   "name": "Hähnchenschenkel, ohne Haut, gegart",
+   "aka": [
+    "Hähnchenschenkel ohne Haut"
+   ]
+  },
+  "chicken_drumstick": {
+   "name": "Hähnchenunterkeule, gebraten, mit Haut",
+   "aka": [
+    "Chicken Drumstick",
+    "Hendlhaxerl"
+   ]
+  },
+  "chicken_wing": {
+   "name": "Hähnchenflügel, gebraten oder gegrillt",
+   "aka": [
+    "Chicken Wing",
+    "Hühnerflügel"
+   ]
+  },
+  "roast_chicken": {
+   "name": "Brathähnchen, Fleisch mit Haut",
+   "aka": [
+    "Grillhähnchen",
+    "Brathendl",
+    "Brathuhn"
+   ]
+  },
+  "chicken_liver": {
+   "name": "Hühnerleber, gegart",
+   "aka": [
+    "Geflügelleber",
+    "Hähnchenleber"
+   ]
+  },
+  "pork_loin": {
+   "name": "Schweinekotelett, gegrillt (mager)",
+   "aka": [
+    "Schweinekotelett",
+    "Schweinelende",
+    "Kotelett"
+   ]
+  },
+  "pork_tenderloin": {
+   "name": "Schweinefilet, gegart",
+   "aka": [
+    "Schweinefilet"
+   ]
+  },
+  "pork_lean_boiled": {
+   "name": "Mageres Schweinefleisch, gekocht",
+   "aka": [
+    "gekochtes Schweinefleisch"
+   ]
+  },
+  "pork_belly": {
+   "name": "Schweinebauch, gegrillt oder gebraten",
+   "aka": [
+    "Schweinebauch",
+    "Bauchfleisch"
+   ]
+  },
+  "pork_ribs": {
+   "name": "Schweinerippchen, geschmort (nur Fleisch)",
+   "aka": [
+    "Schweinerippchen",
+    "Spareribs"
+   ]
+  },
+  "ground_pork_cooked": {
+   "name": "Schweinehackfleisch, gegart",
+   "aka": [
+    "Schweinehack",
+    "Faschiertes vom Schwein"
+   ]
+  },
+  "ham": {
+   "name": "Schinken, in Scheiben",
+   "aka": [
+    "Kochschinken",
+    "Schinkenscheiben"
+   ]
+  },
+  "bacon": {
+   "name": "Bacon, in der Pfanne gebraten",
+   "aka": [
+    "Frühstücksspeck",
+    "Speck",
+    "Bratspeck"
+   ]
+  },
+  "sausage": {
+   "name": "Würstchen (Hotdog-Art)",
+   "aka": [
+    "Wiener Würstchen",
+    "Frankfurter",
+    "Hotdog-Wurst",
+    "Wienerli"
+   ]
+  },
+  "beef_steak": {
+   "name": "Rindersteak, gegrillt (Rumpsteak)",
+   "aka": [
+    "Steak",
+    "Beefsteak",
+    "Sirloin-Steak"
+   ]
+  },
+  "beef_lean_cooked": {
+   "name": "Mageres Rindfleisch, gegart",
+   "aka": [
+    "mageres Rindfleisch"
+   ]
+  },
+  "beef_shank": {
+   "name": "Rinderbeinscheibe, gekocht",
+   "aka": [
+    "Rinderhesse",
+    "Wadschinken",
+    "Beinscheibe"
+   ]
+  },
+  "beef_patty": {
+   "name": "Burger-Patty vom Rind, gegrillt",
+   "aka": [
+    "Rinderpatty",
+    "Burgerpatty"
+   ]
+  },
+  "ground_beef_lean": {
+   "name": "Rinderhackfleisch, mager (90 %), gegart",
+   "aka": [
+    "Rinderhack",
+    "Hackfleisch",
+    "Faschiertes vom Rind"
+   ]
+  },
+  "duck_with_skin": {
+   "name": "Entenfleisch mit Haut, gegart",
+   "aka": [
+    "Ente",
+    "Entenbraten"
+   ]
+  },
+  "liver_pate": {
+   "name": "Leberpastete (Konserve)",
+   "aka": [
+    "Leberpastete"
+   ]
+  },
+  "luncheon_meat": {
+   "name": "Frühstücksfleisch vom Schwein (Konserve)",
+   "aka": [
+    "Frühstücksfleisch",
+    "Luncheon Meat"
+   ]
+  },
+  "salmon_cooked": {
+   "name": "Lachsfilet, aus dem Ofen oder gebraten",
+   "aka": [
+    "Lachs",
+    "Lachsfilet"
+   ]
+  },
+  "tuna_canned_water": {
+   "name": "Thunfisch (in Wasser, Dose), abgetropft",
+   "aka": [
+    "Thunfischkonserve",
+    "Dosenthunfisch"
+   ]
+  },
+  "tuna_canned_oil": {
+   "name": "Thunfisch (in Öl, Dose), abgetropft",
+   "aka": []
+  },
+  "tilapia_cooked": {
+   "name": "Tilapia, aus dem Ofen oder gedämpft",
+   "aka": [
+    "Tilapia"
+   ]
+  },
+  "basa_cooked": {
+   "name": "Basa-Filet (Pangasius), gegart",
+   "aka": [
+    "Pangasius",
+    "Basa",
+    "Pangasiusfilet"
+   ]
+  },
+  "mackerel_cooked": {
+   "name": "Königsmakrele, gegrillt oder gedämpft",
+   "aka": [
+    "Königsmakrele"
+   ]
+  },
+  "sardines_tomato": {
+   "name": "Sardinen (Dose, in Tomatensauce)",
+   "aka": [
+    "Dosensardinen",
+    "Sardinen in Tomatensoße"
+   ]
+  },
+  "shrimp_boiled": {
+   "name": "Garnelen, gekocht oder gedämpft (geschält)",
+   "aka": [
+    "Garnelen",
+    "Shrimps",
+    "Crevetten",
+    "Riesengarnelen"
+   ]
+  },
+  "squid_steamed": {
+   "name": "Tintenfisch, gedämpft oder gegrillt",
+   "aka": [
+    "Tintenfisch",
+    "Kalmar"
+   ]
+  },
+  "squid_fried": {
+   "name": "Frittierter Tintenfisch (Calamari)",
+   "aka": [
+    "Calamari",
+    "Calamares"
+   ]
+  },
+  "crab_steamed": {
+   "name": "Krabbenfleisch, gedämpft",
+   "aka": [
+    "Krebsfleisch",
+    "Krabbenfleisch"
+   ]
+  },
+  "crab_sticks": {
+   "name": "Krabbensticks (Surimi)",
+   "aka": [
+    "Surimi",
+    "Krebsfleischimitat"
+   ]
+  },
+  "egg_boiled": {
+   "name": "Gekochtes Ei",
+   "aka": [
+    "hart gekochtes Ei",
+    "Frühstücksei",
+    "Hartes Ei"
+   ]
+  },
+  "egg_fried": {
+   "name": "Spiegelei",
+   "aka": [
+    "Setzei",
+    "gebratenes Ei"
+   ]
+  },
+  "scrambled_eggs": {
+   "name": "Rührei (2 Eier)",
+   "aka": [
+    "Rührei",
+    "Rühreier"
+   ]
+  },
+  "egg_white": {
+   "name": "Eiweiß, gegart",
+   "aka": [
+    "gekochtes Eiweiß"
+   ]
+  },
+  "duck_egg": {
+   "name": "Entenei, gekocht",
+   "aka": []
+  },
+  "quail_eggs": {
+   "name": "Wachtelei, gekocht",
+   "aka": [
+    "Wachteleier"
+   ]
+  },
+  "tofu": {
+   "name": "Tofu, natur",
+   "aka": [
+    "Tofu"
+   ]
+  },
+  "tofu_silken": {
+   "name": "Seidentofu",
+   "aka": [
+    "weicher Tofu"
+   ]
+  },
+  "milk_whole": {
+   "name": "Milch (Vollmilch)",
+   "aka": [
+    "Vollmilch",
+    "Milch 3,5 %"
+   ]
+  },
+  "milk_lowfat": {
+   "name": "Fettarme Milch (2 %)",
+   "aka": [
+    "fettarme Milch",
+    "Milch 1,5 %"
+   ]
+  },
+  "milk_skim": {
+   "name": "Magermilch",
+   "aka": [
+    "entrahmte Milch",
+    "fettfreie Milch"
+   ]
+  },
+  "milk_sweetened_box": {
+   "name": "Gezuckerte H-Milch (180-ml-Päckchen)",
+   "aka": [
+    "gezuckerte Milch",
+    "Milchpäckchen"
+   ]
+  },
+  "chocolate_milk_box": {
+   "name": "Schokoladenmilch (180-ml-Päckchen)",
+   "aka": [
+    "Schokomilch"
+   ]
+  },
+  "condensed_milk": {
+   "name": "Gezuckerte Kondensmilch",
+   "aka": [
+    "Kondensmilch",
+    "Milchmädchen"
+   ]
+  },
+  "yogurt_plain": {
+   "name": "Naturjoghurt, ungezuckert (100-g-Becher)",
+   "aka": [
+    "Joghurt natur",
+    "Naturjoghurt",
+    "Joghurt"
+   ]
+  },
+  "greek_yogurt_nonfat": {
+   "name": "Griechischer Joghurt, natur, fettfrei",
+   "aka": [
+    "Griechischer Joghurt",
+    "Joghurt griechischer Art"
+   ]
+  },
+  "greek_yogurt_whole": {
+   "name": "Griechischer Joghurt, natur, Vollmilch",
+   "aka": [
+    "Griechischer Joghurt Vollmilch",
+    "Griechischer Joghurt 10 %"
+   ]
+  },
+  "yogurt_fruit": {
+   "name": "Fruchtjoghurt (100-g-Becher)",
+   "aka": [
+    "Fruchtjoghurt"
+   ]
+  },
+  "drinking_yogurt": {
+   "name": "Trinkjoghurt (180-ml-Päckchen)",
+   "aka": [
+    "Trinkjoghurt"
+   ]
+  },
+  "probiotic_drink": {
+   "name": "Probiotisches Milchgetränk (65-ml-Flasche)",
+   "aka": [
+    "Probiotisches Getränk",
+    "Yakult"
+   ]
+  },
+  "cheese_slice": {
+   "name": "Schmelzkäsescheibe",
+   "aka": [
+    "Käsescheibe",
+    "Scheibenkäse",
+    "Toastkäse"
+   ]
+  },
+  "cheese_triangle": {
+   "name": "Streichkäse-Ecke",
+   "aka": [
+    "Schmelzkäseecke",
+    "Streichkäse"
+   ]
+  },
+  "cheddar": {
+   "name": "Cheddar",
+   "aka": [
+    "Cheddarkäse",
+    "Käse"
+   ]
+  },
+  "mozzarella": {
+   "name": "Mozzarella",
+   "aka": []
+  },
+  "cream_cheese": {
+   "name": "Frischkäse",
+   "aka": [
+    "Doppelrahmfrischkäse",
+    "Philadelphia"
+   ]
+  },
+  "cottage_cheese": {
+   "name": "Hüttenkäse (2 %)",
+   "aka": [
+    "Hüttenkäse",
+    "Cottage Cheese",
+    "Körniger Frischkäse"
+   ]
+  },
+  "parmesan": {
+   "name": "Parmesan, gerieben",
+   "aka": [
+    "Parmesan",
+    "Parmigiano"
+   ]
+  },
+  "heavy_cream": {
+   "name": "Sahne (Schlagsahne)",
+   "aka": [
+    "Schlagsahne",
+    "Obers",
+    "Rahm",
+    "Schlagrahm"
+   ]
+  },
+  "whipped_cream": {
+   "name": "Sprühsahne",
+   "aka": [
+    "Schlagsahne aus der Sprühdose",
+    "Schlagobers",
+    "Sprühobers"
+   ]
+  },
+  "ice_cream_vanilla": {
+   "name": "Vanilleeis",
+   "aka": [
+    "Vanilleeiscreme",
+    "Eis"
+   ]
+  },
+  "ice_cream_chocolate": {
+   "name": "Schokoladeneis",
+   "aka": [
+    "Schokoeis"
+   ]
+  },
+  "peanuts_roasted": {
+   "name": "Geröstete Erdnüsse",
+   "aka": [
+    "Erdnüsse"
+   ]
+  },
+  "peanuts_boiled": {
+   "name": "Gekochte Erdnüsse (geschält)",
+   "aka": [
+    "gekochte Erdnüsse"
+   ]
+  },
+  "almonds": {
+   "name": "Mandeln",
+   "aka": []
+  },
+  "cashews": {
+   "name": "Cashewkerne, geröstet",
+   "aka": [
+    "Cashews",
+    "Cashewnüsse"
+   ]
+  },
+  "walnuts": {
+   "name": "Walnüsse",
+   "aka": [
+    "Baumnüsse"
+   ]
+  },
+  "pistachios": {
+   "name": "Pistazien (geschält)",
+   "aka": [
+    "Pistazien"
+   ]
+  },
+  "macadamia": {
+   "name": "Macadamianüsse",
+   "aka": [
+    "Macadamia"
+   ]
+  },
+  "sunflower_seeds": {
+   "name": "Sonnenblumenkerne",
+   "aka": []
+  },
+  "watermelon_seeds": {
+   "name": "Wassermelonenkerne",
+   "aka": []
+  },
+  "pumpkin_seeds": {
+   "name": "Kürbiskerne",
+   "aka": [
+    "Pepitas"
+   ]
+  },
+  "chia_seeds": {
+   "name": "Chiasamen",
+   "aka": [
+    "Chia"
+   ]
+  },
+  "flaxseed": {
+   "name": "Leinsamen, gemahlen",
+   "aka": [
+    "Leinsamen",
+    "Leinsaat"
+   ]
+  },
+  "sesame_seeds": {
+   "name": "Sesam, geröstet",
+   "aka": [
+    "Sesamsamen",
+    "Sesam"
+   ]
+  },
+  "mixed_nuts": {
+   "name": "Nussmischung, geröstet",
+   "aka": [
+    "Nussmix"
+   ]
+  },
+  "chestnuts_roasted": {
+   "name": "Geröstete Esskastanien",
+   "aka": [
+    "Maronen",
+    "Maroni",
+    "Esskastanien",
+    "Kastanien"
+   ]
+  },
+  "black_beans_cooked": {
+   "name": "Schwarze Bohnen, gekocht",
+   "aka": [
+    "Schwarze Bohnen"
+   ]
+  },
+  "adzuki_beans_cooked": {
+   "name": "Rote Bohnen (Adzuki), gekocht",
+   "aka": [
+    "Adzukibohnen",
+    "Rote Bohnen"
+   ]
+  },
+  "mung_beans_cooked": {
+   "name": "Mungbohnen, gekocht",
+   "aka": [
+    "Mungbohnen"
+   ]
+  },
+  "chickpeas_cooked": {
+   "name": "Kichererbsen, gekocht",
+   "aka": [
+    "Kichererbsen"
+   ]
+  },
+  "lentils_cooked": {
+   "name": "Linsen, gekocht",
+   "aka": [
+    "Linsen"
+   ]
+  },
+  "cooking_oil": {
+   "name": "Speiseöl (Pflanzenöl)",
+   "aka": [
+    "Öl",
+    "Pflanzenöl",
+    "Bratöl",
+    "Sonnenblumenöl"
+   ]
+  },
+  "olive_oil": {
+   "name": "Olivenöl",
+   "aka": []
+  },
+  "lard": {
+   "name": "Schweineschmalz",
+   "aka": [
+    "Schmalz",
+    "Schweinefett"
+   ]
+  },
+  "coconut_oil": {
+   "name": "Kokosöl",
+   "aka": [
+    "Kokosfett"
+   ]
+  },
+  "sesame_oil": {
+   "name": "Sesamöl",
+   "aka": []
+  },
+  "butter": {
+   "name": "Butter",
+   "aka": [
+    "Portionsbutter"
+   ]
+  },
+  "margarine": {
+   "name": "Margarine",
+   "aka": []
+  },
+  "mayonnaise": {
+   "name": "Mayonnaise",
+   "aka": [
+    "Mayo"
+   ]
+  },
+  "ketchup": {
+   "name": "Ketchup",
+   "aka": [
+    "Tomatenketchup"
+   ]
+  },
+  "soy_sauce": {
+   "name": "Sojasauce",
+   "aka": [
+    "Sojasoße",
+    "Soja-Sauce",
+    "Shoyu"
+   ]
+  },
+  "fish_sauce": {
+   "name": "Fischsauce",
+   "aka": [
+    "Fischsoße"
+   ]
+  },
+  "chili_sauce": {
+   "name": "Chilisauce (Sriracha-Art)",
+   "aka": [
+    "Chilisoße",
+    "Sriracha"
+   ]
+  },
+  "sweet_chili_sauce": {
+   "name": "Süße Chilisauce",
+   "aka": [
+    "Süße Chilisoße",
+    "Sweet Chili Sauce"
+   ]
+  },
+  "hoisin": {
+   "name": "Hoisin-Sauce",
+   "aka": [
+    "Hoisinsauce",
+    "Hoisinsoße"
+   ]
+  },
+  "oyster_sauce": {
+   "name": "Austernsauce",
+   "aka": [
+    "Austernsoße"
+   ]
+  },
+  "bbq_sauce": {
+   "name": "Barbecuesauce",
+   "aka": [
+    "BBQ-Sauce",
+    "Grillsauce",
+    "Barbecue-Soße"
+   ]
+  },
+  "teriyaki_sauce": {
+   "name": "Teriyakisauce",
+   "aka": [
+    "Teriyaki-Sauce",
+    "Teriyaki"
+   ]
+  },
+  "mustard": {
+   "name": "Gelber Senf",
+   "aka": [
+    "Senf"
+   ]
+  },
+  "peanut_butter": {
+   "name": "Erdnussbutter",
+   "aka": [
+    "Erdnussmus"
+   ]
+  },
+  "chocolate_spread": {
+   "name": "Nuss-Nougat-Creme",
+   "aka": [
+    "Haselnuss-Schokoaufstrich",
+    "Nutella",
+    "Schokoaufstrich"
+   ]
+  },
+  "honey": {
+   "name": "Honig",
+   "aka": []
+  },
+  "sugar": {
+   "name": "Zucker",
+   "aka": []
+  },
+  "jam": {
+   "name": "Marmelade",
+   "aka": [
+    "Konfitüre",
+    "Fruchtaufstrich"
+   ]
+  },
+  "maple_syrup": {
+   "name": "Ahornsirup",
+   "aka": []
+  },
+  "coconut_milk": {
+   "name": "Kokosmilch (Dose)",
+   "aka": [
+    "Kokosmilch",
+    "Kokoscreme"
+   ]
+  },
+  "pasta_sauce": {
+   "name": "Tomatensauce für Pasta (Marinara)",
+   "aka": [
+    "Tomatensoße",
+    "Marinara",
+    "Nudelsauce"
+   ]
+  },
+  "ranch_dressing": {
+   "name": "Ranch-Dressing",
+   "aka": [
+    "Ranch Dressing"
+   ]
+  },
+  "vinaigrette": {
+   "name": "Italienisches Dressing (Vinaigrette)",
+   "aka": [
+    "Vinaigrette",
+    "Italian Dressing",
+    "Essig-Öl-Dressing"
+   ]
+  },
+  "caesar_dressing": {
+   "name": "Caesar-Dressing",
+   "aka": [
+    "Caesar Dressing"
+   ]
+  },
+  "thousand_island": {
+   "name": "Thousand-Island-Dressing",
+   "aka": [
+    "Thousand Island"
+   ]
+  },
+  "sesame_dressing": {
+   "name": "Dressing aus geröstetem Sesam",
+   "aka": [
+    "Sesamdressing"
+   ]
+  },
+  "honey_mustard": {
+   "name": "Honig-Senf-Dressing",
+   "aka": [
+    "Honigsenf-Dressing",
+    "Honig-Senf-Sauce"
+   ]
+  },
+  "water": {
+   "name": "Wasser",
+   "aka": [
+    "Leitungswasser",
+    "Mineralwasser"
+   ]
+  },
+  "black_coffee": {
+   "name": "Schwarzer Kaffee, ungezuckert",
+   "aka": [
+    "Kaffee",
+    "Americano",
+    "Filterkaffee"
+   ]
+  },
+  "coffee_milk_sugar": {
+   "name": "Kaffee mit Milch und Zucker",
+   "aka": [
+    "Milchkaffee",
+    "Kaffee mit Milch"
+   ]
+  },
+  "latte": {
+   "name": "Café Latte",
+   "aka": [
+    "Latte",
+    "Latte macchiato",
+    "Iced Latte"
+   ]
+  },
+  "mocha": {
+   "name": "Café Mocha",
+   "aka": [
+    "Mocha",
+    "Mochaccino"
+   ]
+  },
+  "instant_coffee_3in1": {
+   "name": "Instantkaffee-Mischung, 3 in 1 (Portionsbeutel, zubereitet)",
+   "aka": [
+    "3-in-1-Kaffee",
+    "Instantkaffee 3 in 1"
+   ]
+  },
+  "black_tea": {
+   "name": "Tee, ungezuckert",
+   "aka": [
+    "Schwarztee",
+    "heißer Tee"
+   ]
+  },
+  "green_tea": {
+   "name": "Grüner Tee, ungezuckert",
+   "aka": [
+    "Grüner Tee",
+    "Grüntee"
+   ]
+  },
+  "bottled_lemon_tea": {
+   "name": "Zitronen-Eistee (455-ml-Flasche)",
+   "aka": [
+    "Eistee Zitrone",
+    "Eistee"
+   ]
+  },
+  "bottled_green_tea": {
+   "name": "Grüner Tee, gezuckert (455-ml-Flasche)",
+   "aka": [
+    "Grüner Eistee",
+    "Grüntee in der Flasche"
+   ]
+  },
+  "cola": {
+   "name": "Cola (330-ml-Dose)",
+   "aka": [
+    "Cola",
+    "Softdrink"
+   ]
+  },
+  "diet_cola": {
+   "name": "Cola light (330-ml-Dose)",
+   "aka": [
+    "Cola Zero",
+    "Cola Light",
+    "Diät-Cola"
+   ]
+  },
+  "lemon_lime_soda": {
+   "name": "Zitronen-Limetten-Limonade (330-ml-Dose)",
+   "aka": [
+    "Zitronenlimonade",
+    "Zitronen-Limetten-Limo",
+    "Sprite"
+   ]
+  },
+  "orange_soda": {
+   "name": "Orangenlimonade (330-ml-Dose)",
+   "aka": [
+    "Orangenlimo",
+    "Fanta",
+    "Orangenbrause"
+   ]
+  },
+  "orange_juice": {
+   "name": "Frisch gepresster Orangensaft, ungezuckert",
+   "aka": [
+    "Orangensaft",
+    "O-Saft"
+   ]
+  },
+  "apple_juice": {
+   "name": "Apfelsaft",
+   "aka": []
+  },
+  "sports_drink": {
+   "name": "Sportgetränk (500-ml-Flasche)",
+   "aka": [
+    "Isogetränk",
+    "Sportdrink",
+    "Iso-Drink"
+   ]
+  },
+  "energy_drink": {
+   "name": "Energydrink (250-ml-Dose)",
+   "aka": [
+    "Energy Drink",
+    "Red Bull",
+    "Energiegetränk"
+   ]
+  },
+  "beer_can": {
+   "name": "Bier (330-ml-Dose)",
+   "aka": [
+    "Bier",
+    "Dosenbier"
+   ]
+  },
+  "beer_bottle": {
+   "name": "Bier (450-ml-Flasche)",
+   "aka": [
+    "Flaschenbier"
+   ]
+  },
+  "draft_beer": {
+   "name": "Leichtes Fassbier (Bia Hoi), Glas",
+   "aka": [
+    "Fassbier",
+    "Gezapftes",
+    "Bier vom Fass"
+   ]
+  },
+  "light_beer_can": {
+   "name": "Leichtbier (330-ml-Dose)",
+   "aka": [
+    "Light-Bier",
+    "Leichtbier"
+   ]
+  },
+  "red_wine": {
+   "name": "Rotwein",
+   "aka": []
+  },
+  "white_wine": {
+   "name": "Weißwein",
+   "aka": []
+  },
+  "spirits_shot": {
+   "name": "Spirituose (30-ml-Shot: Wodka, Whisky, Reisschnaps)",
+   "aka": [
+    "Wodka",
+    "Whisky",
+    "Schnaps",
+    "Klarer"
+   ]
+  },
+  "soy_milk_unsweetened": {
+   "name": "Sojamilch, ungezuckert",
+   "aka": [
+    "Sojadrink",
+    "Sojamilch"
+   ]
+  },
+  "soy_milk_box": {
+   "name": "Sojamilch, gezuckert (200-ml-Päckchen)",
+   "aka": [
+    "gezuckerter Sojadrink"
+   ]
+  },
+  "almond_milk": {
+   "name": "Mandelmilch, ungezuckert",
+   "aka": [
+    "Mandeldrink",
+    "Mandelmilch"
+   ]
+  },
+  "oat_milk": {
+   "name": "Hafermilch",
+   "aka": [
+    "Haferdrink"
+   ]
+  },
+  "coconut_water_bottled": {
+   "name": "Kokoswasser (330-ml-Flasche oder -Päckchen)",
+   "aka": [
+    "Kokoswasser"
+   ]
+  },
+  "fruit_smoothie": {
+   "name": "Fruchtsmoothie (Mango, Banane, Erdbeere)",
+   "aka": [
+    "Smoothie",
+    "Fruchtsmoothie"
+   ]
+  },
+  "hot_chocolate": {
+   "name": "Heiße Schokolade mit Milch",
+   "aka": [
+    "Kakao",
+    "Trinkschokolade"
+   ]
+  },
+  "malt_drink_box": {
+   "name": "Schokoladen-Malzgetränk (180-ml-Päckchen)",
+   "aka": [
+    "Malzgetränk",
+    "Milo",
+    "Schoko-Malzgetränk"
+   ]
+  },
+  "potato_chips": {
+   "name": "Kartoffelchips",
+   "aka": [
+    "Chips",
+    "Pommes-Chips"
+   ]
+  },
+  "corn_puffs": {
+   "name": "Käse-Maisflips",
+   "aka": [
+    "Maisflips",
+    "Käseflips"
+   ]
+  },
+  "saltine_crackers": {
+   "name": "Salzcracker",
+   "aka": [
+    "Soda-Cracker"
+   ]
+  },
+  "butter_crackers": {
+   "name": "Buttercracker",
+   "aka": [
+    "Butter-Cracker"
+   ]
+  },
+  "butter_cookies": {
+   "name": "Butterkeks",
+   "aka": [
+    "Butterkekse",
+    "Butterplätzchen"
+   ]
+  },
+  "sandwich_cookies": {
+   "name": "Schoko-Sandwichkeks (mit Cremefüllung)",
+   "aka": [
+    "Oreo",
+    "Doppelkeks",
+    "Sandwichkekse"
+   ]
+  },
+  "milk_chocolate": {
+   "name": "Vollmilchschokolade (Tafel, 40 g)",
+   "aka": [
+    "Schokolade",
+    "Milchschokolade",
+    "Schokoladentafel"
+   ]
+  },
+  "dark_chocolate": {
+   "name": "Zartbitterschokolade",
+   "aka": [
+    "Bitterschokolade",
+    "dunkle Schokolade"
+   ]
+  },
+  "wafer_bar": {
+   "name": "Waffelriegel mit Schokoladenüberzug (4 Finger)",
+   "aka": [
+    "Kitkat",
+    "Schoko-Waffelriegel"
+   ]
+  },
+  "caramel_peanut_bar": {
+   "name": "Schokoriegel mit Erdnüssen und Karamell",
+   "aka": [
+    "Snickers",
+    "Erdnuss-Karamell-Riegel",
+    "Schokoriegel"
+   ]
+  },
+  "hard_candy": {
+   "name": "Hartbonbon",
+   "aka": [
+    "Bonbon",
+    "Zuckerl"
+   ]
+  },
+  "gummy_candy": {
+   "name": "Gummibärchen",
+   "aka": [
+    "Fruchtgummi",
+    "Gummibonbons",
+    "Gummibärli"
+   ]
+  },
+  "chocopie": {
+   "name": "Schokoüberzogenes Marshmallow-Küchlein (Choco Pie)",
+   "aka": [
+    "Choco Pie",
+    "Chocopie"
+   ]
+  },
+  "peanut_brittle": {
+   "name": "Erdnusskrokant",
+   "aka": [
+    "Erdnuss-Krokant",
+    "Krokant"
+   ]
+  },
+  "sponge_cake": {
+   "name": "Biskuitkuchen, Stück",
+   "aka": [
+    "Biskuit"
+   ]
+  },
+  "chocolate_cake": {
+   "name": "Schokoladenkuchen mit Glasur, Stück",
+   "aka": [
+    "Schokokuchen",
+    "Schokoladentorte"
+   ]
+  },
+  "cream_cake": {
+   "name": "Sahnetorte (Geburtstagstorte), Stück",
+   "aka": [
+    "Geburtstagskuchen",
+    "Sahnetorte",
+    "Torte"
+   ]
+  },
+  "sweet_bun": {
+   "name": "Süßes Brötchen",
+   "aka": [
+    "Süßes Milchbrötchen",
+    "Milchbrötchen",
+    "Hefebrötchen"
+   ]
+  },
+  "popcorn_butter": {
+   "name": "Popcorn mit Butter",
+   "aka": [
+    "Butterpopcorn",
+    "Popcorn"
+   ]
+  },
+  "popcorn_caramel": {
+   "name": "Karamellpopcorn",
+   "aka": [
+    "Karamell-Popcorn"
+   ]
+  },
+  "rice_crackers": {
+   "name": "Reiscracker (süß-salzig)",
+   "aka": [
+    "Senbei",
+    "Reiscracker"
+   ]
+  },
+  "cup_noodles": {
+   "name": "Instantnudeln im Becher (65 g, trocken)",
+   "aka": [
+    "Becher-Nudeln",
+    "Cup Noodles",
+    "Nudelsuppe im Becher"
+   ]
+  },
+  "protein_bar": {
+   "name": "Proteinriegel",
+   "aka": [
+    "Eiweißriegel",
+    "Protein Bar"
+   ]
+  },
+  "granola_bar": {
+   "name": "Müsliriegel",
+   "aka": [
+    "Cerealienriegel",
+    "Granola-Riegel"
+   ]
+  },
+  "raisins": {
+   "name": "Rosinen",
+   "aka": []
+  },
+  "dried_mango": {
+   "name": "Getrocknete Mango (gezuckert)",
+   "aka": [
+    "Trockenmango"
+   ]
+  },
+  "dates": {
+   "name": "Datteln",
+   "aka": []
+  },
+  "banana_chips": {
+   "name": "Bananenchips",
+   "aka": []
+  },
+  "beef_jerky": {
+   "name": "Beef Jerky",
+   "aka": [
+    "Trockenfleisch",
+    "Rindfleisch-Jerky"
+   ]
+  },
+  "seaweed_snack": {
+   "name": "Gerösteter Algen-Snack (5-g-Packung)",
+   "aka": [
+    "Algensnack",
+    "Nori-Snack",
+    "Seetang-Snack"
+   ]
+  },
+  "cream_wafers": {
+   "name": "Waffelschnitte mit Cremefüllung",
+   "aka": [
+    "Cremewaffeln",
+    "Waffelröllchen"
+   ]
+  },
+  "whey_scoop": {
+   "name": "Whey-Proteinpulver (Messlöffel)",
+   "aka": [
+    "Whey",
+    "Whey Protein",
+    "Proteinpulver",
+    "Eiweißpulver"
+   ]
+  },
+  "whey_shake_water": {
+   "name": "Whey-Proteinshake mit Wasser",
+   "aka": [
+    "Proteinshake",
+    "Eiweißshake"
+   ]
+  },
+  "whey_shake_milk": {
+   "name": "Whey-Proteinshake mit Milch",
+   "aka": [
+    "Proteinshake mit Milch",
+    "Eiweißshake mit Milch"
+   ]
+  },
+  "casein_shake": {
+   "name": "Casein-Proteinshake mit Wasser",
+   "aka": [
+    "Casein",
+    "Kasein"
+   ]
+  },
+  "mass_gainer_shake": {
+   "name": "Mass-Gainer-Shake (100 g Pulver, mit Wasser)",
+   "aka": [
+    "Mass Gainer",
+    "Weight Gainer",
+    "Gainer"
+   ]
+  },
+  "protein_shake_rtd": {
+   "name": "Trinkfertiger Proteinshake (330 ml)",
+   "aka": [
+    "Trinkfertiger Eiweißshake",
+    "Fertig-Proteinshake"
+   ]
+  },
+  "plant_protein_shake": {
+   "name": "Pflanzlicher Proteinshake mit Wasser",
+   "aka": [
+    "Veganer Proteinshake",
+    "Sojaprotein-Shake",
+    "Veganes Protein"
+   ]
+  },
+  "protein_smoothie": {
+   "name": "Protein-Smoothie (Whey, Banane, Milch)",
+   "aka": [
+    "Bananen-Proteinshake",
+    "Proteinsmoothie"
+   ]
+  },
+  "oatmeal_banana": {
+   "name": "Haferbrei mit Banane",
+   "aka": [
+    "Porridge mit Banane",
+    "Bananen-Porridge"
+   ]
+  },
+  "overnight_oats": {
+   "name": "Overnight Oats (Milch, Joghurt, Chia, Honig)",
+   "aka": [
+    "Overnight Oats",
+    "Haferflocken über Nacht"
+   ]
+  },
+  "instant_oatmeal_flavored": {
+   "name": "Instant-Haferbrei, aromatisiert (Portionsbeutel, mit Wasser zubereitet)",
+   "aka": [
+    "Instant-Haferbrei",
+    "Instant-Porridge"
+   ]
+  },
+  "protein_oatmeal": {
+   "name": "Protein-Haferbrei (Haferflocken mit Whey)",
+   "aka": [
+    "Protein-Porridge",
+    "Proats"
+   ]
+  },
+  "greek_yogurt_honey": {
+   "name": "Griechischer Joghurt mit Honig",
+   "aka": [
+    "Joghurt mit Honig"
+   ]
+  },
+  "yogurt_parfait": {
+   "name": "Griechischer Joghurt mit Granola und Beeren",
+   "aka": [
+    "Joghurt-Parfait",
+    "Joghurtbowl",
+    "Parfait"
+   ]
+  },
+  "pb_toast": {
+   "name": "Erdnussbutter-Toast",
+   "aka": [
+    "Toast mit Erdnussbutter"
+   ]
+  },
+  "pb_banana_toast": {
+   "name": "Erdnussbutter-Bananen-Toast",
+   "aka": [
+    "Toast mit Erdnussbutter und Banane"
+   ]
+  },
+  "rice_cakes_pb": {
+   "name": "Reiswaffel mit Erdnussbutter",
+   "aka": [
+    "Reiswaffeln mit Erdnussbutter"
+   ]
+  },
+  "egg_white_omelette": {
+   "name": "Eiweiß-Omelett (4 Eiweiß)",
+   "aka": [
+    "Eiweißomelett"
+   ]
+  },
+  "intl.chicken_rice_meal_prep": {
+   "name": "Hähnchenbrust, Reis und Brokkoli (Meal-Prep-Box)",
+   "aka": [
+    "Meal Prep",
+    "Hähnchen-Reis-Bowl"
+   ]
+  },
+  "intl.chicken_sweet_potato_meal_prep": {
+   "name": "Hähnchenbrust, Süßkartoffel und Gemüse (Meal-Prep-Box)",
+   "aka": [
+    "Eat Clean",
+    "Hähnchen mit Süßkartoffel"
+   ]
+  },
+  "intl.beef_rice_meal_prep": {
+   "name": "Mageres Rindfleisch, Reis und grüne Bohnen (Meal-Prep-Box)",
+   "aka": [
+    "Rindfleisch-Reis-Bowl",
+    "Meal Prep Bò"
+   ]
+  },
+  "intl.salmon_brown_rice_bowl": {
+   "name": "Lachs, Naturreis und Spargel (Meal-Prep-Box)",
+   "aka": [
+    "Lachs-Bowl"
+   ]
+  },
+  "intl.grilled_chicken_salad": {
+   "name": "Salat mit gegrilltem Hähnchen und Vinaigrette",
+   "aka": [
+    "Hähnchensalat"
+   ]
+  },
+  "tuna_salad": {
+   "name": "Thunfischsalat mit Mayonnaise und Gemüse",
+   "aka": [
+    "Thunfischsalat"
+   ]
+  },
+  "jp.salmon_nigiri": {
+   "name": "Lachs-Nigiri",
+   "aka": [
+    "Sake Nigiri",
+    "Lachs-Sushi"
+   ]
+  },
+  "jp.tuna_nigiri": {
+   "name": "Thunfisch-Nigiri",
+   "aka": [
+    "Maguro Nigiri",
+    "Thunfisch-Sushi"
+   ]
+  },
+  "jp.shrimp_nigiri": {
+   "name": "Garnelen-Nigiri",
+   "aka": [
+    "Ebi Nigiri",
+    "Garnelen-Sushi"
+   ]
+  },
+  "jp.california_roll": {
+   "name": "California Roll (Surimi, Avocado, Mayo, Fischrogen)",
+   "aka": [
+    "California Maki",
+    "Uramaki"
+   ]
+  },
+  "jp.kappa_maki": {
+   "name": "Gurkenrolle (Kappa Maki)",
+   "aka": [
+    "Kappamaki",
+    "Gurken-Maki"
+   ]
+  },
+  "jp.tekka_maki": {
+   "name": "Thunfischrolle (Tekka Maki)",
+   "aka": [
+    "Tekkamaki",
+    "Thunfisch-Maki"
+   ]
+  },
+  "jp.inari_sushi": {
+   "name": "Inari-Sushi (Reis in süßem frittiertem Tofu)",
+   "aka": [
+    "Inarizushi",
+    "Yubu Chobap"
+   ]
+  },
+  "jp.salmon_sashimi": {
+   "name": "Lachs-Sashimi",
+   "aka": [
+    "Sake Sashimi",
+    "Roher Lachs"
+   ]
+  },
+  "jp.tuna_sashimi": {
+   "name": "Thunfisch-Sashimi (mager)",
+   "aka": [
+    "Maguro Sashimi",
+    "Akami"
+   ]
+  },
+  "jp.tonkotsu_ramen": {
+   "name": "Tonkotsu-Ramen (Schweineknochenbrühe)",
+   "aka": [
+    "Hakata Ramen",
+    "Schweineknochen-Ramen"
+   ]
+  },
+  "jp.shoyu_ramen": {
+   "name": "Shoyu-Ramen (Sojasaucen-Brühe)",
+   "aka": [
+    "Shoyu Ramen",
+    "Sojasaucen-Ramen",
+    "Chuka Soba"
+   ]
+  },
+  "jp.miso_ramen": {
+   "name": "Miso-Ramen",
+   "aka": [
+    "Sapporo Ramen",
+    "味噌ラーメン"
+   ]
+  },
+  "jp.kake_udon": {
+   "name": "Kake Udon (Udon in heißer Brühe)",
+   "aka": [
+    "Udon-Suppe"
+   ]
+  },
+  "jp.tempura_udon": {
+   "name": "Tempura-Udon (mit Garnelentempura)",
+   "aka": [
+    "Tempura Udon",
+    "Ebi Ten Udon"
+   ]
+  },
+  "jp.zaru_soba": {
+   "name": "Zaru Soba (kalte Buchweizennudeln mit Dip)",
+   "aka": [
+    "Zarusoba",
+    "Mori Soba",
+    "Kalte Soba"
+   ]
+  },
+  "jp.shrimp_tempura": {
+   "name": "Garnelen-Tempura",
+   "aka": [
+    "Ebi Tempura",
+    "Ebiten"
+   ]
+  },
+  "jp.vegetable_tempura": {
+   "name": "Gemüse-Tempura (gemischt)",
+   "aka": [
+    "Yasai Tempura",
+    "Tempura Moriawase"
+   ]
+  },
+  "jp.tonkatsu": {
+   "name": "Tonkatsu (paniertes Schweineschnitzel) mit Sauce",
+   "aka": [
+    "Tonkatsu",
+    "Schweine-Katsu",
+    "Donkatsu"
+   ]
+  },
+  "jp.katsu_curry": {
+   "name": "Katsu-Curry (Reis, Curry, paniertes Schweineschnitzel)",
+   "aka": [
+    "Katsu Kare",
+    "Katsu Curry Reis"
+   ]
+  },
+  "jp.curry_rice": {
+   "name": "Japanischer Curryreis (Schwein)",
+   "aka": [
+    "Kare Raisu",
+    "Curry Rice",
+    "Curryreis"
+   ]
+  },
+  "jp.gyudon": {
+   "name": "Gyudon (Reisschüssel mit Rindfleisch)",
+   "aka": [
+    "Gyudon",
+    "Beef Bowl",
+    "Gyumeshi"
+   ]
+  },
+  "jp.oyakodon": {
+   "name": "Oyakodon (Reisschüssel mit Hähnchen und Ei)",
+   "aka": [
+    "Oyakodon",
+    "Hähnchen-Ei-Bowl"
+   ]
+  },
+  "jp.katsudon": {
+   "name": "Katsudon (Reisschüssel mit Schweineschnitzel und Ei)",
+   "aka": [
+    "Katsudon",
+    "Schweineschnitzel-Bowl"
+   ]
+  },
+  "jp.karaage": {
+   "name": "Karaage (japanisch frittierter Hähnchenschenkel)",
+   "aka": [
+    "Karaage",
+    "Tori no Karaage",
+    "Japanisches Fried Chicken"
+   ]
+  },
+  "jp.gyoza": {
+   "name": "Gyoza (gebratene Teigtasche mit Schwein)",
+   "aka": [
+    "Gyoza",
+    "Yaki Gyoza"
+   ]
+  },
+  "jp.okonomiyaki": {
+   "name": "Okonomiyaki (Schwein, mit Sauce und Mayo)",
+   "aka": [
+    "Okonomiyaki",
+    "Butatama",
+    "Okonomiyaki mit Schwein"
+   ]
+  },
+  "jp.takoyaki": {
+   "name": "Takoyaki (Oktopusbällchen, mit Sauce und Mayo)",
+   "aka": [
+    "Takoyaki",
+    "Oktopusbällchen"
+   ]
+  },
+  "jp.yakitori": {
+   "name": "Yakitori (Hähnchenschenkel-Spieß mit Tare)",
+   "aka": [
+    "Yakitori",
+    "Negima",
+    "Momo Tare"
+   ]
+  },
+  "jp.onigiri_salmon": {
+   "name": "Lachs-Onigiri (Reisball)",
+   "aka": [
+    "Onigiri Shake",
+    "Lachs-Reisball",
+    "Omusubi"
+   ]
+  },
+  "jp.onigiri_tuna_mayo": {
+   "name": "Thunfisch-Mayo-Onigiri (Reisball)",
+   "aka": [
+    "Tuna Mayo Onigiri",
+    "Samgak Kimbap Thunfisch-Mayo"
+   ]
+  },
+  "jp.miso_soup": {
+   "name": "Miso-Suppe (Tofu, Wakame)",
+   "aka": [
+    "Misoshiru",
+    "Miso Shiru"
+   ]
+  },
+  "jp.edamame": {
+   "name": "Edamame (gekocht, nur die Bohnen gegessen)",
+   "aka": [
+    "Edamame",
+    "Grüne Sojabohnen"
+   ]
+  },
+  "jp.chicken_teriyaki": {
+   "name": "Teriyaki-Hähnchen (Schenkel mit Haut)",
+   "aka": [
+    "Teriyaki Chicken",
+    "Tori Teriyaki",
+    "Hähnchen Teriyaki"
+   ]
+  },
+  "jp.bento_karaage": {
+   "name": "Japanische Bento-Box (Reis, Karaage, gerolltes Omelett, Gemüse)",
+   "aka": [
+    "Bento",
+    "Karaage-Bento",
+    "Obento"
+   ]
+  },
+  "jp.tamagoyaki": {
+   "name": "Tamagoyaki (süßes gerolltes Omelett)",
+   "aka": [
+    "Tamagoyaki",
+    "Atsuyaki Tamago",
+    "Dashimaki"
+   ]
+  },
+  "jp.chawanmushi": {
+   "name": "Chawanmushi (herzhafter gedämpfter Eierstich)",
+   "aka": [
+    "Chawanmushi",
+    "Japanischer Eierstich"
+   ]
+  },
+  "jp.natto_rice": {
+   "name": "Natto mit Reis",
+   "aka": [
+    "Natto Gohan",
+    "Natto Rice"
+   ]
+  },
+  "jp.daifuku": {
+   "name": "Daifuku Mochi (mit roter Bohnenpaste)",
+   "aka": [
+    "Daifuku",
+    "Mochi",
+    "Chapssaltteok"
+   ]
+  },
+  "jp.dorayaki": {
+   "name": "Dorayaki (Pancake-Sandwich mit roter Bohnenpaste)",
+   "aka": [
+    "Dorayaki"
+   ]
+  },
+  "jp.matcha_latte": {
+   "name": "Matcha Latte (gesüßt, Vollmilch)",
+   "aka": [
+    "Matcha-Latte",
+    "Grüntee-Latte"
+   ]
+  },
+  "jp.yakisoba": {
+   "name": "Yakisoba (gebratene Nudeln mit Schwein)",
+   "aka": [
+    "Yakisoba",
+    "Sosu Yakisoba"
+   ]
+  },
+  "jp.unadon": {
+   "name": "Unadon (Reisschüssel mit gegrilltem Aal)",
+   "aka": [
+    "Unadon",
+    "Unaju",
+    "Unagi Don"
+   ]
+  },
+  "jp.omurice": {
+   "name": "Omurice (Omelett über Ketchup-Hähnchenreis)",
+   "aka": [
+    "Omurice",
+    "Omuraisu"
+   ]
+  },
+  "jp.kaisendon": {
+   "name": "Kaisendon (Reisschüssel mit Sashimi)",
+   "aka": [
+    "Kaisendon",
+    "Chirashi",
+    "Sashimi Don"
+   ]
+  },
+  "jp.saba_shioyaki": {
+   "name": "Saba Shioyaki (mit Salz gegrillte Makrele)",
+   "aka": [
+    "Saba Shioyaki",
+    "Gegrillte Makrele",
+    "Godeungeo Gui"
+   ]
+  },
+  "jp.wakame_salad": {
+   "name": "Algensalat (gewürzter Wakame)",
+   "aka": [
+    "Wakame-Salat",
+    "Goma Wakame",
+    "Kaiso Salat"
+   ]
+  },
+  "jp.taiyaki": {
+   "name": "Taiyaki (fischförmiger Kuchen mit roter Bohnenpaste)",
+   "aka": [
+    "Taiyaki",
+    "Bungeoppang",
+    "Imagawayaki"
+   ]
+  },
+  "jp.sake": {
+   "name": "Sake (japanischer Reiswein)",
+   "aka": [
+    "Nihonshu",
+    "Seishu"
+   ]
+  },
+  "kr.kimchi": {
+   "name": "Kimchi (Chinakohl)",
+   "aka": [
+    "Baechu Kimchi",
+    "Kimchi"
+   ]
+  },
+  "kr.bibimbap": {
+   "name": "Bibimbap (gemischter Reis mit Gemüse, Rindfleisch, Ei)",
+   "aka": [
+    "Bibimbap",
+    "Bibimbab"
+   ]
+  },
+  "kr.dolsot_bibimbap": {
+   "name": "Dolsot Bibimbap (heißer Steintopf)",
+   "aka": [
+    "Dolsot Bibimbap",
+    "Steintopf-Bibimbap"
+   ]
+  },
+  "kr.bulgogi": {
+   "name": "Bulgogi (mariniertes Rindfleisch)",
+   "aka": [
+    "Bulgogi",
+    "So Bulgogi",
+    "Koreanisches BBQ-Rindfleisch"
+   ]
+  },
+  "kr.samgyeopsal": {
+   "name": "Samgyeopsal (gegrillter Schweinebauch) mit Ssam, für eine Person",
+   "aka": [
+    "Samgyeopsal",
+    "Samgyupsal",
+    "Koreanischer BBQ-Schweinebauch"
+   ]
+  },
+  "kr.yangnyeom_chicken": {
+   "name": "Yangnyeom-Hähnchen (koreanisch frittiert in süßer Chilisauce)",
+   "aka": [
+    "Yangnyeom Chicken",
+    "Koreanisches scharfes Fried Chicken"
+   ]
+  },
+  "kr.fried_chicken": {
+   "name": "Koreanisches frittiertes Hähnchen (natur)",
+   "aka": [
+    "Huraideu Chikin",
+    "Korean Fried Chicken"
+   ]
+  },
+  "kr.tteokbokki": {
+   "name": "Tteokbokki (scharfe Reiskuchen mit Fischkuchen)",
+   "aka": [
+    "Tteokbokki",
+    "Topokki",
+    "Ddeokbokki"
+   ]
+  },
+  "kr.kimbap": {
+   "name": "Kimbap (koreanische Algen-Reisrolle)",
+   "aka": [
+    "Gimbap",
+    "Kimbap"
+   ]
+  },
+  "kr.japchae": {
+   "name": "Japchae (gebratene Glasnudeln)",
+   "aka": [
+    "Japchae",
+    "Chapchae"
+   ]
+  },
+  "kr.kimchi_jjigae": {
+   "name": "Kimchi Jjigae (Kimchi-Eintopf mit Schwein und Tofu)",
+   "aka": [
+    "Kimchi Jjigae",
+    "Kimchi-Eintopf",
+    "Kimchi Chigae"
+   ]
+  },
+  "kr.sundubu_jjigae": {
+   "name": "Sundubu Jjigae (scharfer Seidentofu-Eintopf mit Meeresfrüchten und Ei)",
+   "aka": [
+    "Sundubu Jjigae",
+    "Seidentofu-Eintopf",
+    "Soondubu"
+   ]
+  },
+  "kr.doenjang_jjigae": {
+   "name": "Doenjang Jjigae (Sojabohnenpasten-Eintopf)",
+   "aka": [
+    "Doenjang Jjigae",
+    "Doenjang-Eintopf"
+   ]
+  },
+  "kr.budae_jjigae": {
+   "name": "Budae Jjigae (Armee-Eintopf), für eine Person",
+   "aka": [
+    "Budae Jjigae",
+    "Armee-Eintopf",
+    "Budaejjigae"
+   ]
+  },
+  "kr.samgyetang": {
+   "name": "Samgyetang (Ginseng-Hühnersuppe), essbarer Anteil",
+   "aka": [
+    "Samgyetang",
+    "Ginseng-Hühnersuppe"
+   ]
+  },
+  "kr.mul_naengmyeon": {
+   "name": "Mul Naengmyeon (kalte Buchweizennudelsuppe)",
+   "aka": [
+    "Naengmyeon",
+    "Mul Naengmyeon",
+    "Naengmyun"
+   ]
+  },
+  "kr.jajangmyeon": {
+   "name": "Jajangmyeon (Nudeln in schwarzer Bohnensauce)",
+   "aka": [
+    "Jjajangmyeon",
+    "Jajangmyeon",
+    "Schwarze-Bohnen-Nudeln"
+   ]
+  },
+  "kr.jjamppong": {
+   "name": "Jjamppong (scharfe Meeresfrüchte-Nudelsuppe)",
+   "aka": [
+    "Jjamppong",
+    "Champon",
+    "Jjambbong"
+   ]
+  },
+  "kr.ramyeon": {
+   "name": "Ramyeon (koreanische Instantnudeln, mit Brühe gekocht)",
+   "aka": [
+    "Ramyeon",
+    "Ramyun",
+    "Koreanische Instantnudeln"
+   ]
+  },
+  "kr.buldak_bokkeum_myeon": {
+   "name": "Koreanische scharfe gebratene Instantnudeln (Buldak), Packung, gekocht",
+   "aka": [
+    "Buldak Bokkeum Myeon",
+    "Buldak Ramen",
+    "Fire Noodles",
+    "Scharfe Hähnchen-Bratnudeln",
+    "불닭볶음면"
+   ]
+  },
+  "kr.galbi": {
+   "name": "Galbi (marinierte gegrillte Rinderrippe)",
+   "aka": [
+    "Galbi",
+    "Kalbi",
+    "So Galbi"
+   ]
+  },
+  "kr.kimchi_fried_rice": {
+   "name": "Kimchi-Bratreis mit Spiegelei",
+   "aka": [
+    "Kimchi Bokkeumbap",
+    "Kimchi Fried Rice"
+   ]
+  },
+  "kr.haemul_pajeon": {
+   "name": "Haemul Pajeon (Meeresfrüchte-Frühlingszwiebelfladen)",
+   "aka": [
+    "Haemul Pajeon",
+    "Pajeon",
+    "Koreanischer Meeresfrüchte-Fladen"
+   ]
+  },
+  "kr.eomuk_skewer": {
+   "name": "Eomuk (Fischkuchen-Spieß in Brühe)",
+   "aka": [
+    "Eomuk",
+    "Odeng",
+    "Fischkuchenspieß"
+   ]
+  },
+  "kr.hotteok": {
+   "name": "Hotteok (süßer gefüllter Fladen)",
+   "aka": [
+    "Hotteok",
+    "Hoddeok",
+    "Koreanischer süßer Fladen"
+   ]
+  },
+  "kr.patbingsu": {
+   "name": "Patbingsu (Milch-Raspeleis mit süßen roten Bohnen)",
+   "aka": [
+    "Bingsu",
+    "Patbingsu",
+    "Koreanisches Raspeleis"
+   ]
+  },
+  "kr.soju": {
+   "name": "Soju (360-ml-Flasche, 16,5 % Alkohol)",
+   "aka": [
+    "Soju"
+   ]
+  },
+  "kr.makgeolli": {
+   "name": "Makgeolli (koreanischer Reiswein, 6 %)",
+   "aka": [
+    "Makgeolli",
+    "Takju",
+    "Makkoli"
+   ]
+  },
+  "kr.sigeumchi_namul": {
+   "name": "Sigeumchi Namul (gewürzter Spinat)",
+   "aka": [
+    "Sigeumchi Namul",
+    "Spinat-Namul"
+   ]
+  },
+  "kr.corn_dog": {
+   "name": "Koreanischer Corn Dog (Wurst und Mozzarella)",
+   "aka": [
+    "Korean Corn Dog",
+    "Gamja Hotdog",
+    "Mozzarella-Corn-Dog"
+   ]
+  },
+  "kr.dakgalbi": {
+   "name": "Dakgalbi (scharfes gebratenes Hähnchen)",
+   "aka": [
+    "Dakgalbi",
+    "Dak Galbi"
+   ]
+  },
+  "kr.jeyuk_bokkeum": {
+   "name": "Jeyuk Bokkeum (scharf gebratenes Schweinefleisch)",
+   "aka": [
+    "Jeyuk Bokkeum",
+    "Dwaeji Bulgogi",
+    "Scharfes Schweinefleisch"
+   ]
+  },
+  "kr.gyeranjjim": {
+   "name": "Koreanisches gedämpftes Ei (Gyeran Jjim)",
+   "aka": [
+    "Gyeranjjim"
+   ]
+  },
+  "kr.kongnamul_muchim": {
+   "name": "Kongnamul Muchim (gewürzte Sojabohnensprossen)",
+   "aka": [
+    "Kongnamul Muchim",
+    "Sojasprossen-Namul"
+   ]
+  },
+  "kr.kkakdugi": {
+   "name": "Kkakdugi (Rettich-Kimchi in Würfeln)",
+   "aka": [
+    "Kkakdugi",
+    "Rettich-Kimchi"
+   ]
+  },
+  "kr.mandu": {
+   "name": "Mandu (koreanische Teigtasche mit Schwein und Tofu, gedämpft)",
+   "aka": [
+    "Mandu",
+    "Gogi Mandu",
+    "Koreanische Teigtasche"
+   ]
+  },
+  "in.butter_chicken": {
+   "name": "Butter Chicken",
+   "aka": [
+    "Murgh Makhani",
+    "Chicken Makhani",
+    "Butterhähnchen"
+   ]
+  },
+  "in.chicken_tikka_masala": {
+   "name": "Chicken Tikka Masala",
+   "aka": [
+    "Murgh Tikka Masala"
+   ]
+  },
+  "in.chicken_tikka": {
+   "name": "Chicken Tikka (gegrilltes Hähnchen ohne Knochen)",
+   "aka": [
+    "Murgh Tikka",
+    "Chicken Tikka Kebab"
+   ]
+  },
+  "in.tandoori_chicken": {
+   "name": "Tandoori Chicken (halbes Hähnchen, nur Fleisch)",
+   "aka": [
+    "Murgh Tandoori",
+    "Tandoori Murgh",
+    "Tandoori-Hähnchen"
+   ]
+  },
+  "in.chicken_biryani": {
+   "name": "Hähnchen-Biryani",
+   "aka": [
+    "Murgh Biryani",
+    "Hyderabadi Hähnchen-Biryani",
+    "Chicken Biryani"
+   ]
+  },
+  "in.mutton_biryani": {
+   "name": "Hammel-Biryani",
+   "aka": [
+    "Gosht Biryani",
+    "Mutton Dum Biryani",
+    "Mutton Biryani"
+   ]
+  },
+  "in.dal_tadka": {
+   "name": "Dal Tadka (gewürzte gelbe Linsen)",
+   "aka": [
+    "Dal Fry",
+    "Toor Dal Tadka",
+    "Tadka Dal"
+   ]
+  },
+  "in.dal_makhani": {
+   "name": "Dal Makhani (schwarze Linsen mit Butter und Sahne)",
+   "aka": [
+    "Maa ki Dal",
+    "Dal Makhni"
+   ]
+  },
+  "in.chana_masala": {
+   "name": "Chana Masala (Kichererbsen-Curry)",
+   "aka": [
+    "Chole",
+    "Chholay"
+   ]
+  },
+  "in.palak_paneer": {
+   "name": "Palak Paneer (Spinat mit Paneer)",
+   "aka": [
+    "Saag Paneer"
+   ]
+  },
+  "in.paneer_butter_masala": {
+   "name": "Paneer Butter Masala",
+   "aka": [
+    "Paneer Makhani",
+    "Paneer Makhanwala"
+   ]
+  },
+  "in.aloo_gobi": {
+   "name": "Aloo Gobi (Kartoffeln und Blumenkohl)",
+   "aka": [
+    "Aloo Gobhi"
+   ]
+  },
+  "in.rajma_chawal": {
+   "name": "Rajma Chawal (Kidneybohnen-Curry mit Reis)",
+   "aka": [
+    "Rajma Rice",
+    "Rajma Reis"
+   ]
+  },
+  "in.samosa": {
+   "name": "Samosa (Kartoffel)",
+   "aka": [
+    "Aloo Samosa",
+    "Singara"
+   ]
+  },
+  "in.onion_pakora": {
+   "name": "Zwiebel-Pakora (Zwiebel-Bhaji)",
+   "aka": [
+    "Onion Bhaji",
+    "Kanda Bhaji",
+    "Pyaz Pakoda",
+    "Zwiebel-Bhaji"
+   ]
+  },
+  "in.naan": {
+   "name": "Naan (natur)",
+   "aka": [
+    "Nan",
+    "Tandoori Naan",
+    "Naan-Brot"
+   ]
+  },
+  "in.butter_naan": {
+   "name": "Butter-Naan",
+   "aka": [
+    "Makhani Naan",
+    "Naan mit Butter"
+   ]
+  },
+  "in.garlic_naan": {
+   "name": "Knoblauch-Naan",
+   "aka": [
+    "Lehsun Naan",
+    "Garlic Naan"
+   ]
+  },
+  "in.roti": {
+   "name": "Roti / Chapati",
+   "aka": [
+    "Chapati",
+    "Phulka",
+    "Chapatti"
+   ]
+  },
+  "in.paratha": {
+   "name": "Paratha (natur, geschichtet)",
+   "aka": [
+    "Parotta",
+    "Lachha Paratha"
+   ]
+  },
+  "in.aloo_paratha": {
+   "name": "Aloo Paratha (mit Kartoffeln gefülltes Fladenbrot)",
+   "aka": [
+    "Alu Paratha",
+    "Kartoffel-Paratha"
+   ]
+  },
+  "in.masala_dosa": {
+   "name": "Masala Dosa",
+   "aka": [
+    "Masala Dose",
+    "Masala Thosai"
+   ]
+  },
+  "in.plain_dosa": {
+   "name": "Dosa (natur)",
+   "aka": [
+    "Sada Dosa",
+    "Thosai",
+    "Plain Dosa"
+   ]
+  },
+  "in.idli": {
+   "name": "Idli (gedämpfter Reiskuchen)",
+   "aka": [
+    "Idly",
+    "Iddli"
+   ]
+  },
+  "in.sambar": {
+   "name": "Sambar (Linsen-Gemüse-Eintopf)",
+   "aka": [
+    "Sambhar",
+    "Saaru"
+   ]
+  },
+  "in.idli_sambar": {
+   "name": "Idli mit Sambar",
+   "aka": [
+    "Idli Sambhar",
+    "Idly Sambar"
+   ]
+  },
+  "in.coconut_chutney": {
+   "name": "Kokos-Chutney",
+   "aka": [
+    "Thengai Chutney",
+    "Nariyal Chutney"
+   ]
+  },
+  "in.medu_vada": {
+   "name": "Medu Vada (frittierter Linsenkrapfen)",
+   "aka": [
+    "Vadai",
+    "Uzhunnu Vada",
+    "Ulundu Vadai"
+   ]
+  },
+  "in.upma": {
+   "name": "Upma (herzhafter Grieß)",
+   "aka": [
+    "Rava Upma",
+    "Uppittu"
+   ]
+  },
+  "in.poha": {
+   "name": "Poha (Reisflocken mit Kartoffeln und Erdnüssen)",
+   "aka": [
+    "Kanda Poha",
+    "Aval",
+    "Pohe"
+   ]
+  },
+  "in.pav_bhaji": {
+   "name": "Pav Bhaji (gebutterte Brötchen mit Gemüsepüree)",
+   "aka": [
+    "Pao Bhaji"
+   ]
+  },
+  "in.vada_pav": {
+   "name": "Vada Pav (Kartoffelkrapfen im Brötchen)",
+   "aka": [
+    "Wada Pav",
+    "Batata Vada Pav"
+   ]
+  },
+  "in.chole_bhature": {
+   "name": "Chole Bhature (Kichererbsen-Curry mit frittiertem Brot)",
+   "aka": [
+    "Chhole Bhature",
+    "Chana Bhatura"
+   ]
+  },
+  "in.pani_puri": {
+   "name": "Pani Puri (gefüllte Puri)",
+   "aka": [
+    "Golgappa",
+    "Puchka",
+    "Gol Gappa"
+   ]
+  },
+  "in.raita": {
+   "name": "Raita (Joghurt mit Gurke)",
+   "aka": [
+    "Kheera Raita",
+    "Boondi Raita",
+    "Gurken-Raita"
+   ]
+  },
+  "in.gulab_jamun": {
+   "name": "Gulab Jamun",
+   "aka": [
+    "Gulab Jaman",
+    "Kala Jamun"
+   ]
+  },
+  "in.jalebi": {
+   "name": "Jalebi",
+   "aka": [
+    "Jilapi",
+    "Jalabi",
+    "Zulbia"
+   ]
+  },
+  "in.kheer": {
+   "name": "Kheer (Milchreispudding)",
+   "aka": [
+    "Payasam",
+    "Firni",
+    "Chawal ki Kheer"
+   ]
+  },
+  "in.masala_chai": {
+   "name": "Masala Chai (Milchtee mit Zucker)",
+   "aka": [
+    "Chai",
+    "Cutting Chai",
+    "Doodh Patti"
+   ]
+  },
+  "in.mango_lassi": {
+   "name": "Mango-Lassi",
+   "aka": [
+    "Aam Lassi"
+   ]
+  },
+  "in.sweet_lassi": {
+   "name": "Süßer Lassi",
+   "aka": [
+    "Meethi Lassi",
+    "Punjabi Lassi"
+   ]
+  },
+  "pk.nihari": {
+   "name": "Nihari (langsam gegarter Rindfleisch-Eintopf)",
+   "aka": [
+    "Nahari",
+    "Rindfleisch-Nihari"
+   ]
+  },
+  "pk.haleem": {
+   "name": "Haleem (Eintopf aus Fleisch, Weizen und Linsen)",
+   "aka": [
+    "Daleem",
+    "Khichra"
+   ]
+  },
+  "pk.chicken_karahi": {
+   "name": "Hähnchen-Karahi",
+   "aka": [
+    "Kadai Chicken",
+    "Kadhai Murgh",
+    "Chicken Karahi"
+   ]
+  },
+  "pk.seekh_kebab": {
+   "name": "Seekh Kebab",
+   "aka": [
+    "Sheekh Kabab",
+    "Seekh Kabab"
+   ]
+  },
+  "bd.shorshe_ilish": {
+   "name": "Hilsa in Senfsauce (Shorshe Ilish)",
+   "aka": [
+    "Ilish Macher Jhol",
+    "Hilsa-Fisch-Curry",
+    "Sorshe Ilish"
+   ]
+  },
+  "bd.khichuri": {
+   "name": "Khichuri (Reis und Linsen mit Gemüse)",
+   "aka": [
+    "Khichdi",
+    "Bhuna Khichuri",
+    "Khichri"
+   ]
+  },
+  "lk.kottu_roti": {
+   "name": "Kottu Roti mit Hähnchen",
+   "aka": [
+    "Kottu",
+    "Koththu Roti",
+    "Hähnchen-Kottu"
+   ]
+  },
+  "lk.egg_hopper": {
+   "name": "Hopper mit Ei",
+   "aka": [
+    "Bittara Appa",
+    "Egg Appam",
+    "Egg Hopper"
+   ]
+  },
+  "lk.rice_and_curry": {
+   "name": "Sri-lankischer Reis-Curry-Teller",
+   "aka": [
+    "Bath Curry",
+    "Reis und Curry"
+   ]
+  },
+  "np.momo": {
+   "name": "Gedämpfte Momo mit Hähnchen",
+   "aka": [
+    "Momos",
+    "Mo:mo",
+    "Hähnchen-Momo"
+   ]
+  },
+  "np.dal_bhat": {
+   "name": "Dal Bhat (Reis, Linsensuppe, Gemüsecurry)",
+   "aka": [
+    "Dal Bhat Tarkari",
+    "Daal Bhaat"
+   ]
+  },
+  "lb.chicken_shawarma_wrap": {
+   "name": "Hähnchen-Shawarma-Wrap",
+   "aka": [
+    "Shawarma Djej",
+    "Hähnchen-Shawarma-Sandwich",
+    "Shawerma"
+   ]
+  },
+  "lb.beef_shawarma_plate": {
+   "name": "Rindfleisch-Shawarma-Teller (mit Pommes, Tahini, Eingelegtem)",
+   "aka": [
+    "Shawarma Lahme Teller",
+    "Sahn Shawarma"
+   ]
+  },
+  "lb.falafel": {
+   "name": "Falafel",
+   "aka": [
+    "Felafel",
+    "Falafil"
+   ]
+  },
+  "lb.falafel_wrap": {
+   "name": "Falafel-Wrap",
+   "aka": [
+    "Falafel-Sandwich",
+    "Falafel-Pita"
+   ]
+  },
+  "lb.hummus": {
+   "name": "Hummus mit Olivenöl",
+   "aka": [
+    "Hommos bi Tahini",
+    "Houmous",
+    "Humus"
+   ]
+  },
+  "lb.baba_ganoush": {
+   "name": "Baba Ganoush (rauchiger Auberginendip)",
+   "aka": [
+    "Moutabal",
+    "Mutabbal",
+    "Baba Ghanouj"
+   ]
+  },
+  "lb.tabbouleh": {
+   "name": "Tabbouleh",
+   "aka": [
+    "Tabbouli",
+    "Tabboula",
+    "Tabule",
+    "Taboulé"
+   ]
+  },
+  "lb.fattoush": {
+   "name": "Fattoush",
+   "aka": [
+    "Fattush",
+    "Fatoush"
+   ]
+  },
+  "lb.manakish_zaatar": {
+   "name": "Manakish Za'atar (Fladenbrot mit Thymian)",
+   "aka": [
+    "Man'oushe Zaatar",
+    "Manaeesh",
+    "Manakeesh"
+   ]
+  },
+  "lb.khubz": {
+   "name": "Arabisches Fladenbrot (Pita, Khubz)",
+   "aka": [
+    "Pita",
+    "Khobz",
+    "Libanesisches Brot",
+    "Pitabrot"
+   ]
+  },
+  "lb.warak_enab": {
+   "name": "Gefüllte Weinblätter (vegetarisch)",
+   "aka": [
+    "Dolma",
+    "Yaprak Sarma",
+    "Warak Arish",
+    "Dolmades"
+   ]
+  },
+  "sy.kibbeh": {
+   "name": "Kibbeh (frittierte Bulgur-Fleisch-Krokette)",
+   "aka": [
+    "Kibbe",
+    "Kubba",
+    "İçli Köfte"
+   ]
+  },
+  "tr.shish_kebab": {
+   "name": "Lamm-Schisch-Kebab",
+   "aka": [
+    "Şiş Kebap",
+    "Kuzu Şiş",
+    "Shish Kabob",
+    "Lammspieß"
+   ]
+  },
+  "tr.adana_kebab": {
+   "name": "Adana Kebab",
+   "aka": [
+    "Adana Kebap",
+    "Kıyma Kebabı"
+   ]
+  },
+  "tr.doner_plate": {
+   "name": "Dönerteller mit Reis",
+   "aka": [
+    "Dönerteller",
+    "Pilav üstü Döner",
+    "Döner Kebab Teller",
+    "Porsiyon Döner",
+    "Döner auf Reis"
+   ]
+  },
+  "tr.iskender": {
+   "name": "İskender Kebab",
+   "aka": [
+    "Iskender Kebap",
+    "Bursa Kebabı",
+    "Iskender"
+   ]
+  },
+  "tr.doner_kebab_sandwich": {
+   "name": "Döner Kebab im Fladenbrot mit Salat und Sauce",
+   "aka": [
+    "Döner",
+    "Döner Kebab",
+    "Döner im Brot",
+    "Ekmek arası döner",
+    "Döner Sandwich",
+    "Kebab-Sandwich"
+   ]
+  },
+  "tr.lahmacun": {
+   "name": "Lahmacun",
+   "aka": [
+    "Lahmajun",
+    "Lahm bi Ajeen",
+    "Türkische Pizza"
+   ]
+  },
+  "tr.pide": {
+   "name": "Pide mit Hackfleisch (Kıymalı Pide)",
+   "aka": [
+    "Kıymalı Pide",
+    "Türkische Pide",
+    "Hackfleisch-Pide"
+   ]
+  },
+  "tr.kofte": {
+   "name": "Köfte (gegrilltes Hackfleischbällchen)",
+   "aka": [
+    "Izgara Köfte",
+    "Kofta",
+    "Kafta"
+   ]
+  },
+  "tr.baklava": {
+   "name": "Baklava",
+   "aka": [
+    "Baklawa",
+    "Fıstıklı Baklava",
+    "Pistazien-Baklava"
+   ]
+  },
+  "tr.ayran": {
+   "name": "Ayran (gesalzenes Joghurtgetränk)",
+   "aka": [
+    "Doogh",
+    "Laban"
+   ]
+  },
+  "tr.cay": {
+   "name": "Türkischer Tee mit Zucker",
+   "aka": [
+    "Çay",
+    "Türkischer schwarzer Tee"
+   ]
+  },
+  "tr.turkish_coffee": {
+   "name": "Türkischer Kaffee (mittelsüß)",
+   "aka": [
+    "Türk Kahvesi",
+    "Orta Şekerli"
+   ]
+  },
+  "tr.mercimek_corbasi": {
+   "name": "Türkische rote Linsensuppe",
+   "aka": [
+    "Mercimek Çorbası",
+    "Shorbat Adas",
+    "Linsensuppe"
+   ]
+  },
+  "tr.simit": {
+   "name": "Simit (Sesamring)",
+   "aka": [
+    "Gevrek",
+    "Türkischer Bagel",
+    "Sesamkringel"
+   ]
+  },
+  "tr.menemen": {
+   "name": "Menemen (Eier mit Tomaten und Paprika)",
+   "aka": [
+    "Türkisches Rührei"
+   ]
+  },
+  "jo.mansaf": {
+   "name": "Mansaf (Lamm in Jameed-Sauce auf Reis)",
+   "aka": [
+    "Mensaf"
+   ]
+  },
+  "jo.kunafa": {
+   "name": "Kunafa (Käsegebäck in Sirup)",
+   "aka": [
+    "Knafeh",
+    "Künefe",
+    "Kanafeh Nabulsieh"
+   ]
+  },
+  "sa.kabsa": {
+   "name": "Hähnchen-Kabsa",
+   "aka": [
+    "Kabsah",
+    "Machboos",
+    "Majboos"
+   ]
+  },
+  "sa.mandi": {
+   "name": "Hähnchen-Mandi",
+   "aka": [
+    "Mandi",
+    "Madhbi",
+    "Mathbi"
+   ]
+  },
+  "il.sabich": {
+   "name": "Sabich (Pita mit gebratener Aubergine und Ei)",
+   "aka": [
+    "Sabih"
+   ]
+  },
+  "tn.shakshuka": {
+   "name": "Shakshuka (Eier in Tomaten-Paprika-Sauce)",
+   "aka": [
+    "Shakshouka",
+    "Chakchouka"
+   ]
+  },
+  "tn.brik": {
+   "name": "Brik mit Ei und Thunfisch",
+   "aka": [
+    "Brik à l'œuf",
+    "Brick"
+   ]
+  },
+  "ir.chelow_kebab": {
+   "name": "Chelo Kebab (Koobideh mit Safranreis)",
+   "aka": [
+    "Chelo Kabab",
+    "Kabab Koobideh"
+   ]
+  },
+  "ir.ghormeh_sabzi": {
+   "name": "Ghormeh Sabzi (Kräutereintopf mit Bohnen und Fleisch)",
+   "aka": [
+    "Khoresh Ghormeh Sabzi"
+   ]
+  },
+  "eg.koshari": {
+   "name": "Koshari (Reis, Linsen, Nudeln, Tomatensauce, Röstzwiebeln)",
+   "aka": [
+    "Koshary",
+    "Kushari"
+   ]
+  },
+  "eg.ful_medames": {
+   "name": "Ful Medames (geschmorte Saubohnen mit Öl)",
+   "aka": [
+    "Foul Mudammas",
+    "Ful",
+    "Foul"
+   ]
+  },
+  "eg.taameya": {
+   "name": "Ta'ameya (ägyptische Falafel aus Saubohnen)",
+   "aka": [
+    "Taamiya",
+    "Ägyptische Falafel"
+   ]
+  },
+  "ma.chicken_tagine": {
+   "name": "Hähnchen-Tajine mit Salzzitrone und Oliven",
+   "aka": [
+    "Djej Mqualli",
+    "Tajine de poulet",
+    "Chicken Tagine"
+   ]
+  },
+  "ma.lamb_tagine": {
+   "name": "Lamm-Tajine mit Backpflaumen",
+   "aka": [
+    "Tajine aux pruneaux",
+    "Lham bel Barkouk"
+   ]
+  },
+  "ma.couscous": {
+   "name": "Couscous mit Fleisch und Gemüse",
+   "aka": [
+    "Seksu",
+    "Couscous Royal",
+    "Kuskus"
+   ]
+  },
+  "ma.harira": {
+   "name": "Harira (Suppe mit Tomaten, Linsen und Kichererbsen)",
+   "aka": [
+    "Hrira"
+   ]
+  },
+  "ma.mint_tea": {
+   "name": "Marokkanischer Minztee",
+   "aka": [
+    "Atay",
+    "Thé à la menthe"
+   ]
+  },
+  "th.pad_thai_goong": {
+   "name": "Pad Thai mit Garnelen",
+   "aka": [
+    "Phat Thai Kung",
+    "Pad Thai Goong",
+    "Thailändische gebratene Reisnudeln"
+   ]
+  },
+  "th.tom_yum_goong": {
+   "name": "Tom Yum Goong (klare scharf-saure Garnelensuppe)",
+   "aka": [
+    "Tom Yam Kung",
+    "Tom Yum Nam Sai",
+    "Thailändische scharf-saure Suppe"
+   ]
+  },
+  "th.tom_yum_nam_khon": {
+   "name": "Tom Yum Goong cremig (mit Milch)",
+   "aka": [
+    "Tom Yum Nam Khon",
+    "Tom Yam Kung cremig"
+   ]
+  },
+  "th.tom_kha_gai": {
+   "name": "Tom Kha Gai (Hähnchen-Kokos-Galgant-Suppe)",
+   "aka": [
+    "Tom Kha Kai",
+    "Thailändische Kokos-Hähnchensuppe"
+   ]
+  },
+  "th.gaeng_keow_wan_gai": {
+   "name": "Thailändisches grünes Curry mit Hähnchen",
+   "aka": [
+    "Kaeng Khiao Wan Kai",
+    "Gaeng Keow Wan Gai",
+    "Grünes Curry mit Hähnchen"
+   ]
+  },
+  "th.gaeng_phed_gai": {
+   "name": "Thailändisches rotes Curry mit Hähnchen",
+   "aka": [
+    "Kaeng Phet Kai",
+    "Gaeng Phed Gai",
+    "Rotes Curry mit Hähnchen"
+   ]
+  },
+  "th.massaman_gai": {
+   "name": "Massaman-Curry mit Hähnchen",
+   "aka": [
+    "Kaeng Matsaman Kai",
+    "Massaman Curry",
+    "Mussaman"
+   ]
+  },
+  "th.panang_moo": {
+   "name": "Panang-Curry mit Schwein",
+   "aka": [
+    "Phanaeng Mu",
+    "Panang Curry",
+    "Phanaeng"
+   ]
+  },
+  "th.pad_kra_pao_moo_khai_dao": {
+   "name": "Pad Kra Pao: Schweinehack mit Heiligem Basilikum auf Reis mit Spiegelei",
+   "aka": [
+    "Phat Kaphrao Mu Sap Khai Dao",
+    "Pad Krapow",
+    "Kra Pao Moo",
+    "Basilikum-Schwein-Reis"
+   ]
+  },
+  "th.khao_pad": {
+   "name": "Thailändischer Bratreis mit Hähnchen und Ei",
+   "aka": [
+    "Khao Phat",
+    "Khao Pad Gai",
+    "Thailändischer Bratreis"
+   ]
+  },
+  "th.som_tam_thai": {
+   "name": "Som Tam Thai (grüner Papayasalat)",
+   "aka": [
+    "Som Tum",
+    "Tam Mak Hoong",
+    "Papayasalat"
+   ]
+  },
+  "th.larb_moo": {
+   "name": "Larb Moo (scharfer Schweinehack-Salat aus Isan)",
+   "aka": [
+    "Laab Moo",
+    "Larb Mu",
+    "Lap Moo"
+   ]
+  },
+  "th.khao_man_gai": {
+   "name": "Khao Man Gai (thailändischer Hainan-Hähnchenreis)",
+   "aka": [
+    "Khao Man Kai",
+    "Thailändischer Hähnchenreis"
+   ]
+  },
+  "th.khao_soi_gai": {
+   "name": "Khao Soi Gai (Currynudelsuppe aus Nordthailand)",
+   "aka": [
+    "Khao Soi Kai",
+    "Khao Soi"
+   ]
+  },
+  "th.pad_see_ew": {
+   "name": "Pad See Ew (gebratene breite Reisnudeln mit Sojasauce)",
+   "aka": [
+    "Phat Si-io",
+    "Pad Siew",
+    "Pad See Eiw"
+   ]
+  },
+  "th.kuay_teow_ruea": {
+   "name": "Bootsnudeln (Kuay Teow Ruea)",
+   "aka": [
+    "Kuai Tiao Ruea",
+    "Bootsnudelsuppe"
+   ]
+  },
+  "th.kuay_teow_moo_nam_sai": {
+   "name": "Thailändische Schweinenudelsuppe (klare Brühe)",
+   "aka": [
+    "Kuay Teow Moo",
+    "Kuai Tiao Mu Nam Sai",
+    "Thailändische Nudelsuppe"
+   ]
+  },
+  "th.moo_ping": {
+   "name": "Moo Ping (gegrillter marinierter Schweinespieß)",
+   "aka": [
+    "Mu Ping",
+    "Thailändischer Schweinespieß"
+   ]
+  },
+  "th.khao_niao_mamuang": {
+   "name": "Klebreis mit Mango",
+   "aka": [
+    "Khao Niao Mamuang",
+    "ข้าวเหนียวมะม่วง",
+    "Mango Sticky Rice"
+   ]
+  },
+  "th.cha_yen": {
+   "name": "Thailändischer Eistee (Cha Yen)",
+   "aka": [
+    "Cha Yen",
+    "Thai Tea",
+    "Thai-Milchtee"
+   ]
+  },
+  "th.gai_yang": {
+   "name": "Gai Yang (gegrilltes Hähnchen aus Isan)",
+   "aka": [
+    "Kai Yang",
+    "Thailändisches Grillhähnchen"
+   ]
+  },
+  "th.pad_pak_bung": {
+   "name": "Gebratener Wasserspinat nach thailändischer Art",
+   "aka": [
+    "Pad Pak Boong Fai Daeng",
+    "Phak Bung Fai Daeng"
+   ]
+  },
+  "th.khai_jiao": {
+   "name": "Thailändisches Omelett (Khai Jiao)",
+   "aka": [
+    "Kai Jeow",
+    "Khai Jiao",
+    "Thailändisches luftiges Omelett"
+   ]
+  },
+  "th.tod_mun_pla": {
+   "name": "Tod Mun Pla (thailändischer Fischkuchen)",
+   "aka": [
+    "Thot Man Pla",
+    "Thai-Fischkuchen"
+   ]
+  },
+  "th.yam_woon_sen": {
+   "name": "Yum Woon Sen (Glasnudelsalat)",
+   "aka": [
+    "Yam Wun Sen",
+    "Glasnudelsalat"
+   ]
+  },
+  "th.khao_kha_moo": {
+   "name": "Khao Kha Moo (geschmorte Schweinshaxe auf Reis)",
+   "aka": [
+    "Khao Kha Mu",
+    "Schweinshaxen-Reis"
+   ]
+  },
+  "id.nasi_goreng": {
+   "name": "Nasi Goreng (indonesischer Bratreis mit Spiegelei)",
+   "aka": [
+    "Nasi Goreng Ayam",
+    "Indonesischer Bratreis"
+   ]
+  },
+  "id.mie_goreng": {
+   "name": "Mie Goreng (indonesische gebratene Nudeln)",
+   "aka": [
+    "Mi Goreng",
+    "Bakmi Goreng",
+    "Mie Goreng Jawa"
+   ]
+  },
+  "id.sate_ayam": {
+   "name": "Sate Ayam (indonesischer Hähnchenspieß mit Erdnusssauce)",
+   "aka": [
+    "Sate Ayam Madura",
+    "Hähnchen-Sate"
+   ]
+  },
+  "id.rendang_sapi": {
+   "name": "Rindfleisch-Rendang",
+   "aka": [
+    "Rendang Daging",
+    "Randang"
+   ]
+  },
+  "id.gado_gado": {
+   "name": "Gado-Gado mit Lontong und Erdnusssauce",
+   "aka": [
+    "Gado Gado",
+    "Lotek",
+    "Pecel"
+   ]
+  },
+  "id.soto_ayam": {
+   "name": "Soto Ayam (indonesische Hühnersuppe mit Kurkuma)",
+   "aka": [
+    "Hühner-Soto"
+   ]
+  },
+  "id.bakso": {
+   "name": "Bakso (indonesische Fleischbällchen-Nudelsuppe)",
+   "aka": [
+    "Bakso Sapi",
+    "Mie Bakso",
+    "Fleischbällchensuppe"
+   ]
+  },
+  "id.nasi_padang": {
+   "name": "Nasi-Padang-Teller (Reis, Rendang, Gulai-Gemüse, Sambal)",
+   "aka": [
+    "Nasi Padang",
+    "Nasi Rames"
+   ]
+  },
+  "id.nasi_uduk": {
+   "name": "Nasi Uduk (Betawi-Kokosreis-Teller)",
+   "aka": [
+    "Nasi Uduk Komplit"
+   ]
+  },
+  "id.martabak_manis": {
+   "name": "Martabak Manis (süßer dicker Fladen), Schoko-Erdnuss",
+   "aka": [
+    "Terang Bulan",
+    "Kue Bandung",
+    "Apam Balik"
+   ]
+  },
+  "id.tempe_goreng": {
+   "name": "Tempe Goreng (frittierter Tempeh)",
+   "aka": [
+    "Tempeh Goreng",
+    "Frittierter Tempeh"
+   ]
+  },
+  "id.ayam_penyet": {
+   "name": "Ayam-Penyet-Set (zerdrücktes frittiertes Hähnchen, Reis, Sambal, Tofu, Tempeh)",
+   "aka": [
+    "Ayam Geprek",
+    "Zerdrücktes Hähnchen"
+   ]
+  },
+  "id.mie_ayam": {
+   "name": "Mie Ayam (indonesische Hähnchennudeln)",
+   "aka": [
+    "Bakmi Ayam",
+    "Mi Ayam"
+   ]
+  },
+  "id.bubur_ayam": {
+   "name": "Bubur Ayam (indonesischer Hähnchen-Reisbrei)",
+   "aka": [
+    "Bubur Ayam Jakarta",
+    "Indonesischer Hähnchenbrei"
+   ]
+  },
+  "id.es_teh_manis": {
+   "name": "Es Teh Manis (gesüßter Eistee)",
+   "aka": [
+    "Es Teh",
+    "Teh Manis",
+    "Süßer Eistee"
+   ]
+  },
+  "id.pisang_goreng": {
+   "name": "Pisang Goreng (Bananenkrapfen)",
+   "aka": [
+    "Goreng Pisang",
+    "Bananenkrapfen"
+   ]
+  },
+  "id.kerupuk_udang": {
+   "name": "Kerupuk Udang (Krabbenchips)",
+   "aka": [
+    "Krupuk",
+    "Keropok Udang",
+    "Krabbenchips"
+   ]
+  },
+  "my.nasi_lemak": {
+   "name": "Nasi Lemak (Kokosreis mit Sambal, Sardellen, Erdnüssen, Ei)",
+   "aka": [
+    "Nasi Lemak Bungkus",
+    "Kokosreis"
+   ]
+  },
+  "my.curry_laksa": {
+   "name": "Curry-Laksa (Laksa Lemak)",
+   "aka": [
+    "Laksa Lemak",
+    "Katong Laksa",
+    "Singapur-Laksa",
+    "Curry Mee"
+   ]
+  },
+  "my.assam_laksa": {
+   "name": "Assam Laksa (saure Fischnudelsuppe aus Penang)",
+   "aka": [
+    "Penang Laksa",
+    "Asam Laksa"
+   ]
+  },
+  "my.char_kway_teow": {
+   "name": "Char Kway Teow",
+   "aka": [
+    "Char Koay Teow",
+    "Gebratene Kway Teow",
+    "CKT"
+   ]
+  },
+  "sg.hainanese_chicken_rice": {
+   "name": "Hainan-Hähnchenreis",
+   "aka": [
+    "Hähnchenreis",
+    "Nasi Ayam Hainan",
+    "Singapur-Hähnchenreis"
+   ]
+  },
+  "my.roti_canai": {
+   "name": "Roti Canai mit Dhal",
+   "aka": [
+    "Roti Prata",
+    "Roti Kosong",
+    "Roti Canai Kosong"
+   ]
+  },
+  "my.mee_goreng_mamak": {
+   "name": "Mee Goreng Mamak",
+   "aka": [
+    "Mi Goreng Mamak",
+    "Indisches Mee Goreng"
+   ]
+  },
+  "my.bak_kut_teh": {
+   "name": "Bak Kut Teh (Kräutersuppe mit Schweinerippchen)",
+   "aka": [
+    "Bak Kut Teh Klang",
+    "Schweinerippchen-Teesuppe"
+   ]
+  },
+  "sg.chilli_crab": {
+   "name": "Singapur-Chilikrabbe (Fleisch und Sauce)",
+   "aka": [
+    "Chili Crab",
+    "Chilli Crab",
+    "Chilikrabbe"
+   ]
+  },
+  "sg.kaya_toast": {
+   "name": "Kaya-Toast mit Butter (dünne Scheiben)",
+   "aka": [
+    "Kaya Butter Toast",
+    "Roti Bakar Kaya"
+   ]
+  },
+  "sg.half_boiled_egg": {
+   "name": "Weich gekochtes Ei mit Sojasauce",
+   "aka": [
+    "Half-Boiled Egg",
+    "Telur Separuh Masak",
+    "Weiches Ei"
+   ]
+  },
+  "my.teh_tarik": {
+   "name": "Teh Tarik (gezogener Milchtee)",
+   "aka": [
+    "Gezogener Tee",
+    "Pulled Tea"
+   ]
+  },
+  "sg.kopi": {
+   "name": "Kopi (Kaffee mit Kondensmilch)",
+   "aka": [
+    "Kopi Susu",
+    "Kopitiam-Kaffee"
+   ]
+  },
+  "sg.hokkien_mee": {
+   "name": "Gebratene Hokkien-Garnelennudeln",
+   "aka": [
+    "Hokkien Prawn Mee",
+    "Hokkien Mee"
+   ]
+  },
+  "my.wonton_mee": {
+   "name": "Wonton Mee, trocken (mit Char Siu)",
+   "aka": [
+    "Wantan Mee",
+    "Wanton Noodles"
+   ]
+  },
+  "my.satay": {
+   "name": "Satay (malaysischer Hähnchenspieß mit Erdnusssauce)",
+   "aka": [
+    "Satay Ayam",
+    "Satay Kajang",
+    "Hähnchen-Satay"
+   ]
+  },
+  "sg.carrot_cake": {
+   "name": "Gebratener Karottenkuchen (Chai Tow Kway)",
+   "aka": [
+    "Chye Tow Kway",
+    "Gebratener Rettichkuchen",
+    "Chai Tow Kueh"
+   ]
+  },
+  "my.cendol": {
+   "name": "Cendol",
+   "aka": [
+    "Chendol",
+    "Es Cendol",
+    "Es Dawet"
+   ]
+  },
+  "my.curry_puff": {
+   "name": "Curry Puff (Karipap)",
+   "aka": [
+    "Karipap",
+    "Epok-Epok",
+    "Curry-Teigtasche"
+   ]
+  },
+  "my.murtabak": {
+   "name": "Murtabak (gefülltes Pfannenbrot mit Hammel oder Hähnchen)",
+   "aka": [
+    "Martabak Telur",
+    "Murtabak Daging",
+    "Mutabbaq"
+   ]
+  },
+  "sg.fishball_noodles_dry": {
+   "name": "Trockene Fischbällchen-Nudeln (Mee Pok)",
+   "aka": [
+    "Fishball Mee Pok",
+    "Fischbällchen-Nudeln"
+   ]
+  },
+  "sg.bak_chor_mee": {
+   "name": "Bak Chor Mee (Nudeln mit Schweinehack, trocken)",
+   "aka": [
+    "Schweinehack-Nudeln",
+    "Mee Pok Tah"
+   ]
+  },
+  "my.ais_kacang": {
+   "name": "Ais Kacang (ABC-Raspeleis)",
+   "aka": [
+    "ABC",
+    "Ice Kacang",
+    "Ice Kachang"
+   ]
+  },
+  "ph.chicken_adobo": {
+   "name": "Hähnchen-Adobo",
+   "aka": [
+    "Adobong Manok",
+    "Adobo"
+   ]
+  },
+  "ph.pork_adobo": {
+   "name": "Schweine-Adobo",
+   "aka": [
+    "Adobong Baboy",
+    "Schweinefleisch-Adobo"
+   ]
+  },
+  "ph.sinigang_na_baboy": {
+   "name": "Sinigang na Baboy (saure Schweinesuppe mit Tamarinde)",
+   "aka": [
+    "Sinigang",
+    "Schweine-Sinigang"
+   ]
+  },
+  "ph.lechon": {
+   "name": "Lechon (gebratenes Spanferkel, Fleisch und Haut)",
+   "aka": [
+    "Lechon Baboy",
+    "Spanferkel"
+   ]
+  },
+  "ph.lechon_kawali": {
+   "name": "Lechon Kawali (knusprig frittierter Schweinebauch)",
+   "aka": [
+    "Lechon kawali",
+    "Knuspriger Schweinebauch"
+   ]
+  },
+  "ph.pancit_canton": {
+   "name": "Pancit Canton (philippinische gebratene Eiernudeln)",
+   "aka": [
+    "Pansit Canton",
+    "Pancit"
+   ]
+  },
+  "ph.lumpia_shanghai": {
+   "name": "Lumpia Shanghai (frittierte Frühlingsrolle mit Schwein)",
+   "aka": [
+    "Lumpiang Shanghai",
+    "Lumpia"
+   ]
+  },
+  "ph.sisig": {
+   "name": "Schweine-Sisig (brutzelnd)",
+   "aka": [
+    "Sizzling Sisig",
+    "Sisig na Baboy"
+   ]
+  },
+  "ph.sinangag": {
+   "name": "Sinangag (Knoblauch-Bratreis)",
+   "aka": [
+    "Knoblauchreis"
+   ]
+  },
+  "ph.tapsilog": {
+   "name": "Tapsilog (Rindfleisch-Tapa, Knoblauchreis, Spiegelei)",
+   "aka": [
+    "Tapa Silog",
+    "Tapsi"
+   ]
+  },
+  "ph.longsilog": {
+   "name": "Longsilog (süße Longganisa, Knoblauchreis, Spiegelei)",
+   "aka": [
+    "Longganisa Silog",
+    "Longsi"
+   ]
+  },
+  "ph.kare_kare": {
+   "name": "Kare-Kare (Erdnuss-Eintopf mit Ochsenschwanz und Pansen) mit Bagoong",
+   "aka": [
+    "Kare Kare",
+    "Kare-Kareng Buntot"
+   ]
+  },
+  "ph.halo_halo": {
+   "name": "Halo-Halo",
+   "aka": [
+    "Halo Halo",
+    "Haluhalo"
+   ]
+  },
+  "ph.pandesal": {
+   "name": "Pandesal (philippinisches Brötchen)",
+   "aka": [
+    "Pan de Sal"
+   ]
+  },
+  "ph.tinola": {
+   "name": "Tinola (Hühnersuppe mit Ingwer und grüner Papaya)",
+   "aka": [
+    "Tinolang Manok",
+    "Hähnchen-Tinola"
+   ]
+  },
+  "ph.arroz_caldo": {
+   "name": "Arroz Caldo (Hähnchen-Ingwer-Reisbrei)",
+   "aka": [
+    "Lugaw"
+   ]
+  },
+  "ph.turon": {
+   "name": "Turon (Bananen-Frühlingsrolle)",
+   "aka": [
+    "Banana Lumpia",
+    "Bananen-Lumpia"
+   ]
+  },
+  "ph.chicken_inasal": {
+   "name": "Inasal na Manok (gegrillte Hähnchenkeule aus Bacolod)",
+   "aka": [
+    "Chicken Inasal",
+    "Chicken Inasal Paa",
+    "Hähnchen-Inasal"
+   ]
+  },
+  "kh.fish_amok": {
+   "name": "Fisch-Amok (gedämpftes Kokos-Fischcurry)",
+   "aka": [
+    "Amok Trey",
+    "Amok"
+   ]
+  },
+  "kh.beef_lok_lak": {
+   "name": "Rindfleisch Lok Lak mit Reis und Spiegelei",
+   "aka": [
+    "Lok Lak",
+    "Beef Lok Lak",
+    "Lok Lak Sach Ko"
+   ]
+  },
+  "kh.kuy_teav": {
+   "name": "Kuy Teav (Schweinenudelsuppe aus Phnom Penh)",
+   "aka": [
+    "Kuyteav",
+    "Nudelsuppe aus Phnom Penh"
+   ]
+  },
+  "kh.nom_banh_chok": {
+   "name": "Nom Banh Chok (Khmer-Nudeln mit Fischcurry)",
+   "aka": [
+    "Num Banh Chok",
+    "Khmer-Nudeln"
+   ]
+  },
+  "kh.bai_sach_chrouk": {
+   "name": "Bai Sach Chrouk (gegrilltes Schweinefleisch mit Reis)",
+   "aka": [
+    "Schweinefleisch mit Reis"
+   ]
+  },
+  "la.larb_gai": {
+   "name": "Lao-Hähnchen-Larb",
+   "aka": [
+    "Laap Kai",
+    "Larb Gai",
+    "Laab"
+   ]
+  },
+  "la.khao_niao": {
+   "name": "Gedämpfter Klebreis (Khao Niao)",
+   "aka": [
+    "Khao Niaw"
+   ]
+  },
+  "la.khao_piak_sen": {
+   "name": "Khao Piak Sen (laotische Hähnchennudelsuppe)",
+   "aka": [
+    "Laotische Nudelsuppe"
+   ]
+  },
+  "mm.mohinga": {
+   "name": "Mohinga (burmesische Fischnudelsuppe)",
+   "aka": [
+    "Mont Hin Gar"
+   ]
+  },
+  "mm.lahpet_thoke": {
+   "name": "Lahpet Thoke (burmesischer Teeblattsalat)",
+   "aka": [
+    "Laphet Thoke",
+    "Teeblattsalat"
+   ]
+  },
+  "mm.shan_noodles": {
+   "name": "Shan-Nudeln (Shan Khauk Swe)",
+   "aka": [
+    "Shan Khao Swe",
+    "Shan-Nudel"
+   ]
+  },
+  "vn.pho_bo_tai": {
+   "name": "Pho mit rosa Rindfleisch",
+   "aka": [
+    "Rindfleisch-Pho",
+    "Pho Tai",
+    "Pho Bo Tai",
+    "Pho mit rohem Rindfleisch",
+    "Pho mit Rindfleisch"
+   ]
+  },
+  "vn.pho_bo_chin": {
+   "name": "Rindfleisch-Pho mit durchgegarter Brust",
+   "aka": [
+    "Pho Chin",
+    "Pho mit durchgegartem Rindfleisch",
+    "Brust-Pho"
+   ]
+  },
+  "vn.pho_bo_tai_nam": {
+   "name": "Pho mit rosa Rindfleisch und Flanke",
+   "aka": [
+    "Rindfleisch-Pho mit halbrohem Rindfleisch und Flanke",
+    "Pho Tai Nam",
+    "Pho mit Rumpsteak und Flanke"
+   ]
+  },
+  "vn.pho_bo_vien": {
+   "name": "Rindfleisch-Pho mit Rindfleischbällchen",
+   "aka": [
+    "Pho Bo Vien",
+    "Fleischbällchen-Pho"
+   ]
+  },
+  "vn.pho_bo_dac_biet": {
+   "name": "Pho Spezial mit gemischtem Rindfleisch",
+   "aka": [
+    "Pho Dac Biet",
+    "Spezial-Pho",
+    "Pho Combo"
+   ]
+  },
+  "vn.pho_bo_tai_lan": {
+   "name": "Pho mit knoblauchgebratenem Rindfleisch (Tái Lăn)",
+   "aka": [
+    "Pho Tai Lan",
+    "Pho mit gebratenem Rindfleisch"
+   ]
+  },
+  "vn.pho_bo_sot_vang": {
+   "name": "Pho mit Rindfleischeintopf in Rotwein",
+   "aka": [
+    "Pho Sot Vang",
+    "Pho mit Rindergulasch"
+   ]
+  },
+  "vn.pho_ga": {
+   "name": "Hähnchen-Pho",
+   "aka": [
+    "Pho Ga",
+    "Hähnchen-Nudelsuppe"
+   ]
+  },
+  "vn.pho_tron": {
+   "name": "Pho-Nudelsalat mit Rindfleisch, trocken",
+   "aka": [
+    "Pho Tron",
+    "Gemischtes Pho"
+   ]
+  },
+  "vn.bun_bo_hue": {
+   "name": "Scharfe Rindfleisch-Nudelsuppe aus Hue",
+   "aka": [
+    "Bun Bo Hue",
+    "Hue-Rindfleischnudelsuppe",
+    "Scharfe Rindfleischnudelsuppe",
+    "bún bò"
+   ]
+  },
+  "vn.bun_rieu_cua": {
+   "name": "Krabbenpasten-Nudelsuppe",
+   "aka": [
+    "Bun Rieu",
+    "Krabben-Nudelsuppe"
+   ]
+  },
+  "vn.bun_moc": {
+   "name": "Nudelsuppe mit Schweinefleischbällchen",
+   "aka": [
+    "Bun Moc",
+    "Schweinebällchen-Nudelsuppe"
+   ]
+  },
+  "vn.bun_ca": {
+   "name": "Nudelsuppe mit gebratenem Fisch",
+   "aka": [
+    "Bun Ca",
+    "Fisch-Nudelsuppe"
+   ]
+  },
+  "vn.bun_cha_ca": {
+   "name": "Fischkuchen-Nudelsuppe",
+   "aka": [
+    "Bun Cha Ca",
+    "Fischkuchen-Reisnudelsuppe"
+   ]
+  },
+  "vn.bun_mam": {
+   "name": "Nudelsuppe mit fermentiertem Fisch",
+   "aka": [
+    "Bun Mam",
+    "Mekong-Nudelsuppe mit fermentiertem Fisch"
+   ]
+  },
+  "vn.bun_thang": {
+   "name": "Hanoi-Nudelsuppe mit Hähnchen, Ei und Schweinerolle",
+   "aka": [
+    "Bun Thang",
+    "Hanoi-Hähnchen-Reisnudelsuppe"
+   ]
+  },
+  "vn.bun_oc": {
+   "name": "Schnecken-Nudelsuppe",
+   "aka": [
+    "Bun Oc",
+    "Schnecken-Reisnudelsuppe"
+   ]
+  },
+  "vn.bun_mang_vit": {
+   "name": "Nudelsuppe mit Ente und Bambussprossen",
+   "aka": [
+    "Bun Mang Vit",
+    "Enten-Reisnudelsuppe",
+    "bún ngan"
+   ]
+  },
+  "vn.bun_mam_nem": {
+   "name": "Reisvermicelli mit Schweinebraten und fermentierter Sardellensauce",
+   "aka": [
+    "Bun Mam Nem",
+    "Vermicelli mit Sardellensauce"
+   ]
+  },
+  "vn.hu_tieu_nam_vang": {
+   "name": "Nudelsuppe mit Schwein und Meeresfrüchten nach Phnom-Penh-Art",
+   "aka": [
+    "Hu Tieu Nam Vang",
+    "Phnom-Penh-Nudelsuppe",
+    "Hu Tieu"
+   ]
+  },
+  "vn.hu_tieu_nam_vang_kho": {
+   "name": "Trockene Nudeln nach Phnom-Penh-Art, Brühe extra",
+   "aka": [
+    "Hu Tieu Kho",
+    "Trockenes Hu Tieu"
+   ]
+  },
+  "vn.hu_tieu_bo_kho": {
+   "name": "Reisnudeln mit Rindfleischeintopf mit Zitronengras",
+   "aka": [
+    "Hu Tieu Bo Kho",
+    "Rindfleischeintopf-Nudelsuppe"
+   ]
+  },
+  "vn.hu_tieu_go": {
+   "name": "Schweinenudelsuppe vom Straßenwagen",
+   "aka": [
+    "Hu Tieu Go",
+    "Schweine-Hu-Tieu",
+    "Kleines Hu Tieu"
+   ]
+  },
+  "vn.hu_tieu_mi": {
+   "name": "Schweinenudelsuppe mit Reis- und Eiernudeln",
+   "aka": [
+    "Hu Tieu Mi",
+    "Gemischte Nudelsuppe"
+   ]
+  },
+  "vn.hu_tieu_xao": {
+   "name": "Gebratene Reisnudeln mit Rindfleisch und Garnelen",
+   "aka": [
+    "Hu Tieu Xao",
+    "Gebratenes Hu Tieu",
+    "Gebratene breite Reisnudeln"
+   ]
+  },
+  "vn.mi_quang_ga": {
+   "name": "Quang-Nudeln mit Kurkuma und Hähnchen",
+   "aka": [
+    "Mi Quang Ga",
+    "Hähnchen-Quang-Nudeln"
+   ]
+  },
+  "vn.mi_quang_tom_thit": {
+   "name": "Quang-Nudeln mit Kurkuma, Garnelen und Schwein",
+   "aka": [
+    "Mi Quang",
+    "Mi Quang Tom Thit",
+    "Quang-Nudeln"
+   ]
+  },
+  "vn.cao_lau": {
+   "name": "Hoi-An-Cao-Lau-Nudeln mit Char-Siu-Schwein",
+   "aka": [
+    "Cao Lau",
+    "Hoi-An-Nudeln"
+   ]
+  },
+  "vn.banh_canh_cua": {
+   "name": "Dicke Nudelsuppe mit Krabbe",
+   "aka": [
+    "Banh Canh Cua",
+    "Krabben-Tapioka-Nudelsuppe"
+   ]
+  },
+  "vn.banh_canh_cha_ca": {
+   "name": "Dicke Nudelsuppe mit Fischkuchen",
+   "aka": [
+    "Banh Canh Cha Ca",
+    "Fischkuchen-Dicknudelsuppe"
+   ]
+  },
+  "vn.banh_canh_gio_heo": {
+   "name": "Dicke Nudelsuppe mit Schweinshaxe",
+   "aka": [
+    "Banh Canh Gio Heo",
+    "Banh Canh Trang Bang",
+    "Schweinshaxen-Nudelsuppe"
+   ]
+  },
+  "vn.banh_da_cua": {
+   "name": "Rote Reisnudelsuppe mit Krabbe (Hai Phong)",
+   "aka": [
+    "Banh Da Cua",
+    "Hai-Phong-Krabbennudelsuppe"
+   ]
+  },
+  "vn.mien_ga": {
+   "name": "Glasnudelsuppe mit Hähnchen",
+   "aka": [
+    "Mien Ga",
+    "Hähnchen-Glasnudelsuppe"
+   ]
+  },
+  "vn.mien_luon": {
+   "name": "Glasnudelsuppe mit knusprigem Aal",
+   "aka": [
+    "Mien Luon",
+    "Aal-Glasnudelsuppe"
+   ]
+  },
+  "vn.mien_luon_xao": {
+   "name": "Gebratene Glasnudeln mit knusprigem Aal",
+   "aka": [
+    "Mien Xao Luon",
+    "Gebratene Aal-Glasnudeln"
+   ]
+  },
+  "vn.mi_van_than": {
+   "name": "Wonton-Eiernudelsuppe",
+   "aka": [
+    "Mi Hoanh Thanh",
+    "Wantan-Nudelsuppe",
+    "mì hoành thánh"
+   ]
+  },
+  "vn.mi_sui_cao": {
+   "name": "Eiernudelsuppe mit Garnelen-Teigtaschen",
+   "aka": [
+    "Mi Sui Cao",
+    "Teigtaschen-Nudelsuppe"
+   ]
+  },
+  "vn.mi_vit_tiem": {
+   "name": "Eiernudelsuppe mit geschmorter Entenkeule",
+   "aka": [
+    "Mi Vit Tiem",
+    "Geschmorte-Ente-Nudelsuppe"
+   ]
+  },
+  "vn.mi_goi_nau": {
+   "name": "Instantnudeln, gekocht (Packung)",
+   "aka": [
+    "Mi Goi",
+    "Instant-Nudeln",
+    "Ramen"
+   ]
+  },
+  "vn.mi_goi_nau_trung": {
+   "name": "Instantnudeln mit Ei und Grünzeug gekocht",
+   "aka": [
+    "Mi Tom Trung",
+    "Instantnudeln mit Ei"
+   ]
+  },
+  "vn.bun_cha_ha_noi": {
+   "name": "Hanoi-Schweinegrill mit Reisvermicelli",
+   "aka": [
+    "Bun Cha",
+    "Gegrilltes Schweinefleisch mit Vermicelli",
+    "Bun Cha Ha Noi"
+   ]
+  },
+  "vn.bun_cha_nem": {
+   "name": "Hanoi-Schweinegrill-Vermicelli mit frittierten Frühlingsrollen",
+   "aka": [
+    "Bun Cha Nem",
+    "Gegrilltes Schwein mit Vermicelli und Frühlingsrollen"
+   ]
+  },
+  "vn.bun_thit_nuong": {
+   "name": "Reisvermicelli mit gegrilltem Zitronengras-Schwein",
+   "aka": [
+    "Bun Thit Nuong",
+    "Vermicelli-Schüssel mit gegrilltem Schwein"
+   ]
+  },
+  "vn.bun_thit_nuong_cha_gio": {
+   "name": "Reisvermicelli mit gegrilltem Schwein und frittierten Frühlingsrollen",
+   "aka": [
+    "Bun Thit Nuong Cha Gio",
+    "Vermicelli mit gegrilltem Schwein und Eggrolls"
+   ]
+  },
+  "vn.bun_bo_nam_bo": {
+   "name": "Südvietnamesischer Rindfleisch-Reisvermicelli-Salat",
+   "aka": [
+    "Bun Bo Nam Bo",
+    "bún bò xào",
+    "Rindfleisch-Vermicelli-Salat"
+   ]
+  },
+  "vn.bun_dau_mam_tom": {
+   "name": "Reisvermicelli mit frittiertem Tofu und Garnelenpaste",
+   "aka": [
+    "Bun Dau",
+    "Tofu-Nudeln mit Garnelenpaste"
+   ]
+  },
+  "vn.pho_cuon": {
+   "name": "Pho-Nudelrolle mit gebratenem Rindfleisch",
+   "aka": [
+    "Pho Cuon",
+    "Gerolltes Pho",
+    "Pho-Rollen"
+   ]
+  },
+  "vn.pho_xao": {
+   "name": "Gebratene Pho-Nudeln mit Rindfleisch",
+   "aka": [
+    "Pho Xao",
+    "Gebratene Reisnudeln mit Rindfleisch"
+   ]
+  },
+  "vn.pho_chien_phong": {
+   "name": "Aufgeblähtes frittiertes Pho mit Rindfleischsauce",
+   "aka": [
+    "Pho Chien Phong",
+    "Knuspriges frittiertes Pho"
+   ]
+  },
+  "vn.mi_xao_gion": {
+   "name": "Knusprig gebratene Nudeln mit Meeresfrüchte-Sauce",
+   "aka": [
+    "Mi Xao Gion",
+    "Knusprige Nudeln"
+   ]
+  },
+  "vn.mi_xao_mem": {
+   "name": "Weich gebratene Eiernudeln mit Rindfleisch",
+   "aka": [
+    "Mi Xao Mem",
+    "Gebratene Eiernudeln",
+    "mì xào bò"
+   ]
+  },
+  "vn.bun_xao": {
+   "name": "Gebratene Reisvermicelli mit Schweinefleisch",
+   "aka": [
+    "Bun Xao",
+    "Gebratene Vermicelli"
+   ]
+  },
+  "vn.mi_tron": {
+   "name": "Trockene Eiernudeln mit Char Siu und Wontons",
+   "aka": [
+    "Mi Tron",
+    "Trockene Wonton-Nudeln"
+   ]
+  },
+  "vn.mi_goi_tron": {
+   "name": "Instantnudeln mit Spiegelei und Wurst vermengt",
+   "aka": [
+    "Mi Goi Tron",
+    "Instantnudel-Mix"
+   ]
+  },
+  "vn.com_trang": {
+   "name": "Gedämpfter Reis",
+   "aka": [
+    "Com Trang",
+    "Weißer Reis",
+    "Reis",
+    "Gekochter Reis",
+    "Weißreis"
+   ]
+  },
+  "vn.com_tam_suon": {
+   "name": "Bruchreis mit gegrilltem Schweinekotelett",
+   "aka": [
+    "Com Tam",
+    "Bruchreis mit Schweinekotelett"
+   ]
+  },
+  "vn.com_tam_suon_bi_cha": {
+   "name": "Bruchreis mit Schweinekotelett, Schweineschwarte und Eier-Hackbraten",
+   "aka": [
+    "Com Tam Suon Bi Cha",
+    "Bruchreis-Kombi"
+   ]
+  },
+  "vn.com_tam_suon_op_la": {
+   "name": "Bruchreis mit Schweinekotelett und Spiegelei",
+   "aka": [
+    "Com Tam Suon Trung",
+    "Bruchreis mit Ei"
+   ]
+  },
+  "vn.com_tam_dac_biet": {
+   "name": "Bruchreis Spezial (Kotelett, Schwarte, Hackbraten, Spiegelei)",
+   "aka": [
+    "Com Tam Dac Biet",
+    "Spezial-Bruchreis"
+   ]
+  },
+  "vn.com_tam_bi_cha": {
+   "name": "Bruchreis mit Schweineschwarte und Eier-Hackbraten",
+   "aka": [
+    "Com Tam Bi Cha",
+    "Bruchreis mit Schwarte"
+   ]
+  },
+  "vn.com_ga_hoi_an": {
+   "name": "Reis mit Hähnchen aus Hoi An",
+   "aka": [
+    "Com Ga Hoi An",
+    "Hoi-An-Hähnchenreis"
+   ]
+  },
+  "vn.com_ga_xoi_mo": {
+   "name": "Knusprig frittierte Hähnchenkeule mit Bratreis",
+   "aka": [
+    "Com Ga Xoi Mo",
+    "Knuspriges Hähnchen mit Reis"
+   ]
+  },
+  "vn.com_chien_duong_chau": {
+   "name": "Yangzhou-Reis",
+   "aka": [
+    "Com Chien Duong Chau",
+    "Yangzhou Fried Rice",
+    "Spezial-Reis"
+   ]
+  },
+  "vn.com_chien_trung": {
+   "name": "Eier-Bratreis",
+   "aka": [
+    "Com Chien Trung",
+    "Bratreis mit Ei"
+   ]
+  },
+  "vn.com_chien_hai_san": {
+   "name": "Meeresfrüchte-Bratreis",
+   "aka": [
+    "Com Chien Hai San",
+    "Bratreis mit Meeresfrüchten"
+   ]
+  },
+  "vn.com_rang_dua_bo": {
+   "name": "Bratreis mit Rindfleisch und eingelegten Senfblättern",
+   "aka": [
+    "Com Rang Dua Bo",
+    "Bratreis mit Rindfleisch und Sauergemüse"
+   ]
+  },
+  "vn.com_suon_chua_ngot": {
+   "name": "Reis mit süßsauren Schweinerippchen",
+   "aka": [
+    "Com Suon Chua Ngot",
+    "Süßsaure-Rippchen-Reis"
+   ]
+  },
+  "vn.com_hen": {
+   "name": "Hue-Reis mit kleinen Muscheln",
+   "aka": [
+    "Com Hen",
+    "Hue-Muschelreis"
+   ]
+  },
+  "vn.com_nieu": {
+   "name": "Reis aus dem Tontopf mit knuspriger Kruste",
+   "aka": [
+    "Com Nieu",
+    "Tontopfreis"
+   ]
+  },
+  "vn.com_thit_kho_trung": {
+   "name": "Reis mit karamellisiertem Schweinebauch und Ei",
+   "aka": [
+    "Com Thit Kho",
+    "Reis mit geschmortem Schweinebauch"
+   ]
+  },
+  "vn.com_ca_kho": {
+   "name": "Reis mit karamellgeschmortem Fisch",
+   "aka": [
+    "Com Ca Kho",
+    "Reis mit geschmortem Fisch"
+   ]
+  },
+  "vn.com_ga_kho_gung": {
+   "name": "Reis mit Ingwer-Hähnchen aus dem Schmortopf",
+   "aka": [
+    "Com Ga Kho Gung",
+    "Ingwer-Hähnchen-Reis"
+   ]
+  },
+  "vn.com_dau_sot_ca": {
+   "name": "Reis mit frittiertem Tofu in Tomatensauce",
+   "aka": [
+    "Com Dau Sot Ca",
+    "Reis mit Tofu in Tomatensauce"
+   ]
+  },
+  "vn.com_rau_muong_xao": {
+   "name": "Reis mit gebratenem Wasserspinat und Knoblauch",
+   "aka": [
+    "Com Rau Xao",
+    "Reis mit gebratenem Gemüse"
+   ]
+  },
+  "vn.com_van_phong": {
+   "name": "Büro-Lunchteller (Reis, Schmorschwein, Tofu, Gemüse)",
+   "aka": [
+    "Com Van Phong",
+    "Büro-Lunchbox"
+   ]
+  },
+  "vn.com_chay_cha_bong": {
+   "name": "Knuspriger Reiscracker mit Schweinefleischwolle",
+   "aka": [
+    "Com Chay",
+    "Knuspriger Reis mit Fleischwolle"
+   ]
+  },
+  "vn.chao_trang": {
+   "name": "Reisbrei natur",
+   "aka": [
+    "Chao Trang",
+    "Congee natur",
+    "Weißer Reisbrei"
+   ]
+  },
+  "vn.chao_long": {
+   "name": "Reisbrei mit Schweineinnereien",
+   "aka": [
+    "Chao Long",
+    "Congee mit Schweineinnereien",
+    "cháo lòng heo"
+   ]
+  },
+  "vn.chao_ga": {
+   "name": "Hähnchen-Reisbrei",
+   "aka": [
+    "Chao Ga",
+    "Hähnchen-Congee",
+    "cháo gà xé"
+   ]
+  },
+  "vn.chao_vit": {
+   "name": "Enten-Reisbrei",
+   "aka": [
+    "Chao Vit",
+    "Enten-Congee"
+   ]
+  },
+  "vn.chao_suon": {
+   "name": "Reisbrei mit Schweinerippchen (Hanoi)",
+   "aka": [
+    "Chao Suon",
+    "Rippchen-Congee"
+   ]
+  },
+  "vn.chao_ca": {
+   "name": "Fisch-Reisbrei",
+   "aka": [
+    "Chao Ca",
+    "Fisch-Congee",
+    "cháo cá lóc"
+   ]
+  },
+  "vn.chao_hen": {
+   "name": "Reisbrei mit kleinen Muscheln",
+   "aka": [
+    "Chao Hen",
+    "Muschel-Congee",
+    "cháo trai"
+   ]
+  },
+  "vn.chao_thit_bam": {
+   "name": "Reisbrei mit Schweinehack",
+   "aka": [
+    "Chao Thit Bam",
+    "Schweinehack-Congee"
+   ]
+  },
+  "vn.chao_luon": {
+   "name": "Aal-Reisbrei",
+   "aka": [
+    "Chao Luon",
+    "Aal-Congee"
+   ]
+  },
+  "vn.banh_mi_khong": {
+   "name": "Vietnamesisches Baguette, natur",
+   "aka": [
+    "Banh Mi Brot",
+    "Vietnamesisches Brot"
+   ]
+  },
+  "vn.banh_mi_thit": {
+   "name": "Bánh mì mit Aufschnitt und Pastete",
+   "aka": [
+    "Banh Mi",
+    "Vietnamesisches Sandwich",
+    "Banh Mi Thit"
+   ]
+  },
+  "vn.banh_mi_pate": {
+   "name": "Bánh mì mit Pastete",
+   "aka": [
+    "Banh Mi Pate",
+    "Pate Banh Mi"
+   ]
+  },
+  "vn.banh_mi_op_la": {
+   "name": "Bánh mì mit Spiegelei",
+   "aka": [
+    "Spiegelei-Banh-Mi"
+   ]
+  },
+  "vn.banh_mi_xiu_mai": {
+   "name": "Bánh mì mit Fleischbällchen",
+   "aka": [
+    "Banh Mi Xiu Mai",
+    "Fleischbällchen-Banh-Mi"
+   ]
+  },
+  "vn.banh_mi_ga": {
+   "name": "Bánh mì mit Hähnchen",
+   "aka": [
+    "bánh mì gà xé",
+    "Hähnchen-Banh-Mi"
+   ]
+  },
+  "vn.banh_mi_cha_ca": {
+   "name": "Bánh mì mit Fischkuchen",
+   "aka": [
+    "Banh Mi Cha Ca",
+    "Fischkuchen-Banh-Mi"
+   ]
+  },
+  "vn.banh_mi_heo_quay": {
+   "name": "Bánh mì mit Schweinebraten",
+   "aka": [
+    "Schweinebraten-Banh-Mi"
+   ]
+  },
+  "vn.banh_mi_chao": {
+   "name": "Banh-Mi-Pfanne (Eier, Pastete, Wurst, Fleischbällchen) mit Baguette",
+   "aka": [
+    "Banh Mi Chao",
+    "Vietnamesische Frühstückspfanne"
+   ]
+  },
+  "vn.banh_mi_bo_kho": {
+   "name": "Rindfleischeintopf mit Baguette (Bò Kho)",
+   "aka": [
+    "bánh mì bò kho",
+    "Bo Kho"
+   ]
+  },
+  "vn.banh_mi_que": {
+   "name": "Stangen-Banh-Mi mit Pastete",
+   "aka": [
+    "bánh mì que pate",
+    "bánh mì cay",
+    "Banh Mi Que"
+   ]
+  },
+  "vn.banh_bao": {
+   "name": "Gedämpftes Brötchen mit Schwein und Ei",
+   "aka": [
+    "bánh bao",
+    "Banh Bao",
+    "Schweinebrötchen"
+   ]
+  },
+  "vn.banh_cuon": {
+   "name": "Gedämpfte Reisrollen (Banh Cuon)",
+   "aka": [
+    "Banh Cuon",
+    "Reisrollen"
+   ]
+  },
+  "vn.banh_xeo": {
+   "name": "Knuspriger vietnamesischer Crêpe (Banh Xeo)",
+   "aka": [
+    "Banh Xeo",
+    "Vietnamesischer Crêpe"
+   ]
+  },
+  "vn.banh_khot": {
+   "name": "Mini-Kokos-Reiskuchen mit Garnelen (Banh Khot)",
+   "aka": [
+    "Banh Khot",
+    "Vung-Tau-Minikuchen"
+   ]
+  },
+  "vn.banh_beo": {
+   "name": "Gedämpfte Reiskuchen mit Garnelen (Banh Beo), Teller",
+   "aka": [
+    "bánh bèo chén",
+    "Banh Beo",
+    "Wasserfarnkuchen"
+   ]
+  },
+  "vn.banh_bot_loc": {
+   "name": "Tapioka-Teigtasche mit Garnelen und Schwein",
+   "aka": [
+    "Banh Bot Loc",
+    "Tapioka-Teigtasche"
+   ]
+  },
+  "vn.banh_can": {
+   "name": "Reiskuchen aus dem Tontopf mit Wachtelei (Banh Can)",
+   "aka": [
+    "Banh Can"
+   ]
+  },
+  "vn.banh_uot": {
+   "name": "Dünne Reisblätter mit Schweinerolle (Banh Uot)",
+   "aka": [
+    "Banh Uot"
+   ]
+  },
+  "vn.banh_trang_tron": {
+   "name": "Reispapiersalat",
+   "aka": [
+    "Banh Trang Tron",
+    "Reispapier-Salat"
+   ]
+  },
+  "vn.banh_trang_nuong": {
+   "name": "Gegrilltes Reispapier mit Ei (vietnamesische Pizza)",
+   "aka": [
+    "Banh Trang Nuong",
+    "Vietnamesische Pizza"
+   ]
+  },
+  "vn.banh_gio": {
+   "name": "Pyramiden-Reisklößchen mit Schwein",
+   "aka": [
+    "Banh Gio",
+    "Reispyramide mit Schwein"
+   ]
+  },
+  "vn.banh_chung": {
+   "name": "Quadratischer Klebreiskuchen (Banh Chung), ein Achtel von 1 kg",
+   "aka": [
+    "Banh Chung",
+    "Tết-Reiskuchen"
+   ]
+  },
+  "vn.banh_tet": {
+   "name": "Zylindrischer Klebreiskuchen (Banh Tet)",
+   "aka": [
+    "Banh Tet",
+    "Tết-Reisrolle"
+   ]
+  },
+  "vn.goi_cuon": {
+   "name": "Frische Sommerrolle mit Garnelen und Schwein",
+   "aka": [
+    "Frische Frühlingsrolle",
+    "Sommerrolle",
+    "Reispapierrolle"
+   ]
+  },
+  "vn.cha_gio": {
+   "name": "Frittierte Frühlingsrolle",
+   "aka": [
+    "nem rán",
+    "Eggroll",
+    "Cha Gio"
+   ]
+  },
+  "vn.nem_nuong": {
+   "name": "Gegrillte Schweinewurst (Nem Nuong)",
+   "aka": [
+    "Nem Nuong",
+    "Gegrillte Schweinewurst"
+   ]
+  },
+  "vn.nem_nuong_cuon": {
+   "name": "Reispapierrolle mit gegrillter Schweinewurst",
+   "aka": [
+    "Nem Nuong Cuon"
+   ]
+  },
+  "vn.bo_bia": {
+   "name": "Reispapierrolle mit Jicama und Wurst (Bo Bia)",
+   "aka": [
+    "Bo Bia",
+    "Vietnamesische Popiah"
+   ]
+  },
+  "vn.goi_ngo_sen": {
+   "name": "Lotusstängelsalat mit Garnelen und Schwein",
+   "aka": [
+    "Lotusstängel-Salat"
+   ]
+  },
+  "vn.goi_ga": {
+   "name": "Hähnchen-Kohl-Salat",
+   "aka": [
+    "Vietnamesischer Hähnchensalat"
+   ]
+  },
+  "vn.nom_du_du": {
+   "name": "Grüner Papayasalat mit Rindfleisch-Jerky",
+   "aka": [
+    "Papayasalat mit Rinderjerky"
+   ]
+  },
+  "vn.xoi_xeo": {
+   "name": "Klebreis mit Mungbohnen und Röstschalotten (Xoi Xeo)",
+   "aka": [
+    "Xoi Xeo",
+    "Klebreis mit Mungbohnen"
+   ]
+  },
+  "vn.xoi_ga": {
+   "name": "Klebreis mit Hähnchen",
+   "aka": [
+    "Xoi Ga",
+    "Hähnchen-Klebreis"
+   ]
+  },
+  "vn.xoi_man": {
+   "name": "Herzhafter Klebreis mit Belag (Xoi Man)",
+   "aka": [
+    "Xoi Man",
+    "Herzhafter Klebreis"
+   ]
+  },
+  "vn.xoi_lac": {
+   "name": "Klebreis mit Erdnüssen",
+   "aka": [
+    "Xoi Lac",
+    "Erdnuss-Klebreis"
+   ]
+  },
+  "vn.xoi_gac": {
+   "name": "Roter Gac-Klebreis",
+   "aka": [
+    "Xoi Gac",
+    "Roter Klebreis"
+   ]
+  },
+  "vn.xoi_ngo": {
+   "name": "Klebreis mit Mais und Mungbohnen",
+   "aka": [
+    "Xoi Ngo",
+    "Mais-Klebreis"
+   ]
+  },
+  "vn.thit_kho_trung": {
+   "name": "Karamellisierter Schweinebauch mit Eiern",
+   "aka": [
+    "Thit Kho",
+    "Karamellschwein mit Eiern"
+   ]
+  },
+  "vn.ca_kho_to": {
+   "name": "Karamellisierter Fisch im Tontopf",
+   "aka": [
+    "cá kho",
+    "Ca Kho To",
+    "Karamellfisch"
+   ]
+  },
+  "vn.canh_chua_ca": {
+   "name": "Vietnamesische saure Fischsuppe",
+   "aka": [
+    "Canh Chua",
+    "canh chua cá lóc",
+    "Vietnamesische Sauersuppe"
+   ]
+  },
+  "vn.canh_rau_ngot": {
+   "name": "Katuk-Blätter-Suppe mit Schweinehack",
+   "aka": [
+    "canh rau ngót",
+    "Canh Rau Ngot",
+    "Katuk-Suppe"
+   ]
+  },
+  "vn.canh_bi": {
+   "name": "Wachskürbissuppe",
+   "aka": [
+    "canh bí",
+    "canh bí xanh",
+    "Wintermelonensuppe"
+   ]
+  },
+  "vn.canh_trung_ca_chua": {
+   "name": "Ei-Tomaten-Suppe",
+   "aka": [
+    "Tomatensuppe mit Ei"
+   ]
+  },
+  "vn.rau_muong_xao_toi": {
+   "name": "Gebratener Wasserspinat mit Knoblauch",
+   "aka": [
+    "Wasserspinat",
+    "Morning-Glory-Gemüse"
+   ]
+  },
+  "vn.rau_luoc": {
+   "name": "Gekochtes Gemüse mit Fischsauce",
+   "aka": [
+    "Gekochtes Gemüse"
+   ]
+  },
+  "vn.dau_phu_sot_ca_chua": {
+   "name": "Gebratener Tofu in Tomatensauce",
+   "aka": [
+    "Tofu in Tomatensauce"
+   ]
+  },
+  "vn.dau_hu_chien": {
+   "name": "Gebratener Tofu",
+   "aka": [
+    "Frittierter Tofu"
+   ]
+  },
+  "vn.thit_luoc": {
+   "name": "Schweinefleisch, gekocht (Thit Luoc)",
+   "aka": [
+    "Thit Luoc",
+    "Vietnamesisches gekochtes Schweinefleisch"
+   ]
+  },
+  "vn.ga_luoc": {
+   "name": "Gekochtes Hähnchen",
+   "aka": [
+    "Hähnchen gekocht"
+   ]
+  },
+  "vn.ga_kho_gung": {
+   "name": "Ingwer-Hähnchen aus dem Schmortopf",
+   "aka": [
+    "gà kho",
+    "Hähnchen mit Ingwer"
+   ]
+  },
+  "vn.suon_xao_chua_ngot": {
+   "name": "Süßsaure Schweinerippchen",
+   "aka": [
+    "Süß-saure Rippchen"
+   ]
+  },
+  "vn.bo_xao": {
+   "name": "Rindfleisch mit Zwiebeln gebraten",
+   "aka": [
+    "bò xào",
+    "Rindfleisch-Pfanne"
+   ]
+  },
+  "vn.tom_rang": {
+   "name": "Karamellisierte gebratene Garnelen",
+   "aka": [
+    "Karamellgarnelen"
+   ]
+  },
+  "vn.ca_ro_phi_chien": {
+   "name": "Gebratener Tilapia",
+   "aka": [
+    "cá rán",
+    "Gebratener Fisch"
+   ]
+  },
+  "vn.trung_chien": {
+   "name": "Vietnamesisches Omelett",
+   "aka": [
+    "Omelett vietnamesisch"
+   ]
+  },
+  "vn.cha_trung": {
+   "name": "Gedämpfter Ei-Schwein-Hackbraten",
+   "aka": [
+    "Gedämpfter Eier-Hackbraten"
+   ]
+  },
+  "vn.bo_la_lot": {
+   "name": "Rindfleisch im Betelblatt",
+   "aka": [
+    "Bo La Lot",
+    "Rindfleisch im Lolot-Blatt"
+   ]
+  },
+  "vn.cha_ca_la_vong": {
+   "name": "Hanoi-Fisch mit Kurkuma und Dill (Cha Ca)",
+   "aka": [
+    "Cha Ca",
+    "Kurkuma-Fisch mit Dill"
+   ]
+  },
+  "vn.ga_nuong": {
+   "name": "Gegrillte Hähnchenkeule",
+   "aka": [
+    "Vietnamesisches Grillhähnchen"
+   ]
+  },
+  "vn.thit_nuong_xien": {
+   "name": "Gegrillter Schweinespieß",
+   "aka": [
+    "Schweinespieß vom Grill"
+   ]
+  },
+  "vn.lau_thai_hai_san": {
+   "name": "Meeresfrüchte-Hotpot nach Thai-Art, für eine Person",
+   "aka": [
+    "Hotpot",
+    "Tom-Yum-Hotpot"
+   ]
+  },
+  "vn.lau_bo": {
+   "name": "Rindfleisch-Hotpot, für eine Person",
+   "aka": [
+    "Beef Hotpot"
+   ]
+  },
+  "vn.oc_luoc": {
+   "name": "Gekochte Schnecken",
+   "aka": [
+    "Schnecken gekocht"
+   ]
+  },
+  "vn.hot_vit_lon": {
+   "name": "Balut (befruchtetes Entenei)",
+   "aka": []
+  },
+  "vn.nem_chua": {
+   "name": "Fermentierte Schweinerolle (Nem Chua)",
+   "aka": [
+    "Nem Chua Thanh Hóa",
+    "Fermentiertes Schweinefleisch"
+   ]
+  },
+  "vn.gio_lua": {
+   "name": "Vietnamesische Schweinerolle (Cha Lua)",
+   "aka": [
+    "Vietnamesischer Schinken",
+    "Cha Lua",
+    "Giò Lụa"
+   ]
+  },
+  "vn.bot_chien": {
+   "name": "Frittierter Reismehlkuchen mit Ei (Bot Chien)",
+   "aka": [
+    "Bot Chien",
+    "Gebratener Reiskuchen mit Ei"
+   ]
+  },
+  "vn.bap_xao": {
+   "name": "Gebratener Mais mit Butter und getrockneten Garnelen",
+   "aka": [
+    "Bap Xao"
+   ]
+  },
+  "vn.khoai_lang_nuong": {
+   "name": "Gebackene Süßkartoffel",
+   "aka": [
+    "Khoai Lang",
+    "Geröstete Süßkartoffel"
+   ]
+  },
+  "vn.trai_cay_dam": {
+   "name": "Obstbecher mit Kondensmilch und Joghurt",
+   "aka": [
+    "Fruchtcocktail"
+   ]
+  },
+  "vn.che_ba_mau": {
+   "name": "Dreifarbiges Bohnendessert (Che Ba Mau)",
+   "aka": [
+    "Che Ba Mau",
+    "Dreifarben-Dessert"
+   ]
+  },
+  "vn.che_dau_xanh": {
+   "name": "Süße Mungbohnensuppe",
+   "aka": [
+    "Che Dau Xanh",
+    "Mungbohnen-Dessert"
+   ]
+  },
+  "vn.che_chuoi": {
+   "name": "Bananen-Kokos-Tapioka-Dessert (Che Chuoi)",
+   "aka": [
+    "Che Chuoi",
+    "Bananen-Kokos-Dessert"
+   ]
+  },
+  "vn.che_buoi": {
+   "name": "Pomelo-Mungbohnen-Dessert (Che Buoi)",
+   "aka": [
+    "Che Buoi",
+    "Pomelo-Dessert"
+   ]
+  },
+  "vn.che_khuc_bach": {
+   "name": "Milch-Panna-Cotta mit Litschi (Che Khuc Bach)",
+   "aka": [
+    "Che Khuc Bach"
+   ]
+  },
+  "vn.che_thai": {
+   "name": "Thai-Obst-Dessert (Che Thai)",
+   "aka": [
+    "Che Thai",
+    "Obstdessert"
+   ]
+  },
+  "vn.che_troi_nuoc": {
+   "name": "Klebreisbällchen in Ingwersirup",
+   "aka": [
+    "bánh chay",
+    "Che Troi Nuoc",
+    "Süße Reisbällchen"
+   ]
+  },
+  "vn.tao_pho": {
+   "name": "Seidentofu-Pudding in Ingwersirup",
+   "aka": [
+    "Tofu-Pudding",
+    "Tào Phớ"
+   ]
+  },
+  "vn.sua_chua": {
+   "name": "Vietnamesischer süßer Joghurt",
+   "aka": [
+    "yaourt",
+    "Da Ua",
+    "Vietnamesischer Joghurt"
+   ]
+  },
+  "vn.sua_chua_nep_cam": {
+   "name": "Schwarzer-Klebreis-Joghurt",
+   "aka": [
+    "Sua Chua Nep Cam"
+   ]
+  },
+  "vn.banh_flan": {
+   "name": "Karamellflan (Bánh Flan)",
+   "aka": [
+    "bánh caramen",
+    "Kem Flan",
+    "Karamellpudding"
+   ]
+  },
+  "vn.kem_que": {
+   "name": "Milch-Kokos-Eis am Stiel",
+   "aka": [
+    "Eis am Stiel",
+    "Kem Que"
+   ]
+  },
+  "vn.kem_oc_que": {
+   "name": "Eiswaffel",
+   "aka": [
+    "Eistüte",
+    "Eis im Hörnchen",
+    "Kem Ốc Quế"
+   ]
+  },
+  "vn.banh_da_lon": {
+   "name": "Gedämpfter Schichtkuchen mit Mungbohnen und Pandan",
+   "aka": [
+    "Banh Da Lon",
+    "Pandan-Schichtkuchen"
+   ]
+  },
+  "vn.banh_ran": {
+   "name": "Sesambällchen mit Mungbohnenfüllung",
+   "aka": [
+    "bánh cam",
+    "bánh rán",
+    "Sesamkugel",
+    "Jian Dui"
+   ]
+  },
+  "vn.ca_phe_sua_da": {
+   "name": "Vietnamesischer Eiskaffee mit Kondensmilch",
+   "aka": [
+    "Ca Phe Sua Da",
+    "Vietnamesischer Eiskaffee"
+   ]
+  },
+  "vn.ca_phe_den_da": {
+   "name": "Schwarzer Eiskaffee mit Zucker",
+   "aka": [
+    "Ca Phe Den Da"
+   ]
+  },
+  "vn.bac_xiu": {
+   "name": "Milchiger Eiskaffee (Bac Xiu)",
+   "aka": [
+    "Bac Xiu",
+    "Weißer Kaffee"
+   ]
+  },
+  "vn.ca_phe_muoi": {
+   "name": "Kaffee mit Salzschaum",
+   "aka": [
+    "Ca Phe Muoi",
+    "Salzkaffee"
+   ]
+  },
+  "vn.ca_phe_trung": {
+   "name": "Eierkaffee",
+   "aka": [
+    "Ca Phe Trung",
+    "Eier-Kaffee"
+   ]
+  },
+  "vn.tra_da": {
+   "name": "Eistee, ungesüßt",
+   "aka": [
+    "Tra Da"
+   ]
+  },
+  "vn.tra_sua_tran_chau": {
+   "name": "Bubble Milk Tea (Größe M)",
+   "aka": [
+    "Tra Sua",
+    "Bubble-Tea mit Milch",
+    "Boba"
+   ]
+  },
+  "vn.tra_chanh": {
+   "name": "Eistee mit Limette",
+   "aka": [
+    "Tra Chanh",
+    "Zitronentee"
+   ]
+  },
+  "vn.tra_dao": {
+   "name": "Eistee mit Pfirsich",
+   "aka": [
+    "Tra Dao",
+    "Pfirsichtee"
+   ]
+  },
+  "vn.nuoc_chanh": {
+   "name": "Limettensaft mit Zucker",
+   "aka": [
+    "Limettenlimonade"
+   ]
+  },
+  "vn.nuoc_rau_ma": {
+   "name": "Wassernabel-Saft",
+   "aka": [
+    "rau má",
+    "Nuoc Rau Ma",
+    "Centella-Saft"
+   ]
+  },
+  "vn.sinh_to_bo": {
+   "name": "Avocado-Smoothie",
+   "aka": [
+    "Sinh To Bo",
+    "Avocado-Shake",
+    "Avocadoshake"
+   ]
+  },
+  "vn.nuoc_mia": {
+   "name": "Zuckerrohrsaft",
+   "aka": [
+    "Nuoc Mia"
+   ]
+  },
+  "vn.nuoc_dua": {
+   "name": "Frisches Kokoswasser",
+   "aka": []
+  },
+  "vn.sua_dau_nanh": {
+   "name": "Gesüßte Sojamilch",
+   "aka": [
+    "Sua Dau Nanh"
+   ]
+  },
+  "vn.banh_mi_tho_nhi_ky": {
+   "name": "Vietnamesisches Döner-Kebab-Sandwich",
+   "aka": [
+    "bánh mì doner kebab",
+    "bánh mì kebab",
+    "Banh Mi Tho Nhi Ky",
+    "Vietnamesischer Döner",
+    "Döner-Banh-Mi"
+   ]
+  },
+  "vn.banh_nuong_thap_cam": {
+   "name": "Gebackener vietnamesischer Mondkuchen (Nüsse und Wurst gemischt)",
+   "aka": [
+    "bánh trung thu",
+    "Banh Nuong Thap Cam",
+    "Vietnamesischer Mondkuchen"
+   ]
+  },
+  "vn.banh_deo_thap_cam": {
+   "name": "Mondkuchen mit Schneehaut (Banh Deo), gemischte Füllung",
+   "aka": [
+    "Banh Deo",
+    "Schneehaut-Mondkuchen",
+    "Klebreis-Mondkuchen"
+   ]
+  }
+ }
+}

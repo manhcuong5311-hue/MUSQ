@@ -7,6 +7,7 @@ Alternating Dumbbell Bench Press
 Alternating Dumbbell Curl
 Alternating Dumbbell Front Raise
 Alternating Hammer Curl
+Alternating Step-Up Jump
 Alternating V-Up
 Archer Pull-Up
 Archer Push-Up
@@ -53,8 +54,16 @@ Behind-the-Back Barbell Shrug
 Behind-the-Back Wrist Curl
 Behind-the-Neck Press
 Belt Squat
+Belt Squat Machine B-Stance Romanian Deadlift
+Belt Squat Machine Calf Raise
+Belt Squat Machine Split Squat
+Belt Squat Machine Step-Up
+Belt Squat Machine Sumo Squat
 Belt Squat Romanian Deadlift
 Bench Dip
+Bench-Supported Dumbbell Hip Abduction
+Bench-Supported Dumbbell Romanian Deadlift
+Bench-Supported Single-Arm Cable Pulldown
 Bent-Knee Calf Raise
 Biceps Curl
 Bicycle Crunch
@@ -136,6 +145,7 @@ Deficit Deadlift
 Diamond Push-Up
 Donkey Calf Raise
 Drag Curl
+Dumbbell Around the World
 Dumbbell Bench Press
 Dumbbell Bent-Over Row
 Dumbbell Clean and Press
@@ -182,6 +192,8 @@ Farmer's Carry
 Farmer's Walk on Toes
 Feet-Elevated Inverted Row
 Finger Curl
+Floor-Seated Rope High Row
+Floor-Seated Rope Lat Pulldown
 Flutter Kick
 Forward Lunge
 Frog Pump
@@ -242,6 +254,9 @@ Kneeling Lat Pulldown
 Kneeling Leg Curl
 Landmine 180
 Landmine Chest Press
+Landmine Hack Squat
+Landmine Kickstand Romanian Deadlift
+Landmine Romanian Deadlift
 Landmine Rotation
 Landmine Row
 Landmine Shoulder Press
@@ -249,6 +264,7 @@ Landmine Squat
 Larsen Press
 Lat Pulldown
 Lateral Lunge
+Lateral Step Shuffle
 Leaning Lateral Raise
 Leg Extension
 Leg Press
@@ -352,6 +368,7 @@ Seated Dumbbell Lateral Raise
 Seated Dumbbell Press
 Seated Good Morning
 Seated Leg Curl
+Seated Leg Raise
 Side Plank
 Side Plank Hip Lift
 Side-Lying Hip Abduction
@@ -392,6 +409,9 @@ Smith Machine Bench Press
 Smith Machine Bulgarian Split Squat
 Smith Machine Calf Raise
 Smith Machine Decline Press
+Smith Machine Deficit Deadlift
+Smith Machine Deficit Stiff-Leg Deadlift
+Smith Machine Deficit Sumo Deadlift
 Smith Machine Front Squat
 Smith Machine Good Morning
 Smith Machine Hip Thrust
@@ -446,6 +466,7 @@ Vertical Leg Press
 Viking Press
 Waiter Curl
 Walking Lunge
+Wall Romanian Deadlift
 Wall Tibialis Raise
 Weighted Chest Dip
 Weighted Chin-Up

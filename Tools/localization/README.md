@@ -37,6 +37,14 @@ like any other file); new names need a row there, in all three casings the data
 uses (Title Case activation rows, lower-case stabilisers, UPPER CASE library
 meta).
 
+Write the English so that it can mean one thing only: a translator sees the
+sentence, not the model. On 2026-12-22 readers of several languages took 21 new
+sentences in different ways, and the English was reworded. Name the thing
+instead of "it" or "that side", say whose foot or toes, say which way a lean
+goes, write "fixed-weight" for a bar that is not bolted down, and keep one word
+for one part of a machine within a lift (platform, rail, plate). Do it before
+the batches are cut: a changed sentence is a new key in all ten tables.
+
 ## After changing UI code
 
 Build the app (the lab build: `Tools/lab/build.sh --no-install`), then
@@ -52,6 +60,41 @@ keeping translations already there and adding the file's. Keys with format
 specifiers (`%lld`, `%@`) keep the same specifiers in Vietnamese.
 Same English, different meaning (the muscle group "Back" vs a back button):
 give one a key of its own, `String(localized: "muscleGroup.back", defaultValue: "Back")`.
+
+A few new strings in every language, without a build (2026-12-23, the new
+stretches' targets and cues, which are `LocalizedStringResource`s in
+`StretchCatalog.swift`):
+
+```
+python3 Tools/localization/check_lang.py --lang de out_de.json batch.json   # each language
+python3 Tools/localization/merge_keys.py new.json                          # {English: {"vi": …, "es": …, …}}
+```
+
+`merge_keys.py` adds only what is missing and writes the catalog in Xcode's own
+order and layout. A stretch's target sits on one small line beside the speaker:
+keep it to two muscles.
+
+The same tool took the Progress tab's 169 strings that evening. A text may hold
+`%lld`, `%@` and `%%` (the same ones as the key, `%2$@` where the order changes)
+or be plural forms, `{"one": …, "other": …}`; `"en"` goes in for a key with a
+`defaultValue` or an English plural, `"comment"` for a new key. `--dry` checks
+all of it and writes nothing. That tab's tiles are the narrowest places for
+words: on a 375 pt phone a tile's title has 124 pt (14 pt semibold), a verdict
+beside its icon 122 pt (12.8 pt semibold), the Muscles tile's label 78 pt. Those lines
+shrink a little by themselves, so a text up to 5 % too wide is fine.
+
+A short English string is often reused in a place where another language needs
+other words ("%lld a day" counts steps on one page and times on another; "On
+track" is a week's pace and a score). Read the comments of the string you reuse:
+if they talk about something else, give the new place a key of its own.
+`--replace` corrects a translation that is already there: pass every language of
+that key, the unchanged ones too.
+
+The stretch player is tight on a 375 pt phone, so look at it there in every
+language (the lab's `HARNESS_WIDTH`): the name steps down in size and then wraps,
+but its three buttons have room for about 70 pt of words each (nine letters at
+full size). "Skip side" is therefore worded as "other side" or "switch" where the
+literal words were cut (vi, ja, de, es, ko).
 
 ## How the 2026-11-02 round was made
 

@@ -132,6 +132,7 @@ high row, máy T-bar row, máy belt squat, máy hip thrust, máy reverse hyper).
 | form, technique | tư thế, kỹ thuật |
 | range of motion, full range | biên độ chuyển động, hết biên độ |
 | lockout, lock out | duỗi thẳng ở đỉnh, duỗi thẳng |
+| base move (Foundations) | "Nền tảng · Squat" before a lesson's name (the long form was cut on the iPad), chuyển động nền tảng in a sentence |
 | eccentric / concentric (phase) | pha hạ / pha nâng (or pha đẩy, pha kéo) |
 | tempo, pause | nhịp độ, dừng |
 | momentum, swing, cheat | đà, lấy đà |
@@ -154,3 +155,13 @@ high row, máy T-bar row, máy belt squat, máy hip thrust, máy reverse hyper).
 | common mistake | lỗi thường gặp |
 | stabilisers | cơ ổn định |
 | primary / secondary (muscle) | chính / phụ |
+
+## Pill widths (2026-12-15)
+
+The labels on the model keep their English place in every language, and a
+Vietnamese pill is always one line at its own width: never shrunk, never
+wrapped. A longer label moves toward the lifter or the next pill. Keep a new
+or changed label within its `one_line_pt` (about `latin_chars` characters)
+from `python3 Tools/localization/pills.py budget --lang vi --out budget.json`,
+and run `pills.py check --lang vi --pills today` before and after the change:
+it must list nothing new. See `PILLS.md`.

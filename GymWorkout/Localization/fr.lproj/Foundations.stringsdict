@@ -1,0 +1,218 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- Foundations course, French plural forms of the table "Foundations" (2026-12-19).
+     Keyed by the same English text as Foundations.strings beside it; the screens read
+     them with String.localizedStringWithFormat(FT(key), n). Same keys as
+     en.lproj/Foundations.stringsdict. See Tools/localization/FOUNDATIONS_PLURALS.md. -->
+<plist version="1.0">
+<dict>
+	<key>%d PARTS · %@</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%1$#@parts@ · %2$@</string>
+		<key>parts</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%1$d PARTIE</string>
+			<key>other</key>
+			<string>%1$d PARTIES</string>
+		</dict>
+	</dict>
+	<key>%d exercises</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@exercises@</string>
+		<key>exercises</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%d exercice</string>
+			<key>other</key>
+			<string>%d exercices</string>
+		</dict>
+	</dict>
+	<key>%d exercises in the app use this move</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@exercises@</string>
+		<key>exercises</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%d exercice de l’app utilise ce mouvement</string>
+			<key>other</key>
+			<string>%d exercices de l’app utilisent ce mouvement</string>
+		</dict>
+	</dict>
+	<key>%d min · %d/%d lessons</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%1$d min · %2$d/%3$#@lessons@</string>
+		<key>lessons</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%3$d leçon</string>
+			<key>other</key>
+			<string>%3$d leçons</string>
+		</dict>
+	</dict>
+	<key>%d sec</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@seconds@</string>
+		<key>seconds</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%d s</string>
+			<key>other</key>
+			<string>%d s</string>
+		</dict>
+	</dict>
+	<key>%d/%d lessons</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%1$d/%2$#@lessons@</string>
+		<key>lessons</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%2$d leçon</string>
+			<key>other</key>
+			<string>%2$d leçons</string>
+		</dict>
+	</dict>
+	<key>About %d min left</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>Encore environ %#@minutes@</string>
+		<key>minutes</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%d min</string>
+			<key>other</key>
+			<string>%d min</string>
+		</dict>
+	</dict>
+	<key>FREE · %d LESSONS · %d MIN</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>GRATUIT · %1$#@lessons@ · %2$d MIN</string>
+		<key>lessons</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%1$d LEÇON</string>
+			<key>other</key>
+			<string>%1$d LEÇONS</string>
+		</dict>
+	</dict>
+	<key>Finish the %d free lessons to earn it. Tips don't count.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>Termine %#@lessons@ pour l’obtenir. Les conseils ne comptent pas.</string>
+		<key>lessons</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%d leçon gratuite</string>
+			<key>other</key>
+			<string>les %d leçons gratuites</string>
+		</dict>
+	</dict>
+	<key>LESSON %d · %d PARTS</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>LEÇON %1$d · %2$#@parts@</string>
+		<key>parts</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%2$d PARTIE</string>
+			<key>other</key>
+			<string>%2$d PARTIES</string>
+		</dict>
+	</dict>
+	<key>Learn it in %d seconds</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>Apprends-le en %#@seconds@</string>
+		<key>seconds</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%d seconde</string>
+			<key>other</key>
+			<string>%d secondes</string>
+		</dict>
+	</dict>
+	<key>TIP · %d PARTS</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>CONSEIL · %#@parts@</string>
+		<key>parts</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%d PARTIE</string>
+			<key>other</key>
+			<string>%d PARTIES</string>
+		</dict>
+	</dict>
+	<key>Ten moves behind %d exercises.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>Dix mouvements à la base de %#@exercises@.</string>
+		<key>exercises</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%d exercice</string>
+			<key>other</key>
+			<string>%d exercices</string>
+		</dict>
+	</dict>
+</dict>
+</plist>

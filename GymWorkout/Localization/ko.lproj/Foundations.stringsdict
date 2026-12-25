@@ -1,0 +1,193 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- Foundations course, Korean plural forms of the table "Foundations" (2026-12-17).
+     Keyed by the same English text as Foundations.strings beside it; the screens read
+     them with String.localizedStringWithFormat(FT(key), n). Same keys as
+     en.lproj/Foundations.stringsdict; Korean has one plural form, "other".
+     See Tools/localization/FOUNDATIONS_PLURALS.md. -->
+<plist version="1.0">
+<dict>
+	<key>%d PARTS · %@</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%1$#@parts@ · %2$@</string>
+		<key>parts</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>other</key>
+			<string>%1$d단계</string>
+		</dict>
+	</dict>
+	<key>%d exercises</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@exercises@</string>
+		<key>exercises</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>other</key>
+			<string>종목 %d개</string>
+		</dict>
+	</dict>
+	<key>%d exercises in the app use this move</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@exercises@</string>
+		<key>exercises</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>other</key>
+			<string>앱에서 이 동작을 쓰는 종목 %d개</string>
+		</dict>
+	</dict>
+	<key>%d min · %d/%d lessons</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%1$d분 · 레슨 %2$d/%3$#@lessons@</string>
+		<key>lessons</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>other</key>
+			<string>%3$d</string>
+		</dict>
+	</dict>
+	<key>%d sec</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@seconds@</string>
+		<key>seconds</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>other</key>
+			<string>%d초</string>
+		</dict>
+	</dict>
+	<key>%d/%d lessons</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>레슨 %1$d/%2$#@lessons@</string>
+		<key>lessons</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>other</key>
+			<string>%2$d</string>
+		</dict>
+	</dict>
+	<key>About %d min left</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>약 %#@minutes@ 남음</string>
+		<key>minutes</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>other</key>
+			<string>%d분</string>
+		</dict>
+	</dict>
+	<key>FREE · %d LESSONS · %d MIN</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>무료 · %1$#@lessons@ · %2$d분</string>
+		<key>lessons</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>other</key>
+			<string>레슨 %1$d개</string>
+		</dict>
+	</dict>
+	<key>Finish the %d free lessons to earn it. Tips don't count.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@lessons@를 모두 마치면 획득해요. 팁은 포함되지 않아요.</string>
+		<key>lessons</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>other</key>
+			<string>무료 레슨 %d개</string>
+		</dict>
+	</dict>
+	<key>LESSON %d · %d PARTS</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>레슨 %1$d · %2$#@parts@</string>
+		<key>parts</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>other</key>
+			<string>%2$d단계</string>
+		</dict>
+	</dict>
+	<key>Learn it in %d seconds</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@seconds@ 만에 배우기</string>
+		<key>seconds</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>other</key>
+			<string>%d초</string>
+		</dict>
+	</dict>
+	<key>TIP · %d PARTS</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>팁 · %#@parts@</string>
+		<key>parts</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>other</key>
+			<string>%d단계</string>
+		</dict>
+	</dict>
+	<key>Ten moves behind %d exercises.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@exercises@의 바탕이 되는 동작 10가지.</string>
+		<key>exercises</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>other</key>
+			<string>종목 %d개</string>
+		</dict>
+	</dict>
+</dict>
+</plist>

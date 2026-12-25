@@ -1,0 +1,221 @@
+{
+  "version": 1,
+  "language": "pt-BR",
+  "headFirst": true,
+  "segment": false,
+  "marksMatter": false,
+  "speechLocales": ["pt-BR"],
+  "particles": [],
+  "units": {
+    "bowl": [
+      "tigela", "tigelas", "tigelinha", "tigelinhas", "cumbuca", "cumbucas", "prato", "pratos", "prato fundo",
+      "pratos fundos", "pratinho", "pratinhos", "pratada", "pratadas"
+    ],
+    "plate": [
+      "prato", "pratos", "prato raso", "pratos rasos", "pratinho", "pratinhos", "pratada", "pratadas"
+    ],
+    "serving": ["porção", "porções", "porçãozinha", "porçõezinhas"],
+    "glass": [
+      "copo", "copos", "copinho", "copinhos", "copão", "copões", "copo americano", "copos americanos",
+      "xícara", "xícaras", "xicrinha", "xicrinhas", "caneca", "canecas", "taça", "taças"
+    ],
+    "handful": ["punhado", "punhados", "punhadinho", "punhadinhos"],
+    "tbsp": ["colher de sopa", "colheres de sopa", "colher de sopa cheia", "colheres de sopa cheias"],
+    "tsp": ["colher de chá", "colheres de chá", "colherzinha", "colherzinhas", "colherinha", "colherinhas"],
+    "spoon": ["colher", "colheres", "colherada", "colheradas"],
+    "piece": ["pedaço", "pedaços", "pedacinho", "pedacinhos", "unidade", "unidades"],
+    "slice": ["fatia", "fatias", "fatiazinha", "fatiazinhas", "rodela", "rodelas"],
+    "can": ["lata", "latas", "latinha", "latinhas"],
+    "bottle": ["garrafa", "garrafas", "garrafinha", "garrafinhas"],
+    "box": ["caixa", "caixas", "caixinha", "caixinhas"],
+    "pack": [
+      "pacote", "pacotes", "pacotinho", "pacotinhos", "saco", "sacos", "saquinho", "saquinhos", "sachê",
+      "sachês", "embalagem", "embalagens"
+    ],
+    "bar": ["barra", "barras", "tablete", "tabletes"],
+    "scoop": ["scoop", "scoops", "medida", "medidas"],
+    "fillet": ["filé", "filés", "filezinho", "filezinhos"],
+    "jar": ["pote", "potes", "potinho", "potinhos", "frasco", "frascos", "vidro", "vidros"],
+    "shot": ["dose", "doses", "dosinha", "dosinhas", "shot", "shots"],
+    "skewer": ["espeto", "espetos", "espetinho", "espetinhos"],
+    "segment": ["gomo", "gomos"],
+    "bunch": ["cacho", "cachos"],
+    "ear": ["espiga", "espigas"]
+  },
+  "unitsBeforeNumber": [],
+  "weights": {
+    "grama": 1, "gramas": 1, "grs": 1, "quilo": 1000, "quilos": 1000, "kilo": 1000, "kilos": 1000,
+    "quilograma": 1000, "quilogramas": 1000, "kgs": 1000, "litro": 1000, "litros": 1000, "lt": 1000,
+    "lts": 1000, "mililitro": 1, "mililitros": 1, "onça": 28.35, "onças": 28.35, "libra": 453.6,
+    "libras": 453.6
+  },
+  "numbers": {
+    "um": 1, "uma": 1, "dois": 2, "duas": 2, "três": 3, "quatro": 4, "cinco": 5, "seis": 6, "sete": 7,
+    "oito": 8, "nove": 9, "dez": 10, "onze": 11, "doze": 12, "treze": 13, "catorze": 14, "quatorze": 14,
+    "quinze": 15, "dezesseis": 16, "dezessete": 17, "dezoito": 18, "dezenove": 19, "vinte": 20, "trinta": 30,
+    "quarenta": 40, "cinquenta": 50, "sessenta": 60, "setenta": 70, "oitenta": 80, "noventa": 90, "cem": 100,
+    "cento": 100, "duzentos": 200, "duzentas": 200, "trezentos": 300, "trezentas": 300, "quatrocentos": 400,
+    "quatrocentas": 400, "quinhentos": 500, "quinhentas": 500, "seiscentos": 600, "seiscentas": 600,
+    "setecentos": 700, "setecentas": 700, "oitocentos": 800, "oitocentas": 800, "novecentos": 900,
+    "novecentas": 900, "um par": 2, "meia dúzia": 6
+  },
+  "multipliers": {"mil": 1000, "dúzia": 12, "dúzias": 12},
+  "numberJoiners": ["e"],
+  "fractions": {
+    "meio": 2, "meia": 2, "metade": 2, "terço": 3, "terços": 3, "terço de": 3, "terços de": 3, "quarto": 4,
+    "quartos": 4, "quarto de": 4, "quartos de": 4, "oitavo": 8, "oitavos": 8, "oitavo de": 8, "oitavos de": 8
+  },
+  "halfAfter": ["e meio", "e meia"],
+  "links": ["de", "do", "da", "dos", "das"],
+  "inNames": ["em"],
+  "and": ["e", "ou", "mais", "depois", "aí", "e depois", "e aí", "e também", "e mais", "além disso"],
+  "with": ["com", "junto com", "acompanhado de", "acompanhada de"],
+  "verbs": [
+    "comi", "comemos", "comeu", "tomei", "tomamos", "tomou", "bebi", "bebemos", "bebeu", "almocei",
+    "almoçamos", "almoçou", "jantei", "jantamos", "jantou", "lanchei", "lanchamos", "lanchou", "provei",
+    "provamos", "belisquei", "comendo", "tomando", "bebendo"
+  ],
+  "negations": {
+    "verb": ["não", "nunca", "nem"],
+    "alone": ["pulei", "pulamos", "fiquei sem", "ficamos sem"],
+    "meal": ["sem"],
+    "after": []
+  },
+  "negatedVerbs": [
+    "comi", "comemos", "comeu", "como", "comer", "comido", "tomei", "tomamos", "tomou", "tomo", "tomar",
+    "tomado", "bebi", "bebemos", "bebeu", "bebo", "beber", "bebido", "almocei", "almoçamos", "almoçou",
+    "almoço", "almoçar", "almoçado", "jantei", "jantamos", "jantou", "janto", "jantar", "jantado", "lanchei",
+    "lanchamos", "lanchou", "lancho", "lanchar", "lanchado", "provei", "provar", "provado"
+  ],
+  "meals": [
+    "café da manhã", "cafés da manhã", "desjejum", "almoço", "almoços", "almoçar", "janta", "jantar",
+    "jantares", "lanche", "lanches", "lanchinho", "lanche da manhã", "lanche da tarde", "café da tarde",
+    "lanchar", "ceia", "brunch", "merenda", "sobremesa", "sobremesas"
+  ],
+  "contrasts": ["mas", "porém", "mas sim", "e sim", "em vez disso", "no lugar", "só", "somente", "apenas"],
+  "leadJoiners": [
+    "e depois", "depois disso", "e também", "e mais", "e aí", "e então", "e meia", "e quinze", "e pouco",
+    "menos quinze"
+  ],
+  "modifiers": ["sem", "extra", "pouco", "pouca", "menos", "duplo", "dupla"],
+  "fillers": [
+    "eu", "nós", "a gente", "me", "meu", "minha", "meus", "minhas", "estou", "tô", "hoje", "ontem",
+    "anteontem", "hoje de manhã", "hoje à tarde", "hoje à noite", "ontem à noite", "de manhã", "pela manhã",
+    "de tarde", "à tarde", "de noite", "à noite", "ao meio-dia", "meio-dia", "manhã", "tarde", "noite",
+    "madrugada", "de madrugada", "cedo", "agora", "agorinha", "já", "acabei de", "ainda", "antes", "depois",
+    "também", "de novo", "outra vez", "mais uma vez", "outro", "outra", "outros", "outras", "mais", "para",
+    "pra", "pro", "por", "no", "na", "nos", "nas", "em", "o", "a", "os", "as", "ao", "à", "de", "do", "da",
+    "dos", "das", "este", "esta", "esse", "essa", "isso", "um pouco de", "um pouco", "um pouquinho de",
+    "um pouquinho", "uns", "umas", "algum", "alguma", "alguns", "algumas", "quase", "mais ou menos",
+    "aproximadamente", "aprox", "cerca de", "por volta de", "na hora do", "na hora da", "hum", "ahn", "então",
+    "sim", "ok", "nada", "acho que", "talvez", "por favor", "academia", "treino", "treinar", "treinei",
+    "treinando", "pré", "pós", "pré-treino", "pós-treino", "em casa", "em ponto", "fim de semana", "com gás",
+    "sem gás", "grande", "grandes", "pequeno", "pequena", "pequenos", "pequenas", "médio", "média", "tamanho",
+    "registra", "registrar", "registre", "anota", "anotar", "anote", "adiciona", "adicionar", "adicione",
+    "coloca", "colocar", "coloque", "custou", "paguei"
+  ],
+  "stopwords": [
+    "de", "do", "da", "dos", "das", "com", "e", "ou", "a", "o", "os", "as", "ao", "aos", "à", "às", "em",
+    "no", "na", "nos", "nas", "num", "numa", "um", "uma"
+  ],
+  "kcal": ["caloria", "calorias", "quilocaloria", "quilocalorias"],
+  "protein": ["proteína", "proteínas", "de proteína", "de proteínas"],
+  "fat": ["gordura", "gorduras", "de gordura", "de gorduras"],
+  "carbs": [
+    "carboidrato", "carboidratos", "carbo", "carbos", "de carboidrato", "de carboidratos", "de carbo",
+    "de carbos"
+  ],
+  "dateWords": [
+    "dia", "segunda", "terça", "quarta", "quinta", "sexta", "sábado", "domingo", "segunda-feira",
+    "terça-feira", "quarta-feira", "quinta-feira", "sexta-feira"
+  ],
+  "dayParts": [
+    "da manhã", "da tarde", "da noite", "da madrugada", "de manhã", "de tarde", "de noite", "am", "pm"
+  ],
+  "timeUnits": ["h", "hora", "horas", "hr", "hrs", "min", "mins", "minuto", "minutos"],
+  "hourUnits": ["h", "hora", "hr"],
+  "timeBefore": [
+    "às", "lá pelas", "lá pela", "pelas", "por volta das", "por volta da", "perto das", "perto da",
+    "antes das", "depois das"
+  ],
+  "currencies": [
+    "real", "reais", "centavo", "centavos", "conto", "contos", "dólar", "dólares", "euro", "euros"
+  ],
+  "synonyms": {
+    "sumo": "suco", "aipim": "mandioca", "macaxeira": "mandioca", "mexerica": "tangerina",
+    "bergamota": "tangerina", "jerimum": "abóbora", "bolacha": "biscoito", "bolachas": "biscoito",
+    "refri": "refrigerante", "refris": "refrigerante", "cafezinho": "café", "cafezinhos": "café",
+    "ananás": "abacaxi", "breja": "cerveja", "brejas": "cerveja", "cerva": "cerveja", "cervas": "cerveja"
+  },
+  "spellings": {
+    "pães": "pão", "paes": "pão", "burguer": "cheeseburger", "burguers": "cheeseburger",
+    "búrguer": "cheeseburger", "búrguers": "cheeseburger"
+  },
+  "plainWords": [
+    "cozido", "cozida", "cozidos", "cozidas", "fervido", "fervida", "natural", "inteiro", "inteira", "branco",
+    "branca", "puro", "pura", "simples", "normal", "tradicional", "comum", "duro", "vapor", "sem", "açúcar",
+    "preto"
+  ],
+  "friedWords": [
+    "frito", "frita", "fritos", "fritas", "empanado", "empanados", "milanesa", "crocante", "crocantes", "dorê"
+  ],
+  "usual": {
+    "arroz": "vn.com_trang", "ovo": "egg_boiled", "ovos": "egg_boiled", "café": "black_coffee",
+    "cafés": "black_coffee", "leite": "milk_whole", "feijão": "black_beans_cooked", "feijoada": "br.feijoada",
+    "frango": "chicken_breast_grilled", "peito de frango": "chicken_breast_grilled",
+    "carne": "beef_lean_cooked", "vinho": "red_wine", "whey": "whey_scoop"
+  },
+  "plurals": [["s", ""], ["es", ""], ["ns", "m"], ["ões", "ão"], ["is", "l"]],
+  "tests": [
+    {"phrase": "2 ovos e um prato de arroz", "foods": [{"id": "egg_boiled", "count": 2}, {"id": "vn.com_trang", "count": 1}]},
+    {"phrase": "1 prato de feijoada e 2 ovos", "foods": [{"id": "br.feijoada", "count": 1}, {"id": "egg_boiled", "count": 2}]},
+    {"phrase": "2 ovos", "foods": [{"id": "egg_boiled", "count": 2}]},
+    {"phrase": "feijoada", "foods": [{"id": "br.feijoada", "count": 1}]},
+    {"phrase": "feijoada 450 kcal", "foods": [{"id": "br.feijoada", "kcal": 450}]},
+    {"phrase": "feijoada 650 kcal", "foods": [{"id": "br.feijoada", "kcal": 650}]},
+    {"phrase": "pão de queijo e suco de laranja", "foods": [{"id": "br.pao_de_queijo", "count": 1}, {"id": "orange_juice", "count": 1}]},
+    {"phrase": "dois ovos e uma banana", "foods": [{"id": "egg_boiled", "count": 2}, {"id": "banana", "count": 1}]},
+    {"phrase": "200 g de arroz", "foods": [{"id": "vn.com_trang", "grams": 200}]},
+    {"phrase": "meio copo de leite", "foods": [{"id": "milk_whole", "grams": 120}]},
+    {"phrase": "meia xícara de leite", "foods": [{"id": "milk_whole", "grams": 120}]},
+    {"phrase": "um copo e meio de leite", "foods": [{"id": "milk_whole", "grams": 360}]},
+    {"phrase": "uma xícara e meia de leite", "foods": [{"id": "milk_whole", "grams": 360}]},
+    {"phrase": "três quartos de xícara de leite", "foods": [{"id": "milk_whole", "grams": 180}]},
+    {"phrase": "meio quilo de arroz", "foods": [{"id": "vn.com_trang", "grams": 500}]},
+    {"phrase": "um quarto de quilo de arroz", "foods": [{"id": "vn.com_trang", "grams": 250}]},
+    {"phrase": "um quilo e meio de arroz", "foods": [{"id": "vn.com_trang", "grams": 1500}]},
+    {"phrase": "duzentos e cinquenta gramas de arroz", "foods": [{"id": "vn.com_trang", "grams": 250}]},
+    {"phrase": "uma tigela de arroz", "foods": [{"id": "vn.com_trang", "count": 1}]},
+    {"phrase": "um par de ovos", "foods": [{"id": "egg_boiled", "count": 2}]},
+    {"phrase": "meia dúzia de ovos", "foods": [{"id": "egg_boiled", "count": 6}]},
+    {"phrase": "meia banana", "foods": [{"id": "banana", "count": 0.5}]},
+    {"phrase": "um copo de leite e duas bananas", "foods": [{"id": "milk_whole", "grams": 240}, {"id": "banana", "count": 2}]},
+    {"phrase": "um café e dois pães de queijo", "foods": [{"id": "black_coffee", "count": 1}, {"id": "br.pao_de_queijo", "count": 2}]},
+    {"phrase": "dois ovos fritos", "foods": [{"id": "egg_fried", "count": 2}]},
+    {"phrase": "trezentos ml de suco de laranja", "foods": [{"id": "orange_juice", "grams": 300}]},
+    {"phrase": "uma dúzia de ovos", "foods": [{"id": "egg_boiled", "count": 12}]},
+    {"phrase": "uma lata de coca-cola", "foods": [{"id": "cola", "count": 1}]},
+    {"phrase": "uma colher de sopa de azeite", "foods": [{"id": "olive_oil", "count": 1}]},
+    {"phrase": "um copo de água com gás", "foods": [{"id": "water", "grams": 250}]},
+    {"phrase": "almocei feijoada e jantei dois ovos", "foods": [{"id": "br.feijoada", "count": 1}, {"id": "egg_boiled", "count": 2}]},
+    {"phrase": "não comi arroz, só dois ovos", "foods": [{"id": "egg_boiled", "count": 2}]},
+    {"phrase": "sem café da manhã, almocei feijoada", "foods": [{"id": "br.feijoada", "count": 1}]},
+    {"phrase": "pulei o café da manhã e comi feijoada", "foods": [{"id": "br.feijoada", "count": 1}]},
+    {"phrase": "no café da manhã dois ovos", "foods": [{"id": "egg_boiled", "count": 2}]},
+    {"phrase": "às 8 comi dois ovos", "foods": [{"id": "egg_boiled", "count": 2}]},
+    {"phrase": "às 8 e meia dois ovos", "foods": [{"id": "egg_boiled", "count": 2}]},
+    {"phrase": "de sobremesa uma maçã", "foods": [{"id": "apple", "count": 1}]},
+    {"phrase": "barrinha de proteína 200 kcal 20 g de proteína", "foods": [{"id": "protein_bar", "kcal": 200}]},
+    {"phrase": "duas barrinhas de cereal", "foods": [{"id": "granola_bar", "count": 2}]},
+    {"phrase": "um café com leite", "foods": [{"id": "coffee_milk_sugar", "count": 1}]},
+    {"phrase": "um x-burguer", "foods": [{"id": "us.cheeseburger", "count": 1}]},
+    {"phrase": "comi dois x-burguers e uma coca", "foods": [{"id": "us.cheeseburger", "count": 2}, {"id": "cola", "count": 1}]},
+    {"phrase": "2 x-búrguer", "foods": [{"id": "us.cheeseburger", "count": 2}]},
+    {"phrase": "x-burger", "foods": [{"id": "us.cheeseburger", "count": 1}]},
+    {"phrase": "x-salada", "foods": [{"id": "us.cheeseburger", "count": 1}]},
+    {"phrase": "x-egg", "foods": [{"id": "us.cheeseburger", "count": 1}]},
+    {"phrase": "x-tudo e batata frita", "foods": [{"id": "us.bacon_cheeseburger", "count": 1}, {"id": "us.french_fries"}]},
+    {"phrase": "2 pães franceses", "foods": [{"id": "baguette_slice", "count": 2}]},
+    {"phrase": "pão com requeijão", "foods": [{"id": "bread_white", "count": 1}, {"id": "cream_cheese"}]}
+  ]
+}

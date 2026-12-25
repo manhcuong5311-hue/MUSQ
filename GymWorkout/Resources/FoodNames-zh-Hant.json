@@ -1,0 +1,7998 @@
+{
+ "version": 1,
+ "language": "zh-Hant",
+ "sizes": {
+  "alfajor": {
+   "other": "個"
+  },
+  "appetizer": {
+   "other": "份"
+  },
+  "apple": {
+   "other": "顆"
+  },
+  "arepa": {
+   "other": "個"
+  },
+  "bag": {
+   "other": "袋"
+  },
+  "bagel": {
+   "other": "個"
+  },
+  "ball": {
+   "other": "顆"
+  },
+  "banana": {
+   "other": "根"
+  },
+  "bar": {
+   "other": "條"
+  },
+  "basket serving": {
+   "other": "籠"
+  },
+  "biscuit": {
+   "other": "片"
+  },
+  "block": {
+   "other": "塊"
+  },
+  "bottle": {
+   "other": "瓶"
+  },
+  "bowl": {
+   "other": "碗"
+  },
+  "box": {
+   "other": "盒"
+  },
+  "breast": {
+   "other": "片"
+  },
+  "brigadeiro": {
+   "other": "顆"
+  },
+  "brownie": {
+   "other": "塊"
+  },
+  "bun": {
+   "other": "個"
+  },
+  "bunny chow": {
+   "other": "個"
+  },
+  "burger": {
+   "other": "個"
+  },
+  "burrito": {
+   "other": "個"
+  },
+  "cake": {
+   "other": "塊"
+  },
+  "calzone": {
+   "other": "個"
+  },
+  "can": {
+   "other": "罐"
+  },
+  "candy": {
+   "other": "顆"
+  },
+  "carrot": {
+   "other": "根"
+  },
+  "chapati": {
+   "other": "張"
+  },
+  "chicken quarter": {
+   "other": "份"
+  },
+  "churro": {
+   "other": "條"
+  },
+  "clay pot": {
+   "other": "鍋"
+  },
+  "coconut": {
+   "other": "顆"
+  },
+  "cone": {
+   "other": "支"
+  },
+  "cookie": {
+   "other": "片"
+  },
+  "coxinha": {
+   "other": "個"
+  },
+  "cracker": {
+   "other": "片"
+  },
+  "crepe": {
+   "other": "張"
+  },
+  "croissant": {
+   "other": "個"
+  },
+  "croquette": {
+   "other": "個"
+  },
+  "crêpe": {
+   "other": "張"
+  },
+  "cucumber": {
+   "other": "根"
+  },
+  "cup": {
+   "other": "杯"
+  },
+  "cutlet": {
+   "other": "片"
+  },
+  "date": {
+   "other": "顆"
+  },
+  "donut": {
+   "other": "個"
+  },
+  "doughnut": {
+   "other": "個"
+  },
+  "drumstick": {
+   "other": "支"
+  },
+  "duck leg": {
+   "other": "隻"
+  },
+  "dumpling": {
+   "other": "顆"
+  },
+  "ear": {
+   "other": "根"
+  },
+  "egg": {
+   "other": "顆"
+  },
+  "egg white": {
+   "other": "顆"
+  },
+  "empanada": {
+   "other": "個"
+  },
+  "enchilada": {
+   "other": "捲"
+  },
+  "entree": {
+   "other": "份"
+  },
+  "fillet": {
+   "other": "片"
+  },
+  "fish": {
+   "other": "條"
+  },
+  "fish cake": {
+   "other": "片"
+  },
+  "flan": {
+   "other": "個"
+  },
+  "fritter": {
+   "other": "個"
+  },
+  "fruit": {
+   "other": "顆"
+  },
+  "galette": {
+   "other": "張"
+  },
+  "glass": {
+   "other": "杯"
+  },
+  "guava": {
+   "other": "顆"
+  },
+  "handful": {
+   "other": "把"
+  },
+  "hot dog": {
+   "other": "個"
+  },
+  "jar": {
+   "other": "罐"
+  },
+  "kiwi": {
+   "other": "顆"
+  },
+  "knuckle": {
+   "other": "隻"
+  },
+  "lamington": {
+   "other": "塊"
+  },
+  "large cracker": {
+   "other": "大片"
+  },
+  "leg quarter": {
+   "other": "隻"
+  },
+  "macaron": {
+   "other": "顆"
+  },
+  "madeleine": {
+   "other": "個"
+  },
+  "mandarin": {
+   "other": "顆"
+  },
+  "mandazi": {
+   "other": "個"
+  },
+  "mango": {
+   "other": "顆"
+  },
+  "medium cup": {
+   "other": "中杯"
+  },
+  "medium order": {
+   "other": "中份"
+  },
+  "milanesa": {
+   "other": "片"
+  },
+  "mooncake": {
+   "other": "個"
+  },
+  "muffin": {
+   "other": "個"
+  },
+  "nugget": {
+   "other": "塊"
+  },
+  "omelette": {
+   "other": "份"
+  },
+  "open sandwich": {
+   "other": "片"
+  },
+  "orange": {
+   "other": "顆"
+  },
+  "order": {
+   "other": "份"
+  },
+  "pack": {
+   "other": "包"
+  },
+  "packet": {
+   "other": "包"
+  },
+  "pan": {
+   "other": "份"
+  },
+  "pancake": {
+   "other": "片"
+  },
+  "panna cotta": {
+   "other": "份"
+  },
+  "parcel": {
+   "other": "包"
+  },
+  "pastry": {
+   "other": "個"
+  },
+  "pasty": {
+   "other": "個"
+  },
+  "pat": {
+   "other": "小塊"
+  },
+  "patty": {
+   "other": "個"
+  },
+  "peach": {
+   "other": "顆"
+  },
+  "pear": {
+   "other": "顆"
+  },
+  "pepper": {
+   "other": "顆"
+  },
+  "persimmon": {
+   "other": "顆"
+  },
+  "pie": {
+   "other": "個"
+  },
+  "piece": {
+   "other": "個"
+  },
+  "pita": {
+   "other": "個"
+  },
+  "pizza": {
+   "other": "個"
+  },
+  "plate": {
+   "other": "盤"
+  },
+  "plum": {
+   "other": "顆"
+  },
+  "portion": {
+   "other": "份"
+  },
+  "pot": {
+   "other": "杯"
+  },
+  "potato": {
+   "other": "顆"
+  },
+  "pretzel": {
+   "other": "個"
+  },
+  "quesadilla": {
+   "other": "片"
+  },
+  "ramekin": {
+   "other": "杯"
+  },
+  "rib": {
+   "other": "根"
+  },
+  "rice ball": {
+   "other": "個"
+  },
+  "ring": {
+   "other": "個"
+  },
+  "roll": {
+   "other": "個"
+  },
+  "roti": {
+   "other": "張"
+  },
+  "sachet": {
+   "other": "包"
+  },
+  "sandwich": {
+   "other": "個"
+  },
+  "sausage": {
+   "other": "根"
+  },
+  "schnitzel": {
+   "other": "片"
+  },
+  "scone": {
+   "other": "個"
+  },
+  "scoop": {
+   "other": "球"
+  },
+  "serving": {
+   "other": "份"
+  },
+  "shake": {
+   "other": "杯"
+  },
+  "sheet": {
+   "other": "張"
+  },
+  "shot": {
+   "other": "杯"
+  },
+  "side": {
+   "other": "份"
+  },
+  "side dish": {
+   "other": "份"
+  },
+  "side order": {
+   "other": "份"
+  },
+  "side portion": {
+   "other": "份"
+  },
+  "skewer": {
+   "other": "串"
+  },
+  "slice": {
+   "other": "片"
+  },
+  "small bag": {
+   "other": "小袋"
+  },
+  "small bowl": {
+   "other": "小碗"
+  },
+  "small box": {
+   "other": "小盒"
+  },
+  "small bunch": {
+   "other": "小串"
+  },
+  "small dish": {
+   "other": "小盤"
+  },
+  "small pack": {
+   "other": "小包"
+  },
+  "small plate": {
+   "other": "小盤"
+  },
+  "steak": {
+   "other": "塊"
+  },
+  "stick": {
+   "other": "根"
+  },
+  "stone bowl": {
+   "other": "碗"
+  },
+  "sweet potato": {
+   "other": "條"
+  },
+  "tablespoon": {
+   "other": "大匙"
+  },
+  "taco": {
+   "other": "個"
+  },
+  "tamale": {
+   "other": "個"
+  },
+  "tart": {
+   "other": "個"
+  },
+  "teaspoon": {
+   "other": "小匙"
+  },
+  "tender": {
+   "other": "條"
+  },
+  "thigh": {
+   "other": "隻"
+  },
+  "toast": {
+   "other": "片"
+  },
+  "tomato": {
+   "other": "顆"
+  },
+  "topping": {
+   "other": "份"
+  },
+  "tortilla": {
+   "other": "張"
+  },
+  "wafer": {
+   "other": "片"
+  },
+  "waffle": {
+   "other": "個"
+  },
+  "wedge": {
+   "other": "塊"
+  },
+  "wing": {
+   "other": "隻"
+  },
+  "wing piece": {
+   "other": "隻"
+  },
+  "wrap": {
+   "other": "捲"
+  },
+  "éclair": {
+   "other": "條"
+  }
+ },
+ "foods": {
+  "us.hamburger": {
+   "name": "漢堡",
+   "aka": [
+    "牛肉漢堡"
+   ]
+  },
+  "us.cheeseburger": {
+   "name": "起司漢堡",
+   "aka": []
+  },
+  "us.double_cheeseburger": {
+   "name": "雙層起司漢堡",
+   "aka": []
+  },
+  "us.bacon_cheeseburger": {
+   "name": "培根起司漢堡",
+   "aka": [
+    "培根漢堡"
+   ]
+  },
+  "us.fried_chicken_drumstick": {
+   "name": "炸雞腿",
+   "aka": [
+    "美式炸雞腿",
+    "炸棒棒腿"
+   ]
+  },
+  "us.fried_chicken_thigh": {
+   "name": "炸雞大腿",
+   "aka": []
+  },
+  "us.fried_chicken_breast": {
+   "name": "炸雞胸",
+   "aka": [
+    "炸雞胸塊"
+   ]
+  },
+  "us.chicken_nuggets": {
+   "name": "雞塊",
+   "aka": [
+    "炸雞塊"
+   ]
+  },
+  "us.french_fries": {
+   "name": "薯條",
+   "aka": [
+    "炸薯條"
+   ]
+  },
+  "us.hot_dog": {
+   "name": "熱狗堡（番茄醬、芥末醬）",
+   "aka": [
+    "熱狗麵包",
+    "美式熱狗堡"
+   ]
+  },
+  "us.pepperoni_pizza_slice": {
+   "name": "義式臘腸披薩（大披薩切片）",
+   "aka": [
+    "臘腸披薩"
+   ]
+  },
+  "us.chicken_tenders": {
+   "name": "雞柳條",
+   "aka": [
+    "炸雞柳",
+    "雞柳"
+   ]
+  },
+  "us.crispy_chicken_sandwich": {
+   "name": "酥脆炸雞堡",
+   "aka": [
+    "炸雞三明治",
+    "炸雞堡"
+   ]
+  },
+  "us.onion_rings": {
+   "name": "洋蔥圈",
+   "aka": [
+    "炸洋蔥圈"
+   ]
+  },
+  "us.milkshake": {
+   "name": "奶昔（一般杯 12 oz）",
+   "aka": [
+    "香草奶昔",
+    "草莓奶昔",
+    "冰淇淋奶昔"
+   ]
+  },
+  "us.bbq_pork_ribs": {
+   "name": "BBQ 豬肋排",
+   "aka": [
+    "烤豬肋排",
+    "美式烤肋排",
+    "BBQ 肋排"
+   ]
+  },
+  "us.pulled_pork_sandwich": {
+   "name": "手撕豬肉三明治",
+   "aka": [
+    "手撕豬堡",
+    "BBQ 手撕豬三明治"
+   ]
+  },
+  "us.mac_and_cheese": {
+   "name": "起司通心粉",
+   "aka": [
+    "焗烤起司通心粉",
+    "美式起司通心麵"
+   ]
+  },
+  "us.buffalo_wings": {
+   "name": "水牛城辣雞翅",
+   "aka": [
+    "辣雞翅",
+    "水牛城雞翅"
+   ]
+  },
+  "us.caesar_salad": {
+   "name": "凱薩沙拉",
+   "aka": [
+    "凱撒沙拉"
+   ]
+  },
+  "us.cobb_salad": {
+   "name": "科布沙拉",
+   "aka": []
+  },
+  "us.club_sandwich": {
+   "name": "總匯三明治",
+   "aka": [
+    "俱樂部三明治",
+    "火雞總匯三明治"
+   ]
+  },
+  "us.blt_sandwich": {
+   "name": "培根生菜番茄三明治",
+   "aka": [
+    "BLT 三明治",
+    "BLT"
+   ]
+  },
+  "us.grilled_cheese": {
+   "name": "烤起司三明治",
+   "aka": [
+    "起司吐司",
+    "美式烤起司三明治"
+   ]
+  },
+  "us.pb_and_j": {
+   "name": "花生醬果醬三明治",
+   "aka": [
+    "花生醬三明治",
+    "PB&J"
+   ]
+  },
+  "us.philly_cheesesteak": {
+   "name": "費城起司牛肉堡",
+   "aka": [
+    "費城牛肉三明治",
+    "起司牛排堡"
+   ]
+  },
+  "us.chili_con_carne": {
+   "name": "墨西哥辣肉醬",
+   "aka": [
+    "辣味牛肉豆湯",
+    "辣牛肉醬"
+   ]
+  },
+  "us.clam_chowder": {
+   "name": "新英格蘭蛤蜊巧達濃湯",
+   "aka": [
+    "蛤蜊濃湯",
+    "蛤蜊巧達濃湯"
+   ]
+  },
+  "us.ribeye_steak": {
+   "name": "肋眼牛排",
+   "aka": [
+    "肋眼排"
+   ]
+  },
+  "us.meatloaf": {
+   "name": "美式肉糕",
+   "aka": [
+    "烤肉糕"
+   ]
+  },
+  "us.mashed_potatoes": {
+   "name": "馬鈴薯泥",
+   "aka": [
+    "薯泥"
+   ]
+  },
+  "us.coleslaw": {
+   "name": "涼拌高麗菜絲",
+   "aka": [
+    "高麗菜沙拉"
+   ]
+  },
+  "us.cornbread": {
+   "name": "玉米麵包",
+   "aka": [
+    "美式玉米糕"
+   ]
+  },
+  "us.general_tso_chicken": {
+   "name": "左宗棠雞",
+   "aka": [
+    "左公雞"
+   ]
+  },
+  "us.orange_chicken": {
+   "name": "橙汁雞",
+   "aka": [
+    "柳橙雞"
+   ]
+  },
+  "us.pancakes": {
+   "name": "奶油糖漿鬆餅",
+   "aka": [
+    "鬆餅",
+    "美式鬆餅",
+    "美式煎餅",
+    "熱香餅"
+   ]
+  },
+  "us.waffle": {
+   "name": "奶油糖漿格子鬆餅",
+   "aka": [
+    "格子鬆餅",
+    "比利時鬆餅",
+    "窩夫"
+   ]
+  },
+  "us.bacon_eggs_breakfast": {
+   "name": "培根蛋早餐佐吐司",
+   "aka": [
+    "培根蛋吐司套餐",
+    "美式早餐",
+    "煎蛋培根早餐"
+   ]
+  },
+  "us.bagel_cream_cheese": {
+   "name": "奶油起司貝果",
+   "aka": [
+    "貝果加奶油乳酪"
+   ]
+  },
+  "us.avocado_toast": {
+   "name": "酪梨吐司",
+   "aka": [
+    "壓碎酪梨吐司"
+   ]
+  },
+  "us.glazed_donut": {
+   "name": "糖霜甜甜圈",
+   "aka": [
+    "甜甜圈",
+    "糖衣甜甜圈"
+   ]
+  },
+  "us.blueberry_muffin": {
+   "name": "藍莓瑪芬",
+   "aka": [
+    "瑪芬蛋糕",
+    "藍莓馬芬"
+   ]
+  },
+  "us.brownie": {
+   "name": "巧克力布朗尼",
+   "aka": [
+    "布朗尼"
+   ]
+  },
+  "us.chocolate_chip_cookie": {
+   "name": "巧克力豆餅乾（大）",
+   "aka": [
+    "巧克力碎片餅乾",
+    "巧克力豆曲奇"
+   ]
+  },
+  "us.apple_pie": {
+   "name": "蘋果派",
+   "aka": [
+    "蘋果派切片"
+   ]
+  },
+  "us.cheesecake": {
+   "name": "起司蛋糕",
+   "aka": [
+    "紐約起司蛋糕",
+    "乳酪蛋糕"
+   ]
+  },
+  "us.chicken_burrito": {
+   "name": "雞肉墨西哥捲餅（含飯與豆）",
+   "aka": [
+    "墨西哥雞肉捲餅",
+    "雞肉布里托"
+   ]
+  },
+  "us.burrito_bowl": {
+   "name": "雞肉墨西哥捲餅飯碗",
+   "aka": [
+    "墨西哥飯碗",
+    "布里托碗"
+   ]
+  },
+  "us.nachos": {
+   "name": "牛肉起司玉米片",
+   "aka": [
+    "墨西哥玉米片",
+    "起司玉米脆片",
+    "豪華玉米片"
+   ]
+  },
+  "us.poke_bowl": {
+   "name": "黃鰭鮪魚夏威夷生魚飯",
+   "aka": [
+    "夏威夷生魚丼",
+    "波奇碗",
+    "鮪魚波奇飯"
+   ]
+  },
+  "br.acai_bowl": {
+   "name": "巴西莓果碗佐穀麥與水果",
+   "aka": [
+    "巴西莓碗",
+    "阿薩伊碗"
+   ]
+  },
+  "ca.poutine": {
+   "name": "加拿大肉汁起司薯條",
+   "aka": [
+    "普丁",
+    "肉汁起司薯條"
+   ]
+  },
+  "mx.taco_al_pastor": {
+   "name": "牧人豬肉塔可",
+   "aka": [
+    "牧人塔可",
+    "炭烤豬肉塔可"
+   ]
+  },
+  "mx.taco_carnitas": {
+   "name": "墨西哥炸豬肉塔可",
+   "aka": [
+    "卡尼塔斯塔可",
+    "燜豬肉塔可"
+   ]
+  },
+  "mx.taco_carne_asada": {
+   "name": "炭烤牛肉塔可",
+   "aka": [
+    "烤牛排塔可",
+    "牛排塔可"
+   ]
+  },
+  "mx.enchilada_chicken": {
+   "name": "雞肉恩其拉達",
+   "aka": [
+    "恩其拉達"
+   ]
+  },
+  "mx.quesadilla_cheese": {
+   "name": "起司墨西哥薄餅",
+   "aka": [
+    "起司凱沙迪亞",
+    "凱沙迪亞"
+   ]
+  },
+  "mx.chilaquiles": {
+   "name": "墨西哥辣醬玉米脆片佐雞肉",
+   "aka": [
+    "墨西哥玉米片早餐",
+    "綠醬玉米片",
+    "紅醬玉米片"
+   ]
+  },
+  "mx.tamal": {
+   "name": "墨西哥粽",
+   "aka": [
+    "玉米粽",
+    "塔馬雷"
+   ]
+  },
+  "mx.pozole": {
+   "name": "紅醬玉米燉湯",
+   "aka": [
+    "墨西哥玉米燉湯",
+    "波索雷"
+   ]
+  },
+  "mx.guacamole_chips": {
+   "name": "酪梨醬佐玉米脆片",
+   "aka": [
+    "酪梨醬",
+    "墨西哥酪梨醬"
+   ]
+  },
+  "mx.elote": {
+   "name": "墨西哥街頭玉米",
+   "aka": [
+    "墨西哥烤玉米",
+    "起司烤玉米"
+   ]
+  },
+  "mx.churros": {
+   "name": "吉拿棒",
+   "aka": [
+    "西班牙油條",
+    "墨西哥吉拿棒"
+   ]
+  },
+  "mx.horchata": {
+   "name": "墨西哥米漿",
+   "aka": [
+    "米乳飲",
+    "歐洽塔"
+   ]
+  },
+  "mx.mole_poblano": {
+   "name": "普埃布拉巧克力辣醬雞佐飯",
+   "aka": [
+    "墨西哥黑醬雞",
+    "莫雷醬雞肉"
+   ]
+  },
+  "mx.huevos_rancheros": {
+   "name": "牧場蛋",
+   "aka": [
+    "墨西哥農家蛋",
+    "牧場風味蛋"
+   ]
+  },
+  "mx.arroz_rojo": {
+   "name": "墨西哥紅飯",
+   "aka": [
+    "墨西哥番茄飯",
+    "西班牙紅飯"
+   ]
+  },
+  "mx.frijoles_refritos": {
+   "name": "墨西哥炒豆泥",
+   "aka": [
+    "煎豆泥",
+    "墨西哥豆泥"
+   ]
+  },
+  "jm.jerk_chicken_rice_peas": {
+   "name": "牙買加煙燻辣雞佐豆飯",
+   "aka": [
+    "牙買加辣烤雞",
+    "牙買加豆飯"
+   ]
+  },
+  "jm.beef_patty": {
+   "name": "牙買加牛肉餡餅",
+   "aka": [
+    "牙買加牛肉派"
+   ]
+  },
+  "cu.cuban_sandwich": {
+   "name": "古巴三明治",
+   "aka": [
+    "古巴潛艇堡"
+   ]
+  },
+  "pr.mofongo": {
+   "name": "波多黎各炸大蕉泥",
+   "aka": [
+    "蒜香大蕉泥",
+    "莫芳戈"
+   ]
+  },
+  "br.feijoada": {
+   "name": "巴西黑豆燉肉佐飯、青菜與木薯粉",
+   "aka": [
+    "巴西黑豆燉肉",
+    "黑豆燉肉飯"
+   ]
+  },
+  "br.pao_de_queijo": {
+   "name": "巴西起司球",
+   "aka": [
+    "巴西起司麵包",
+    "起司麵包球"
+   ]
+  },
+  "br.coxinha": {
+   "name": "巴西炸雞肉可樂餅",
+   "aka": [
+    "雞肉可樂餅",
+    "巴西炸雞球"
+   ]
+  },
+  "br.picanha": {
+   "name": "烤巴西牛臀蓋肉",
+   "aka": [
+    "烤皮卡尼亞",
+    "巴西烤牛肉"
+   ]
+  },
+  "br.brigadeiro": {
+   "name": "巴西巧克力球",
+   "aka": [
+    "巴西巧克力軟糖",
+    "布里加迪羅"
+   ]
+  },
+  "ar.asado": {
+   "name": "阿根廷烤肉拼盤（牛小排、側腹牛排、香腸、血腸）",
+   "aka": [
+    "阿根廷燒烤",
+    "阿根廷烤牛小排拼盤"
+   ]
+  },
+  "ar.empanada": {
+   "name": "牛肉恩潘納達",
+   "aka": [
+    "阿根廷牛肉餡餅",
+    "牛肉派"
+   ]
+  },
+  "ar.milanesa": {
+   "name": "米蘭風炸牛排",
+   "aka": [
+    "阿根廷炸牛排",
+    "炸牛排"
+   ]
+  },
+  "ar.choripan": {
+   "name": "阿根廷香腸麵包",
+   "aka": [
+    "阿根廷香腸堡",
+    "喬里潘"
+   ]
+  },
+  "ar.alfajor": {
+   "name": "阿根廷牛奶焦糖夾心餅乾（巧克力外層）",
+   "aka": [
+    "牛奶焦糖夾心餅乾"
+   ]
+  },
+  "pe.ceviche": {
+   "name": "秘魯檸檬醃生魚佐地瓜與玉米",
+   "aka": [
+    "秘魯酸漬生魚",
+    "檸檬醃魚"
+   ]
+  },
+  "pe.lomo_saltado": {
+   "name": "秘魯炒牛肉",
+   "aka": [
+    "炒牛肉薯條",
+    "洛莫薩爾塔多"
+   ]
+  },
+  "pe.aji_de_gallina": {
+   "name": "秘魯黃辣椒奶香雞佐飯",
+   "aka": [
+    "黃辣椒雞",
+    "奶油辣雞"
+   ]
+  },
+  "pe.pollo_a_la_brasa": {
+   "name": "秘魯炭烤雞（1/4 隻）佐薯條",
+   "aka": [
+    "秘魯烤雞",
+    "秘魯炭烤雞"
+   ]
+  },
+  "co.bandeja_paisa": {
+   "name": "哥倫比亞綜合拼盤",
+   "aka": [
+    "巴伊薩拼盤",
+    "哥倫比亞大拼盤"
+   ]
+  },
+  "co.arepa_queso": {
+   "name": "哥倫比亞奶油起司玉米餅",
+   "aka": [
+    "哥倫比亞玉米餅",
+    "起司玉米餅"
+   ]
+  },
+  "ve.arepa_reina_pepiada": {
+   "name": "委內瑞拉雞肉酪梨玉米餅",
+   "aka": [
+    "雞肉酪梨玉米餅",
+    "皇后玉米餅"
+   ]
+  },
+  "ve.pabellon_criollo": {
+   "name": "委內瑞拉國民飯",
+   "aka": [
+    "委內瑞拉黑豆牛肉飯",
+    "帕貝永"
+   ]
+  },
+  "et.doro_wat_injera": {
+   "name": "衣索比亞燉雞佐英傑拉薄餅",
+   "aka": [
+    "衣索比亞雞肉燉煮",
+    "多羅燉雞"
+   ]
+  },
+  "et.misir_wat_injera": {
+   "name": "衣索比亞紅扁豆燉煮佐英傑拉薄餅",
+   "aka": [
+    "衣索比亞扁豆燉煮",
+    "紅扁豆燉煮"
+   ]
+  },
+  "ng.jollof_rice": {
+   "name": "奈及利亞番茄燴飯",
+   "aka": [
+    "喬洛夫飯",
+    "西非番茄飯"
+   ]
+  },
+  "ng.egusi_pounded_yam": {
+   "name": "瓜籽湯佐搗山藥泥",
+   "aka": [
+    "奈及利亞瓜籽湯",
+    "搗山藥"
+   ]
+  },
+  "ng.suya": {
+   "name": "奈及利亞香料烤牛肉串",
+   "aka": [
+    "蘇雅烤肉串",
+    "香料牛肉串"
+   ]
+  },
+  "ng.puff_puff": {
+   "name": "奈及利亞炸麵球",
+   "aka": [
+    "西非炸麵球",
+    "泡泡球"
+   ]
+  },
+  "ng.dodo": {
+   "name": "炸熟大蕉",
+   "aka": [
+    "炸甜大蕉"
+   ]
+  },
+  "ng.akara": {
+   "name": "炸黑眼豆球",
+   "aka": [
+    "黑眼豆炸餅",
+    "阿卡拉"
+   ]
+  },
+  "gh.waakye": {
+   "name": "迦納豆飯佐辣醬、木薯粉與蛋",
+   "aka": [
+    "迦納豆飯",
+    "瓦基飯"
+   ]
+  },
+  "ke.ugali_sukuma_wiki": {
+   "name": "玉米糊佐羽衣甘藍",
+   "aka": [
+    "肯亞玉米糕",
+    "烏嘎里"
+   ]
+  },
+  "ke.nyama_choma": {
+   "name": "肯亞烤羊肉佐番茄洋蔥沙拉",
+   "aka": [
+    "肯亞烤肉",
+    "尼亞瑪喬馬"
+   ]
+  },
+  "ke.chapati": {
+   "name": "肯亞薄餅",
+   "aka": [
+    "肯亞恰巴提",
+    "肯亞印度烙餅"
+   ]
+  },
+  "ke.mandazi": {
+   "name": "肯亞甜甜圈",
+   "aka": [
+    "馬達齊",
+    "東非炸麵包"
+   ]
+  },
+  "za.bobotie": {
+   "name": "南非咖哩肉糕佐黃薑飯",
+   "aka": [
+    "南非肉糕",
+    "博博蒂"
+   ]
+  },
+  "za.bunny_chow": {
+   "name": "南非咖哩麵包盅（1/4 條，羊肉咖哩）",
+   "aka": [
+    "南非咖哩麵包",
+    "邦尼喬"
+   ]
+  },
+  "za.boerewors_roll": {
+   "name": "南非農夫香腸堡",
+   "aka": [
+    "南非香腸麵包",
+    "布爾香腸堡"
+   ]
+  },
+  "sn.thieboudienne": {
+   "name": "塞內加爾魚飯",
+   "aka": [
+    "塞內加爾番茄魚飯",
+    "賽布傑"
+   ]
+  },
+  "au.meat_pie": {
+   "name": "澳洲肉派",
+   "aka": [
+    "肉餡派",
+    "澳式肉派"
+   ]
+  },
+  "au.sausage_roll": {
+   "name": "澳洲香腸捲",
+   "aka": [
+    "澳洲香腸酥捲"
+   ]
+  },
+  "au.sausage_sizzle": {
+   "name": "澳洲香腸吐司",
+   "aka": [
+    "澳式烤香腸麵包"
+   ]
+  },
+  "au.chicken_parmigiana": {
+   "name": "帕瑪森雞排",
+   "aka": [
+    "帕米吉安那雞排",
+    "起司焗雞排"
+   ]
+  },
+  "au.lamington": {
+   "name": "澳洲椰絲巧克力蛋糕",
+   "aka": [
+    "蘭明頓蛋糕",
+    "拉明頓"
+   ]
+  },
+  "nz.pavlova": {
+   "name": "帕芙洛娃",
+   "aka": [
+    "蛋白霜水果蛋糕"
+   ]
+  },
+  "au.chocolate_coated_biscuit": {
+   "name": "巧克力塗層夾心餅乾",
+   "aka": [
+    "巧克力塗層餅乾"
+   ]
+  },
+  "cn.har_gow": {
+   "name": "蝦餃",
+   "aka": [
+    "晶瑩蝦餃",
+    "水晶蝦餃"
+   ]
+  },
+  "cn.siu_mai": {
+   "name": "燒賣",
+   "aka": [
+    "豬肉蝦仁燒賣",
+    "廣式燒賣"
+   ]
+  },
+  "cn.char_siu_bao": {
+   "name": "叉燒包",
+   "aka": [
+    "蒸叉燒包",
+    "港式叉燒包"
+   ]
+  },
+  "cn.cheung_fun_shrimp": {
+   "name": "鮮蝦腸粉",
+   "aka": [
+    "腸粉",
+    "蝦仁腸粉"
+   ]
+  },
+  "hk.egg_tart": {
+   "name": "港式蛋塔",
+   "aka": [
+    "蛋撻",
+    "香港蛋撻"
+   ]
+  },
+  "cn.turnip_cake": {
+   "name": "煎蘿蔔糕",
+   "aka": [
+    "蘿蔔糕",
+    "港式蘿蔔糕",
+    "菜頭粿"
+   ]
+  },
+  "cn.chicken_feet_black_bean": {
+   "name": "豉汁鳳爪",
+   "aka": [
+    "鳳爪",
+    "蒸雞腳"
+   ]
+  },
+  "cn.lo_mai_gai": {
+   "name": "荷葉糯米雞",
+   "aka": [
+    "糯米雞"
+   ]
+  },
+  "cn.spring_roll_dim_sum": {
+   "name": "點心春捲",
+   "aka": [
+    "港式春捲",
+    "廣式春捲"
+   ]
+  },
+  "cn.char_siu_rice": {
+   "name": "叉燒飯",
+   "aka": [
+    "廣式叉燒飯"
+   ]
+  },
+  "cn.roast_duck_rice": {
+   "name": "燒鴨飯",
+   "aka": [
+    "烤鴨飯"
+   ]
+  },
+  "hk.wonton_noodle_soup": {
+   "name": "雲吞麵",
+   "aka": [
+    "港式雲吞麵",
+    "餛飩麵"
+   ]
+  },
+  "cn.congee_century_egg_pork": {
+   "name": "皮蛋瘦肉粥",
+   "aka": [
+    "皮蛋粥"
+   ]
+  },
+  "cn.beef_chow_fun": {
+   "name": "乾炒牛河",
+   "aka": [
+    "乾炒牛肉河粉",
+    "廣式炒河粉"
+   ]
+  },
+  "cn.yangzhou_fried_rice": {
+   "name": "港式揚州炒飯",
+   "aka": [
+    "揚州炒飯",
+    "什錦炒飯"
+   ]
+  },
+  "cn.sweet_sour_pork": {
+   "name": "咕嚕肉",
+   "aka": [
+    "糖醋肉",
+    "糖醋里肌"
+   ]
+  },
+  "cn.steamed_fish": {
+   "name": "廣式清蒸魚（薑、蔥、醬油）",
+   "aka": [
+    "清蒸魚",
+    "清蒸海鱸魚"
+   ]
+  },
+  "cn.mapo_tofu": {
+   "name": "麻婆豆腐",
+   "aka": []
+  },
+  "cn.kung_pao_chicken": {
+   "name": "宮保雞丁",
+   "aka": [
+    "宮爆雞丁"
+   ]
+  },
+  "cn.twice_cooked_pork": {
+   "name": "回鍋肉",
+   "aka": [
+    "川味回鍋肉"
+   ]
+  },
+  "cn.dan_dan_noodles": {
+   "name": "擔擔麵",
+   "aka": [
+    "四川擔擔麵"
+   ]
+  },
+  "cn.mala_hot_pot": {
+   "name": "四川麻辣火鍋（單人份）",
+   "aka": [
+    "麻辣火鍋",
+    "火鍋",
+    "重慶火鍋"
+   ]
+  },
+  "cn.yu_xiang_eggplant": {
+   "name": "魚香茄子",
+   "aka": [
+    "魚香茄子煲"
+   ]
+  },
+  "cn.shui_zhu_yu": {
+   "name": "水煮魚",
+   "aka": [
+    "川味水煮魚",
+    "麻辣水煮魚"
+   ]
+  },
+  "cn.jiaozi_boiled": {
+   "name": "水餃",
+   "aka": [
+    "豬肉高麗菜水餃",
+    "煮餃子"
+   ]
+  },
+  "cn.guotie": {
+   "name": "鍋貼",
+   "aka": [
+    "煎餃",
+    "豬肉鍋貼"
+   ]
+  },
+  "cn.baozi_pork": {
+   "name": "豬肉包",
+   "aka": [
+    "肉包",
+    "鮮肉包",
+    "包子"
+   ]
+  },
+  "cn.peking_duck_roll": {
+   "name": "北京烤鴨捲餅",
+   "aka": [
+    "北京烤鴨",
+    "烤鴨捲餅"
+   ]
+  },
+  "cn.zhajiangmian": {
+   "name": "炸醬麵",
+   "aka": [
+    "北京炸醬麵"
+   ]
+  },
+  "cn.lanzhou_beef_noodles": {
+   "name": "蘭州拉麵",
+   "aka": [
+    "蘭州牛肉麵",
+    "蘭州手拉牛肉麵"
+   ]
+  },
+  "cn.jianbing": {
+   "name": "煎餅果子",
+   "aka": [
+    "中式早餐煎餅",
+    "薄餅捲油條"
+   ]
+  },
+  "cn.youtiao": {
+   "name": "油條",
+   "aka": [
+    "中式炸麵團"
+   ]
+  },
+  "cn.soy_milk_sweet": {
+   "name": "中式甜豆漿",
+   "aka": [
+    "豆漿加糖",
+    "中式加糖豆漿",
+    "甜豆漿"
+   ]
+  },
+  "cn.scallion_pancake": {
+   "name": "蔥油餅",
+   "aka": [
+    "蔥餅",
+    "蔥抓餅"
+   ]
+  },
+  "cn.xiaolongbao": {
+   "name": "小籠包",
+   "aka": [
+    "湯包",
+    "小籠湯包"
+   ]
+  },
+  "cn.shengjian_bao": {
+   "name": "生煎包",
+   "aka": [
+    "煎包",
+    "水煎包"
+   ]
+  },
+  "cn.tomato_egg_stir_fry": {
+   "name": "番茄炒蛋",
+   "aka": [
+    "蕃茄炒蛋",
+    "番茄炒雞蛋"
+   ]
+  },
+  "cn.biang_biang_noodles": {
+   "name": "油潑麵",
+   "aka": [
+    "西安油潑麵",
+    "手拉辣油麵"
+   ]
+  },
+  "cn.malatang": {
+   "name": "麻辣燙",
+   "aka": [
+    "麻辣湯",
+    "自選麻辣燙"
+   ]
+  },
+  "cn.hong_shao_rou": {
+   "name": "紅燒肉",
+   "aka": [
+    "紅燒五花肉",
+    "東坡肉"
+   ]
+  },
+  "cn.wonton_soup": {
+   "name": "餛飩湯",
+   "aka": [
+    "雲吞湯",
+    "中式餛飩湯"
+   ]
+  },
+  "cn.hot_sour_soup": {
+   "name": "酸辣湯",
+   "aka": [
+    "酸辣羹湯"
+   ]
+  },
+  "cn.mantou": {
+   "name": "饅頭",
+   "aka": [
+    "白饅頭",
+    "中式蒸麵包"
+   ]
+  },
+  "cn.zongzi_pork": {
+   "name": "豬肉粽",
+   "aka": [
+    "粽子",
+    "肉粽",
+    "北部粽"
+   ]
+  },
+  "cn.lamb_skewer": {
+   "name": "新疆孜然羊肉串",
+   "aka": [
+    "羊肉串",
+    "孜然羊肉串"
+   ]
+  },
+  "cn.gai_lan_oyster_sauce": {
+   "name": "蠔油芥蘭",
+   "aka": [
+    "芥蘭菜"
+   ]
+  },
+  "cn.soy_sauce_chow_mein": {
+   "name": "豉油皇炒麵",
+   "aka": [
+    "醬油炒麵",
+    "港式豉油皇炒麵"
+   ]
+  },
+  "tw.beef_noodle_soup": {
+   "name": "牛肉麵",
+   "aka": [
+    "台灣紅燒牛肉麵",
+    "紅燒牛肉麵",
+    "台式牛肉麵"
+   ]
+  },
+  "tw.lu_rou_fan": {
+   "name": "滷肉飯",
+   "aka": [
+    "魯肉飯",
+    "台式滷肉飯",
+    "肉燥飯"
+   ]
+  },
+  "tw.gua_bao": {
+   "name": "刈包",
+   "aka": [
+    "割包",
+    "虎咬豬",
+    "台式豬肉漢堡"
+   ]
+  },
+  "tw.oyster_omelette": {
+   "name": "蚵仔煎",
+   "aka": [
+    "海蠣煎"
+   ]
+  },
+  "tw.popcorn_chicken": {
+   "name": "鹽酥雞",
+   "aka": [
+    "台式鹽酥雞",
+    "椒鹽雞塊"
+   ]
+  },
+  "tw.bubble_milk_tea": {
+   "name": "珍珠奶茶",
+   "aka": [
+    "珍奶",
+    "波霸奶茶",
+    "粉圓奶茶"
+   ]
+  },
+  "tw.pineapple_cake": {
+   "name": "鳳梨酥",
+   "aka": [
+    "台式鳳梨酥"
+   ]
+  },
+  "tw.fried_chicken_cutlet": {
+   "name": "雞排",
+   "aka": [
+    "炸雞排",
+    "台式大雞排"
+   ]
+  },
+  "tw.stinky_tofu": {
+   "name": "炸臭豆腐（附台式泡菜）",
+   "aka": [
+    "臭豆腐"
+   ]
+  },
+  "hk.pineapple_bun": {
+   "name": "菠蘿包",
+   "aka": [
+    "港式菠蘿包",
+    "酥皮麵包",
+    "菠蘿麵包"
+   ]
+  },
+  "hk.milk_tea": {
+   "name": "港式奶茶",
+   "aka": [
+    "絲襪奶茶",
+    "香港奶茶"
+   ]
+  },
+  "hk.egg_waffle": {
+   "name": "雞蛋仔",
+   "aka": [
+    "港式雞蛋仔",
+    "蛋仔"
+   ]
+  },
+  "hk.curry_fish_balls": {
+   "name": "咖哩魚蛋",
+   "aka": [
+    "港式咖哩魚丸",
+    "咖哩魚丸"
+   ]
+  },
+  "hk.french_toast": {
+   "name": "港式西多士",
+   "aka": [
+    "花生醬西多士",
+    "西多士"
+   ]
+  },
+  "cn.mooncake_lotus_yolk": {
+   "name": "廣式蓮蓉蛋黃月餅",
+   "aka": [
+    "廣式月餅",
+    "蓮蓉月餅",
+    "蛋黃月餅"
+   ]
+  },
+  "it.pizza_margherita": {
+   "name": "瑪格麗特披薩（整個）",
+   "aka": [
+    "瑪格麗特",
+    "拿坡里披薩",
+    "那不勒斯披薩"
+   ]
+  },
+  "it.pizza_margherita_slice": {
+   "name": "瑪格麗特披薩（切片）",
+   "aka": [
+    "切片披薩"
+   ]
+  },
+  "it.pizza_salame": {
+   "name": "義式辣味臘腸披薩（整個）",
+   "aka": [
+    "義式辣腸披薩",
+    "辣味臘腸披薩",
+    "辣腸披薩"
+   ]
+  },
+  "it.pizza_quattro_formaggi": {
+   "name": "四重起司披薩（整個）",
+   "aka": [
+    "四種起司披薩",
+    "起司披薩",
+    "乳酪披薩"
+   ]
+  },
+  "it.spaghetti_bolognese": {
+   "name": "波隆那肉醬義大利麵",
+   "aka": [
+    "肉醬義大利麵",
+    "肉醬麵",
+    "波隆那肉醬麵"
+   ]
+  },
+  "it.spaghetti_carbonara": {
+   "name": "培根蛋奶義大利麵",
+   "aka": [
+    "卡波納拉義大利麵",
+    "卡邦尼義大利麵",
+    "卡邦尼"
+   ]
+  },
+  "it.lasagna": {
+   "name": "波隆那千層麵",
+   "aka": [
+    "千層麵",
+    "義式千層麵"
+   ]
+  },
+  "it.risotto_funghi": {
+   "name": "野菇燉飯",
+   "aka": [
+    "蘑菇燉飯",
+    "義式野菇燉飯"
+   ]
+  },
+  "it.pasta_pesto": {
+   "name": "青醬義大利麵",
+   "aka": [
+    "熱那亞青醬麵",
+    "青醬麵",
+    "青醬寬扁麵"
+   ]
+  },
+  "it.penne_arrabbiata": {
+   "name": "辣味番茄筆管麵",
+   "aka": [
+    "義式辣茄筆管麵",
+    "辣茄筆管麵"
+   ]
+  },
+  "it.gnocchi_pomodoro": {
+   "name": "番茄紅醬馬鈴薯麵疙瘩",
+   "aka": [
+    "義大利麵疙瘩",
+    "馬鈴薯麵疙瘩"
+   ]
+  },
+  "it.caprese": {
+   "name": "卡布里沙拉",
+   "aka": [
+    "番茄起司沙拉",
+    "卡布里番茄起司沙拉"
+   ]
+  },
+  "it.bruschetta": {
+   "name": "番茄義式烤麵包",
+   "aka": [
+    "義式番茄烤麵包",
+    "布魯斯凱塔"
+   ]
+  },
+  "it.minestrone": {
+   "name": "義式蔬菜湯",
+   "aka": [
+    "義大利雜菜湯",
+    "義式雜菜湯"
+   ]
+  },
+  "it.tiramisu": {
+   "name": "提拉米蘇",
+   "aka": [
+    "提拉米酥"
+   ]
+  },
+  "it.panna_cotta": {
+   "name": "義式奶酪佐莓果醬",
+   "aka": [
+    "義式奶酪",
+    "莓果奶酪"
+   ]
+  },
+  "it.gelato": {
+   "name": "義式冰淇淋（1 球）",
+   "aka": [
+    "義式冰淇淋球",
+    "義式冰淇淋"
+   ]
+  },
+  "it.espresso": {
+   "name": "濃縮咖啡",
+   "aka": [
+    "義式濃縮咖啡",
+    "義式濃縮"
+   ]
+  },
+  "it.cappuccino": {
+   "name": "卡布奇諾（全脂牛奶）",
+   "aka": []
+  },
+  "it.focaccia": {
+   "name": "佛卡夏",
+   "aka": [
+    "佛卡夏麵包",
+    "迷迭香佛卡夏"
+   ]
+  },
+  "it.calzone": {
+   "name": "義式披薩餃",
+   "aka": [
+    "卡佐尼",
+    "火腿起司披薩餃"
+   ]
+  },
+  "it.arancini": {
+   "name": "西西里炸飯糰",
+   "aka": [
+    "義式炸飯糰",
+    "炸米球",
+    "肉醬炸飯球"
+   ]
+  },
+  "it.spaghetti_aglio_olio": {
+   "name": "蒜香辣椒義大利麵",
+   "aka": [
+    "蒜辣義大利麵",
+    "橄欖油蒜香義大利麵",
+    "清炒義大利麵"
+   ]
+  },
+  "it.spaghetti_frutti_di_mare": {
+   "name": "海鮮義大利麵",
+   "aka": [
+    "義式海鮮麵",
+    "白酒蛤蜊義大利麵",
+    "海鮮麵"
+   ]
+  },
+  "it.ravioli_burro_salvia": {
+   "name": "瑞可達菠菜義大利餃佐奶油鼠尾草",
+   "aka": [
+    "奶油鼠尾草義大利餃",
+    "義大利方餃",
+    "義大利餃"
+   ]
+  },
+  "it.cannolo": {
+   "name": "西西里奶油捲",
+   "aka": [
+    "西西里奶油酥捲",
+    "卡諾里"
+   ]
+  },
+  "fr.croissant": {
+   "name": "奶油可頌",
+   "aka": [
+    "可頌",
+    "牛角麵包",
+    "羊角麵包"
+   ]
+  },
+  "fr.pain_au_chocolat": {
+   "name": "巧克力可頌",
+   "aka": [
+    "巧克力麵包",
+    "巧克力捲"
+   ]
+  },
+  "fr.tartine_beurre": {
+   "name": "奶油法國麵包（1/4 條）",
+   "aka": [
+    "奶油麵包片",
+    "法式奶油塔丁"
+   ]
+  },
+  "fr.jambon_beurre": {
+   "name": "火腿奶油法國麵包",
+   "aka": [
+    "法式火腿奶油三明治",
+    "巴黎三明治"
+   ]
+  },
+  "fr.croque_monsieur": {
+   "name": "法式火腿起司三明治",
+   "aka": [
+    "庫克先生三明治",
+    "庫克先生",
+    "克羅克先生"
+   ]
+  },
+  "fr.croque_madame": {
+   "name": "法式火腿起司三明治佐荷包蛋",
+   "aka": [
+    "庫克太太三明治",
+    "庫克太太",
+    "克羅克夫人"
+   ]
+  },
+  "fr.quiche_lorraine": {
+   "name": "洛林鹹派",
+   "aka": [
+    "法式鹹派",
+    "培根鹹派"
+   ]
+  },
+  "fr.crepe_nutella": {
+   "name": "巧克力榛果醬可麗餅",
+   "aka": [
+    "榛果可麗餅",
+    "甜可麗餅",
+    "巧克力可麗餅"
+   ]
+  },
+  "fr.galette_complete": {
+   "name": "火腿起司蛋蕎麥鹹可麗餅",
+   "aka": [
+    "蕎麥鹹可麗餅",
+    "布列塔尼鹹可麗餅",
+    "法式蕎麥餅"
+   ]
+  },
+  "fr.ratatouille": {
+   "name": "普羅旺斯燉菜",
+   "aka": [
+    "法式燉蔬菜",
+    "雜燴蔬菜"
+   ]
+  },
+  "fr.boeuf_bourguignon": {
+   "name": "勃艮第紅酒燉牛肉",
+   "aka": [
+    "紅酒燉牛肉",
+    "勃根地燉牛肉"
+   ]
+  },
+  "fr.coq_au_vin": {
+   "name": "紅酒燉雞",
+   "aka": [
+    "法式紅酒燉雞"
+   ]
+  },
+  "fr.soupe_oignon": {
+   "name": "法式焗烤洋蔥湯",
+   "aka": [
+    "法式洋蔥湯",
+    "焗洋蔥湯"
+   ]
+  },
+  "fr.steak_frites": {
+   "name": "牛排薯條",
+   "aka": [
+    "法式牛排薯條"
+   ]
+  },
+  "fr.salade_nicoise": {
+   "name": "尼斯沙拉",
+   "aka": [
+    "法式尼斯沙拉"
+   ]
+  },
+  "fr.creme_brulee": {
+   "name": "法式烤布蕾",
+   "aka": [
+    "烤布蕾",
+    "焦糖布蕾"
+   ]
+  },
+  "fr.macaron": {
+   "name": "馬卡龍",
+   "aka": [
+    "法式馬卡龍"
+   ]
+  },
+  "fr.eclair": {
+   "name": "巧克力閃電泡芙",
+   "aka": [
+    "閃電泡芙",
+    "巧克力長泡芙",
+    "法式閃電泡芙"
+   ]
+  },
+  "fr.confit_de_canard": {
+   "name": "油封鴨腿",
+   "aka": [
+    "法式油封鴨",
+    "油封鴨"
+   ]
+  },
+  "fr.mousse_chocolat": {
+   "name": "巧克力慕斯",
+   "aka": [
+    "法式巧克力慕斯"
+   ]
+  },
+  "fr.madeleine": {
+   "name": "瑪德蓮",
+   "aka": [
+    "瑪德蓮蛋糕",
+    "貝殼蛋糕"
+   ]
+  },
+  "es.paella_valenciana": {
+   "name": "瓦倫西亞燉飯（雞肉與兔肉）",
+   "aka": [
+    "西班牙燉飯",
+    "西班牙雞肉燉飯"
+   ]
+  },
+  "es.paella_marisco": {
+   "name": "西班牙海鮮燉飯",
+   "aka": [
+    "海鮮燉飯",
+    "西班牙海鮮飯"
+   ]
+  },
+  "es.tortilla_espanola": {
+   "name": "西班牙馬鈴薯烘蛋（單片）",
+   "aka": [
+    "西班牙烘蛋",
+    "西班牙蛋餅",
+    "馬鈴薯烘蛋"
+   ]
+  },
+  "es.patatas_bravas": {
+   "name": "西班牙辣醬馬鈴薯",
+   "aka": [
+    "辣醬薯塊",
+    "布拉瓦斯馬鈴薯"
+   ]
+  },
+  "es.gazpacho": {
+   "name": "西班牙冷番茄湯",
+   "aka": [
+    "安達盧西亞冷湯",
+    "西班牙冷湯"
+   ]
+  },
+  "es.jamon_serrano": {
+   "name": "塞拉諾火腿",
+   "aka": [
+    "西班牙火腿",
+    "伊比利火腿",
+    "風乾火腿"
+   ]
+  },
+  "es.churros_chocolate": {
+   "name": "吉拿棒佐熱巧克力（4 根加 1 杯）",
+   "aka": [
+    "吉拿棒沾巧克力",
+    "熱巧克力吉拿棒"
+   ]
+  },
+  "pt.pastel_de_nata": {
+   "name": "葡式蛋塔",
+   "aka": [
+    "葡撻",
+    "貝倫蛋塔",
+    "葡國蛋撻"
+   ]
+  },
+  "pt.bacalhau_a_bras": {
+   "name": "葡式鹽漬鱈魚炒蛋佐薯絲",
+   "aka": [
+    "葡式炒鱈魚",
+    "葡萄牙鱈魚炒蛋"
+   ]
+  },
+  "pt.francesinha": {
+   "name": "葡式淋醬肉三明治（波爾圖）",
+   "aka": [
+    "波爾圖肉醬三明治"
+   ]
+  },
+  "es.croquetas_jamon": {
+   "name": "西班牙火腿可樂餅",
+   "aka": [
+    "火腿可樂餅",
+    "西班牙可樂餅"
+   ]
+  },
+  "es.gambas_al_ajillo": {
+   "name": "蒜香橄欖油蝦",
+   "aka": [
+    "西班牙蒜蝦",
+    "西班牙蒜香蝦",
+    "蒜味蝦"
+   ]
+  },
+  "es.pan_con_tomate": {
+   "name": "番茄橄欖油麵包",
+   "aka": [
+    "西班牙番茄麵包",
+    "番茄烤麵包"
+   ]
+  },
+  "es.flan": {
+   "name": "焦糖布丁",
+   "aka": [
+    "西班牙布丁",
+    "焦糖蛋布丁",
+    "烤布丁"
+   ]
+  },
+  "gr.gyros_pita": {
+   "name": "希臘豬肉皮塔捲",
+   "aka": [
+    "希臘烤肉皮塔餅",
+    "希臘旋轉烤肉",
+    "旋轉烤肉皮塔"
+   ]
+  },
+  "gr.souvlaki": {
+   "name": "希臘烤豬肉串",
+   "aka": [
+    "希臘串燒",
+    "蘇瓦基烤肉串"
+   ]
+  },
+  "gr.moussaka": {
+   "name": "希臘穆薩卡",
+   "aka": [
+    "茄子千層派",
+    "希臘茄子肉醬派"
+   ]
+  },
+  "gr.greek_salad": {
+   "name": "希臘沙拉",
+   "aka": [
+    "希臘鄉村沙拉"
+   ]
+  },
+  "gr.spanakopita": {
+   "name": "菠菜起司派",
+   "aka": [
+    "希臘菠菜派",
+    "希臘菠菜費塔起司派"
+   ]
+  },
+  "gr.tzatziki": {
+   "name": "希臘優格黃瓜醬",
+   "aka": [
+    "希臘黃瓜優格醬",
+    "扎齊基醬"
+   ]
+  },
+  "gr.yogurt_honey_walnuts": {
+   "name": "希臘優格佐蜂蜜與核桃",
+   "aka": [
+    "蜂蜜核桃優格",
+    "希臘蜂蜜優格"
+   ]
+  },
+  "gb.full_english": {
+   "name": "英式全套早餐",
+   "aka": [
+    "英式早餐",
+    "英式煎炸早餐",
+    "愛爾蘭早餐"
+   ]
+  },
+  "gb.fish_and_chips": {
+   "name": "炸魚薯條（裹粉炸鱈魚）",
+   "aka": [
+    "英式炸魚薯條",
+    "鱈魚薯條"
+   ]
+  },
+  "gb.shepherds_pie": {
+   "name": "牧羊人派",
+   "aka": [
+    "農舍派",
+    "英式肉派"
+   ]
+  },
+  "gb.sunday_roast": {
+   "name": "英式週日烤牛肉餐",
+   "aka": [
+    "週日烤肉",
+    "英式烤牛肉",
+    "烤牛肉晚餐"
+   ]
+  },
+  "gb.bangers_and_mash": {
+   "name": "香腸馬鈴薯泥佐洋蔥肉汁",
+   "aka": [
+    "英式香腸薯泥",
+    "香腸薯泥"
+   ]
+  },
+  "gb.beans_on_toast": {
+   "name": "焗豆吐司（2 片）",
+   "aka": [
+    "英式焗豆吐司",
+    "焗豆烤吐司"
+   ]
+  },
+  "gb.scone_jam_cream": {
+   "name": "司康佐果醬與凝脂奶油（英式下午茶）",
+   "aka": [
+    "英式下午茶司康",
+    "凝脂奶油司康",
+    "英式下午茶"
+   ]
+  },
+  "ie.irish_stew": {
+   "name": "愛爾蘭燉羊肉",
+   "aka": [
+    "愛爾蘭燉菜",
+    "羊肉馬鈴薯燉菜"
+   ]
+  },
+  "gb.cornish_pasty": {
+   "name": "康瓦爾餡餅",
+   "aka": [
+    "康沃爾餡餅",
+    "英式餡餅"
+   ]
+  },
+  "gb.sausage_roll": {
+   "name": "英式香腸捲",
+   "aka": [
+    "英國香腸酥捲"
+   ]
+  },
+  "gb.chicken_tikka_masala": {
+   "name": "英式雞肉提卡馬薩拉咖哩（不含飯）",
+   "aka": [
+    "英式咖哩雞",
+    "提卡馬薩拉咖哩"
+   ]
+  },
+  "gb.bacon_butty": {
+   "name": "培根三明治",
+   "aka": [
+    "英式培根麵包",
+    "培根麵包捲"
+   ]
+  },
+  "gb.jacket_potato_beans_cheese": {
+   "name": "焗豆起司烤馬鈴薯",
+   "aka": [
+    "烤馬鈴薯佐焗豆起司",
+    "英式烤馬鈴薯"
+   ]
+  },
+  "gb.victoria_sponge": {
+   "name": "維多利亞海綿蛋糕",
+   "aka": [
+    "維多利亞蛋糕",
+    "維多利亞夾心蛋糕"
+   ]
+  },
+  "gb.sticky_toffee_pudding": {
+   "name": "太妃糖布丁",
+   "aka": [
+    "黏黏太妃布丁",
+    "英式太妃布丁"
+   ]
+  },
+  "at.wiener_schnitzel": {
+   "name": "維也納炸小牛排",
+   "aka": [
+    "維也納炸肉排",
+    "維也納式炸牛排",
+    "炸小牛肉排"
+   ]
+  },
+  "de.bratwurst_roll": {
+   "name": "德式烤香腸麵包",
+   "aka": [
+    "德國香腸堡",
+    "德式烤香腸",
+    "德國煎香腸"
+   ]
+  },
+  "de.currywurst": {
+   "name": "咖哩香腸",
+   "aka": [
+    "德式咖哩香腸"
+   ]
+  },
+  "de.brezel": {
+   "name": "德式軟椒鹽捲餅",
+   "aka": [
+    "德國結",
+    "德式扭結麵包",
+    "椒鹽捲餅"
+   ]
+  },
+  "de.sauerbraten": {
+   "name": "德式酸烤牛肉佐紫甘藍與馬鈴薯丸子",
+   "aka": [
+    "德式醋燜牛肉",
+    "德國酸烤牛肉"
+   ]
+  },
+  "de.kartoffelsalat": {
+   "name": "德式油醋馬鈴薯沙拉",
+   "aka": [
+    "德式馬鈴薯沙拉",
+    "德國馬鈴薯沙拉",
+    "醋味馬鈴薯沙拉"
+   ]
+  },
+  "at.apfelstrudel": {
+   "name": "奧地利蘋果捲（切片）",
+   "aka": [
+    "蘋果捲",
+    "蘋果酥捲"
+   ]
+  },
+  "de.black_forest_cake": {
+   "name": "黑森林蛋糕（切片）",
+   "aka": [
+    "黑森林櫻桃蛋糕"
+   ]
+  },
+  "ch.rosti": {
+   "name": "瑞士薯餅",
+   "aka": [
+    "瑞士馬鈴薯餅",
+    "瑞士煎薯餅"
+   ]
+  },
+  "ch.cheese_fondue": {
+   "name": "起司火鍋佐麵包（單人份）",
+   "aka": [
+    "瑞士起司鍋",
+    "起司鍋",
+    "瑞士起司火鍋"
+   ]
+  },
+  "de.schweinshaxe": {
+   "name": "德式烤豬腳",
+   "aka": [
+    "德國豬腳",
+    "烤豬腳",
+    "德式豬腳"
+   ]
+  },
+  "de.kasespatzle": {
+   "name": "起司麵疙瘩佐炸洋蔥",
+   "aka": [
+    "德式起司麵疙瘩",
+    "德國起司麵疙瘩"
+   ]
+  },
+  "at.sachertorte": {
+   "name": "薩赫蛋糕（切片）",
+   "aka": [
+    "薩赫巧克力蛋糕",
+    "薩克托蛋糕"
+   ]
+  },
+  "at.kaiserschmarrn": {
+   "name": "凱撒煎餅佐李子醬",
+   "aka": [
+    "皇帝煎餅",
+    "奧地利碎煎餅",
+    "凱薩煎餅"
+   ]
+  },
+  "de.berliner": {
+   "name": "柏林甜甜圈",
+   "aka": [
+    "果醬甜甜圈",
+    "柏林人甜甜圈"
+   ]
+  },
+  "at.gulasch": {
+   "name": "紅椒燉牛肉",
+   "aka": [
+    "匈牙利燉牛肉",
+    "古拉希燉牛肉",
+    "奧地利燉牛肉"
+   ]
+  },
+  "hu.gulyas": {
+   "name": "匈牙利牛肉湯",
+   "aka": [
+    "匈牙利湯",
+    "古拉希湯",
+    "匈牙利紅椒牛肉湯"
+   ]
+  },
+  "nl.stroopwafel": {
+   "name": "荷蘭焦糖煎餅",
+   "aka": [
+    "糖漿煎餅",
+    "荷蘭糖漿餅",
+    "荷蘭焦糖夾心餅"
+   ]
+  },
+  "be.liege_waffle": {
+   "name": "列日鬆餅",
+   "aka": [
+    "比利時列日鬆餅"
+   ]
+  },
+  "be.frites_mayo": {
+   "name": "比利時薯條佐美乃滋",
+   "aka": [
+    "比利時炸薯條",
+    "比利時美乃滋薯條"
+   ]
+  },
+  "nl.bitterballen": {
+   "name": "荷蘭炸牛肉球",
+   "aka": [
+    "荷蘭炸肉丸",
+    "荷蘭可樂餅"
+   ]
+  },
+  "be.moules_frites": {
+   "name": "淡菜薯條",
+   "aka": [
+    "比利時淡菜薯條",
+    "白酒淡菜薯條"
+   ]
+  },
+  "nl.poffertjes": {
+   "name": "荷蘭小鬆餅（奶油、糖粉，約 12 個）",
+   "aka": [
+    "荷蘭迷你鬆餅",
+    "荷蘭小煎餅"
+   ]
+  },
+  "pl.pierogi": {
+   "name": "波蘭餃子（馬鈴薯起司）佐炸洋蔥",
+   "aka": [
+    "波蘭水餃",
+    "波蘭馬鈴薯起司餃"
+   ]
+  },
+  "ua.borscht": {
+   "name": "羅宋湯（甜菜根、牛肉、酸奶油）",
+   "aka": [
+    "甜菜根湯",
+    "烏克蘭羅宋湯",
+    "甜菜根牛肉湯"
+   ]
+  },
+  "ru.beef_stroganoff": {
+   "name": "俄式酸奶油燉牛肉",
+   "aka": [
+    "史特羅加諾夫牛肉",
+    "俄式燴牛肉"
+   ]
+  },
+  "ru.pelmeni": {
+   "name": "俄式水餃佐酸奶油",
+   "aka": [
+    "俄羅斯水餃",
+    "俄式餃子"
+   ]
+  },
+  "ru.blini": {
+   "name": "俄式薄煎餅（原味）",
+   "aka": [
+    "俄羅斯薄餅",
+    "布林餅"
+   ]
+  },
+  "ua.chicken_kiev": {
+   "name": "基輔炸雞排",
+   "aka": [
+    "基輔雞",
+    "基輔炸雞"
+   ]
+  },
+  "ru.olivier_salad": {
+   "name": "俄式沙拉",
+   "aka": [
+    "奧利維爾沙拉",
+    "俄羅斯沙拉",
+    "俄式馬鈴薯沙拉"
+   ]
+  },
+  "ru.syrniki": {
+   "name": "俄式起司煎餅",
+   "aka": [
+    "俄式凝乳煎餅",
+    "乳酪煎餅",
+    "凝乳薄餅"
+   ]
+  },
+  "pl.kotlet_schabowy": {
+   "name": "波蘭炸豬排",
+   "aka": [
+    "波蘭酥炸豬排"
+   ]
+  },
+  "pl.golabki": {
+   "name": "波蘭高麗菜捲佐番茄醬汁",
+   "aka": [
+    "番茄高麗菜捲",
+    "高麗菜肉捲"
+   ]
+  },
+  "hu.langos": {
+   "name": "匈牙利炸麵餅佐酸奶油與起司",
+   "aka": [
+    "匈牙利炸餅"
+   ]
+  },
+  "se.kottbullar": {
+   "name": "瑞典肉丸佐馬鈴薯泥、奶油肉汁與越橘醬",
+   "aka": [
+    "瑞典肉丸",
+    "北歐肉丸"
+   ]
+  },
+  "dk.smorrebrod_herring": {
+   "name": "丹麥開放式三明治佐醃鯡魚",
+   "aka": [
+    "丹麥鯡魚三明治",
+    "醃鯡魚三明治"
+   ]
+  },
+  "dk.smorrebrod_roastbeef": {
+   "name": "丹麥開放式三明治佐烤牛肉與雷莫拉醬",
+   "aka": [
+    "丹麥烤牛肉三明治",
+    "烤牛肉開放式三明治"
+   ]
+  },
+  "se.gravlax": {
+   "name": "醃鮭魚佐芥末蒔蘿醬",
+   "aka": [
+    "瑞典醃鮭魚",
+    "蒔蘿醃鮭魚"
+   ]
+  },
+  "se.kanelbulle": {
+   "name": "瑞典肉桂捲",
+   "aka": [
+    "肉桂捲",
+    "北歐肉桂捲"
+   ]
+  },
+  "no.fiskesuppe": {
+   "name": "挪威奶油魚湯",
+   "aka": [
+    "挪威魚湯",
+    "卑爾根魚湯"
+   ]
+  },
+  "dk.wienerbrod": {
+   "name": "丹麥酥",
+   "aka": [
+    "丹麥麵包",
+    "丹麥酥皮麵包",
+    "丹麥酥餅"
+   ]
+  },
+  "it.fettuccine_alfredo": {
+   "name": "奶油白醬寬麵",
+   "aka": [
+    "阿爾弗雷多寬麵",
+    "奶油義大利寬麵",
+    "白醬寬扁麵"
+   ]
+  },
+  "apple": {
+   "name": "蘋果",
+   "aka": []
+  },
+  "banana": {
+   "name": "香蕉",
+   "aka": []
+  },
+  "orange": {
+   "name": "柳橙",
+   "aka": [
+    "柳丁"
+   ]
+  },
+  "tangerine": {
+   "name": "橘子",
+   "aka": [
+    "蜜柑"
+   ]
+  },
+  "mango": {
+   "name": "芒果",
+   "aka": []
+  },
+  "pear": {
+   "name": "西洋梨",
+   "aka": []
+  },
+  "asian_pear": {
+   "name": "水梨",
+   "aka": [
+    "梨",
+    "日本梨"
+   ]
+  },
+  "kiwi": {
+   "name": "奇異果",
+   "aka": []
+  },
+  "peach": {
+   "name": "水蜜桃",
+   "aka": [
+    "桃子"
+   ]
+  },
+  "plum": {
+   "name": "李子",
+   "aka": []
+  },
+  "persimmon": {
+   "name": "柿子",
+   "aka": []
+  },
+  "guava": {
+   "name": "芭樂",
+   "aka": [
+    "番石榴"
+   ]
+  },
+  "avocado": {
+   "name": "酪梨",
+   "aka": []
+  },
+  "dragon_fruit": {
+   "name": "火龍果",
+   "aka": []
+  },
+  "rambutan": {
+   "name": "紅毛丹",
+   "aka": []
+  },
+  "papaya": {
+   "name": "木瓜",
+   "aka": []
+  },
+  "durian": {
+   "name": "榴槤",
+   "aka": []
+  },
+  "jackfruit": {
+   "name": "波羅蜜",
+   "aka": []
+  },
+  "longan": {
+   "name": "龍眼",
+   "aka": []
+  },
+  "lychee": {
+   "name": "荔枝",
+   "aka": []
+  },
+  "mangosteen": {
+   "name": "山竹",
+   "aka": []
+  },
+  "pomelo": {
+   "name": "柚子",
+   "aka": [
+    "文旦"
+   ]
+  },
+  "watermelon": {
+   "name": "西瓜",
+   "aka": []
+  },
+  "grapes": {
+   "name": "葡萄",
+   "aka": []
+  },
+  "strawberries": {
+   "name": "草莓",
+   "aka": []
+  },
+  "blueberries": {
+   "name": "藍莓",
+   "aka": []
+  },
+  "pineapple": {
+   "name": "鳳梨",
+   "aka": [
+    "旺來"
+   ]
+  },
+  "cantaloupe": {
+   "name": "哈密瓜",
+   "aka": [
+    "洋香瓜"
+   ]
+  },
+  "honeydew": {
+   "name": "蜜瓜",
+   "aka": [
+    "白蜜瓜"
+   ]
+  },
+  "cherries": {
+   "name": "櫻桃",
+   "aka": []
+  },
+  "sapodilla": {
+   "name": "人心果",
+   "aka": []
+  },
+  "custard_apple": {
+   "name": "釋迦",
+   "aka": [
+    "番荔枝"
+   ]
+  },
+  "soursop": {
+   "name": "刺果番荔枝",
+   "aka": []
+  },
+  "rose_apple": {
+   "name": "蓮霧",
+   "aka": []
+  },
+  "star_fruit": {
+   "name": "楊桃",
+   "aka": []
+  },
+  "pomegranate": {
+   "name": "石榴籽",
+   "aka": [
+    "石榴"
+   ]
+  },
+  "star_apple": {
+   "name": "星蘋果",
+   "aka": [
+    "牛奶果"
+   ]
+  },
+  "broccoli_boiled": {
+   "name": "綠花椰菜（水煮或蒸）",
+   "aka": [
+    "青花菜",
+    "水煮綠花椰菜"
+   ]
+  },
+  "cauliflower_boiled": {
+   "name": "水煮白花椰菜",
+   "aka": [
+    "白花椰菜"
+   ]
+  },
+  "cabbage_boiled": {
+   "name": "水煮高麗菜",
+   "aka": [
+    "燙高麗菜"
+   ]
+  },
+  "cabbage_raw": {
+   "name": "生高麗菜絲",
+   "aka": [
+    "高麗菜絲"
+   ]
+  },
+  "carrot_raw": {
+   "name": "生紅蘿蔔",
+   "aka": [
+    "紅蘿蔔條",
+    "生胡蘿蔔"
+   ]
+  },
+  "carrot_boiled": {
+   "name": "水煮紅蘿蔔",
+   "aka": [
+    "燙紅蘿蔔"
+   ]
+  },
+  "cucumber": {
+   "name": "小黃瓜",
+   "aka": [
+    "黃瓜"
+   ]
+  },
+  "tomato": {
+   "name": "番茄",
+   "aka": [
+    "蕃茄"
+   ]
+  },
+  "cherry_tomatoes": {
+   "name": "小番茄",
+   "aka": [
+    "聖女番茄"
+   ]
+  },
+  "lettuce": {
+   "name": "生菜",
+   "aka": [
+    "萵苣"
+   ]
+  },
+  "side_salad": {
+   "name": "生菜沙拉（不加醬）",
+   "aka": [
+    "蔬菜沙拉",
+    "田園沙拉"
+   ]
+  },
+  "side_salad_vinaigrette": {
+   "name": "生菜沙拉（油醋醬）",
+   "aka": [
+    "油醋沙拉"
+   ]
+  },
+  "side_salad_sesame": {
+   "name": "生菜沙拉（焙煎胡麻醬）",
+   "aka": [
+    "胡麻醬沙拉",
+    "芝麻醬沙拉"
+   ]
+  },
+  "spinach_boiled": {
+   "name": "水煮菠菜",
+   "aka": [
+    "燙菠菜"
+   ]
+  },
+  "bok_choy_boiled": {
+   "name": "水煮青江菜",
+   "aka": [
+    "燙青江菜",
+    "小白菜"
+   ]
+  },
+  "mustard_greens_boiled": {
+   "name": "水煮芥菜",
+   "aka": [
+    "燙芥菜"
+   ]
+  },
+  "green_beans_boiled": {
+   "name": "水煮四季豆",
+   "aka": [
+    "燙四季豆"
+   ]
+  },
+  "bean_sprouts": {
+   "name": "生豆芽菜",
+   "aka": [
+    "豆芽菜",
+    "綠豆芽"
+   ]
+  },
+  "pumpkin_boiled": {
+   "name": "水煮南瓜",
+   "aka": [
+    "燙南瓜"
+   ]
+  },
+  "bottle_gourd_boiled": {
+   "name": "水煮瓠瓜",
+   "aka": [
+    "水煮葫蘆瓜"
+   ]
+  },
+  "eggplant_boiled": {
+   "name": "茄子（水煮或蒸）",
+   "aka": [
+    "水煮茄子",
+    "清蒸茄子"
+   ]
+  },
+  "okra_boiled": {
+   "name": "水煮秋葵",
+   "aka": [
+    "燙秋葵"
+   ]
+  },
+  "amaranth_boiled": {
+   "name": "水煮莧菜",
+   "aka": [
+    "燙莧菜"
+   ]
+  },
+  "sweet_potato_leaves_boiled": {
+   "name": "水煮地瓜葉",
+   "aka": [
+    "燙地瓜葉"
+   ]
+  },
+  "radish_boiled": {
+   "name": "水煮白蘿蔔",
+   "aka": [
+    "燙白蘿蔔"
+   ]
+  },
+  "corn_sweet_cob": {
+   "name": "水煮甜玉米（帶芯）",
+   "aka": [
+    "甜玉米",
+    "玉米"
+   ]
+  },
+  "corn_waxy_cob": {
+   "name": "水煮糯玉米（帶芯）",
+   "aka": [
+    "糯玉米",
+    "黏玉米"
+   ]
+  },
+  "potato_boiled": {
+   "name": "水煮馬鈴薯",
+   "aka": [
+    "煮馬鈴薯"
+   ]
+  },
+  "potato_baked": {
+   "name": "烤馬鈴薯（帶皮）",
+   "aka": [
+    "烤薯"
+   ]
+  },
+  "sweet_potato_boiled": {
+   "name": "水煮地瓜",
+   "aka": [
+    "煮地瓜",
+    "番薯"
+   ]
+  },
+  "taro_boiled": {
+   "name": "芋頭（水煮或蒸）",
+   "aka": [
+    "蒸芋頭",
+    "水煮芋頭"
+   ]
+  },
+  "cassava_boiled": {
+   "name": "水煮樹薯",
+   "aka": [
+    "木薯"
+   ]
+  },
+  "mushrooms_boiled": {
+   "name": "水煮洋菇",
+   "aka": [
+    "煮蘑菇"
+   ]
+  },
+  "enoki": {
+   "name": "金針菇",
+   "aka": []
+  },
+  "bell_pepper": {
+   "name": "生甜椒",
+   "aka": [
+    "甜椒",
+    "彩椒"
+   ]
+  },
+  "asparagus_boiled": {
+   "name": "水煮蘆筍",
+   "aka": [
+    "燙蘆筍"
+   ]
+  },
+  "kale_raw": {
+   "name": "生羽衣甘藍",
+   "aka": [
+    "羽衣甘藍"
+   ]
+  },
+  "peas_boiled": {
+   "name": "水煮青豆仁",
+   "aka": [
+    "青豆",
+    "豌豆"
+   ]
+  },
+  "mixed_veg_boiled": {
+   "name": "水煮綜合蔬菜（紅蘿蔔、玉米、青豆）",
+   "aka": [
+    "什錦蔬菜",
+    "綜合蔬菜"
+   ]
+  },
+  "intl.stir_fried_vegetables": {
+   "name": "炒綜合蔬菜",
+   "aka": [
+    "清炒什錦蔬菜",
+    "炒雜菜",
+    "炒時蔬"
+   ]
+  },
+  "chayote_boiled": {
+   "name": "水煮佛手瓜",
+   "aka": [
+    "隼人瓜"
+   ]
+  },
+  "kohlrabi_boiled": {
+   "name": "水煮球莖甘藍",
+   "aka": [
+    "大頭菜"
+   ]
+  },
+  "gai_lan_boiled": {
+   "name": "水煮芥蘭",
+   "aka": [
+    "燙芥蘭"
+   ]
+  },
+  "rice_brown_cooked": {
+   "name": "糙米飯",
+   "aka": [
+    "煮糙米"
+   ]
+  },
+  "sticky_rice": {
+   "name": "糯米飯（蒸）",
+   "aka": [
+    "蒸糯米",
+    "糯米"
+   ]
+  },
+  "oatmeal_water": {
+   "name": "燕麥粥（用水煮）",
+   "aka": [
+    "燕麥粥"
+   ]
+  },
+  "oats_dry": {
+   "name": "燕麥片（未煮）",
+   "aka": [
+    "燕麥片"
+   ]
+  },
+  "bread_white": {
+   "name": "白吐司",
+   "aka": [
+    "吐司",
+    "白麵包"
+   ]
+  },
+  "bread_wholewheat": {
+   "name": "全麥吐司",
+   "aka": [
+    "全麥麵包"
+   ]
+  },
+  "bread_multigrain": {
+   "name": "多穀吐司",
+   "aka": [
+    "雜糧麵包"
+   ]
+  },
+  "baguette_slice": {
+   "name": "法國長棍麵包（3 cm 切片）",
+   "aka": [
+    "法國麵包",
+    "長棍麵包"
+   ]
+  },
+  "tortilla_flour": {
+   "name": "墨西哥麵粉餅皮（20 cm）",
+   "aka": [
+    "墨西哥餅皮",
+    "墨西哥薄餅"
+   ]
+  },
+  "bagel": {
+   "name": "原味貝果",
+   "aka": [
+    "貝果"
+   ]
+  },
+  "pasta_cooked": {
+   "name": "煮熟義大利麵（直麵、通心粉）",
+   "aka": [
+    "義大利麵",
+    "通心粉"
+   ]
+  },
+  "pasta_wholewheat_cooked": {
+   "name": "煮熟全麥義大利麵",
+   "aka": [
+    "全麥義大利麵"
+   ]
+  },
+  "rice_noodles_cooked": {
+   "name": "越南米線（無配料）",
+   "aka": [
+    "米線",
+    "越南米粉"
+   ]
+  },
+  "egg_noodles_cooked": {
+   "name": "煮熟蛋麵",
+   "aka": [
+    "蛋麵",
+    "雞蛋麵"
+   ]
+  },
+  "instant_noodles": {
+   "name": "泡麵（1 包，未泡，含調味包）",
+   "aka": [
+    "速食麵",
+    "袋裝泡麵"
+   ]
+  },
+  "glass_noodles_cooked": {
+   "name": "煮熟冬粉",
+   "aka": [
+    "冬粉",
+    "粉絲"
+   ]
+  },
+  "quinoa_cooked": {
+   "name": "煮熟藜麥",
+   "aka": [
+    "藜麥"
+   ]
+  },
+  "granola": {
+   "name": "穀麥脆片",
+   "aka": [
+    "格蘭諾拉麥片",
+    "燕麥脆片"
+   ]
+  },
+  "corn_flakes": {
+   "name": "玉米片",
+   "aka": [
+    "玉米脆片"
+   ]
+  },
+  "cereal_with_milk": {
+   "name": "早餐麥片（加牛奶）",
+   "aka": [
+    "牛奶麥片"
+   ]
+  },
+  "rice_cake_puffed": {
+   "name": "爆米餅",
+   "aka": [
+    "米餅"
+   ]
+  },
+  "chicken_breast_grilled": {
+   "name": "烤雞胸肉（去皮）",
+   "aka": [
+    "烤雞胸"
+   ]
+  },
+  "chicken_breast_boiled": {
+   "name": "水煮雞胸肉",
+   "aka": [
+    "白煮雞胸"
+   ]
+  },
+  "chicken_breast_pan_fried": {
+   "name": "香煎雞胸肉（用油）",
+   "aka": [
+    "煎雞胸肉"
+   ]
+  },
+  "chicken_thigh_roasted": {
+   "name": "烤雞腿肉（帶皮）",
+   "aka": [
+    "烤雞腿"
+   ]
+  },
+  "chicken_thigh_skinless": {
+   "name": "熟去皮雞腿肉",
+   "aka": [
+    "去皮雞腿"
+   ]
+  },
+  "chicken_drumstick": {
+   "name": "烤棒棒腿（帶皮）",
+   "aka": [
+    "雞棒棒腿"
+   ]
+  },
+  "chicken_wing": {
+   "name": "烤雞翅",
+   "aka": [
+    "烤雞翅膀"
+   ]
+  },
+  "roast_chicken": {
+   "name": "烤雞（帶皮雞肉）",
+   "aka": [
+    "烤全雞"
+   ]
+  },
+  "chicken_liver": {
+   "name": "熟雞肝",
+   "aka": [
+    "雞肝"
+   ]
+  },
+  "pork_loin": {
+   "name": "烤豬里肌（瘦）",
+   "aka": [
+    "烤豬排",
+    "豬里肌"
+   ]
+  },
+  "pork_tenderloin": {
+   "name": "熟豬小里肌",
+   "aka": [
+    "小里肌"
+   ]
+  },
+  "pork_lean_boiled": {
+   "name": "水煮瘦豬肉",
+   "aka": [
+    "白煮瘦肉"
+   ]
+  },
+  "pork_belly": {
+   "name": "烤豬五花肉",
+   "aka": [
+    "五花肉",
+    "三層肉"
+   ]
+  },
+  "pork_ribs": {
+   "name": "燉豬肋排（僅肉）",
+   "aka": [
+    "燉排骨",
+    "紅燒排骨"
+   ]
+  },
+  "ground_pork_cooked": {
+   "name": "熟豬絞肉",
+   "aka": [
+    "豬絞肉"
+   ]
+  },
+  "ham": {
+   "name": "火腿片",
+   "aka": [
+    "火腿"
+   ]
+  },
+  "bacon": {
+   "name": "煎培根",
+   "aka": [
+    "培根"
+   ]
+  },
+  "sausage": {
+   "name": "熱狗腸",
+   "aka": [
+    "熱狗",
+    "法蘭克福香腸"
+   ]
+  },
+  "beef_steak": {
+   "name": "烤牛排（沙朗）",
+   "aka": [
+    "沙朗牛排",
+    "牛排"
+   ]
+  },
+  "beef_lean_cooked": {
+   "name": "熟瘦牛肉",
+   "aka": [
+    "瘦牛肉"
+   ]
+  },
+  "beef_shank": {
+   "name": "水煮牛腱",
+   "aka": [
+    "牛腱"
+   ]
+  },
+  "beef_patty": {
+   "name": "烤牛肉漢堡肉排",
+   "aka": [
+    "漢堡肉",
+    "牛肉漢堡肉"
+   ]
+  },
+  "ground_beef_lean": {
+   "name": "熟牛絞肉（瘦肉 90%）",
+   "aka": [
+    "牛絞肉"
+   ]
+  },
+  "duck_with_skin": {
+   "name": "熟鴨肉（帶皮）",
+   "aka": [
+    "鴨肉"
+   ]
+  },
+  "liver_pate": {
+   "name": "肝醬（罐頭）",
+   "aka": [
+    "肝泥醬"
+   ]
+  },
+  "luncheon_meat": {
+   "name": "豬肉午餐肉（罐頭）",
+   "aka": [
+    "午餐肉"
+   ]
+  },
+  "salmon_cooked": {
+   "name": "鮭魚排（烤或煎）",
+   "aka": [
+    "鮭魚"
+   ]
+  },
+  "tuna_canned_water": {
+   "name": "水漬鮪魚罐頭（瀝乾）",
+   "aka": [
+    "鮪魚罐頭"
+   ]
+  },
+  "tuna_canned_oil": {
+   "name": "油漬鮪魚罐頭（瀝乾）",
+   "aka": [
+    "油漬鮪魚"
+   ]
+  },
+  "tilapia_cooked": {
+   "name": "台灣鯛（烤或蒸）",
+   "aka": [
+    "吳郭魚"
+   ]
+  },
+  "basa_cooked": {
+   "name": "熟巴沙魚排",
+   "aka": [
+    "巴沙魚",
+    "越南鯰魚"
+   ]
+  },
+  "mackerel_cooked": {
+   "name": "土魠魚（烤或蒸）",
+   "aka": [
+    "馬加魚"
+   ]
+  },
+  "sardines_tomato": {
+   "name": "茄汁沙丁魚罐頭",
+   "aka": [
+    "沙丁魚罐頭"
+   ]
+  },
+  "shrimp_boiled": {
+   "name": "蝦仁（水煮或蒸，已去殼）",
+   "aka": [
+    "水煮蝦",
+    "蝦仁"
+   ]
+  },
+  "squid_steamed": {
+   "name": "魷魚（蒸或烤）",
+   "aka": [
+    "烤魷魚"
+   ]
+  },
+  "squid_fried": {
+   "name": "炸魷魚圈",
+   "aka": [
+    "炸花枝"
+   ]
+  },
+  "crab_steamed": {
+   "name": "蒸蟹肉",
+   "aka": [
+    "蟹肉"
+   ]
+  },
+  "crab_sticks": {
+   "name": "蟹肉棒",
+   "aka": [
+    "蟹味棒"
+   ]
+  },
+  "egg_boiled": {
+   "name": "水煮蛋",
+   "aka": [
+    "蛋",
+    "雞蛋",
+    "白煮蛋"
+   ]
+  },
+  "egg_fried": {
+   "name": "煎蛋",
+   "aka": [
+    "荷包蛋"
+   ]
+  },
+  "scrambled_eggs": {
+   "name": "炒蛋（2 顆蛋）",
+   "aka": [
+    "炒蛋"
+   ]
+  },
+  "egg_white": {
+   "name": "熟蛋白",
+   "aka": [
+    "水煮蛋白"
+   ]
+  },
+  "duck_egg": {
+   "name": "水煮鴨蛋",
+   "aka": [
+    "鴨蛋"
+   ]
+  },
+  "quail_eggs": {
+   "name": "水煮鵪鶉蛋",
+   "aka": [
+    "鵪鶉蛋"
+   ]
+  },
+  "tofu": {
+   "name": "板豆腐",
+   "aka": [
+    "豆腐"
+   ]
+  },
+  "tofu_silken": {
+   "name": "嫩豆腐",
+   "aka": []
+  },
+  "milk_whole": {
+   "name": "全脂牛奶",
+   "aka": [
+    "牛奶",
+    "鮮奶"
+   ]
+  },
+  "milk_lowfat": {
+   "name": "低脂牛奶（2%）",
+   "aka": [
+    "低脂鮮奶"
+   ]
+  },
+  "milk_skim": {
+   "name": "脫脂牛奶",
+   "aka": [
+    "脫脂鮮奶"
+   ]
+  },
+  "milk_sweetened_box": {
+   "name": "加糖保久乳（180 ml 盒裝）",
+   "aka": [
+    "保久乳"
+   ]
+  },
+  "chocolate_milk_box": {
+   "name": "巧克力牛奶（180 ml 盒裝）",
+   "aka": [
+    "巧克力奶"
+   ]
+  },
+  "condensed_milk": {
+   "name": "加糖煉乳",
+   "aka": [
+    "煉乳"
+   ]
+  },
+  "yogurt_plain": {
+   "name": "無糖優格（100 g 杯裝）",
+   "aka": [
+    "原味優格"
+   ]
+  },
+  "greek_yogurt_nonfat": {
+   "name": "無脂希臘優格",
+   "aka": [
+    "脫脂希臘優格"
+   ]
+  },
+  "greek_yogurt_whole": {
+   "name": "全脂希臘優格",
+   "aka": []
+  },
+  "yogurt_fruit": {
+   "name": "水果優格（100 g 杯裝）",
+   "aka": [
+    "果粒優格"
+   ]
+  },
+  "drinking_yogurt": {
+   "name": "優酪乳（180 ml 盒裝）",
+   "aka": [
+    "飲用優格"
+   ]
+  },
+  "probiotic_drink": {
+   "name": "乳酸菌發酵乳飲料（65 ml 瓶裝）",
+   "aka": [
+    "養樂多",
+    "益生菌飲料"
+   ]
+  },
+  "cheese_slice": {
+   "name": "起司片",
+   "aka": [
+    "乳酪片",
+    "美式起司片"
+   ]
+  },
+  "cheese_triangle": {
+   "name": "塗抹式三角起司",
+   "aka": [
+    "三角起司"
+   ]
+  },
+  "cheddar": {
+   "name": "切達起司",
+   "aka": []
+  },
+  "mozzarella": {
+   "name": "莫札瑞拉起司",
+   "aka": []
+  },
+  "cream_cheese": {
+   "name": "奶油起司",
+   "aka": [
+    "奶油乳酪"
+   ]
+  },
+  "cottage_cheese": {
+   "name": "茅屋起司（2%）",
+   "aka": []
+  },
+  "parmesan": {
+   "name": "帕瑪森起司粉",
+   "aka": [
+    "帕瑪森起司"
+   ]
+  },
+  "heavy_cream": {
+   "name": "動物性鮮奶油",
+   "aka": []
+  },
+  "whipped_cream": {
+   "name": "噴式鮮奶油",
+   "aka": []
+  },
+  "ice_cream_vanilla": {
+   "name": "香草冰淇淋",
+   "aka": [
+    "冰淇淋"
+   ]
+  },
+  "ice_cream_chocolate": {
+   "name": "巧克力冰淇淋",
+   "aka": []
+  },
+  "peanuts_roasted": {
+   "name": "烤花生",
+   "aka": [
+    "炒花生"
+   ]
+  },
+  "peanuts_boiled": {
+   "name": "水煮花生（已去殼）",
+   "aka": [
+    "煮花生"
+   ]
+  },
+  "almonds": {
+   "name": "杏仁果",
+   "aka": [
+    "杏仁"
+   ]
+  },
+  "cashews": {
+   "name": "烤腰果",
+   "aka": [
+    "腰果"
+   ]
+  },
+  "walnuts": {
+   "name": "核桃",
+   "aka": []
+  },
+  "pistachios": {
+   "name": "開心果（已去殼）",
+   "aka": []
+  },
+  "macadamia": {
+   "name": "夏威夷豆",
+   "aka": [
+    "澳洲堅果"
+   ]
+  },
+  "sunflower_seeds": {
+   "name": "葵花籽仁",
+   "aka": [
+    "葵花籽"
+   ]
+  },
+  "watermelon_seeds": {
+   "name": "西瓜子仁",
+   "aka": []
+  },
+  "pumpkin_seeds": {
+   "name": "南瓜籽仁",
+   "aka": [
+    "南瓜子"
+   ]
+  },
+  "chia_seeds": {
+   "name": "奇亞籽",
+   "aka": []
+  },
+  "flaxseed": {
+   "name": "亞麻籽粉",
+   "aka": [
+    "亞麻仁籽粉"
+   ]
+  },
+  "sesame_seeds": {
+   "name": "烤芝麻",
+   "aka": [
+    "熟芝麻"
+   ]
+  },
+  "mixed_nuts": {
+   "name": "烤綜合堅果",
+   "aka": [
+    "綜合堅果",
+    "堅果"
+   ]
+  },
+  "chestnuts_roasted": {
+   "name": "烤栗子",
+   "aka": [
+    "糖炒栗子"
+   ]
+  },
+  "black_beans_cooked": {
+   "name": "水煮黑豆",
+   "aka": [
+    "煮黑豆"
+   ]
+  },
+  "adzuki_beans_cooked": {
+   "name": "水煮紅豆",
+   "aka": [
+    "煮紅豆"
+   ]
+  },
+  "mung_beans_cooked": {
+   "name": "水煮綠豆",
+   "aka": [
+    "煮綠豆"
+   ]
+  },
+  "chickpeas_cooked": {
+   "name": "水煮鷹嘴豆",
+   "aka": [
+    "雞豆"
+   ]
+  },
+  "lentils_cooked": {
+   "name": "水煮小扁豆",
+   "aka": [
+    "扁豆"
+   ]
+  },
+  "cooking_oil": {
+   "name": "食用油（植物油）",
+   "aka": [
+    "沙拉油",
+    "植物油"
+   ]
+  },
+  "olive_oil": {
+   "name": "橄欖油",
+   "aka": []
+  },
+  "lard": {
+   "name": "豬油",
+   "aka": []
+  },
+  "coconut_oil": {
+   "name": "椰子油",
+   "aka": []
+  },
+  "sesame_oil": {
+   "name": "麻油",
+   "aka": [
+    "芝麻油"
+   ]
+  },
+  "butter": {
+   "name": "奶油",
+   "aka": []
+  },
+  "margarine": {
+   "name": "人造奶油",
+   "aka": [
+    "乳瑪琳"
+   ]
+  },
+  "mayonnaise": {
+   "name": "美乃滋",
+   "aka": []
+  },
+  "ketchup": {
+   "name": "番茄醬",
+   "aka": []
+  },
+  "soy_sauce": {
+   "name": "醬油",
+   "aka": []
+  },
+  "fish_sauce": {
+   "name": "魚露",
+   "aka": []
+  },
+  "chili_sauce": {
+   "name": "辣椒醬（是拉差風味）",
+   "aka": [
+    "是拉差辣椒醬",
+    "辣椒醬"
+   ]
+  },
+  "sweet_chili_sauce": {
+   "name": "甜辣醬",
+   "aka": [
+    "泰式甜辣醬"
+   ]
+  },
+  "hoisin": {
+   "name": "海鮮醬",
+   "aka": []
+  },
+  "oyster_sauce": {
+   "name": "蠔油",
+   "aka": []
+  },
+  "bbq_sauce": {
+   "name": "燒烤醬",
+   "aka": [
+    "烤肉醬"
+   ]
+  },
+  "teriyaki_sauce": {
+   "name": "照燒醬",
+   "aka": []
+  },
+  "mustard": {
+   "name": "黃芥末醬",
+   "aka": [
+    "黃芥末"
+   ]
+  },
+  "peanut_butter": {
+   "name": "花生醬",
+   "aka": []
+  },
+  "chocolate_spread": {
+   "name": "巧克力榛果醬",
+   "aka": [
+    "榛果巧克力醬"
+   ]
+  },
+  "honey": {
+   "name": "蜂蜜",
+   "aka": []
+  },
+  "sugar": {
+   "name": "砂糖",
+   "aka": [
+    "糖"
+   ]
+  },
+  "jam": {
+   "name": "果醬",
+   "aka": []
+  },
+  "maple_syrup": {
+   "name": "楓糖漿",
+   "aka": [
+    "鬆餅糖漿"
+   ]
+  },
+  "coconut_milk": {
+   "name": "椰漿（罐頭）",
+   "aka": [
+    "椰奶"
+   ]
+  },
+  "pasta_sauce": {
+   "name": "番茄義大利麵醬",
+   "aka": [
+    "紅醬"
+   ]
+  },
+  "ranch_dressing": {
+   "name": "田園沙拉醬",
+   "aka": [
+    "牧場沙拉醬"
+   ]
+  },
+  "vinaigrette": {
+   "name": "義式油醋醬",
+   "aka": [
+    "油醋醬"
+   ]
+  },
+  "caesar_dressing": {
+   "name": "凱薩沙拉醬",
+   "aka": [
+    "凱撒沙拉醬"
+   ]
+  },
+  "thousand_island": {
+   "name": "千島醬",
+   "aka": [
+    "千島沙拉醬"
+   ]
+  },
+  "sesame_dressing": {
+   "name": "焙煎胡麻醬",
+   "aka": [
+    "胡麻醬",
+    "芝麻沙拉醬"
+   ]
+  },
+  "honey_mustard": {
+   "name": "蜂蜜芥末醬",
+   "aka": []
+  },
+  "water": {
+   "name": "水",
+   "aka": [
+    "開水",
+    "礦泉水"
+   ]
+  },
+  "black_coffee": {
+   "name": "黑咖啡（無糖）",
+   "aka": [
+    "咖啡",
+    "美式咖啡",
+    "冰美式"
+   ]
+  },
+  "coffee_milk_sugar": {
+   "name": "牛奶咖啡（加糖）",
+   "aka": []
+  },
+  "latte": {
+   "name": "拿鐵",
+   "aka": [
+    "拿鐵咖啡",
+    "冰拿鐵"
+   ]
+  },
+  "mocha": {
+   "name": "摩卡",
+   "aka": [
+    "摩卡咖啡"
+   ]
+  },
+  "instant_coffee_3in1": {
+   "name": "三合一咖啡（1 包，已沖泡）",
+   "aka": [
+    "三合一即溶咖啡"
+   ]
+  },
+  "black_tea": {
+   "name": "無糖茶",
+   "aka": [
+    "熱茶",
+    "無糖紅茶"
+   ]
+  },
+  "green_tea": {
+   "name": "無糖綠茶",
+   "aka": [
+    "熱綠茶"
+   ]
+  },
+  "bottled_lemon_tea": {
+   "name": "瓶裝檸檬冰茶（455 ml）",
+   "aka": [
+    "檸檬紅茶"
+   ]
+  },
+  "bottled_green_tea": {
+   "name": "瓶裝加糖綠茶（455 ml）",
+   "aka": [
+    "瓶裝綠茶"
+   ]
+  },
+  "cola": {
+   "name": "可樂（330 ml 罐裝）",
+   "aka": [
+    "汽水",
+    "可口可樂"
+   ]
+  },
+  "diet_cola": {
+   "name": "零卡可樂（330 ml 罐裝）",
+   "aka": [
+    "無糖可樂"
+   ]
+  },
+  "lemon_lime_soda": {
+   "name": "檸檬萊姆汽水（330 ml 罐裝）",
+   "aka": [
+    "雪碧"
+   ]
+  },
+  "orange_soda": {
+   "name": "柳橙汽水（330 ml 罐裝）",
+   "aka": [
+    "橘子汽水"
+   ]
+  },
+  "orange_juice": {
+   "name": "現榨柳橙汁（不加糖）",
+   "aka": [
+    "柳橙汁",
+    "鮮榨柳橙汁"
+   ]
+  },
+  "apple_juice": {
+   "name": "蘋果汁",
+   "aka": []
+  },
+  "sports_drink": {
+   "name": "運動飲料（500 ml 瓶裝）",
+   "aka": [
+    "運動飲"
+   ]
+  },
+  "energy_drink": {
+   "name": "能量飲料（250 ml 罐裝）",
+   "aka": [
+    "提神飲料"
+   ]
+  },
+  "beer_can": {
+   "name": "啤酒（330 ml 罐裝）",
+   "aka": [
+    "罐裝啤酒"
+   ]
+  },
+  "beer_bottle": {
+   "name": "瓶裝啤酒（450 ml）",
+   "aka": [
+    "玻璃瓶啤酒"
+   ]
+  },
+  "draft_beer": {
+   "name": "淡生啤酒（杯裝）",
+   "aka": [
+    "生啤酒"
+   ]
+  },
+  "light_beer_can": {
+   "name": "低熱量啤酒（330 ml 罐裝）",
+   "aka": [
+    "輕啤酒"
+   ]
+  },
+  "red_wine": {
+   "name": "紅酒",
+   "aka": [
+    "紅葡萄酒"
+   ]
+  },
+  "white_wine": {
+   "name": "白葡萄酒",
+   "aka": []
+  },
+  "spirits_shot": {
+   "name": "烈酒（30 ml，伏特加、威士忌、米酒）",
+   "aka": [
+    "伏特加",
+    "威士忌"
+   ]
+  },
+  "soy_milk_unsweetened": {
+   "name": "無糖豆漿",
+   "aka": [
+    "豆漿"
+   ]
+  },
+  "soy_milk_box": {
+   "name": "加糖豆漿（200 ml 盒裝）",
+   "aka": [
+    "盒裝豆漿"
+   ]
+  },
+  "almond_milk": {
+   "name": "無糖杏仁奶",
+   "aka": [
+    "杏仁奶"
+   ]
+  },
+  "oat_milk": {
+   "name": "燕麥奶",
+   "aka": []
+  },
+  "coconut_water_bottled": {
+   "name": "椰子水（330 ml 瓶裝或盒裝）",
+   "aka": []
+  },
+  "fruit_smoothie": {
+   "name": "水果冰沙（芒果、香蕉、草莓）",
+   "aka": [
+    "冰沙",
+    "果昔"
+   ]
+  },
+  "hot_chocolate": {
+   "name": "熱可可（牛奶調製）",
+   "aka": [
+    "熱巧克力"
+   ]
+  },
+  "malt_drink_box": {
+   "name": "巧克力麥芽飲（180 ml 盒裝）",
+   "aka": [
+    "巧克力麥芽飲品"
+   ]
+  },
+  "potato_chips": {
+   "name": "洋芋片",
+   "aka": [
+    "薯片"
+   ]
+  },
+  "corn_puffs": {
+   "name": "起司玉米脆",
+   "aka": [
+    "起司玉米棒"
+   ]
+  },
+  "saltine_crackers": {
+   "name": "蘇打餅乾",
+   "aka": [
+    "鹹蘇打餅"
+   ]
+  },
+  "butter_crackers": {
+   "name": "奶油蘇打餅",
+   "aka": []
+  },
+  "butter_cookies": {
+   "name": "奶油酥餅",
+   "aka": [
+    "奶油餅乾"
+   ]
+  },
+  "sandwich_cookies": {
+   "name": "巧克力夾心餅乾",
+   "aka": [
+    "夾心餅乾"
+   ]
+  },
+  "milk_chocolate": {
+   "name": "牛奶巧克力（40 g）",
+   "aka": [
+    "巧克力棒"
+   ]
+  },
+  "dark_chocolate": {
+   "name": "黑巧克力",
+   "aka": []
+  },
+  "wafer_bar": {
+   "name": "巧克力威化棒（4 條裝）",
+   "aka": [
+    "巧克力威化餅"
+   ]
+  },
+  "caramel_peanut_bar": {
+   "name": "花生焦糖巧克力棒",
+   "aka": [
+    "花生焦糖棒"
+   ]
+  },
+  "hard_candy": {
+   "name": "硬糖",
+   "aka": [
+    "糖果"
+   ]
+  },
+  "gummy_candy": {
+   "name": "軟糖",
+   "aka": [
+    "小熊軟糖"
+   ]
+  },
+  "chocopie": {
+   "name": "巧克力棉花糖派",
+   "aka": [
+    "巧克力派"
+   ]
+  },
+  "peanut_brittle": {
+   "name": "花生糖",
+   "aka": [
+    "花生酥糖"
+   ]
+  },
+  "sponge_cake": {
+   "name": "海綿蛋糕（切片）",
+   "aka": [
+    "海綿蛋糕"
+   ]
+  },
+  "chocolate_cake": {
+   "name": "巧克力蛋糕（含糖霜，切片）",
+   "aka": [
+    "巧克力蛋糕"
+   ]
+  },
+  "cream_cake": {
+   "name": "鮮奶油蛋糕（生日蛋糕，切片）",
+   "aka": [
+    "生日蛋糕"
+   ]
+  },
+  "sweet_bun": {
+   "name": "甜麵包",
+   "aka": [
+    "甜餐包"
+   ]
+  },
+  "popcorn_butter": {
+   "name": "奶油爆米花",
+   "aka": [
+    "爆米花"
+   ]
+  },
+  "popcorn_caramel": {
+   "name": "焦糖爆米花",
+   "aka": []
+  },
+  "rice_crackers": {
+   "name": "米果（甜鹹口味）",
+   "aka": [
+    "仙貝"
+   ]
+  },
+  "cup_noodles": {
+   "name": "杯麵（65 g，未泡）",
+   "aka": [
+    "泡麵杯"
+   ]
+  },
+  "protein_bar": {
+   "name": "蛋白棒",
+   "aka": [
+    "高蛋白能量棒"
+   ]
+  },
+  "granola_bar": {
+   "name": "穀物棒",
+   "aka": [
+    "燕麥棒"
+   ]
+  },
+  "raisins": {
+   "name": "葡萄乾",
+   "aka": []
+  },
+  "dried_mango": {
+   "name": "芒果乾（加糖）",
+   "aka": []
+  },
+  "dates": {
+   "name": "椰棗",
+   "aka": []
+  },
+  "banana_chips": {
+   "name": "香蕉脆片",
+   "aka": [
+    "香蕉乾"
+   ]
+  },
+  "beef_jerky": {
+   "name": "牛肉乾",
+   "aka": [
+    "牛肉條"
+   ]
+  },
+  "seaweed_snack": {
+   "name": "烤海苔（5 g 小包）",
+   "aka": [
+    "海苔片",
+    "海苔"
+   ]
+  },
+  "cream_wafers": {
+   "name": "夾心威化餅",
+   "aka": [
+    "威化餅"
+   ]
+  },
+  "whey_scoop": {
+   "name": "乳清蛋白粉（1 匙）",
+   "aka": [
+    "乳清蛋白",
+    "蛋白粉"
+   ]
+  },
+  "whey_shake_water": {
+   "name": "乳清蛋白飲（加水）",
+   "aka": [
+    "蛋白飲",
+    "高蛋白"
+   ]
+  },
+  "whey_shake_milk": {
+   "name": "乳清蛋白飲（加牛奶）",
+   "aka": [
+    "牛奶蛋白飲"
+   ]
+  },
+  "casein_shake": {
+   "name": "酪蛋白飲（加水）",
+   "aka": [
+    "酪蛋白"
+   ]
+  },
+  "mass_gainer_shake": {
+   "name": "增重粉飲（100 g 粉，加水）",
+   "aka": [
+    "增重粉"
+   ]
+  },
+  "protein_shake_rtd": {
+   "name": "即飲蛋白飲（330 ml）",
+   "aka": [
+    "即飲蛋白"
+   ]
+  },
+  "plant_protein_shake": {
+   "name": "植物蛋白飲（加水）",
+   "aka": [
+    "大豆蛋白飲",
+    "純素蛋白"
+   ]
+  },
+  "protein_smoothie": {
+   "name": "蛋白冰沙（乳清、香蕉、牛奶）",
+   "aka": [
+    "香蕉蛋白飲"
+   ]
+  },
+  "oatmeal_banana": {
+   "name": "香蕉燕麥粥",
+   "aka": []
+  },
+  "overnight_oats": {
+   "name": "隔夜燕麥（牛奶、優格、奇亞籽、蜂蜜）",
+   "aka": [
+    "隔夜燕麥"
+   ]
+  },
+  "instant_oatmeal_flavored": {
+   "name": "即食調味燕麥（1 包，加水沖泡）",
+   "aka": [
+    "即食燕麥"
+   ]
+  },
+  "protein_oatmeal": {
+   "name": "蛋白燕麥粥（燕麥加乳清）",
+   "aka": [
+    "蛋白燕麥"
+   ]
+  },
+  "greek_yogurt_honey": {
+   "name": "蜂蜜希臘優格",
+   "aka": []
+  },
+  "yogurt_parfait": {
+   "name": "希臘優格穀麥莓果杯",
+   "aka": [
+    "優格杯",
+    "優格穀麥"
+   ]
+  },
+  "pb_toast": {
+   "name": "花生醬吐司",
+   "aka": []
+  },
+  "pb_banana_toast": {
+   "name": "花生醬香蕉吐司",
+   "aka": []
+  },
+  "rice_cakes_pb": {
+   "name": "花生醬米餅",
+   "aka": []
+  },
+  "egg_white_omelette": {
+   "name": "蛋白歐姆蛋（4 顆蛋白）",
+   "aka": [
+    "蛋白蛋捲"
+   ]
+  },
+  "intl.chicken_rice_meal_prep": {
+   "name": "雞胸肉、米飯與綠花椰菜（備餐盒）",
+   "aka": [
+    "雞胸便當",
+    "增肌備餐",
+    "雞胸飯盒"
+   ]
+  },
+  "intl.chicken_sweet_potato_meal_prep": {
+   "name": "雞胸肉、地瓜與蔬菜（備餐盒）",
+   "aka": [
+    "雞胸地瓜便當",
+    "健康餐盒",
+    "地瓜雞胸餐"
+   ]
+  },
+  "intl.beef_rice_meal_prep": {
+   "name": "瘦牛肉、米飯與四季豆（備餐盒）",
+   "aka": [
+    "牛肉飯盒",
+    "瘦牛肉備餐",
+    "牛肉便當備餐"
+   ]
+  },
+  "intl.salmon_brown_rice_bowl": {
+   "name": "鮭魚、糙米與蘆筍（備餐盒）",
+   "aka": [
+    "鮭魚糙米餐盒",
+    "鮭魚備餐",
+    "鮭魚碗"
+   ]
+  },
+  "intl.grilled_chicken_salad": {
+   "name": "烤雞肉沙拉佐油醋醬",
+   "aka": [
+    "雞肉沙拉",
+    "烤雞沙拉",
+    "雞胸沙拉"
+   ]
+  },
+  "tuna_salad": {
+   "name": "鮪魚沙拉（含美乃滋與蔬菜）",
+   "aka": []
+  },
+  "jp.salmon_nigiri": {
+   "name": "鮭魚握壽司",
+   "aka": [
+    "鮭魚壽司",
+    "鮭魚握"
+   ]
+  },
+  "jp.tuna_nigiri": {
+   "name": "鮪魚握壽司",
+   "aka": [
+    "鮪魚壽司",
+    "鮪魚握"
+   ]
+  },
+  "jp.shrimp_nigiri": {
+   "name": "蝦握壽司",
+   "aka": [
+    "蝦壽司"
+   ]
+  },
+  "jp.california_roll": {
+   "name": "加州捲（蟹肉棒、酪梨、美乃滋、魚卵）",
+   "aka": [
+    "加州壽司捲",
+    "加州壽司",
+    "反捲壽司"
+   ]
+  },
+  "jp.kappa_maki": {
+   "name": "小黃瓜捲",
+   "aka": [
+    "小黃瓜壽司捲",
+    "河童捲",
+    "黃瓜壽司捲"
+   ]
+  },
+  "jp.tekka_maki": {
+   "name": "鮪魚捲",
+   "aka": [
+    "鐵火捲",
+    "鮪魚壽司捲"
+   ]
+  },
+  "jp.inari_sushi": {
+   "name": "稻荷壽司",
+   "aka": [
+    "豆皮壽司",
+    "豆腐皮壽司"
+   ]
+  },
+  "jp.salmon_sashimi": {
+   "name": "鮭魚生魚片",
+   "aka": [
+    "鮭魚刺身",
+    "生鮭魚"
+   ]
+  },
+  "jp.tuna_sashimi": {
+   "name": "鮪魚生魚片（赤身）",
+   "aka": [
+    "鮪魚刺身",
+    "紅肉鮪魚生魚片",
+    "赤身"
+   ]
+  },
+  "jp.tonkotsu_ramen": {
+   "name": "豚骨拉麵",
+   "aka": [
+    "豬骨拉麵",
+    "博多拉麵",
+    "日式豚骨拉麵"
+   ]
+  },
+  "jp.shoyu_ramen": {
+   "name": "醬油拉麵",
+   "aka": [
+    "日式醬油拉麵",
+    "中華蕎麥麵"
+   ]
+  },
+  "jp.miso_ramen": {
+   "name": "味噌拉麵",
+   "aka": [
+    "札幌拉麵",
+    "日式味噌拉麵"
+   ]
+  },
+  "jp.kake_udon": {
+   "name": "清湯烏龍麵",
+   "aka": [
+    "熱湯烏龍麵",
+    "素烏龍麵",
+    "烏龍湯麵"
+   ]
+  },
+  "jp.tempura_udon": {
+   "name": "天婦羅烏龍麵",
+   "aka": [
+    "蝦天婦羅烏龍麵",
+    "炸蝦烏龍麵",
+    "天婦羅烏龍"
+   ]
+  },
+  "jp.zaru_soba": {
+   "name": "沾醬蕎麥涼麵",
+   "aka": [
+    "日式蕎麥涼麵",
+    "笊籬蕎麥麵",
+    "蕎麥涼麵"
+   ]
+  },
+  "jp.shrimp_tempura": {
+   "name": "蝦天婦羅",
+   "aka": [
+    "炸蝦天婦羅",
+    "日式炸蝦"
+   ]
+  },
+  "jp.vegetable_tempura": {
+   "name": "綜合蔬菜天婦羅",
+   "aka": [
+    "蔬菜天婦羅",
+    "野菜天婦羅",
+    "天婦羅拼盤"
+   ]
+  },
+  "jp.tonkatsu": {
+   "name": "日式炸豬排佐醬",
+   "aka": [
+    "日式炸豬排",
+    "豬排",
+    "豚排",
+    "炸豬排"
+   ]
+  },
+  "jp.katsu_curry": {
+   "name": "豬排咖哩飯",
+   "aka": [
+    "日式炸豬排咖哩",
+    "咖哩豬排飯"
+   ]
+  },
+  "jp.curry_rice": {
+   "name": "日式咖哩飯（豬肉）",
+   "aka": [
+    "日式咖哩",
+    "咖哩飯",
+    "豬肉咖哩飯"
+   ]
+  },
+  "jp.gyudon": {
+   "name": "牛丼",
+   "aka": [
+    "牛肉丼",
+    "日式牛肉蓋飯",
+    "牛丼飯"
+   ]
+  },
+  "jp.oyakodon": {
+   "name": "親子丼",
+   "aka": [
+    "雞肉蛋丼",
+    "雞蛋丼",
+    "親子蓋飯"
+   ]
+  },
+  "jp.katsudon": {
+   "name": "豬排丼",
+   "aka": [
+    "炸豬排蓋飯",
+    "豬排蓋飯",
+    "勝利丼"
+   ]
+  },
+  "jp.karaage": {
+   "name": "日式唐揚炸雞（雞腿肉）",
+   "aka": [
+    "唐揚雞",
+    "日式炸雞",
+    "唐揚炸雞"
+   ]
+  },
+  "jp.gyoza": {
+   "name": "日式煎餃",
+   "aka": [
+    "日式豬肉煎餃",
+    "日式鍋貼"
+   ]
+  },
+  "jp.okonomiyaki": {
+   "name": "大阪燒（豬肉，佐醬與美乃滋）",
+   "aka": [
+    "日式什錦燒",
+    "御好燒"
+   ]
+  },
+  "jp.takoyaki": {
+   "name": "章魚燒（佐醬與美乃滋）",
+   "aka": [
+    "章魚小丸子",
+    "章魚燒球"
+   ]
+  },
+  "jp.yakitori": {
+   "name": "日式烤雞肉串（雞腿肉佐醬）",
+   "aka": [
+    "烤雞肉串",
+    "日式串燒",
+    "雞肉串燒"
+   ]
+  },
+  "jp.onigiri_salmon": {
+   "name": "鮭魚飯糰",
+   "aka": [
+    "鮭魚御飯糰",
+    "日式鮭魚飯糰"
+   ]
+  },
+  "jp.onigiri_tuna_mayo": {
+   "name": "鮪魚美乃滋飯糰",
+   "aka": [
+    "鮪魚沙拉飯糰",
+    "鮪魚御飯糰"
+   ]
+  },
+  "jp.miso_soup": {
+   "name": "味噌湯（豆腐、海帶芽）",
+   "aka": [
+    "日式味噌湯",
+    "豆腐味噌湯"
+   ]
+  },
+  "jp.edamame": {
+   "name": "毛豆（水煮，吃豆仁）",
+   "aka": [
+    "水煮毛豆",
+    "枝豆",
+    "日式毛豆"
+   ]
+  },
+  "jp.chicken_teriyaki": {
+   "name": "照燒雞（帶皮雞腿肉）",
+   "aka": [
+    "照燒雞腿",
+    "日式照燒雞",
+    "照燒雞肉"
+   ]
+  },
+  "jp.bento_karaage": {
+   "name": "日式便當（白飯、唐揚炸雞、玉子燒、蔬菜）",
+   "aka": [
+    "日式炸雞便當",
+    "唐揚便當",
+    "日本便當"
+   ]
+  },
+  "jp.tamagoyaki": {
+   "name": "玉子燒（甜味蛋捲）",
+   "aka": [
+    "日式蛋捲",
+    "厚燒玉子",
+    "日式煎蛋捲"
+   ]
+  },
+  "jp.chawanmushi": {
+   "name": "茶碗蒸",
+   "aka": [
+    "日式蒸蛋",
+    "日式茶碗蒸蛋"
+   ]
+  },
+  "jp.natto_rice": {
+   "name": "納豆飯",
+   "aka": [
+    "納豆拌飯",
+    "日式納豆飯"
+   ]
+  },
+  "jp.daifuku": {
+   "name": "大福麻糬（紅豆餡）",
+   "aka": [
+    "大福",
+    "日式麻糬",
+    "紅豆麻糬"
+   ]
+  },
+  "jp.dorayaki": {
+   "name": "銅鑼燒（紅豆餡）",
+   "aka": [
+    "紅豆銅鑼燒",
+    "銅鑼燒餅"
+   ]
+  },
+  "jp.matcha_latte": {
+   "name": "抹茶拿鐵（加糖，全脂牛奶）",
+   "aka": [
+    "抹茶牛奶",
+    "綠茶拿鐵",
+    "抹茶歐蕾"
+   ]
+  },
+  "jp.yakisoba": {
+   "name": "日式炒麵（豬肉）",
+   "aka": [
+    "日式豬肉炒麵"
+   ]
+  },
+  "jp.unadon": {
+   "name": "鰻魚丼",
+   "aka": [
+    "蒲燒鰻魚飯",
+    "烤鰻魚蓋飯",
+    "鰻魚飯"
+   ]
+  },
+  "jp.omurice": {
+   "name": "蛋包飯",
+   "aka": [
+    "日式蛋包飯",
+    "番茄醬蛋包飯",
+    "蕃茄雞肉蛋包飯"
+   ]
+  },
+  "jp.kaisendon": {
+   "name": "海鮮丼",
+   "aka": [
+    "生魚片蓋飯",
+    "海鮮蓋飯",
+    "散壽司"
+   ]
+  },
+  "jp.saba_shioyaki": {
+   "name": "鹽烤鯖魚",
+   "aka": [
+    "烤鯖魚",
+    "日式鹽烤青花魚",
+    "鹽燒青花魚"
+   ]
+  },
+  "jp.wakame_salad": {
+   "name": "海藻沙拉（調味海帶芽）",
+   "aka": [
+    "海帶芽沙拉",
+    "涼拌海帶芽",
+    "芝麻海帶芽"
+   ]
+  },
+  "jp.taiyaki": {
+   "name": "鯛魚燒（紅豆餡）",
+   "aka": [
+    "紅豆鯛魚燒",
+    "鯛魚燒餅",
+    "鯛魚餅"
+   ]
+  },
+  "jp.sake": {
+   "name": "清酒（日本米酒）",
+   "aka": [
+    "日本酒",
+    "日式清酒",
+    "日本米酒"
+   ]
+  },
+  "kr.kimchi": {
+   "name": "韓式泡菜（大白菜）",
+   "aka": [
+    "泡菜",
+    "韓國泡菜",
+    "大白菜泡菜"
+   ]
+  },
+  "kr.bibimbap": {
+   "name": "韓式拌飯（蔬菜、牛肉、蛋）",
+   "aka": [
+    "拌飯",
+    "韓國拌飯"
+   ]
+  },
+  "kr.dolsot_bibimbap": {
+   "name": "石鍋拌飯",
+   "aka": [
+    "韓式石鍋拌飯"
+   ]
+  },
+  "kr.bulgogi": {
+   "name": "韓式烤牛肉",
+   "aka": [
+    "韓式烤肉",
+    "烤牛肉",
+    "銅盤烤肉"
+   ]
+  },
+  "kr.samgyeopsal": {
+   "name": "韓式烤五花肉佐生菜包（單人份）",
+   "aka": [
+    "韓式五花肉",
+    "韓式烤五花"
+   ]
+  },
+  "kr.yangnyeom_chicken": {
+   "name": "韓式甜辣炸雞",
+   "aka": [
+    "甜辣炸雞",
+    "韓式調味炸雞",
+    "辣醬炸雞"
+   ]
+  },
+  "kr.fried_chicken": {
+   "name": "韓式炸雞（原味）",
+   "aka": [
+    "韓國炸雞",
+    "原味韓式炸雞",
+    "韓式原味炸雞"
+   ]
+  },
+  "kr.tteokbokki": {
+   "name": "辣炒年糕（含魚板）",
+   "aka": [
+    "韓式炒年糕",
+    "辣炒年糕",
+    "炒年糕"
+   ]
+  },
+  "kr.kimbap": {
+   "name": "韓式海苔飯捲",
+   "aka": [
+    "韓式紫菜飯捲",
+    "紫菜包飯",
+    "海苔飯捲"
+   ]
+  },
+  "kr.japchae": {
+   "name": "韓式炒冬粉",
+   "aka": [
+    "雜菜冬粉",
+    "韓式雜菜",
+    "韓式炒雜菜"
+   ]
+  },
+  "kr.kimchi_jjigae": {
+   "name": "泡菜鍋（豬肉、豆腐）",
+   "aka": [
+    "韓式泡菜湯",
+    "泡菜燉豬肉",
+    "泡菜豆腐鍋"
+   ]
+  },
+  "kr.sundubu_jjigae": {
+   "name": "嫩豆腐鍋（海鮮、蛋）",
+   "aka": [
+    "韓式豆腐鍋",
+    "辣豆腐煲",
+    "嫩豆腐煲"
+   ]
+  },
+  "kr.doenjang_jjigae": {
+   "name": "大醬湯",
+   "aka": [
+    "韓式大醬鍋",
+    "韓式味噌鍋",
+    "大醬鍋"
+   ]
+  },
+  "kr.budae_jjigae": {
+   "name": "部隊鍋（單人份）",
+   "aka": [
+    "部隊火鍋",
+    "韓式部隊鍋",
+    "韓式火腿鍋"
+   ]
+  },
+  "kr.samgyetang": {
+   "name": "蔘雞湯（可食用部分）",
+   "aka": [
+    "人蔘雞湯",
+    "韓式蔘雞湯",
+    "韓國人蔘雞"
+   ]
+  },
+  "kr.mul_naengmyeon": {
+   "name": "水冷麵",
+   "aka": [
+    "韓式冷麵",
+    "冷麵",
+    "韓式蕎麥冷麵"
+   ]
+  },
+  "kr.jajangmyeon": {
+   "name": "韓式炸醬麵",
+   "aka": [
+    "黑豆醬麵",
+    "韓式黑醬麵"
+   ]
+  },
+  "kr.jjamppong": {
+   "name": "韓式辣海鮮麵",
+   "aka": [
+    "海鮮辣湯麵",
+    "韓式炒碼麵",
+    "炒碼麵"
+   ]
+  },
+  "kr.ramyeon": {
+   "name": "韓式泡麵（含湯煮好）",
+   "aka": [
+    "韓國泡麵",
+    "韓式拉麵",
+    "辛拉麵"
+   ]
+  },
+  "kr.buldak_bokkeum_myeon": {
+   "name": "韓式辣炒泡麵（火辣雞肉風味，1 包，煮好）",
+   "aka": [
+    "火辣雞肉炒麵",
+    "辣雞麵",
+    "火雞麵"
+   ]
+  },
+  "kr.galbi": {
+   "name": "韓式烤牛小排（醃漬）",
+   "aka": [
+    "韓式燒肉小排",
+    "烤牛肋排",
+    "韓式烤排骨"
+   ]
+  },
+  "kr.kimchi_fried_rice": {
+   "name": "泡菜炒飯佐荷包蛋",
+   "aka": [
+    "韓式泡菜炒飯",
+    "泡菜蛋炒飯"
+   ]
+  },
+  "kr.haemul_pajeon": {
+   "name": "海鮮蔥餅",
+   "aka": [
+    "韓式海鮮煎餅",
+    "韓式蔥煎餅",
+    "海鮮煎餅"
+   ]
+  },
+  "kr.eomuk_skewer": {
+   "name": "魚板串（附湯）",
+   "aka": [
+    "韓式魚板串",
+    "魚板湯",
+    "關東煮魚板"
+   ]
+  },
+  "kr.hotteok": {
+   "name": "黑糖餡餅",
+   "aka": [
+    "韓式糖餅",
+    "韓式紅糖煎餅",
+    "糖餡煎餅"
+   ]
+  },
+  "kr.patbingsu": {
+   "name": "紅豆牛奶刨冰",
+   "aka": [
+    "韓式紅豆冰",
+    "紅豆冰",
+    "韓式刨冰"
+   ]
+  },
+  "kr.soju": {
+   "name": "燒酒（360 ml 瓶裝，酒精濃度 16.5 %）",
+   "aka": [
+    "韓國燒酒",
+    "韓式燒酒"
+   ]
+  },
+  "kr.makgeolli": {
+   "name": "馬格利（韓國米酒，6 %）",
+   "aka": [
+    "韓式米酒",
+    "韓國馬格利",
+    "馬格利酒"
+   ]
+  },
+  "kr.sigeumchi_namul": {
+   "name": "涼拌菠菜",
+   "aka": [
+    "韓式涼拌菠菜",
+    "韓式小菜菠菜",
+    "調味菠菜"
+   ]
+  },
+  "kr.corn_dog": {
+   "name": "韓式起司熱狗棒（香腸與莫札瑞拉）",
+   "aka": [
+    "韓式熱狗",
+    "起司熱狗",
+    "馬鈴薯熱狗棒"
+   ]
+  },
+  "kr.dakgalbi": {
+   "name": "辣炒雞肉",
+   "aka": [
+    "韓式辣炒雞",
+    "春川辣炒雞"
+   ]
+  },
+  "kr.jeyuk_bokkeum": {
+   "name": "辣炒豬肉",
+   "aka": [
+    "韓式辣炒豬肉",
+    "辣豬肉",
+    "韓式炒豬肉"
+   ]
+  },
+  "kr.gyeranjjim": {
+   "name": "韓式蒸蛋",
+   "aka": [
+    "韓國蒸蛋"
+   ]
+  },
+  "kr.kongnamul_muchim": {
+   "name": "涼拌黃豆芽",
+   "aka": [
+    "韓式涼拌豆芽",
+    "韓式黃豆芽",
+    "調味黃豆芽"
+   ]
+  },
+  "kr.kkakdugi": {
+   "name": "蘿蔔塊泡菜",
+   "aka": [
+    "韓式蘿蔔泡菜",
+    "切塊蘿蔔泡菜",
+    "韓式白蘿蔔泡菜"
+   ]
+  },
+  "kr.mandu": {
+   "name": "韓式餃子（豬肉豆腐，蒸）",
+   "aka": [
+    "韓式蒸餃",
+    "韓國水餃",
+    "韓國餃子"
+   ]
+  },
+  "in.butter_chicken": {
+   "name": "奶油雞咖哩",
+   "aka": [
+    "印度奶油雞",
+    "奶油雞",
+    "印度奶油咖哩雞"
+   ]
+  },
+  "in.chicken_tikka_masala": {
+   "name": "提卡馬薩拉雞",
+   "aka": [
+    "馬薩拉烤雞咖哩",
+    "印度提卡馬薩拉雞"
+   ]
+  },
+  "in.chicken_tikka": {
+   "name": "印度烤雞塊（6-8 塊）",
+   "aka": [
+    "提卡烤雞",
+    "印度烤雞串",
+    "無骨烤雞塊"
+   ]
+  },
+  "in.tandoori_chicken": {
+   "name": "坦都里烤雞（1/2 隻，僅雞肉）",
+   "aka": [
+    "印度烤雞",
+    "坦都里雞",
+    "泥爐烤雞"
+   ]
+  },
+  "in.chicken_biryani": {
+   "name": "印度雞肉香飯",
+   "aka": [
+    "印度香料雞肉飯",
+    "雞肉比里亞尼",
+    "雞肉印度燴飯"
+   ]
+  },
+  "in.mutton_biryani": {
+   "name": "印度羊肉香飯",
+   "aka": [
+    "羊肉比里亞尼",
+    "印度羊肉燴飯"
+   ]
+  },
+  "in.dal_tadka": {
+   "name": "印度香料黃扁豆湯",
+   "aka": [
+    "黃扁豆咖哩",
+    "達爾塔卡",
+    "印度扁豆湯"
+   ]
+  },
+  "in.dal_makhani": {
+   "name": "奶油黑扁豆咖哩",
+   "aka": [
+    "印度黑扁豆",
+    "黑扁豆奶油咖哩"
+   ]
+  },
+  "in.chana_masala": {
+   "name": "馬薩拉鷹嘴豆咖哩",
+   "aka": [
+    "鷹嘴豆咖哩",
+    "印度鷹嘴豆"
+   ]
+  },
+  "in.palak_paneer": {
+   "name": "菠菜起司咖哩",
+   "aka": [
+    "菠菜乳酪咖哩",
+    "印度菠菜起司",
+    "帕拉克起司"
+   ]
+  },
+  "in.paneer_butter_masala": {
+   "name": "奶油馬薩拉起司咖哩",
+   "aka": [
+    "印度奶油起司咖哩"
+   ]
+  },
+  "in.aloo_gobi": {
+   "name": "馬鈴薯花椰菜咖哩",
+   "aka": [
+    "印度馬鈴薯花椰菜",
+    "阿魯戈比"
+   ]
+  },
+  "in.rajma_chawal": {
+   "name": "腰豆咖哩飯",
+   "aka": [
+    "印度腰豆飯",
+    "印度紅腰豆飯"
+   ]
+  },
+  "in.samosa": {
+   "name": "印度咖哩餃（馬鈴薯）",
+   "aka": [
+    "薩摩薩",
+    "印度炸三角餃",
+    "馬鈴薯咖哩角"
+   ]
+  },
+  "in.onion_pakora": {
+   "name": "印度炸洋蔥餅",
+   "aka": [
+    "印度洋蔥炸餅",
+    "洋蔥帕可拉"
+   ]
+  },
+  "in.naan": {
+   "name": "印度烤餅（原味）",
+   "aka": [
+    "饢餅",
+    "饢",
+    "烤饢"
+   ]
+  },
+  "in.butter_naan": {
+   "name": "奶油饢",
+   "aka": [
+    "奶油烤餅",
+    "奶油印度烤餅"
+   ]
+  },
+  "in.garlic_naan": {
+   "name": "蒜香饢",
+   "aka": [
+    "大蒜饢",
+    "蒜味烤餅"
+   ]
+  },
+  "in.roti": {
+   "name": "印度薄餅",
+   "aka": [
+    "印度全麥薄餅",
+    "恰巴提"
+   ]
+  },
+  "in.paratha": {
+   "name": "印度千層煎餅（原味）",
+   "aka": [
+    "帕拉塔",
+    "印度千層餅"
+   ]
+  },
+  "in.aloo_paratha": {
+   "name": "馬鈴薯印度煎餅",
+   "aka": [
+    "馬鈴薯帕拉塔",
+    "馬鈴薯餡餅"
+   ]
+  },
+  "in.masala_dosa": {
+   "name": "馬薩拉薄餅",
+   "aka": [
+    "馬薩拉多薩",
+    "南印度馬薩拉薄餅"
+   ]
+  },
+  "in.plain_dosa": {
+   "name": "原味多薩",
+   "aka": [
+    "南印度米漿薄餅",
+    "多薩薄餅"
+   ]
+  },
+  "in.idli": {
+   "name": "印度米糕",
+   "aka": [
+    "伊德利",
+    "南印度蒸米糕"
+   ]
+  },
+  "in.sambar": {
+   "name": "桑巴湯",
+   "aka": [
+    "扁豆蔬菜燉湯",
+    "南印度扁豆湯",
+    "桑巴燉菜"
+   ]
+  },
+  "in.idli_sambar": {
+   "name": "印度米糕佐桑巴湯（2 個米糕）",
+   "aka": [
+    "米糕沾桑巴湯",
+    "伊德利桑巴"
+   ]
+  },
+  "in.coconut_chutney": {
+   "name": "椰子酸辣醬",
+   "aka": [
+    "印度椰子醬",
+    "椰子恰特尼"
+   ]
+  },
+  "in.medu_vada": {
+   "name": "印度扁豆甜甜圈",
+   "aka": [
+    "南印度炸扁豆圈",
+    "炸扁豆甜甜圈",
+    "梅杜瓦達"
+   ]
+  },
+  "in.upma": {
+   "name": "印度鹹粥（粗粒小麥）",
+   "aka": [
+    "烏普馬",
+    "印度粗麥粥",
+    "鹹味粗麥粥"
+   ]
+  },
+  "in.poha": {
+   "name": "印度扁米飯（馬鈴薯與花生）",
+   "aka": [
+    "扁米飯",
+    "波哈",
+    "印度壓扁米飯"
+   ]
+  },
+  "in.pav_bhaji": {
+   "name": "印度蔬菜泥配奶油麵包（2 個麵包）",
+   "aka": [
+    "巴維巴吉",
+    "印度蔬菜泥麵包",
+    "孟買蔬菜泥"
+   ]
+  },
+  "in.vada_pav": {
+   "name": "印度馬鈴薯餅麵包",
+   "aka": [
+    "瓦達帕夫",
+    "孟買漢堡",
+    "印度薯餅堡"
+   ]
+  },
+  "in.chole_bhature": {
+   "name": "鷹嘴豆咖哩配炸餅（2 個炸餅）",
+   "aka": [
+    "鷹嘴豆咖哩炸麵包",
+    "巴圖拉",
+    "喬雷巴圖拉"
+   ]
+  },
+  "in.pani_puri": {
+   "name": "印度香料脆球（1 顆）",
+   "aka": [
+    "印度水炸脆球",
+    "帕尼普里",
+    "印度脆球"
+   ]
+  },
+  "in.raita": {
+   "name": "印度優格黃瓜醬",
+   "aka": [
+    "黃瓜優格沙拉",
+    "拉伊塔",
+    "印度黃瓜優格"
+   ]
+  },
+  "in.gulab_jamun": {
+   "name": "印度玫瑰炸奶球",
+   "aka": [
+    "古拉伯加蒙",
+    "玫瑰炸牛奶球",
+    "印度炸奶球"
+   ]
+  },
+  "in.jalebi": {
+   "name": "印度炸糖圈",
+   "aka": [
+    "印度糖圈",
+    "甜脆糖圈",
+    "賈雷比"
+   ]
+  },
+  "in.kheer": {
+   "name": "印度米布丁",
+   "aka": [
+    "印度香米布丁",
+    "印度牛奶米布丁",
+    "牛奶米布丁"
+   ]
+  },
+  "in.masala_chai": {
+   "name": "馬薩拉奶茶（加糖）",
+   "aka": [
+    "印度香料奶茶",
+    "印度茶"
+   ]
+  },
+  "in.mango_lassi": {
+   "name": "芒果拉昔",
+   "aka": [
+    "芒果優格飲",
+    "印度芒果優酪乳"
+   ]
+  },
+  "in.sweet_lassi": {
+   "name": "甜拉昔",
+   "aka": [
+    "印度甜優格飲",
+    "甜優酪乳"
+   ]
+  },
+  "pk.nihari": {
+   "name": "巴基斯坦燉牛肉",
+   "aka": [
+    "尼哈里",
+    "慢燉牛肉咖哩",
+    "巴基斯坦燉牛咖哩"
+   ]
+  },
+  "pk.haleem": {
+   "name": "哈利姆肉麥燉糊",
+   "aka": [
+    "巴基斯坦肉糊",
+    "肉麥扁豆燉糊",
+    "哈利姆"
+   ]
+  },
+  "pk.chicken_karahi": {
+   "name": "巴基斯坦炒雞咖哩",
+   "aka": [
+    "卡拉希雞",
+    "鐵鍋雞咖哩",
+    "巴基斯坦鐵鍋雞"
+   ]
+  },
+  "pk.seekh_kebab": {
+   "name": "印度烤肉串",
+   "aka": [
+    "巴基斯坦烤肉串",
+    "絞肉烤串",
+    "西克烤肉串"
+   ]
+  },
+  "bd.shorshe_ilish": {
+   "name": "芥末醬鰣魚",
+   "aka": [
+    "孟加拉芥末魚",
+    "芥末鰣魚咖哩",
+    "孟加拉鰣魚"
+   ]
+  },
+  "bd.khichuri": {
+   "name": "孟加拉蔬菜扁豆飯",
+   "aka": [
+    "孟加拉燉飯",
+    "扁豆蔬菜飯",
+    "印度雜燴粥"
+   ]
+  },
+  "lk.kottu_roti": {
+   "name": "斯里蘭卡雞肉炒薄餅",
+   "aka": [
+    "斯里蘭卡炒餅",
+    "科圖薄餅",
+    "雞肉科圖"
+   ]
+  },
+  "lk.egg_hopper": {
+   "name": "斯里蘭卡蛋碗餅",
+   "aka": [
+    "斯里蘭卡米漿碗餅",
+    "蛋碗煎餅",
+    "蛋碗餅"
+   ]
+  },
+  "lk.rice_and_curry": {
+   "name": "斯里蘭卡咖哩飯拼盤",
+   "aka": [
+    "斯里蘭卡咖哩飯",
+    "斯里蘭卡飯配咖哩"
+   ]
+  },
+  "np.momo": {
+   "name": "尼泊爾蒸雞肉餃",
+   "aka": [
+    "尼泊爾蒸餃",
+    "摩摩餃",
+    "雞肉摩摩"
+   ]
+  },
+  "np.dal_bhat": {
+   "name": "尼泊爾扁豆套餐（飯、扁豆湯、蔬菜咖哩）",
+   "aka": [
+    "尼泊爾定食",
+    "尼泊爾扁豆飯",
+    "達巴特"
+   ]
+  },
+  "lb.chicken_shawarma_wrap": {
+   "name": "雞肉沙威瑪捲餅",
+   "aka": [
+    "沙威瑪雞肉捲",
+    "雞肉沙威瑪",
+    "黎巴嫩雞肉捲餅"
+   ]
+  },
+  "lb.beef_shawarma_plate": {
+   "name": "牛肉沙威瑪拼盤（附薯條、芝麻醬、醃菜）",
+   "aka": [
+    "沙威瑪牛肉盤",
+    "牛肉沙威瑪盤",
+    "沙威瑪牛肉拼盤"
+   ]
+  },
+  "lb.falafel": {
+   "name": "炸鷹嘴豆餅",
+   "aka": [
+    "法拉費",
+    "中東炸豆丸",
+    "法拉費餅"
+   ]
+  },
+  "lb.falafel_wrap": {
+   "name": "炸鷹嘴豆餅捲餅",
+   "aka": [
+    "法拉費捲餅",
+    "法拉費三明治",
+    "法拉費口袋餅"
+   ]
+  },
+  "lb.hummus": {
+   "name": "橄欖油鷹嘴豆泥",
+   "aka": [
+    "鷹嘴豆泥",
+    "中東鷹嘴豆泥",
+    "胡姆斯"
+   ]
+  },
+  "lb.baba_ganoush": {
+   "name": "煙燻茄子泥",
+   "aka": [
+    "巴巴嘎努",
+    "茄子泥醬",
+    "中東茄子泥"
+   ]
+  },
+  "lb.tabbouleh": {
+   "name": "塔布勒沙拉",
+   "aka": [
+    "巴西利碎麥沙拉",
+    "黎巴嫩香芹沙拉",
+    "塔布樂沙拉"
+   ]
+  },
+  "lb.fattoush": {
+   "name": "法圖什沙拉",
+   "aka": [
+    "黎巴嫩麵包沙拉",
+    "中東脆餅沙拉",
+    "法托許沙拉"
+   ]
+  },
+  "lb.manakish_zaatar": {
+   "name": "扎阿塔香料烤餅",
+   "aka": [
+    "黎巴嫩香草烤餅",
+    "百里香烤餅",
+    "瑪納伊什"
+   ]
+  },
+  "lb.khubz": {
+   "name": "阿拉伯薄餅",
+   "aka": [
+    "皮塔餅",
+    "中東口袋餅",
+    "阿拉伯麵餅"
+   ]
+  },
+  "lb.warak_enab": {
+   "name": "葡萄葉飯捲（素）",
+   "aka": [
+    "葡萄葉包飯",
+    "葡萄葉捲",
+    "多爾瑪"
+   ]
+  },
+  "sy.kibbeh": {
+   "name": "炸碎麥肉丸",
+   "aka": [
+    "基貝丸",
+    "黎巴嫩炸肉丸",
+    "敘利亞炸碎麥肉丸"
+   ]
+  },
+  "tr.shish_kebab": {
+   "name": "土耳其烤羊肉串",
+   "aka": [
+    "土耳其羊肉串",
+    "羊肉烤串"
+   ]
+  },
+  "tr.adana_kebab": {
+   "name": "阿達納烤肉",
+   "aka": [
+    "阿達納烤肉串",
+    "土耳其辣烤肉串"
+   ]
+  },
+  "tr.doner_plate": {
+   "name": "旋轉烤肉飯盤",
+   "aka": [
+    "土耳其旋轉烤肉飯",
+    "沙威瑪飯盤",
+    "土耳其烤肉飯"
+   ]
+  },
+  "tr.iskender": {
+   "name": "伊斯肯德烤肉",
+   "aka": [
+    "伊斯肯德爾烤肉",
+    "土耳其優格烤肉",
+    "布爾薩烤肉"
+   ]
+  },
+  "tr.doner_kebab_sandwich": {
+   "name": "土耳其烤肉捲餅（含沙拉與醬）",
+   "aka": [
+    "旋轉烤肉捲餅",
+    "土耳其烤肉三明治",
+    "土耳其沙威瑪"
+   ]
+  },
+  "tr.lahmacun": {
+   "name": "土耳其肉餅披薩",
+   "aka": [
+    "土耳其薄餅披薩",
+    "拉馬準",
+    "土耳其披薩"
+   ]
+  },
+  "tr.pide": {
+   "name": "土耳其絞肉船型披薩",
+   "aka": [
+    "土耳其船形烤餅",
+    "絞肉皮德",
+    "土耳其船型餡餅"
+   ]
+  },
+  "tr.kofte": {
+   "name": "土耳其烤肉丸",
+   "aka": [
+    "烤肉丸",
+    "土耳其肉丸",
+    "烤肉餅"
+   ]
+  },
+  "tr.baklava": {
+   "name": "巴克拉瓦",
+   "aka": [
+    "土耳其果仁蜜餅",
+    "中東蜜糖千層酥",
+    "果仁蜜餅"
+   ]
+  },
+  "tr.ayran": {
+   "name": "土耳其鹹優格飲",
+   "aka": [
+    "艾蘭",
+    "鹹優酪乳",
+    "土耳其鹹優格"
+   ]
+  },
+  "tr.cay": {
+   "name": "土耳其紅茶（加糖）",
+   "aka": [
+    "土耳其茶",
+    "土耳其加糖紅茶"
+   ]
+  },
+  "tr.turkish_coffee": {
+   "name": "土耳其咖啡（中糖）",
+   "aka": [
+    "土耳其煮咖啡",
+    "土耳其咖啡中甜"
+   ]
+  },
+  "tr.mercimek_corbasi": {
+   "name": "土耳其紅扁豆湯",
+   "aka": [
+    "紅扁豆湯",
+    "土耳其扁豆湯"
+   ]
+  },
+  "tr.simit": {
+   "name": "土耳其芝麻圈麵包",
+   "aka": [
+    "芝麻圈麵包",
+    "土耳其貝果",
+    "西米特"
+   ]
+  },
+  "tr.menemen": {
+   "name": "土耳其番茄炒蛋",
+   "aka": [
+    "土耳其辣椒番茄炒蛋",
+    "梅內曼",
+    "番茄青椒炒蛋"
+   ]
+  },
+  "jo.mansaf": {
+   "name": "約旦羊肉優格飯",
+   "aka": [
+    "曼薩夫",
+    "約旦羊肉飯",
+    "羊肉優格醬飯"
+   ]
+  },
+  "jo.kunafa": {
+   "name": "庫納法起司甜點",
+   "aka": [
+    "中東起司千層酥",
+    "糖漿起司酥",
+    "庫納法"
+   ]
+  },
+  "sa.kabsa": {
+   "name": "雞肉卡布薩飯",
+   "aka": [
+    "沙烏地烤雞飯",
+    "卡布薩飯",
+    "阿拉伯雞肉燜飯"
+   ]
+  },
+  "sa.mandi": {
+   "name": "雞肉曼迪飯",
+   "aka": [
+    "曼迪飯",
+    "葉門燜雞飯",
+    "阿拉伯曼迪雞飯"
+   ]
+  },
+  "il.sabich": {
+   "name": "薩比奇口袋餅（炸茄子與蛋）",
+   "aka": [
+    "薩比奇",
+    "以色列茄子蛋口袋餅",
+    "炸茄子蛋皮塔"
+   ]
+  },
+  "tn.shakshuka": {
+   "name": "番茄燉蛋",
+   "aka": [
+    "沙克舒卡",
+    "北非番茄燉蛋",
+    "番茄椒蛋"
+   ]
+  },
+  "tn.brik": {
+   "name": "突尼西亞酥皮蛋餃（蛋與鮪魚）",
+   "aka": [
+    "突尼西亞蛋酥捲",
+    "布里克餅",
+    "鮪魚蛋酥皮餃"
+   ]
+  },
+  "ir.chelow_kebab": {
+   "name": "伊朗烤肉串佐番紅花飯",
+   "aka": [
+    "伊朗烤肉飯",
+    "切洛烤肉",
+    "伊朗番紅花飯烤肉串"
+   ]
+  },
+  "ir.ghormeh_sabzi": {
+   "name": "伊朗香草燉肉",
+   "aka": [
+    "伊朗香草豆子燉肉",
+    "香草燉肉",
+    "戈爾梅薩布齊"
+   ]
+  },
+  "eg.koshari": {
+   "name": "埃及綜合飯麵（米飯、扁豆、義大利麵、番茄醬汁、炸洋蔥）",
+   "aka": [
+    "埃及扁豆飯",
+    "科沙利",
+    "埃及什錦飯"
+   ]
+  },
+  "eg.ful_medames": {
+   "name": "埃及燉蠶豆（淋油）",
+   "aka": [
+    "蠶豆泥",
+    "福爾梅達梅斯",
+    "埃及蠶豆"
+   ]
+  },
+  "eg.taameya": {
+   "name": "埃及蠶豆炸餅",
+   "aka": [
+    "埃及法拉費",
+    "塔米亞",
+    "蠶豆炸丸"
+   ]
+  },
+  "ma.chicken_tagine": {
+   "name": "摩洛哥雞肉塔吉鍋（醃檸檬與橄欖）",
+   "aka": [
+    "摩洛哥燉雞",
+    "雞肉塔吉鍋",
+    "塔吉鍋燉雞"
+   ]
+  },
+  "ma.lamb_tagine": {
+   "name": "摩洛哥羊肉塔吉鍋（加梅乾）",
+   "aka": [
+    "梅乾羊肉塔吉鍋",
+    "摩洛哥燉羊肉",
+    "羊肉塔吉鍋"
+   ]
+  },
+  "ma.couscous": {
+   "name": "蒸粗麥粉佐肉與蔬菜",
+   "aka": [
+    "庫斯庫斯",
+    "北非小米",
+    "摩洛哥庫斯庫斯"
+   ]
+  },
+  "ma.harira": {
+   "name": "哈里拉湯（番茄、扁豆、鷹嘴豆）",
+   "aka": [
+    "摩洛哥番茄扁豆湯",
+    "摩洛哥哈里拉湯",
+    "哈利拉湯"
+   ]
+  },
+  "ma.mint_tea": {
+   "name": "摩洛哥薄荷茶",
+   "aka": [
+    "薄荷茶",
+    "摩洛哥茶",
+    "北非薄荷茶"
+   ]
+  },
+  "th.pad_thai_goong": {
+   "name": "蝦仁泰式炒河粉",
+   "aka": [
+    "泰式炒河粉",
+    "泰式炒粿條",
+    "蝦仁泰式炒麵"
+   ]
+  },
+  "th.tom_yum_goong": {
+   "name": "清湯冬蔭功（酸辣蝦湯）",
+   "aka": [
+    "冬蔭功",
+    "泰式酸辣蝦湯",
+    "冬陰功"
+   ]
+  },
+  "th.tom_yum_nam_khon": {
+   "name": "奶香冬蔭功（加牛奶）",
+   "aka": [
+    "奶香冬陰功",
+    "濃湯冬蔭功",
+    "牛奶冬蔭功"
+   ]
+  },
+  "th.tom_kha_gai": {
+   "name": "椰奶雞湯（南薑）",
+   "aka": [
+    "泰式椰奶雞湯",
+    "椰漿雞湯",
+    "泰式南薑雞湯"
+   ]
+  },
+  "th.gaeng_keow_wan_gai": {
+   "name": "泰式綠咖哩雞",
+   "aka": [
+    "綠咖哩雞",
+    "泰式綠咖哩",
+    "綠咖哩雞肉"
+   ]
+  },
+  "th.gaeng_phed_gai": {
+   "name": "泰式紅咖哩雞",
+   "aka": [
+    "紅咖哩雞",
+    "泰式紅咖哩",
+    "紅咖哩雞肉"
+   ]
+  },
+  "th.massaman_gai": {
+   "name": "瑪莎曼咖哩雞",
+   "aka": [
+    "馬沙曼咖哩",
+    "泰式瑪莎曼咖哩",
+    "馬撒曼咖哩雞"
+   ]
+  },
+  "th.panang_moo": {
+   "name": "帕能咖哩豬肉",
+   "aka": [
+    "泰式帕能咖哩",
+    "帕能咖哩",
+    "帕奈咖哩豬"
+   ]
+  },
+  "th.pad_kra_pao_moo_khai_dao": {
+   "name": "打拋豬肉飯（加荷包蛋）",
+   "aka": [
+    "打拋豬",
+    "泰式打拋豬飯",
+    "九層塔豬肉飯"
+   ]
+  },
+  "th.khao_pad": {
+   "name": "泰式雞肉蛋炒飯",
+   "aka": [
+    "泰式炒飯",
+    "泰國炒飯",
+    "泰式雞肉炒飯"
+   ]
+  },
+  "th.som_tam_thai": {
+   "name": "泰式青木瓜沙拉",
+   "aka": [
+    "青木瓜沙拉",
+    "涼拌青木瓜",
+    "宋丹"
+   ]
+  },
+  "th.larb_moo": {
+   "name": "泰式涼拌豬絞肉",
+   "aka": [
+    "伊森涼拌豬肉",
+    "拉布豬",
+    "泰北涼拌絞肉"
+   ]
+  },
+  "th.khao_man_gai": {
+   "name": "泰式海南雞飯",
+   "aka": [
+    "泰式雞飯",
+    "考曼蓋",
+    "泰國海南雞飯"
+   ]
+  },
+  "th.khao_soi_gai": {
+   "name": "泰北咖哩雞麵",
+   "aka": [
+    "清邁咖哩麵",
+    "泰北咖哩麵",
+    "咖哩雞麵"
+   ]
+  },
+  "th.pad_see_ew": {
+   "name": "泰式醬油炒寬河粉",
+   "aka": [
+    "醬油炒河粉",
+    "泰式炒寬粉"
+   ]
+  },
+  "th.kuay_teow_ruea": {
+   "name": "泰式船麵",
+   "aka": [
+    "船麵",
+    "泰國船麵",
+    "泰式小船麵"
+   ]
+  },
+  "th.kuay_teow_moo_nam_sai": {
+   "name": "泰式清湯豬肉河粉",
+   "aka": [
+    "泰式豬肉粿條湯",
+    "泰式豬肉河粉",
+    "泰式豬肉湯麵"
+   ]
+  },
+  "th.moo_ping": {
+   "name": "泰式烤豬肉串",
+   "aka": [
+    "泰式烤豬串",
+    "醃烤豬肉串",
+    "泰式炭烤豬肉"
+   ]
+  },
+  "th.khao_niao_mamuang": {
+   "name": "芒果糯米飯",
+   "aka": [
+    "泰式芒果糯米飯",
+    "芒果糯米",
+    "泰國芒果糯米"
+   ]
+  },
+  "th.cha_yen": {
+   "name": "泰式奶茶",
+   "aka": [
+    "泰式冰奶茶",
+    "泰國奶茶",
+    "泰式紅茶"
+   ]
+  },
+  "th.gai_yang": {
+   "name": "泰式烤雞",
+   "aka": [
+    "泰國烤雞",
+    "伊森烤雞",
+    "炭烤泰式雞"
+   ]
+  },
+  "th.pad_pak_bung": {
+   "name": "泰式炒空心菜",
+   "aka": [
+    "炒空心菜",
+    "泰式炒水蕹菜",
+    "泰式火焰空心菜"
+   ]
+  },
+  "th.khai_jiao": {
+   "name": "泰式烘蛋（2 顆蛋）",
+   "aka": [
+    "泰式煎蛋",
+    "泰式蓬鬆煎蛋"
+   ]
+  },
+  "th.tod_mun_pla": {
+   "name": "泰式炸魚餅",
+   "aka": [
+    "泰國魚餅",
+    "炸魚餅",
+    "泰式魚餅"
+   ]
+  },
+  "th.yam_woon_sen": {
+   "name": "泰式涼拌冬粉",
+   "aka": [
+    "泰式冬粉沙拉",
+    "涼拌冬粉",
+    "泰式冬粉"
+   ]
+  },
+  "th.khao_kha_moo": {
+   "name": "泰式滷豬腳飯",
+   "aka": [
+    "滷豬腳飯",
+    "泰國豬腳飯",
+    "考卡木"
+   ]
+  },
+  "id.nasi_goreng": {
+   "name": "印尼炒飯（加荷包蛋）",
+   "aka": [
+    "印尼炒飯",
+    "納西勾倫",
+    "印尼蛋炒飯"
+   ]
+  },
+  "id.mie_goreng": {
+   "name": "印尼炒麵",
+   "aka": [
+    "印尼米戈林",
+    "印尼式炒麵"
+   ]
+  },
+  "id.sate_ayam": {
+   "name": "印尼雞肉沙嗲（花生醬）",
+   "aka": [
+    "印尼沙嗲",
+    "沙嗲雞肉串",
+    "印尼雞肉串燒"
+   ]
+  },
+  "id.rendang_sapi": {
+   "name": "牛肉仁當",
+   "aka": [
+    "仁當牛肉",
+    "印尼乾咖哩牛肉",
+    "巴東牛肉"
+   ]
+  },
+  "id.gado_gado": {
+   "name": "加多加多（米糕與花生醬）",
+   "aka": [
+    "印尼加多加多沙拉",
+    "花生醬蔬菜沙拉",
+    "印尼花生沙拉"
+   ]
+  },
+  "id.soto_ayam": {
+   "name": "印尼薑黃雞湯",
+   "aka": [
+    "索多雞湯",
+    "印尼雞湯",
+    "薑黃雞肉湯"
+   ]
+  },
+  "id.bakso": {
+   "name": "印尼肉丸麵",
+   "aka": [
+    "印尼肉丸湯",
+    "巴克索",
+    "印尼牛肉丸麵"
+   ]
+  },
+  "id.nasi_padang": {
+   "name": "巴東飯拼盤（飯、仁當、咖哩蔬菜、參巴醬）",
+   "aka": [
+    "巴東飯",
+    "印尼巴東菜",
+    "巴東餐"
+   ]
+  },
+  "id.nasi_uduk": {
+   "name": "印尼椰漿飯拼盤",
+   "aka": [
+    "印尼椰飯",
+    "烏杜克飯"
+   ]
+  },
+  "id.martabak_manis": {
+   "name": "印尼甜煎餅（巧克力花生）",
+   "aka": [
+    "印尼厚煎餅",
+    "甜馬爹利",
+    "巧克力花生煎餅"
+   ]
+  },
+  "id.tempe_goreng": {
+   "name": "炸天貝",
+   "aka": [
+    "印尼炸天貝",
+    "炸丹貝",
+    "炸天培"
+   ]
+  },
+  "id.ayam_penyet": {
+   "name": "印尼壓扁炸雞套餐（飯、參巴醬、豆腐、天貝）",
+   "aka": [
+    "印尼炸雞套餐",
+    "壓扁炸雞",
+    "印尼辣醬炸雞"
+   ]
+  },
+  "id.mie_ayam": {
+   "name": "印尼雞肉麵",
+   "aka": [
+    "印尼雞麵",
+    "印尼雞肉乾麵",
+    "米阿央"
+   ]
+  },
+  "id.bubur_ayam": {
+   "name": "印尼雞肉粥",
+   "aka": [
+    "印尼雞粥",
+    "雞肉稀飯",
+    "雞粥"
+   ]
+  },
+  "id.es_teh_manis": {
+   "name": "印尼甜冰茶",
+   "aka": [
+    "印尼冰紅茶",
+    "冰甜茶",
+    "印尼加糖冰茶"
+   ]
+  },
+  "id.pisang_goreng": {
+   "name": "炸香蕉",
+   "aka": [
+    "印尼炸香蕉",
+    "香蕉酥",
+    "香蕉炸餅"
+   ]
+  },
+  "id.kerupuk_udang": {
+   "name": "蝦餅",
+   "aka": [
+    "印尼蝦片",
+    "蝦片",
+    "印尼蝦餅"
+   ]
+  },
+  "my.nasi_lemak": {
+   "name": "椰漿飯（參巴醬、小魚乾、花生、蛋）",
+   "aka": [
+    "馬來椰漿飯",
+    "馬來西亞椰漿飯",
+    "辣椒椰漿飯"
+   ]
+  },
+  "my.curry_laksa": {
+   "name": "咖哩叻沙",
+   "aka": [
+    "叻沙",
+    "椰漿叻沙",
+    "新加坡叻沙"
+   ]
+  },
+  "my.assam_laksa": {
+   "name": "亞參叻沙（檳城酸辣魚湯麵）",
+   "aka": [
+    "檳城叻沙",
+    "亞參叻沙",
+    "酸辣魚湯麵"
+   ]
+  },
+  "my.char_kway_teow": {
+   "name": "炒粿條",
+   "aka": [
+    "馬來炒粿條",
+    "炒貴刁",
+    "炒粿條麵"
+   ]
+  },
+  "sg.hainanese_chicken_rice": {
+   "name": "海南雞飯",
+   "aka": [
+    "新加坡海南雞飯",
+    "雞飯",
+    "馬來海南雞飯"
+   ]
+  },
+  "my.roti_canai": {
+   "name": "印度煎餅佐扁豆咖哩",
+   "aka": [
+    "印度煎餅",
+    "羅提"
+   ]
+  },
+  "my.mee_goreng_mamak": {
+   "name": "馬來印度炒麵",
+   "aka": [
+    "馬來炒麵",
+    "印度炒麵",
+    "嘛嘛炒麵"
+   ]
+  },
+  "my.bak_kut_teh": {
+   "name": "肉骨茶",
+   "aka": [
+    "馬來西亞肉骨茶",
+    "藥膳排骨湯",
+    "豬肋骨藥膳湯"
+   ]
+  },
+  "sg.chilli_crab": {
+   "name": "新加坡辣椒螃蟹",
+   "aka": [
+    "辣椒蟹",
+    "新加坡辣蟹",
+    "辣椒螃蟹"
+   ]
+  },
+  "sg.kaya_toast": {
+   "name": "咖椰奶油吐司（2 片薄片）",
+   "aka": [
+    "咖椰吐司",
+    "咖椰醬吐司",
+    "新加坡咖椰吐司"
+   ]
+  },
+  "sg.half_boiled_egg": {
+   "name": "新加坡半熟蛋佐醬油",
+   "aka": [
+    "半熟蛋",
+    "軟水煮蛋",
+    "新加坡溏心蛋"
+   ]
+  },
+  "my.teh_tarik": {
+   "name": "拉茶",
+   "aka": [
+    "馬來拉茶",
+    "新加坡拉茶"
+   ]
+  },
+  "sg.kopi": {
+   "name": "南洋咖啡（加煉乳）",
+   "aka": [
+    "新加坡咖啡",
+    "煉乳咖啡"
+   ]
+  },
+  "sg.hokkien_mee": {
+   "name": "福建炒蝦麵",
+   "aka": [
+    "新加坡福建麵",
+    "福建蝦麵",
+    "福建炒麵"
+   ]
+  },
+  "my.wonton_mee": {
+   "name": "馬來西亞雲吞麵（乾拌，加叉燒）",
+   "aka": [
+    "馬來雲吞麵",
+    "乾撈雲吞麵",
+    "雲吞麵乾撈"
+   ]
+  },
+  "my.satay": {
+   "name": "馬來西亞雞肉沙嗲（花生醬）",
+   "aka": [
+    "馬來沙嗲",
+    "沙嗲",
+    "馬來烤肉串"
+   ]
+  },
+  "sg.carrot_cake": {
+   "name": "新加坡炒菜頭粿",
+   "aka": [
+    "炒蘿蔔糕",
+    "新加坡炒蘿蔔糕"
+   ]
+  },
+  "my.cendol": {
+   "name": "煎蕊",
+   "aka": [
+    "煎蕊冰",
+    "馬來西亞煎蕊",
+    "椰糖冰"
+   ]
+  },
+  "my.curry_puff": {
+   "name": "咖哩角",
+   "aka": [
+    "咖哩餃",
+    "馬來咖哩角",
+    "咖哩酥"
+   ]
+  },
+  "my.murtabak": {
+   "name": "馬泰餅",
+   "aka": [
+    "馬來西亞馬泰餅",
+    "羊肉馬泰餅",
+    "印度肉餡煎餅"
+   ]
+  },
+  "sg.fishball_noodles_dry": {
+   "name": "乾拌魚丸麵",
+   "aka": [
+    "新加坡魚丸麵",
+    "魚丸乾撈麵",
+    "魚圓麵"
+   ]
+  },
+  "sg.bak_chor_mee": {
+   "name": "肉脞麵（乾拌）",
+   "aka": [
+    "肉糜麵",
+    "新加坡肉脞麵",
+    "豬肉碎麵"
+   ]
+  },
+  "my.ais_kacang": {
+   "name": "馬來西亞紅豆冰",
+   "aka": [
+    "ABC 冰",
+    "雜錦刨冰",
+    "雜豆冰"
+   ]
+  },
+  "ph.chicken_adobo": {
+   "name": "菲律賓雞肉阿多波",
+   "aka": [
+    "雞肉阿多波",
+    "阿多波雞",
+    "菲式醋燒雞"
+   ]
+  },
+  "ph.pork_adobo": {
+   "name": "菲律賓豬肉阿多波",
+   "aka": [
+    "豬肉阿多波",
+    "阿多波豬",
+    "菲式醋燒豬肉"
+   ]
+  },
+  "ph.sinigang_na_baboy": {
+   "name": "菲律賓酸湯豬肉",
+   "aka": [
+    "酸湯豬肉",
+    "菲式酸湯"
+   ]
+  },
+  "ph.lechon": {
+   "name": "菲律賓烤乳豬（肉與脆皮）",
+   "aka": [
+    "烤乳豬",
+    "菲式烤乳豬",
+    "烤全豬"
+   ]
+  },
+  "ph.lechon_kawali": {
+   "name": "菲式酥炸五花肉",
+   "aka": [
+    "酥炸五花肉",
+    "菲律賓炸豬肉",
+    "脆皮炸五花"
+   ]
+  },
+  "ph.pancit_canton": {
+   "name": "菲律賓炒麵",
+   "aka": [
+    "菲式炒麵",
+    "邦喜炒麵"
+   ]
+  },
+  "ph.lumpia_shanghai": {
+   "name": "菲律賓炸春捲（豬肉）",
+   "aka": [
+    "菲式春捲",
+    "上海春捲",
+    "菲律賓上海春捲"
+   ]
+  },
+  "ph.sisig": {
+   "name": "菲式鐵板豬頭肉",
+   "aka": [
+    "菲式豬頭肉",
+    "西西格",
+    "鐵板豬頭肉"
+   ]
+  },
+  "ph.sinangag": {
+   "name": "蒜香炒飯",
+   "aka": [
+    "菲式蒜炒飯",
+    "大蒜炒飯",
+    "菲律賓炒飯"
+   ]
+  },
+  "ph.tapsilog": {
+   "name": "菲式醃牛肉蛋飯（蒜香炒飯、荷包蛋）",
+   "aka": [
+    "塔普西洛",
+    "菲式牛肉早餐",
+    "菲式牛肉蛋飯"
+   ]
+  },
+  "ph.longsilog": {
+   "name": "菲式香腸蛋飯套餐（甜香腸、蒜香炒飯、荷包蛋）",
+   "aka": [
+    "隆西洛",
+    "菲式香腸蛋飯",
+    "菲式甜香腸早餐"
+   ]
+  },
+  "ph.kare_kare": {
+   "name": "菲式花生燉牛尾牛肚（附蝦醬）",
+   "aka": [
+    "牛尾花生燉菜",
+    "卡雷卡雷",
+    "菲式花生燉肉"
+   ]
+  },
+  "ph.halo_halo": {
+   "name": "哈囉哈囉",
+   "aka": [
+    "菲式剉冰",
+    "菲式什錦冰",
+    "哈囉哈囉冰"
+   ]
+  },
+  "ph.pandesal": {
+   "name": "菲律賓小麵包",
+   "aka": [
+    "菲式小餐包",
+    "菲律賓早餐麵包",
+    "潘德沙"
+   ]
+  },
+  "ph.tinola": {
+   "name": "菲律賓薑絲雞湯（青木瓜）",
+   "aka": [
+    "菲式雞湯",
+    "提諾拉",
+    "菲律賓薑雞湯"
+   ]
+  },
+  "ph.arroz_caldo": {
+   "name": "菲律賓薑味雞肉粥",
+   "aka": [
+    "菲式雞粥",
+    "阿羅茲卡多",
+    "薑雞粥"
+   ]
+  },
+  "ph.turon": {
+   "name": "菲律賓炸香蕉捲",
+   "aka": [
+    "菲式香蕉春捲",
+    "圖隆",
+    "炸香蕉春捲"
+   ]
+  },
+  "ph.chicken_inasal": {
+   "name": "菲律賓炭烤雞腿",
+   "aka": [
+    "巴科洛德烤雞",
+    "伊納薩爾雞",
+    "菲式烤雞腿"
+   ]
+  },
+  "kh.fish_amok": {
+   "name": "柬埔寨椰奶蒸魚",
+   "aka": [
+    "柬埔寨蒸魚咖哩",
+    "阿莫克魚",
+    "高棉蒸魚"
+   ]
+  },
+  "kh.beef_lok_lak": {
+   "name": "柬埔寨黑胡椒牛肉飯（加荷包蛋）",
+   "aka": [
+    "黑胡椒牛肉",
+    "柬埔寨炒牛肉",
+    "洛克拉克"
+   ]
+  },
+  "kh.kuy_teav": {
+   "name": "金邊豬肉湯麵",
+   "aka": [
+    "柬埔寨湯粉",
+    "金邊粿條",
+    "高棉粿條湯"
+   ]
+  },
+  "kh.nom_banh_chok": {
+   "name": "柬埔寨魚湯米線",
+   "aka": [
+    "高棉米線",
+    "高棉魚湯麵",
+    "柬埔寨米線"
+   ]
+  },
+  "kh.bai_sach_chrouk": {
+   "name": "柬埔寨烤豬肉飯",
+   "aka": [
+    "高棉烤豬飯",
+    "柬埔寨豬肉飯",
+    "烤豬肉飯"
+   ]
+  },
+  "la.larb_gai": {
+   "name": "寮國涼拌雞肉",
+   "aka": [
+    "寮國辣雞肉沙拉",
+    "寮式涼拌雞"
+   ]
+  },
+  "la.khao_niao": {
+   "name": "寮國糯米飯",
+   "aka": [
+    "寮式糯米飯"
+   ]
+  },
+  "la.khao_piak_sen": {
+   "name": "寮國雞肉湯麵",
+   "aka": [
+    "寮國手工麵湯",
+    "寮式雞肉麵"
+   ]
+  },
+  "mm.mohinga": {
+   "name": "緬甸魚湯米線",
+   "aka": [
+    "魚湯米線",
+    "緬甸魚湯麵",
+    "莫興加"
+   ]
+  },
+  "mm.lahpet_thoke": {
+   "name": "緬甸茶葉沙拉",
+   "aka": [
+    "茶葉沙拉",
+    "拉佩特托",
+    "緬甸茶葉涼拌"
+   ]
+  },
+  "mm.shan_noodles": {
+   "name": "撣邦麵",
+   "aka": [
+    "撣族米線",
+    "緬甸撣邦米線",
+    "緬甸撣麵"
+   ]
+  },
+  "vn.pho_bo_tai": {
+   "name": "生牛肉河粉",
+   "aka": [
+    "越南牛肉河粉",
+    "越南河粉",
+    "生牛肉越南河粉"
+   ]
+  },
+  "vn.pho_bo_chin": {
+   "name": "熟牛腩河粉",
+   "aka": [
+    "越南熟牛肉河粉",
+    "熟牛肉河粉"
+   ]
+  },
+  "vn.pho_bo_tai_nam": {
+   "name": "生牛肉牛腩河粉",
+   "aka": [
+    "越南生牛肉牛腩河粉"
+   ]
+  },
+  "vn.pho_bo_vien": {
+   "name": "牛肉丸河粉",
+   "aka": [
+    "越南牛肉丸河粉",
+    "牛丸河粉"
+   ]
+  },
+  "vn.pho_bo_dac_biet": {
+   "name": "特製綜合牛肉河粉",
+   "aka": [
+    "綜合牛肉河粉",
+    "特製越南河粉",
+    "越南綜合河粉"
+   ]
+  },
+  "vn.pho_bo_tai_lan": {
+   "name": "蒜香炒牛肉河粉湯",
+   "aka": [
+    "蒜炒牛肉河粉",
+    "越南蒜香牛肉河粉",
+    "炒牛肉河粉湯"
+   ]
+  },
+  "vn.pho_bo_sot_vang": {
+   "name": "紅酒燉牛肉河粉",
+   "aka": [
+    "越南紅酒牛肉河粉",
+    "紅酒牛肉河粉",
+    "燉牛肉河粉"
+   ]
+  },
+  "vn.pho_ga": {
+   "name": "越南雞肉河粉",
+   "aka": [
+    "雞肉河粉",
+    "越南雞河粉",
+    "雞肉越南河粉"
+   ]
+  },
+  "vn.pho_tron": {
+   "name": "越南乾拌牛肉河粉",
+   "aka": [
+    "乾拌河粉",
+    "牛肉拌河粉",
+    "越南拌河粉"
+   ]
+  },
+  "vn.bun_bo_hue": {
+   "name": "順化辣牛肉米線",
+   "aka": [
+    "順化牛肉麵",
+    "順化牛肉米線",
+    "越南辣牛肉米線",
+    "順化辣牛肉麵"
+   ]
+  },
+  "vn.bun_rieu_cua": {
+   "name": "越南蟹膏米線湯",
+   "aka": [
+    "蟹膏米線",
+    "越南蟹湯米線",
+    "蟹膏湯米線"
+   ]
+  },
+  "vn.bun_moc": {
+   "name": "越南豬肉丸米線湯",
+   "aka": [
+    "越南豬肉丸米線",
+    "豬肉丸米線湯"
+   ]
+  },
+  "vn.bun_ca": {
+   "name": "越南炸魚米線湯",
+   "aka": [
+    "炸魚米線湯",
+    "越南魚肉米線",
+    "越南炸魚米線"
+   ]
+  },
+  "vn.bun_cha_ca": {
+   "name": "越南魚餅米線湯",
+   "aka": [
+    "魚餅米線湯",
+    "越南魚板米線",
+    "魚餅米線"
+   ]
+  },
+  "vn.bun_mam": {
+   "name": "越南發酵魚醬米線湯",
+   "aka": [
+    "越南發酵魚米線",
+    "湄公河發酵魚米線"
+   ]
+  },
+  "vn.bun_thang": {
+   "name": "河內米線湯（雞肉、蛋絲、越式火腿）",
+   "aka": [
+    "河內雞絲米線"
+   ]
+  },
+  "vn.bun_oc": {
+   "name": "越南田螺米線湯",
+   "aka": [
+    "田螺米線",
+    "越南螺肉米線",
+    "螺肉米線湯"
+   ]
+  },
+  "vn.bun_mang_vit": {
+   "name": "越南鴨肉竹筍米線湯",
+   "aka": [
+    "鴨肉竹筍米線",
+    "越南鴨肉米線",
+    "竹筍鴨米線湯"
+   ]
+  },
+  "vn.bun_mam_nem": {
+   "name": "烤豬肉米線佐鯷魚醬",
+   "aka": [
+    "越南烤豬肉鯷魚醬米線",
+    "鯷魚醬米線"
+   ]
+  },
+  "vn.hu_tieu_nam_vang": {
+   "name": "金邊風味豬肉海鮮粿條湯",
+   "aka": [
+    "越南金邊粿條湯",
+    "南旺粿條"
+   ]
+  },
+  "vn.hu_tieu_nam_vang_kho": {
+   "name": "金邊風味乾拌粿條（湯另上）",
+   "aka": [
+    "乾拌金邊粿條",
+    "越南乾拌粿條",
+    "金邊乾粿條"
+   ]
+  },
+  "vn.hu_tieu_bo_kho": {
+   "name": "檸檬香茅燉牛肉粿條",
+   "aka": [
+    "越南燉牛肉粿條",
+    "香茅燉牛肉粿條",
+    "越南牛肉粿條"
+   ]
+  },
+  "vn.hu_tieu_go": {
+   "name": "街頭推車豬肉粿條湯",
+   "aka": [
+    "推車粿條",
+    "越南街邊粿條",
+    "越南小推車粿條"
+   ]
+  },
+  "vn.hu_tieu_mi": {
+   "name": "豬肉粿條蛋麵湯",
+   "aka": [
+    "越南粿條蛋麵",
+    "越南粿條蛋麵湯"
+   ]
+  },
+  "vn.hu_tieu_xao": {
+   "name": "牛肉蝦炒粿條",
+   "aka": [
+    "越南炒粿條",
+    "牛肉炒粿條",
+    "越南炒河粉"
+   ]
+  },
+  "vn.mi_quang_ga": {
+   "name": "廣南雞肉黃麵",
+   "aka": [
+    "廣南雞肉麵",
+    "廣南薑黃雞肉麵",
+    "越南廣南雞肉麵"
+   ]
+  },
+  "vn.mi_quang_tom_thit": {
+   "name": "廣南蝦肉黃麵",
+   "aka": [
+    "廣南麵",
+    "廣南蝦豬肉麵",
+    "越南廣南蝦肉麵"
+   ]
+  },
+  "vn.cao_lau": {
+   "name": "會安高樓麵（叉燒）",
+   "aka": [
+    "會安拌麵",
+    "高樓麵",
+    "會安叉燒麵"
+   ]
+  },
+  "vn.banh_canh_cua": {
+   "name": "越南粗米線蟹肉湯",
+   "aka": [
+    "粗米粉蟹肉湯",
+    "越南蟹肉粗粉湯",
+    "蟹肉粗米線"
+   ]
+  },
+  "vn.banh_canh_cha_ca": {
+   "name": "越南粗米線魚餅湯",
+   "aka": [
+    "魚餅粗米粉湯",
+    "粗米線魚餅湯",
+    "越南魚餅粗粉"
+   ]
+  },
+  "vn.banh_canh_gio_heo": {
+   "name": "越南粗米線豬腳湯",
+   "aka": [
+    "豬腳粗米粉湯",
+    "粗米線豬腳湯",
+    "越南豬腳粗粉"
+   ]
+  },
+  "vn.banh_da_cua": {
+   "name": "海防紅米粉蟹肉湯",
+   "aka": [
+    "海防蟹肉粉",
+    "紅米粉蟹湯",
+    "海防蟹肉紅粉湯"
+   ]
+  },
+  "vn.mien_ga": {
+   "name": "越南雞肉冬粉湯",
+   "aka": [
+    "雞肉冬粉湯",
+    "越南雞絲冬粉",
+    "越南雞冬粉"
+   ]
+  },
+  "vn.mien_luon": {
+   "name": "越南酥炸鱔魚冬粉湯",
+   "aka": [
+    "鱔魚冬粉湯",
+    "越南鱔魚冬粉",
+    "酥炸鱔魚冬粉"
+   ]
+  },
+  "vn.mien_luon_xao": {
+   "name": "酥炸鱔魚炒冬粉",
+   "aka": [
+    "越南炒鱔魚冬粉",
+    "炒鱔魚冬粉",
+    "越南鱔魚炒冬粉"
+   ]
+  },
+  "vn.mi_van_than": {
+   "name": "越南餛飩麵",
+   "aka": [
+    "越南雲吞麵",
+    "越南餛飩蛋麵",
+    "越南餛飩湯麵"
+   ]
+  },
+  "vn.mi_sui_cao": {
+   "name": "越南蝦餃蛋麵湯",
+   "aka": [
+    "越南水餃蛋麵",
+    "越南蝦餃麵",
+    "蝦餃蛋麵湯"
+   ]
+  },
+  "vn.mi_vit_tiem": {
+   "name": "越南燉鴨腿蛋麵湯",
+   "aka": [
+    "燉鴨腿麵",
+    "越南鴨腿麵",
+    "越南燉鴨蛋麵"
+   ]
+  },
+  "vn.mi_goi_nau": {
+   "name": "煮泡麵（1 包）",
+   "aka": [
+    "越南泡麵"
+   ]
+  },
+  "vn.mi_goi_nau_trung": {
+   "name": "蛋與青菜煮泡麵",
+   "aka": [
+    "蛋泡麵",
+    "越南蛋泡麵",
+    "加蛋青菜泡麵",
+    "雞蛋泡麵"
+   ]
+  },
+  "vn.bun_cha_ha_noi": {
+   "name": "河內烤肉米線",
+   "aka": [
+    "河內烤豬肉米線",
+    "越南烤肉米線",
+    "烤肉米線"
+   ]
+  },
+  "vn.bun_cha_nem": {
+   "name": "河內烤肉米線佐炸春捲",
+   "aka": [
+    "烤肉炸春捲米線",
+    "越南烤肉炸春捲米線",
+    "河內烤肉春捲米線"
+   ]
+  },
+  "vn.bun_thit_nuong": {
+   "name": "香茅烤豬肉米線",
+   "aka": [
+    "越南烤豬肉米線",
+    "越南香茅烤肉米線",
+    "香茅烤肉米線"
+   ]
+  },
+  "vn.bun_thit_nuong_cha_gio": {
+   "name": "烤豬肉炸春捲米線",
+   "aka": [
+    "越南烤肉春捲米線",
+    "烤豬肉春捲米線",
+    "越南烤豬肉炸春捲米線"
+   ]
+  },
+  "vn.bun_bo_nam_bo": {
+   "name": "南部牛肉拌米線",
+   "aka": [
+    "越南南部牛肉米線",
+    "越南牛肉拌米線",
+    "越南炒牛肉米線"
+   ]
+  },
+  "vn.bun_dau_mam_tom": {
+   "name": "炸豆腐蝦醬米線",
+   "aka": [
+    "豆腐蝦醬米線",
+    "越南豆腐蝦醬米線",
+    "蝦醬炸豆腐米線"
+   ]
+  },
+  "vn.pho_cuon": {
+   "name": "牛肉炒河粉捲",
+   "aka": [
+    "越南河粉捲",
+    "越南牛肉河粉捲",
+    "炒牛肉河粉捲"
+   ]
+  },
+  "vn.pho_xao": {
+   "name": "牛肉炒河粉",
+   "aka": [
+    "越南牛肉炒河粉",
+    "越南炒河粉牛肉",
+    "牛肉炒越南河粉"
+   ]
+  },
+  "vn.pho_chien_phong": {
+   "name": "酥炸河粉佐牛肉醬汁",
+   "aka": [
+    "越南酥炸河粉",
+    "越南炸河粉",
+    "炸河粉牛肉"
+   ]
+  },
+  "vn.mi_xao_gion": {
+   "name": "酥脆炒麵佐海鮮醬汁",
+   "aka": [
+    "越南酥脆炒麵",
+    "越南海鮮脆麵",
+    "越南炸麵海鮮"
+   ]
+  },
+  "vn.mi_xao_mem": {
+   "name": "牛肉軟炒蛋麵",
+   "aka": [
+    "越南牛肉炒蛋麵",
+    "越南軟炒麵",
+    "越南炒牛肉麵"
+   ]
+  },
+  "vn.bun_xao": {
+   "name": "豬肉炒米線",
+   "aka": [
+    "越南炒米線",
+    "越南豬肉炒米線",
+    "越式炒米線"
+   ]
+  },
+  "vn.mi_tron": {
+   "name": "叉燒餛飩乾拌蛋麵",
+   "aka": [
+    "越南乾拌麵",
+    "越南乾拌叉燒麵",
+    "越南乾拌餛飩麵"
+   ]
+  },
+  "vn.mi_goi_tron": {
+   "name": "煎蛋香腸拌泡麵",
+   "aka": [
+    "越南拌泡麵",
+    "越南泡麵拌",
+    "越南煎蛋香腸泡麵"
+   ]
+  },
+  "vn.com_trang": {
+   "name": "白飯",
+   "aka": [
+    "飯",
+    "蒸飯",
+    "越南白飯",
+    "米飯"
+   ]
+  },
+  "vn.com_tam_suon": {
+   "name": "越南碎米飯佐烤豬排",
+   "aka": [
+    "越南碎米飯",
+    "越南豬排飯",
+    "碎米飯豬排"
+   ]
+  },
+  "vn.com_tam_suon_bi_cha": {
+   "name": "越南碎米飯佐豬排、豬皮絲與蒸蛋肉糕",
+   "aka": [
+    "越南綜合碎米飯",
+    "碎米飯豬皮蒸蛋",
+    "越南碎米飯套餐"
+   ]
+  },
+  "vn.com_tam_suon_op_la": {
+   "name": "越南碎米飯佐豬排與荷包蛋",
+   "aka": [
+    "碎米飯荷包蛋豬排",
+    "越南豬排蛋碎米飯",
+    "越南豬排荷包蛋飯"
+   ]
+  },
+  "vn.com_tam_dac_biet": {
+   "name": "越南特製碎米飯（豬排、豬皮絲、蒸蛋肉糕、荷包蛋）",
+   "aka": [
+    "特製碎米飯",
+    "越南豪華碎米飯",
+    "越南特餐碎米飯"
+   ]
+  },
+  "vn.com_tam_bi_cha": {
+   "name": "越南碎米飯佐豬皮絲與蒸蛋肉糕",
+   "aka": [
+    "越南豬皮碎米飯",
+    "碎米飯豬皮絲",
+    "越南蒸蛋肉糕碎米飯"
+   ]
+  },
+  "vn.com_ga_hoi_an": {
+   "name": "會安雞飯",
+   "aka": [
+    "會安雞肉飯",
+    "越南會安雞飯",
+    "越南會安雞肉飯"
+   ]
+  },
+  "vn.com_ga_xoi_mo": {
+   "name": "酥炸雞腿炒飯",
+   "aka": [
+    "越南酥炸雞腿飯",
+    "越南炸雞腿飯",
+    "雞腿炒飯"
+   ]
+  },
+  "vn.com_chien_duong_chau": {
+   "name": "越南揚州炒飯",
+   "aka": [
+    "越南什錦炒飯",
+    "越南揚州飯",
+    "越式揚州炒飯"
+   ]
+  },
+  "vn.com_chien_trung": {
+   "name": "蛋炒飯",
+   "aka": [
+    "越南蛋炒飯",
+    "越式蛋炒飯",
+    "雞蛋炒飯"
+   ]
+  },
+  "vn.com_chien_hai_san": {
+   "name": "海鮮炒飯",
+   "aka": [
+    "越南海鮮炒飯",
+    "越式海鮮炒飯",
+    "海鮮蛋炒飯"
+   ]
+  },
+  "vn.com_rang_dua_bo": {
+   "name": "牛肉酸菜炒飯",
+   "aka": [
+    "越南牛肉酸菜炒飯",
+    "越南牛肉炒飯",
+    "酸菜牛肉炒飯"
+   ]
+  },
+  "vn.com_suon_chua_ngot": {
+   "name": "糖醋豬肋排飯",
+   "aka": [
+    "越南糖醋排骨飯",
+    "越南糖醋豬排飯",
+    "糖醋排骨飯"
+   ]
+  },
+  "vn.com_hen": {
+   "name": "順化蜆仔飯",
+   "aka": [
+    "順化蛤蜊飯",
+    "越南蜆飯",
+    "越南蜆仔飯"
+   ]
+  },
+  "vn.com_nieu": {
+   "name": "越南鍋巴砂鍋飯",
+   "aka": [
+    "越南砂鍋飯",
+    "越南陶鍋飯",
+    "越南鍋巴飯"
+   ]
+  },
+  "vn.com_thit_kho_trung": {
+   "name": "焦糖五花肉蛋飯",
+   "aka": [
+    "越南焦糖滷肉飯",
+    "越南滷五花肉飯",
+    "焦糖滷肉蛋飯"
+   ]
+  },
+  "vn.com_ca_kho": {
+   "name": "焦糖滷魚飯",
+   "aka": [
+    "越南焦糖魚飯",
+    "越南滷魚飯",
+    "越式焦糖滷魚飯"
+   ]
+  },
+  "vn.com_ga_kho_gung": {
+   "name": "薑燒雞肉飯",
+   "aka": [
+    "越南薑燒雞飯",
+    "越南薑雞飯",
+    "越南薑煮雞肉飯"
+   ]
+  },
+  "vn.com_dau_sot_ca": {
+   "name": "茄汁炸豆腐飯",
+   "aka": [
+    "越南番茄豆腐飯",
+    "越南茄汁豆腐飯"
+   ]
+  },
+  "vn.com_rau_muong_xao": {
+   "name": "蒜炒空心菜飯",
+   "aka": [
+    "越南炒空心菜飯",
+    "越式空心菜飯",
+    "越南炒青菜飯"
+   ]
+  },
+  "vn.com_van_phong": {
+   "name": "越南上班族便當（飯、滷肉、豆腐、青菜）",
+   "aka": [
+    "越南辦公室便當",
+    "越式辦公室餐",
+    "越南上班餐盒"
+   ]
+  },
+  "vn.com_chay_cha_bong": {
+   "name": "肉鬆脆米餅",
+   "aka": [
+    "越南肉鬆鍋巴",
+    "越南肉鬆米餅",
+    "肉鬆鍋巴"
+   ]
+  },
+  "vn.chao_trang": {
+   "name": "白粥",
+   "aka": [
+    "越南白粥",
+    "越式白粥",
+    "原味白粥"
+   ]
+  },
+  "vn.chao_long": {
+   "name": "豬內臟粥",
+   "aka": [
+    "越南豬雜粥",
+    "越南豬內臟粥",
+    "豬雜粥"
+   ]
+  },
+  "vn.chao_ga": {
+   "name": "雞肉粥",
+   "aka": [
+    "越南雞肉粥",
+    "越式雞絲粥",
+    "雞絲粥"
+   ]
+  },
+  "vn.chao_vit": {
+   "name": "鴨肉粥",
+   "aka": [
+    "越南鴨肉粥",
+    "越式鴨肉粥",
+    "鴨粥"
+   ]
+  },
+  "vn.chao_suon": {
+   "name": "豬排骨粥（河內）",
+   "aka": [
+    "越南排骨粥",
+    "河內排骨粥",
+    "越式排骨粥"
+   ]
+  },
+  "vn.chao_ca": {
+   "name": "魚肉粥",
+   "aka": [
+    "越南魚肉粥",
+    "越式魚肉粥",
+    "魚粥"
+   ]
+  },
+  "vn.chao_hen": {
+   "name": "蜆仔粥",
+   "aka": [
+    "越南蜆仔粥",
+    "越南蛤蜊粥",
+    "蛤蜊粥"
+   ]
+  },
+  "vn.chao_thit_bam": {
+   "name": "豬絞肉粥",
+   "aka": [
+    "越南絞肉粥",
+    "越南豬絞肉粥",
+    "越式絞肉粥"
+   ]
+  },
+  "vn.chao_luon": {
+   "name": "鱔魚粥",
+   "aka": [
+    "越南鱔魚粥",
+    "越式鱔魚粥",
+    "黃鱔粥"
+   ]
+  },
+  "vn.banh_mi_khong": {
+   "name": "越南法國麵包（原味）",
+   "aka": [
+    "越南麵包",
+    "越式法國麵包",
+    "越南空心法棍"
+   ]
+  },
+  "vn.banh_mi_thit": {
+   "name": "越式冷肉肝醬法國麵包",
+   "aka": [
+    "越式三明治",
+    "越南三明治",
+    "越式法包"
+   ]
+  },
+  "vn.banh_mi_pate": {
+   "name": "越式肝醬法國麵包",
+   "aka": [
+    "越南肝醬三明治",
+    "越南肝醬麵包",
+    "肝醬法國麵包"
+   ]
+  },
+  "vn.banh_mi_op_la": {
+   "name": "荷包蛋越式法國麵包",
+   "aka": [
+    "越南荷包蛋三明治",
+    "越式荷包蛋麵包",
+    "荷包蛋法國麵包"
+   ]
+  },
+  "vn.banh_mi_xiu_mai": {
+   "name": "肉丸越式法國麵包",
+   "aka": [
+    "越南肉丸三明治",
+    "越式肉丸麵包",
+    "越南肉丸法國麵包"
+   ]
+  },
+  "vn.banh_mi_ga": {
+   "name": "雞肉越式法國麵包",
+   "aka": [
+    "越南雞肉三明治",
+    "越式雞肉麵包",
+    "越南雞絲法國麵包"
+   ]
+  },
+  "vn.banh_mi_cha_ca": {
+   "name": "魚餅越式法國麵包",
+   "aka": [
+    "越南魚餅三明治",
+    "越式魚餅麵包",
+    "越南魚餅法國麵包"
+   ]
+  },
+  "vn.banh_mi_heo_quay": {
+   "name": "燒肉越式法國麵包",
+   "aka": [
+    "越南燒肉三明治",
+    "越式燒肉麵包",
+    "越南脆皮豬肉法國麵包"
+   ]
+  },
+  "vn.banh_mi_chao": {
+   "name": "越式鐵盤早餐（蛋、肝醬、香腸、肉丸）佐法國麵包",
+   "aka": [
+    "越南鐵板早餐",
+    "越式煎蛋鐵盤",
+    "越南鐵盤法國麵包"
+   ]
+  },
+  "vn.banh_mi_bo_kho": {
+   "name": "越式燉牛肉佐法國麵包",
+   "aka": [
+    "越南燉牛肉麵包",
+    "越南紅燒牛肉麵包",
+    "牛肉燉菜法國麵包"
+   ]
+  },
+  "vn.banh_mi_que": {
+   "name": "越式細長法國麵包佐肝醬",
+   "aka": [
+    "越南迷你法國麵包",
+    "越南小棍子麵包",
+    "肝醬迷你法國麵包"
+   ]
+  },
+  "vn.banh_bao": {
+   "name": "越式豬肉蛋包子",
+   "aka": [
+    "越南包子",
+    "越南肉包",
+    "越式肉包"
+   ]
+  },
+  "vn.banh_cuon": {
+   "name": "越式蒸米捲",
+   "aka": [
+    "越南蒸米捲",
+    "越南蒸粉捲",
+    "越式腸粉"
+   ]
+  },
+  "vn.banh_xeo": {
+   "name": "越式煎餅",
+   "aka": [
+    "越南煎餅",
+    "越南脆煎餅",
+    "越式香煎餅"
+   ]
+  },
+  "vn.banh_khot": {
+   "name": "越式迷你蝦餅",
+   "aka": [
+    "越南迷你椰香煎餅",
+    "越南蝦煎餅",
+    "越式椰漿迷你煎餅"
+   ]
+  },
+  "vn.banh_beo": {
+   "name": "越式蒸米糕佐蝦鬆（1 盤約 10 個）",
+   "aka": [
+    "越南蒸米糕",
+    "越南水蕨糕",
+    "越式蝦米糕"
+   ]
+  },
+  "vn.banh_bot_loc": {
+   "name": "越式木薯粉蝦肉餃",
+   "aka": [
+    "越南木薯粉餃",
+    "越南透明餃",
+    "越式透明蝦餃"
+   ]
+  },
+  "vn.banh_can": {
+   "name": "越式砂鍋米餅（鵪鶉蛋）",
+   "aka": [
+    "越南砂鍋米糕",
+    "越南鵪鶉蛋米餅",
+    "越式小米餅"
+   ]
+  },
+  "vn.banh_uot": {
+   "name": "越式薄米皮捲肉",
+   "aka": [
+    "越南薄米皮",
+    "越式薄米皮豬肉捲",
+    "越南米皮捲肉"
+   ]
+  },
+  "vn.banh_trang_tron": {
+   "name": "越式米紙沙拉",
+   "aka": [
+    "越南米紙拌",
+    "越南拌米紙",
+    "越式涼拌米紙"
+   ]
+  },
+  "vn.banh_trang_nuong": {
+   "name": "越式烤米紙（加蛋）",
+   "aka": [
+    "越南烤米紙",
+    "越南披薩",
+    "越式米紙披薩"
+   ]
+  },
+  "vn.banh_gio": {
+   "name": "越式金字塔粽（豬肉）",
+   "aka": [
+    "越南金字塔粽",
+    "越南肉粽",
+    "越式三角粽"
+   ]
+  },
+  "vn.banh_chung": {
+   "name": "越式方形糯米糕（1/8 個，整個 1 kg）",
+   "aka": [
+    "越南方粽",
+    "越式方形粽",
+    "越南新年方粽"
+   ]
+  },
+  "vn.banh_tet": {
+   "name": "越式圓柱形糯米糕",
+   "aka": [
+    "越南圓筒粽",
+    "越南新年圓粽",
+    "越式圓柱粽"
+   ]
+  },
+  "vn.goi_cuon": {
+   "name": "越式鮮蝦豬肉米紙捲",
+   "aka": [
+    "越南春捲",
+    "越南夏捲",
+    "越式鮮春捲",
+    "越式生春捲"
+   ]
+  },
+  "vn.cha_gio": {
+   "name": "越式炸春捲",
+   "aka": [
+    "越南炸春捲",
+    "越南炸春卷"
+   ]
+  },
+  "vn.nem_nuong": {
+   "name": "越式烤豬肉腸",
+   "aka": [
+    "越南烤肉腸",
+    "越南烤豬肉條",
+    "越式烤肉串"
+   ]
+  },
+  "vn.nem_nuong_cuon": {
+   "name": "越式烤豬肉腸米紙捲",
+   "aka": [
+    "越南烤肉米紙捲",
+    "越式烤肉春捲",
+    "烤肉腸米紙捲"
+   ]
+  },
+  "vn.bo_bia": {
+   "name": "越式涼薯香腸米紙捲",
+   "aka": [
+    "越南涼薯春捲",
+    "越南薄餅",
+    "越式涼薯米紙捲"
+   ]
+  },
+  "vn.goi_ngo_sen": {
+   "name": "越式蓮莖蝦肉沙拉",
+   "aka": [
+    "越南藕帶沙拉",
+    "越南蓮莖涼拌"
+   ]
+  },
+  "vn.goi_ga": {
+   "name": "越式高麗菜雞肉沙拉",
+   "aka": [
+    "越南雞肉沙拉",
+    "越南高麗菜雞絲沙拉",
+    "越式雞絲沙拉"
+   ]
+  },
+  "vn.nom_du_du": {
+   "name": "越式青木瓜牛肉乾沙拉",
+   "aka": [
+    "越南青木瓜沙拉",
+    "越南青木瓜牛肉乾",
+    "越式青木瓜涼拌"
+   ]
+  },
+  "vn.xoi_xeo": {
+   "name": "綠豆炸紅蔥糯米飯",
+   "aka": [
+    "越南綠豆糯米飯",
+    "越式綠豆糯米",
+    "越南綠豆炸紅蔥糯米"
+   ]
+  },
+  "vn.xoi_ga": {
+   "name": "雞肉糯米飯",
+   "aka": [
+    "越南雞肉糯米飯",
+    "越式雞肉糯米",
+    "越南糯米雞飯"
+   ]
+  },
+  "vn.xoi_man": {
+   "name": "越式鹹糯米飯",
+   "aka": [
+    "越南鹹糯米飯",
+    "越式什錦糯米飯",
+    "越式配料糯米飯"
+   ]
+  },
+  "vn.xoi_lac": {
+   "name": "花生糯米飯",
+   "aka": [
+    "越南花生糯米飯",
+    "越式花生糯米",
+    "越南花生糯米"
+   ]
+  },
+  "vn.xoi_gac": {
+   "name": "紅木鱉果糯米飯",
+   "aka": [
+    "越南紅糯米飯",
+    "木鱉果糯米飯",
+    "越式紅糯米"
+   ]
+  },
+  "vn.xoi_ngo": {
+   "name": "玉米綠豆糯米飯",
+   "aka": [
+    "越南玉米糯米飯",
+    "越式玉米糯米",
+    "越南玉米綠豆糯米"
+   ]
+  },
+  "vn.thit_kho_trung": {
+   "name": "焦糖滷五花肉與蛋",
+   "aka": [
+    "越南滷肉蛋",
+    "越式焦糖滷肉蛋",
+    "越南焦糖肉蛋"
+   ]
+  },
+  "vn.ca_kho_to": {
+   "name": "焦糖砂鍋滷魚",
+   "aka": [
+    "越南焦糖滷魚",
+    "越式砂鍋滷魚",
+    "越南砂鍋焦糖魚"
+   ]
+  },
+  "vn.canh_chua_ca": {
+   "name": "越式酸魚湯",
+   "aka": [
+    "越南酸湯魚",
+    "越式酸湯魚",
+    "越南酸魚湯"
+   ]
+  },
+  "vn.canh_rau_ngot": {
+   "name": "守宮木肉末湯",
+   "aka": [
+    "越南守宮木湯",
+    "越式守宮木絞肉湯",
+    "越南肉末蔬菜湯"
+   ]
+  },
+  "vn.canh_bi": {
+   "name": "冬瓜湯",
+   "aka": [
+    "越南冬瓜湯",
+    "越式冬瓜湯"
+   ]
+  },
+  "vn.canh_trung_ca_chua": {
+   "name": "番茄蛋花湯",
+   "aka": [
+    "越南番茄蛋湯",
+    "越式番茄蛋花湯",
+    "番茄蛋湯"
+   ]
+  },
+  "vn.rau_muong_xao_toi": {
+   "name": "蒜炒空心菜",
+   "aka": [
+    "越南蒜炒空心菜",
+    "越式炒空心菜",
+    "炒空心菜蒜香"
+   ]
+  },
+  "vn.rau_luoc": {
+   "name": "魚露燙青菜",
+   "aka": [
+    "越南燙青菜",
+    "越式燙青菜",
+    "越南水煮青菜"
+   ]
+  },
+  "vn.dau_phu_sot_ca_chua": {
+   "name": "茄汁炸豆腐",
+   "aka": [
+    "越南茄汁豆腐",
+    "越南番茄燉豆腐",
+    "番茄燉豆腐"
+   ]
+  },
+  "vn.dau_hu_chien": {
+   "name": "炸豆腐",
+   "aka": [
+    "越南炸豆腐",
+    "越式炸豆腐",
+    "金黃炸豆腐"
+   ]
+  },
+  "vn.thit_luoc": {
+   "name": "水煮豬肉",
+   "aka": [
+    "越南水煮豬肉",
+    "越式白切肉",
+    "白切豬肉"
+   ]
+  },
+  "vn.ga_luoc": {
+   "name": "水煮雞",
+   "aka": [
+    "越南水煮雞",
+    "越式白斬雞",
+    "白斬雞"
+   ]
+  },
+  "vn.ga_kho_gung": {
+   "name": "薑燒雞",
+   "aka": [
+    "越南薑燒雞",
+    "越式薑煮雞",
+    "薑煮雞"
+   ]
+  },
+  "vn.suon_xao_chua_ngot": {
+   "name": "糖醋豬肋排",
+   "aka": [
+    "越南糖醋排骨",
+    "越式糖醋排骨",
+    "糖醋小排"
+   ]
+  },
+  "vn.bo_xao": {
+   "name": "洋蔥炒牛肉",
+   "aka": [
+    "越南洋蔥炒牛肉",
+    "越式炒牛肉",
+    "洋蔥牛肉"
+   ]
+  },
+  "vn.tom_rang": {
+   "name": "焦糖炒蝦",
+   "aka": [
+    "越南焦糖炒蝦",
+    "越式焦糖蝦",
+    "焦糖蝦"
+   ]
+  },
+  "vn.ca_ro_phi_chien": {
+   "name": "香煎吳郭魚",
+   "aka": [
+    "越南煎吳郭魚",
+    "越式煎魚",
+    "香煎魚"
+   ]
+  },
+  "vn.trung_chien": {
+   "name": "越式煎蛋（每顆蛋）",
+   "aka": [
+    "越南煎蛋",
+    "越式煎蛋",
+    "越南蛋捲"
+   ]
+  },
+  "vn.cha_trung": {
+   "name": "蒸蛋豬肉糕",
+   "aka": [
+    "越南蒸蛋肉糕",
+    "越式蒸肉糕",
+    "蒸蛋肉餅"
+   ]
+  },
+  "vn.bo_la_lot": {
+   "name": "越式荖葉牛肉捲",
+   "aka": [
+    "越南荖葉牛肉",
+    "越式荖葉烤牛肉",
+    "荖葉牛肉捲"
+   ]
+  },
+  "vn.cha_ca_la_vong": {
+   "name": "河內蒔蘿薑黃魚",
+   "aka": [
+    "河內烤魚",
+    "蒔蘿薑黃魚",
+    "越南蒔蘿魚"
+   ]
+  },
+  "vn.ga_nuong": {
+   "name": "越式烤雞腿",
+   "aka": [
+    "越南烤雞腿",
+    "越南烤雞"
+   ]
+  },
+  "vn.thit_nuong_xien": {
+   "name": "越式烤豬肉串",
+   "aka": [
+    "越南烤豬肉串",
+    "越南烤肉串"
+   ]
+  },
+  "vn.lau_thai_hai_san": {
+   "name": "泰式海鮮火鍋（單人份）",
+   "aka": [
+    "越南泰式海鮮火鍋",
+    "泰式海鮮鍋",
+    "越南冬蔭功火鍋"
+   ]
+  },
+  "vn.lau_bo": {
+   "name": "牛肉火鍋（單人份）",
+   "aka": [
+    "越南牛肉火鍋",
+    "越式牛肉火鍋",
+    "牛肉鍋"
+   ]
+  },
+  "vn.oc_luoc": {
+   "name": "水煮田螺",
+   "aka": [
+    "越南水煮螺",
+    "越式水煮田螺",
+    "水煮螺"
+   ]
+  },
+  "vn.hot_vit_lon": {
+   "name": "鴨仔蛋",
+   "aka": [
+    "越南鴨仔蛋",
+    "毛蛋",
+    "鴨胚蛋"
+   ]
+  },
+  "vn.nem_chua": {
+   "name": "越式酸豬肉捲",
+   "aka": [
+    "越南酸肉捲",
+    "越南發酵豬肉",
+    "越式發酵豬肉捲"
+   ]
+  },
+  "vn.gio_lua": {
+   "name": "越式豬肉火腿",
+   "aka": [
+    "越南火腿",
+    "越南豬肉火腿",
+    "越式肉捲"
+   ]
+  },
+  "vn.bot_chien": {
+   "name": "越式煎米糕蛋",
+   "aka": [
+    "越南煎米糕",
+    "越式煎蛋米糕",
+    "煎米糕蛋"
+   ]
+  },
+  "vn.bap_xao": {
+   "name": "奶油蝦米炒玉米",
+   "aka": [
+    "越南奶油玉米",
+    "越式炒玉米",
+    "越南蝦米炒玉米"
+   ]
+  },
+  "vn.khoai_lang_nuong": {
+   "name": "烤地瓜",
+   "aka": [
+    "越南烤地瓜",
+    "越式烤地瓜",
+    "烤蕃薯"
+   ]
+  },
+  "vn.trai_cay_dam": {
+   "name": "煉乳優格水果杯",
+   "aka": [
+    "越南水果杯",
+    "越式水果優格",
+    "越南煉乳水果"
+   ]
+  },
+  "vn.che_ba_mau": {
+   "name": "三色豆甜湯",
+   "aka": [
+    "越南三色豆",
+    "越式三色甜湯",
+    "越南三色甜品"
+   ]
+  },
+  "vn.che_dau_xanh": {
+   "name": "綠豆甜湯",
+   "aka": [
+    "越南綠豆甜湯",
+    "越式綠豆湯",
+    "越南綠豆沙"
+   ]
+  },
+  "vn.che_chuoi": {
+   "name": "香蕉椰奶西米露",
+   "aka": [
+    "越南香蕉椰奶甜湯",
+    "越式香蕉甜湯",
+    "香蕉木薯粉椰奶"
+   ]
+  },
+  "vn.che_buoi": {
+   "name": "柚子綠豆甜湯",
+   "aka": [
+    "越南柚子甜湯",
+    "越式柚子甜品",
+    "柚子綠豆甜品"
+   ]
+  },
+  "vn.che_khuc_bach": {
+   "name": "荔枝牛奶奶酪",
+   "aka": [
+    "越南荔枝奶酪",
+    "越式荔枝牛奶凍"
+   ]
+  },
+  "vn.che_thai": {
+   "name": "泰式水果甜湯",
+   "aka": [
+    "越南泰式水果甜湯",
+    "越式泰式甜品",
+    "越南水果甜湯"
+   ]
+  },
+  "vn.che_troi_nuoc": {
+   "name": "薑糖水湯圓（4 顆）",
+   "aka": [
+    "越南薑湯湯圓",
+    "越南湯圓",
+    "越式湯圓"
+   ]
+  },
+  "vn.tao_pho": {
+   "name": "薑糖水嫩豆花",
+   "aka": [
+    "越南豆花",
+    "越式豆花",
+    "嫩豆花薑糖水",
+    "豆花"
+   ]
+  },
+  "vn.sua_chua": {
+   "name": "越式甜優格",
+   "aka": [
+    "越南甜優格",
+    "越式優格",
+    "越南優格"
+   ]
+  },
+  "vn.sua_chua_nep_cam": {
+   "name": "黑糯米優格",
+   "aka": [
+    "越南黑糯米優格",
+    "越式黑糯米優格",
+    "黑糯米加優格"
+   ]
+  },
+  "vn.banh_flan": {
+   "name": "越式焦糖布丁",
+   "aka": [
+    "越南焦糖布丁",
+    "越南布丁"
+   ]
+  },
+  "vn.kem_que": {
+   "name": "牛奶椰子冰棒",
+   "aka": [
+    "越南牛奶椰子冰棒",
+    "越式冰棒",
+    "越南椰奶冰棒"
+   ]
+  },
+  "vn.kem_oc_que": {
+   "name": "冰淇淋甜筒",
+   "aka": [
+    "越南冰淇淋甜筒",
+    "越式冰淇淋",
+    "越南冰淇淋"
+   ]
+  },
+  "vn.banh_da_lon": {
+   "name": "綠豆班蘭葉蒸千層糕",
+   "aka": [
+    "越南千層糕",
+    "越式千層糕",
+    "越南綠豆班蘭千層糕"
+   ]
+  },
+  "vn.banh_ran": {
+   "name": "綠豆餡芝麻球",
+   "aka": [
+    "越南芝麻球",
+    "越式炸芝麻球",
+    "越南綠豆芝麻球"
+   ]
+  },
+  "vn.ca_phe_sua_da": {
+   "name": "越南煉乳冰咖啡",
+   "aka": [
+    "越南冰咖啡",
+    "越式煉乳冰咖啡",
+    "越南咖啡"
+   ]
+  },
+  "vn.ca_phe_den_da": {
+   "name": "加糖冰黑咖啡",
+   "aka": [
+    "越南冰黑咖啡",
+    "越式冰黑咖啡",
+    "越南黑咖啡加糖"
+   ]
+  },
+  "vn.bac_xiu": {
+   "name": "牛奶冰咖啡（白咖啡）",
+   "aka": [
+    "越南白咖啡",
+    "越式牛奶冰咖啡",
+    "越南牛奶咖啡"
+   ]
+  },
+  "vn.ca_phe_muoi": {
+   "name": "鹽奶蓋咖啡",
+   "aka": [
+    "越南鹽咖啡",
+    "越式鹽咖啡",
+    "越南鹹奶蓋咖啡"
+   ]
+  },
+  "vn.ca_phe_trung": {
+   "name": "蛋咖啡",
+   "aka": [
+    "越南蛋咖啡",
+    "越式蛋咖啡",
+    "越南蛋黃咖啡"
+   ]
+  },
+  "vn.tra_da": {
+   "name": "無糖冰茶",
+   "aka": [
+    "越南冰茶",
+    "越式無糖冰茶",
+    "越南無糖冰茶"
+   ]
+  },
+  "vn.tra_sua_tran_chau": {
+   "name": "越式珍珠奶茶（M 杯）",
+   "aka": [
+    "越式奶茶",
+    "越南奶茶"
+   ]
+  },
+  "vn.tra_chanh": {
+   "name": "冰檸檬茶",
+   "aka": [
+    "越南冰檸檬茶",
+    "越式檸檬茶",
+    "越南檸檬茶"
+   ]
+  },
+  "vn.tra_dao": {
+   "name": "冰蜜桃茶",
+   "aka": [
+    "越南冰蜜桃茶",
+    "越式蜜桃茶",
+    "越南蜜桃茶"
+   ]
+  },
+  "vn.nuoc_chanh": {
+   "name": "加糖萊姆汁",
+   "aka": [
+    "越南萊姆汁",
+    "越式檸檬汁",
+    "越南檸檬汁"
+   ]
+  },
+  "vn.nuoc_rau_ma": {
+   "name": "雷公根汁",
+   "aka": [
+    "越南雷公根汁",
+    "越式雷公根",
+    "雷公根飲料"
+   ]
+  },
+  "vn.sinh_to_bo": {
+   "name": "酪梨冰沙",
+   "aka": [
+    "越南酪梨冰沙",
+    "越式酪梨奶昔",
+    "越南酪梨奶昔"
+   ]
+  },
+  "vn.nuoc_mia": {
+   "name": "甘蔗汁",
+   "aka": [
+    "越南甘蔗汁",
+    "越式甘蔗汁",
+    "現榨甘蔗汁"
+   ]
+  },
+  "vn.nuoc_dua": {
+   "name": "新鮮椰子水",
+   "aka": [
+    "越南椰子水",
+    "越式椰子水",
+    "鮮椰子水"
+   ]
+  },
+  "vn.sua_dau_nanh": {
+   "name": "越式加糖豆漿",
+   "aka": [
+    "越南豆漿",
+    "越式甜豆漿",
+    "越南加糖豆漿"
+   ]
+  },
+  "vn.banh_mi_tho_nhi_ky": {
+   "name": "越式土耳其烤肉三明治",
+   "aka": [
+    "越南土耳其烤肉",
+    "越式旋轉烤肉麵包",
+    "越南旋轉烤肉法國麵包"
+   ]
+  },
+  "vn.banh_nuong_thap_cam": {
+   "name": "越式烤月餅（什錦果仁與臘腸餡）",
+   "aka": [
+    "越南烤月餅",
+    "越式月餅",
+    "越南什錦月餅"
+   ]
+  },
+  "vn.banh_deo_thap_cam": {
+   "name": "越式冰皮月餅（什錦餡）",
+   "aka": [
+    "越南冰皮月餅",
+    "越式糯米月餅",
+    "越南糯米月餅"
+   ]
+  }
+ }
+}

@@ -1,0 +1,8493 @@
+{
+ "version": 1,
+ "language": "id",
+ "sizes": {
+  "alfajor": {
+   "one": "buah",
+   "other": "buah"
+  },
+  "appetizer": {
+   "one": "porsi",
+   "other": "porsi"
+  },
+  "apple": {
+   "one": "buah",
+   "other": "buah"
+  },
+  "arepa": {
+   "one": "buah",
+   "other": "buah"
+  },
+  "bag": {
+   "one": "bungkus",
+   "other": "bungkus"
+  },
+  "bagel": {
+   "one": "buah",
+   "other": "buah"
+  },
+  "ball": {
+   "one": "butir",
+   "other": "butir"
+  },
+  "banana": {
+   "one": "buah",
+   "other": "buah"
+  },
+  "bar": {
+   "one": "batang",
+   "other": "batang"
+  },
+  "basket serving": {
+   "one": "keranjang",
+   "other": "keranjang"
+  },
+  "biscuit": {
+   "one": "keping",
+   "other": "keping"
+  },
+  "block": {
+   "one": "potong",
+   "other": "potong"
+  },
+  "bottle": {
+   "one": "botol",
+   "other": "botol"
+  },
+  "bowl": {
+   "one": "mangkuk",
+   "other": "mangkuk"
+  },
+  "box": {
+   "one": "kotak",
+   "other": "kotak"
+  },
+  "breast": {
+   "one": "potong",
+   "other": "potong"
+  },
+  "brigadeiro": {
+   "one": "butir",
+   "other": "butir"
+  },
+  "brownie": {
+   "one": "potong",
+   "other": "potong"
+  },
+  "bun": {
+   "one": "buah",
+   "other": "buah"
+  },
+  "bunny chow": {
+   "one": "porsi",
+   "other": "porsi"
+  },
+  "burger": {
+   "one": "buah",
+   "other": "buah"
+  },
+  "burrito": {
+   "one": "buah",
+   "other": "buah"
+  },
+  "cake": {
+   "one": "buah",
+   "other": "buah"
+  },
+  "calzone": {
+   "one": "buah",
+   "other": "buah"
+  },
+  "can": {
+   "one": "kaleng",
+   "other": "kaleng"
+  },
+  "candy": {
+   "one": "butir",
+   "other": "butir"
+  },
+  "carrot": {
+   "one": "buah",
+   "other": "buah"
+  },
+  "chapati": {
+   "one": "lembar",
+   "other": "lembar"
+  },
+  "chicken quarter": {
+   "one": "potong",
+   "other": "potong"
+  },
+  "churro": {
+   "one": "batang",
+   "other": "batang"
+  },
+  "clay pot": {
+   "one": "periuk tanah liat",
+   "other": "periuk tanah liat"
+  },
+  "coconut": {
+   "one": "butir",
+   "other": "butir"
+  },
+  "cone": {
+   "one": "contong",
+   "other": "contong"
+  },
+  "cookie": {
+   "one": "keping",
+   "other": "keping"
+  },
+  "coxinha": {
+   "one": "buah",
+   "other": "buah"
+  },
+  "cracker": {
+   "one": "keping",
+   "other": "keping"
+  },
+  "crepe": {
+   "one": "lembar",
+   "other": "lembar"
+  },
+  "croissant": {
+   "one": "buah",
+   "other": "buah"
+  },
+  "croquette": {
+   "one": "buah",
+   "other": "buah"
+  },
+  "crêpe": {
+   "one": "lembar",
+   "other": "lembar"
+  },
+  "cucumber": {
+   "one": "buah",
+   "other": "buah"
+  },
+  "cup": {
+   "one": "gelas",
+   "other": "gelas"
+  },
+  "cutlet": {
+   "one": "potong",
+   "other": "potong"
+  },
+  "date": {
+   "one": "butir",
+   "other": "butir"
+  },
+  "donut": {
+   "one": "buah",
+   "other": "buah"
+  },
+  "doughnut": {
+   "one": "buah",
+   "other": "buah"
+  },
+  "drumstick": {
+   "one": "potong",
+   "other": "potong"
+  },
+  "duck leg": {
+   "one": "potong",
+   "other": "potong"
+  },
+  "dumpling": {
+   "one": "buah",
+   "other": "buah"
+  },
+  "ear": {
+   "one": "tongkol",
+   "other": "tongkol"
+  },
+  "egg": {
+   "one": "butir",
+   "other": "butir"
+  },
+  "egg white": {
+   "one": "butir",
+   "other": "butir"
+  },
+  "empanada": {
+   "one": "buah",
+   "other": "buah"
+  },
+  "enchilada": {
+   "one": "buah",
+   "other": "buah"
+  },
+  "entree": {
+   "one": "porsi",
+   "other": "porsi"
+  },
+  "fillet": {
+   "one": "potong",
+   "other": "potong"
+  },
+  "fish": {
+   "one": "ekor",
+   "other": "ekor"
+  },
+  "fish cake": {
+   "one": "buah",
+   "other": "buah"
+  },
+  "flan": {
+   "one": "buah",
+   "other": "buah"
+  },
+  "fritter": {
+   "one": "buah",
+   "other": "buah"
+  },
+  "fruit": {
+   "one": "buah",
+   "other": "buah"
+  },
+  "galette": {
+   "one": "lembar",
+   "other": "lembar"
+  },
+  "glass": {
+   "one": "gelas",
+   "other": "gelas"
+  },
+  "guava": {
+   "one": "buah",
+   "other": "buah"
+  },
+  "handful": {
+   "one": "genggam",
+   "other": "genggam"
+  },
+  "hot dog": {
+   "one": "buah",
+   "other": "buah"
+  },
+  "jar": {
+   "one": "stoples",
+   "other": "stoples"
+  },
+  "kiwi": {
+   "one": "buah",
+   "other": "buah"
+  },
+  "knuckle": {
+   "one": "buah",
+   "other": "buah"
+  },
+  "lamington": {
+   "one": "potong",
+   "other": "potong"
+  },
+  "large cracker": {
+   "one": "keping",
+   "other": "keping"
+  },
+  "leg quarter": {
+   "one": "potong",
+   "other": "potong"
+  },
+  "macaron": {
+   "one": "buah",
+   "other": "buah"
+  },
+  "madeleine": {
+   "one": "buah",
+   "other": "buah"
+  },
+  "mandarin": {
+   "one": "buah",
+   "other": "buah"
+  },
+  "mandazi": {
+   "one": "buah",
+   "other": "buah"
+  },
+  "mango": {
+   "one": "buah",
+   "other": "buah"
+  },
+  "medium cup": {
+   "one": "gelas sedang",
+   "other": "gelas sedang"
+  },
+  "medium order": {
+   "one": "porsi sedang",
+   "other": "porsi sedang"
+  },
+  "milanesa": {
+   "one": "potong",
+   "other": "potong"
+  },
+  "mooncake": {
+   "one": "buah",
+   "other": "buah"
+  },
+  "muffin": {
+   "one": "buah",
+   "other": "buah"
+  },
+  "nugget": {
+   "one": "potong",
+   "other": "potong"
+  },
+  "omelette": {
+   "one": "porsi",
+   "other": "porsi"
+  },
+  "open sandwich": {
+   "one": "buah",
+   "other": "buah"
+  },
+  "orange": {
+   "one": "buah",
+   "other": "buah"
+  },
+  "order": {
+   "one": "porsi",
+   "other": "porsi"
+  },
+  "pack": {
+   "one": "bungkus",
+   "other": "bungkus"
+  },
+  "packet": {
+   "one": "bungkus",
+   "other": "bungkus"
+  },
+  "pan": {
+   "one": "wajan",
+   "other": "wajan"
+  },
+  "pancake": {
+   "one": "lembar",
+   "other": "lembar"
+  },
+  "panna cotta": {
+   "one": "porsi",
+   "other": "porsi"
+  },
+  "parcel": {
+   "one": "bungkus",
+   "other": "bungkus"
+  },
+  "pastry": {
+   "one": "buah",
+   "other": "buah"
+  },
+  "pasty": {
+   "one": "buah",
+   "other": "buah"
+  },
+  "pat": {
+   "one": "potong",
+   "other": "potong"
+  },
+  "patty": {
+   "one": "buah",
+   "other": "buah"
+  },
+  "peach": {
+   "one": "buah",
+   "other": "buah"
+  },
+  "pear": {
+   "one": "buah",
+   "other": "buah"
+  },
+  "pepper": {
+   "one": "buah",
+   "other": "buah"
+  },
+  "persimmon": {
+   "one": "buah",
+   "other": "buah"
+  },
+  "pie": {
+   "one": "buah",
+   "other": "buah"
+  },
+  "piece": {
+   "one": "potong",
+   "other": "potong"
+  },
+  "pita": {
+   "one": "buah",
+   "other": "buah"
+  },
+  "pizza": {
+   "one": "buah",
+   "other": "buah"
+  },
+  "plate": {
+   "one": "piring",
+   "other": "piring"
+  },
+  "plum": {
+   "one": "buah",
+   "other": "buah"
+  },
+  "portion": {
+   "one": "porsi",
+   "other": "porsi"
+  },
+  "pot": {
+   "one": "gelas kecil",
+   "other": "gelas kecil"
+  },
+  "potato": {
+   "one": "buah",
+   "other": "buah"
+  },
+  "pretzel": {
+   "one": "buah",
+   "other": "buah"
+  },
+  "quesadilla": {
+   "one": "buah",
+   "other": "buah"
+  },
+  "ramekin": {
+   "one": "mangkuk kecil",
+   "other": "mangkuk kecil"
+  },
+  "rib": {
+   "one": "potong iga",
+   "other": "potong iga"
+  },
+  "rice ball": {
+   "one": "buah",
+   "other": "buah"
+  },
+  "ring": {
+   "one": "buah",
+   "other": "buah"
+  },
+  "roll": {
+   "one": "buah",
+   "other": "buah"
+  },
+  "roti": {
+   "one": "lembar",
+   "other": "lembar"
+  },
+  "sachet": {
+   "one": "saset",
+   "other": "saset"
+  },
+  "sandwich": {
+   "one": "buah",
+   "other": "buah"
+  },
+  "sausage": {
+   "one": "buah",
+   "other": "buah"
+  },
+  "schnitzel": {
+   "one": "potong",
+   "other": "potong"
+  },
+  "scone": {
+   "one": "buah",
+   "other": "buah"
+  },
+  "scoop": {
+   "one": "sendok",
+   "other": "sendok"
+  },
+  "serving": {
+   "one": "porsi",
+   "other": "porsi"
+  },
+  "shake": {
+   "one": "gelas",
+   "other": "gelas"
+  },
+  "sheet": {
+   "one": "lembar",
+   "other": "lembar"
+  },
+  "shot": {
+   "one": "sloki",
+   "other": "sloki"
+  },
+  "side": {
+   "one": "porsi",
+   "other": "porsi"
+  },
+  "side dish": {
+   "one": "porsi",
+   "other": "porsi"
+  },
+  "side order": {
+   "one": "porsi",
+   "other": "porsi"
+  },
+  "side portion": {
+   "one": "porsi",
+   "other": "porsi"
+  },
+  "skewer": {
+   "one": "tusuk",
+   "other": "tusuk"
+  },
+  "slice": {
+   "one": "iris",
+   "other": "iris"
+  },
+  "small bag": {
+   "one": "bungkus kecil",
+   "other": "bungkus kecil"
+  },
+  "small bowl": {
+   "one": "mangkuk kecil",
+   "other": "mangkuk kecil"
+  },
+  "small box": {
+   "one": "kotak kecil",
+   "other": "kotak kecil"
+  },
+  "small bunch": {
+   "one": "ikat kecil",
+   "other": "ikat kecil"
+  },
+  "small dish": {
+   "one": "piring kecil",
+   "other": "piring kecil"
+  },
+  "small pack": {
+   "one": "bungkus kecil",
+   "other": "bungkus kecil"
+  },
+  "small plate": {
+   "one": "piring kecil",
+   "other": "piring kecil"
+  },
+  "steak": {
+   "one": "potong",
+   "other": "potong"
+  },
+  "stick": {
+   "one": "batang",
+   "other": "batang"
+  },
+  "stone bowl": {
+   "one": "mangkuk batu",
+   "other": "mangkuk batu"
+  },
+  "sweet potato": {
+   "one": "buah",
+   "other": "buah"
+  },
+  "tablespoon": {
+   "one": "sendok makan",
+   "other": "sendok makan"
+  },
+  "taco": {
+   "one": "buah",
+   "other": "buah"
+  },
+  "tamale": {
+   "one": "buah",
+   "other": "buah"
+  },
+  "tart": {
+   "one": "buah",
+   "other": "buah"
+  },
+  "teaspoon": {
+   "one": "sendok teh",
+   "other": "sendok teh"
+  },
+  "tender": {
+   "one": "potong",
+   "other": "potong"
+  },
+  "thigh": {
+   "one": "potong",
+   "other": "potong"
+  },
+  "toast": {
+   "one": "iris",
+   "other": "iris"
+  },
+  "tomato": {
+   "one": "buah",
+   "other": "buah"
+  },
+  "topping": {
+   "one": "semprotan",
+   "other": "semprotan"
+  },
+  "tortilla": {
+   "one": "lembar",
+   "other": "lembar"
+  },
+  "wafer": {
+   "one": "keping",
+   "other": "keping"
+  },
+  "waffle": {
+   "one": "buah",
+   "other": "buah"
+  },
+  "wedge": {
+   "one": "buah",
+   "other": "buah"
+  },
+  "wing": {
+   "one": "potong",
+   "other": "potong"
+  },
+  "wing piece": {
+   "one": "potong",
+   "other": "potong"
+  },
+  "wrap": {
+   "one": "buah",
+   "other": "buah"
+  },
+  "éclair": {
+   "one": "buah",
+   "other": "buah"
+  }
+ },
+ "foods": {
+  "us.hamburger": {
+   "name": "Hamburger",
+   "aka": [
+    "burger",
+    "burger sapi"
+   ]
+  },
+  "us.cheeseburger": {
+   "name": "Cheeseburger",
+   "aka": [
+    "cheese burger",
+    "burger keju"
+   ]
+  },
+  "us.double_cheeseburger": {
+   "name": "Double cheeseburger",
+   "aka": [
+    "double cheese burger",
+    "burger keju ganda"
+   ]
+  },
+  "us.bacon_cheeseburger": {
+   "name": "Bacon cheeseburger",
+   "aka": [
+    "bacon burger",
+    "burger keju bacon"
+   ]
+  },
+  "us.fried_chicken_drumstick": {
+   "name": "Paha bawah ayam goreng",
+   "aka": [
+    "ayam goreng paha bawah",
+    "drumstick ayam goreng"
+   ]
+  },
+  "us.fried_chicken_thigh": {
+   "name": "Paha atas ayam goreng",
+   "aka": [
+    "ayam goreng paha atas",
+    "paha ayam goreng"
+   ]
+  },
+  "us.fried_chicken_breast": {
+   "name": "Dada ayam goreng",
+   "aka": [
+    "ayam goreng dada"
+   ]
+  },
+  "us.chicken_nuggets": {
+   "name": "Nugget ayam",
+   "aka": [
+    "nuggets",
+    "chicken nugget"
+   ]
+  },
+  "us.french_fries": {
+   "name": "Kentang goreng",
+   "aka": [
+    "french fries",
+    "fries",
+    "kentang goreng shoestring"
+   ]
+  },
+  "us.hot_dog": {
+   "name": "Hot dog dengan saus tomat dan mustard",
+   "aka": [
+    "hotdog",
+    "sosis dalam roti"
+   ]
+  },
+  "us.pepperoni_pizza_slice": {
+   "name": "Pizza pepperoni, per potong (pizza besar)",
+   "aka": [
+    "pizza pepperoni"
+   ]
+  },
+  "us.chicken_tenders": {
+   "name": "Chicken tenders",
+   "aka": [
+    "chicken strips",
+    "chicken fingers",
+    "ayam tepung strip"
+   ]
+  },
+  "us.crispy_chicken_sandwich": {
+   "name": "Sandwich ayam krispi",
+   "aka": [
+    "burger ayam krispi",
+    "sandwich ayam goreng",
+    "burger ayam"
+   ]
+  },
+  "us.onion_rings": {
+   "name": "Bawang bombai goreng tepung",
+   "aka": [
+    "onion rings",
+    "onion ring"
+   ]
+  },
+  "us.milkshake": {
+   "name": "Milkshake (gelas biasa 12 oz)",
+   "aka": [
+    "shake",
+    "milkshake vanila",
+    "milkshake stroberi"
+   ]
+  },
+  "us.bbq_pork_ribs": {
+   "name": "Iga babi saus barbekyu",
+   "aka": [
+    "baby back ribs",
+    "iga babi barbekyu",
+    "spare ribs"
+   ]
+  },
+  "us.pulled_pork_sandwich": {
+   "name": "Sandwich pulled pork",
+   "aka": [
+    "pulled pork",
+    "sandwich babi suwir barbekyu"
+   ]
+  },
+  "us.mac_and_cheese": {
+   "name": "Mac and cheese",
+   "aka": [
+    "makaroni keju",
+    "macaroni and cheese",
+    "mac n cheese"
+   ]
+  },
+  "us.buffalo_wings": {
+   "name": "Buffalo wings",
+   "aka": [
+    "hot wings",
+    "sayap ayam pedas"
+   ]
+  },
+  "us.caesar_salad": {
+   "name": "Salad Caesar",
+   "aka": [
+    "caesar salad",
+    "caesar"
+   ]
+  },
+  "us.cobb_salad": {
+   "name": "Salad Cobb",
+   "aka": [
+    "cobb salad",
+    "cobb"
+   ]
+  },
+  "us.club_sandwich": {
+   "name": "Club sandwich",
+   "aka": [
+    "sandwich kalkun tiga lapis",
+    "triple decker sandwich"
+   ]
+  },
+  "us.blt_sandwich": {
+   "name": "Sandwich BLT",
+   "aka": [
+    "BLT",
+    "sandwich bacon selada tomat"
+   ]
+  },
+  "us.grilled_cheese": {
+   "name": "Sandwich keju panggang",
+   "aka": [
+    "grilled cheese",
+    "roti panggang keju"
+   ]
+  },
+  "us.pb_and_j": {
+   "name": "Sandwich selai kacang dan selai buah",
+   "aka": [
+    "PB&J",
+    "sandwich selai kacang"
+   ]
+  },
+  "us.philly_cheesesteak": {
+   "name": "Philly cheesesteak",
+   "aka": [
+    "cheesesteak",
+    "philly cheese steak"
+   ]
+  },
+  "us.chili_con_carne": {
+   "name": "Chili con carne",
+   "aka": [
+    "chili",
+    "chili daging sapi"
+   ]
+  },
+  "us.clam_chowder": {
+   "name": "Sup kerang New England",
+   "aka": [
+    "clam chowder",
+    "chowder"
+   ]
+  },
+  "us.ribeye_steak": {
+   "name": "Steak ribeye",
+   "aka": [
+    "rib eye"
+   ]
+  },
+  "us.meatloaf": {
+   "name": "Meatloaf",
+   "aka": [
+    "meat loaf",
+    "roti daging panggang"
+   ]
+  },
+  "us.mashed_potatoes": {
+   "name": "Kentang tumbuk",
+   "aka": [
+    "mashed potatoes",
+    "mashed potato",
+    "kentang puree"
+   ]
+  },
+  "us.coleslaw": {
+   "name": "Coleslaw",
+   "aka": [
+    "cole slaw",
+    "salad kol"
+   ]
+  },
+  "us.cornbread": {
+   "name": "Roti jagung",
+   "aka": [
+    "cornbread",
+    "corn bread"
+   ]
+  },
+  "us.general_tso_chicken": {
+   "name": "Ayam General Tso",
+   "aka": [
+    "general tso chicken",
+    "general tao chicken"
+   ]
+  },
+  "us.orange_chicken": {
+   "name": "Ayam saus jeruk",
+   "aka": [
+    "orange chicken"
+   ]
+  },
+  "us.pancakes": {
+   "name": "Pancake dengan mentega dan sirop",
+   "aka": [
+    "pancakes",
+    "hotcakes",
+    "flapjacks"
+   ]
+  },
+  "us.waffle": {
+   "name": "Wafel dengan mentega dan sirop",
+   "aka": [
+    "waffle"
+   ]
+  },
+  "us.bacon_eggs_breakfast": {
+   "name": "Sarapan bacon dan telur dengan roti panggang",
+   "aka": [
+    "telur dan bacon",
+    "sarapan amerika",
+    "telur goreng bacon roti"
+   ]
+  },
+  "us.bagel_cream_cheese": {
+   "name": "Bagel dengan krim keju",
+   "aka": [
+    "bagel krim keju",
+    "bagel and schmear"
+   ]
+  },
+  "us.avocado_toast": {
+   "name": "Roti panggang alpukat",
+   "aka": [
+    "avocado toast"
+   ]
+  },
+  "us.glazed_donut": {
+   "name": "Donat glasir",
+   "aka": [
+    "glazed donut",
+    "donat"
+   ]
+  },
+  "us.blueberry_muffin": {
+   "name": "Muffin blueberry",
+   "aka": [
+    "muffin"
+   ]
+  },
+  "us.brownie": {
+   "name": "Brownies cokelat",
+   "aka": [
+    "brownie",
+    "brownies"
+   ]
+  },
+  "us.chocolate_chip_cookie": {
+   "name": "Kukis choco chip (besar)",
+   "aka": [
+    "cookie",
+    "choc chip cookie",
+    "kue kering cokelat"
+   ]
+  },
+  "us.apple_pie": {
+   "name": "Pai apel",
+   "aka": [
+    "apple pie"
+   ]
+  },
+  "us.cheesecake": {
+   "name": "Cheesecake",
+   "aka": [
+    "new york cheesecake",
+    "kue keju"
+   ]
+  },
+  "us.chicken_burrito": {
+   "name": "Burrito ayam dengan nasi dan kacang",
+   "aka": [
+    "burrito",
+    "burrito ayam"
+   ]
+  },
+  "us.burrito_bowl": {
+   "name": "Burrito bowl ayam",
+   "aka": [
+    "burrito bowl"
+   ]
+  },
+  "us.nachos": {
+   "name": "Nachos dengan daging sapi dan keju",
+   "aka": [
+    "nachos supreme",
+    "loaded nachos"
+   ]
+  },
+  "us.poke_bowl": {
+   "name": "Poke bowl tuna ahi",
+   "aka": [
+    "poke",
+    "poké bowl",
+    "tuna poke"
+   ]
+  },
+  "br.acai_bowl": {
+   "name": "Acai bowl dengan granola dan buah",
+   "aka": [
+    "açaí na tigela",
+    "acai",
+    "acai bowl"
+   ]
+  },
+  "ca.poutine": {
+   "name": "Poutine",
+   "aka": [
+    "poutine frites"
+   ]
+  },
+  "mx.taco_al_pastor": {
+   "name": "Taco al pastor",
+   "aka": [
+    "tacos al pastor",
+    "pastor taco"
+   ]
+  },
+  "mx.taco_carnitas": {
+   "name": "Taco carnitas",
+   "aka": [
+    "tacos de carnitas"
+   ]
+  },
+  "mx.taco_carne_asada": {
+   "name": "Taco carne asada",
+   "aka": [
+    "tacos de carne asada",
+    "taco steak"
+   ]
+  },
+  "mx.enchilada_chicken": {
+   "name": "Enchilada ayam",
+   "aka": [
+    "enchiladas de pollo",
+    "enchiladas"
+   ]
+  },
+  "mx.quesadilla_cheese": {
+   "name": "Quesadilla keju",
+   "aka": [
+    "quesadilla"
+   ]
+  },
+  "mx.chilaquiles": {
+   "name": "Chilaquiles dengan ayam",
+   "aka": [
+    "chilaquiles verdes",
+    "chilaquiles rojos"
+   ]
+  },
+  "mx.tamal": {
+   "name": "Tamale",
+   "aka": [
+    "tamal",
+    "tamales"
+   ]
+  },
+  "mx.pozole": {
+   "name": "Pozole rojo",
+   "aka": [
+    "pozole",
+    "posole"
+   ]
+  },
+  "mx.guacamole_chips": {
+   "name": "Guacamole dengan keripik tortilla",
+   "aka": [
+    "chips and guac",
+    "guacamole"
+   ]
+  },
+  "mx.elote": {
+   "name": "Elote (jagung bakar ala Meksiko)",
+   "aka": [
+    "mexican street corn",
+    "elotes"
+   ]
+  },
+  "mx.churros": {
+   "name": "Churros",
+   "aka": [
+    "churro"
+   ]
+  },
+  "mx.horchata": {
+   "name": "Horchata",
+   "aka": [
+    "agua de horchata"
+   ]
+  },
+  "mx.mole_poblano": {
+   "name": "Ayam mole poblano dengan nasi",
+   "aka": [
+    "mole poblano",
+    "pollo en mole"
+   ]
+  },
+  "mx.huevos_rancheros": {
+   "name": "Huevos rancheros",
+   "aka": [
+    "ranch-style eggs"
+   ]
+  },
+  "mx.arroz_rojo": {
+   "name": "Nasi tomat Meksiko (arroz rojo)",
+   "aka": [
+    "arroz rojo",
+    "nasi merah meksiko",
+    "mexican rice"
+   ]
+  },
+  "mx.frijoles_refritos": {
+   "name": "Kacang merah tumbuk goreng ala Meksiko",
+   "aka": [
+    "frijoles refritos",
+    "refried beans"
+   ]
+  },
+  "jm.jerk_chicken_rice_peas": {
+   "name": "Ayam jerk dengan nasi kacang merah",
+   "aka": [
+    "jerk chicken",
+    "rice and peas"
+   ]
+  },
+  "jm.beef_patty": {
+   "name": "Pastel daging sapi Jamaika (beef patty)",
+   "aka": [
+    "jamaican patty",
+    "pastel jamaika"
+   ]
+  },
+  "cu.cuban_sandwich": {
+   "name": "Sandwich Kuba",
+   "aka": [
+    "cuban sandwich",
+    "cubano",
+    "sándwich cubano"
+   ]
+  },
+  "pr.mofongo": {
+   "name": "Mofongo",
+   "aka": [
+    "mofongo con chicharrón"
+   ]
+  },
+  "br.feijoada": {
+   "name": "Feijoada dengan nasi, sayuran hijau, dan farofa",
+   "aka": [
+    "feijoada completa"
+   ]
+  },
+  "br.pao_de_queijo": {
+   "name": "Pão de queijo (roti keju Brasil)",
+   "aka": [
+    "pao de queijo",
+    "cheese bread"
+   ]
+  },
+  "br.coxinha": {
+   "name": "Coxinha (kroket ayam)",
+   "aka": [
+    "coxinha de frango"
+   ]
+  },
+  "br.picanha": {
+   "name": "Picanha panggang",
+   "aka": [
+    "picanha",
+    "top sirloin cap"
+   ]
+  },
+  "br.brigadeiro": {
+   "name": "Brigadeiro",
+   "aka": [
+    "brigadeiros"
+   ]
+  },
+  "ar.asado": {
+   "name": "Asado Argentina (iga pendek, flank, chorizo, morcilla)",
+   "aka": [
+    "asado",
+    "parrillada"
+   ]
+  },
+  "ar.empanada": {
+   "name": "Empanada daging sapi",
+   "aka": [
+    "empanada de carne",
+    "empanadas"
+   ]
+  },
+  "ar.milanesa": {
+   "name": "Milanesa (daging sapi lapis tepung)",
+   "aka": [
+    "milanesa de carne",
+    "schnitzel sapi"
+   ]
+  },
+  "ar.choripan": {
+   "name": "Choripán",
+   "aka": [
+    "choripan",
+    "sandwich chorizo"
+   ]
+  },
+  "ar.alfajor": {
+   "name": "Alfajor (berlapis cokelat, dulce de leche)",
+   "aka": [
+    "alfajores"
+   ]
+  },
+  "pe.ceviche": {
+   "name": "Ceviche dengan ubi jalar dan jagung",
+   "aka": [
+    "cebiche",
+    "ceviche de pescado"
+   ]
+  },
+  "pe.lomo_saltado": {
+   "name": "Lomo saltado",
+   "aka": [
+    "lomo saltado de carne"
+   ]
+  },
+  "pe.aji_de_gallina": {
+   "name": "Ají de gallina dengan nasi",
+   "aka": [
+    "aji de gallina"
+   ]
+  },
+  "pe.pollo_a_la_brasa": {
+   "name": "Pollo a la brasa (seperempat ayam dengan kentang goreng)",
+   "aka": [
+    "pollo a la brasa",
+    "ayam panggang peru"
+   ]
+  },
+  "co.bandeja_paisa": {
+   "name": "Bandeja paisa",
+   "aka": [
+    "bandeja antioqueña"
+   ]
+  },
+  "co.arepa_queso": {
+   "name": "Arepa Kolombia dengan mentega dan keju",
+   "aka": [
+    "arepa",
+    "arepa con queso"
+   ]
+  },
+  "ve.arepa_reina_pepiada": {
+   "name": "Arepa reina pepiada",
+   "aka": [
+    "reina pepiada",
+    "arepa rellena"
+   ]
+  },
+  "ve.pabellon_criollo": {
+   "name": "Pabellón criollo",
+   "aka": [
+    "pabellon"
+   ]
+  },
+  "et.doro_wat_injera": {
+   "name": "Doro wat dengan injera",
+   "aka": [
+    "doro wot",
+    "doro wat"
+   ]
+  },
+  "et.misir_wat_injera": {
+   "name": "Misir wat dengan injera",
+   "aka": [
+    "misir wot",
+    "wat lentil merah"
+   ]
+  },
+  "ng.jollof_rice": {
+   "name": "Nasi jollof",
+   "aka": [
+    "jollof rice",
+    "jollof",
+    "party jollof"
+   ]
+  },
+  "ng.egusi_pounded_yam": {
+   "name": "Sup egusi dengan ubi tumbuk",
+   "aka": [
+    "sup egusi",
+    "pounded yam and egusi"
+   ]
+  },
+  "ng.suya": {
+   "name": "Suya (sate daging sapi berbumbu)",
+   "aka": [
+    "suya sapi",
+    "tsire"
+   ]
+  },
+  "ng.puff_puff": {
+   "name": "Puff-puff",
+   "aka": [
+    "puff puff",
+    "bofrot",
+    "mikate"
+   ]
+  },
+  "ng.dodo": {
+   "name": "Pisang tanduk goreng matang",
+   "aka": [
+    "dodo",
+    "maduros",
+    "kelewele",
+    "plátanos maduros"
+   ]
+  },
+  "ng.akara": {
+   "name": "Akara (bakwan kacang tunggak)",
+   "aka": [
+    "akara",
+    "acarajé",
+    "koose"
+   ]
+  },
+  "gh.waakye": {
+   "name": "Waakye dengan shito, gari, dan telur",
+   "aka": [
+    "waakye"
+   ]
+  },
+  "ke.ugali_sukuma_wiki": {
+   "name": "Ugali dengan sukuma wiki",
+   "aka": [
+    "ugali",
+    "sukuma wiki"
+   ]
+  },
+  "ke.nyama_choma": {
+   "name": "Nyama choma (kambing bakar) dengan kachumbari",
+   "aka": [
+    "nyama choma"
+   ]
+  },
+  "ke.chapati": {
+   "name": "Chapati Kenya",
+   "aka": [
+    "chapo",
+    "chapati kenya"
+   ]
+  },
+  "ke.mandazi": {
+   "name": "Mandazi",
+   "aka": [
+    "maandazi",
+    "swahili bun"
+   ]
+  },
+  "za.bobotie": {
+   "name": "Bobotie dengan nasi kunyit",
+   "aka": [
+    "bobotie"
+   ]
+  },
+  "za.bunny_chow": {
+   "name": "Bunny chow (seperempat roti, kari kambing)",
+   "aka": [
+    "bunny",
+    "bunny chow kambing"
+   ]
+  },
+  "za.boerewors_roll": {
+   "name": "Roti boerewors",
+   "aka": [
+    "boerie roll",
+    "boerewors"
+   ]
+  },
+  "sn.thieboudienne": {
+   "name": "Thieboudienne (ikan dan nasi)",
+   "aka": [
+    "ceebu jën",
+    "thiéboudienne",
+    "thieb"
+   ]
+  },
+  "au.meat_pie": {
+   "name": "Pai daging",
+   "aka": [
+    "aussie meat pie",
+    "meat pie"
+   ]
+  },
+  "au.sausage_roll": {
+   "name": "Sausage roll Australia",
+   "aka": [
+    "sausage rolls"
+   ]
+  },
+  "au.sausage_sizzle": {
+   "name": "Sausage sizzle (sosis bakar dalam roti)",
+   "aka": [
+    "snag in bread",
+    "sosis dalam roti bakar"
+   ]
+  },
+  "au.chicken_parmigiana": {
+   "name": "Ayam parmigiana",
+   "aka": [
+    "chicken parmigiana",
+    "parmi",
+    "parma",
+    "chicken parmi"
+   ]
+  },
+  "au.lamington": {
+   "name": "Lamington",
+   "aka": [
+    "lamingtons"
+   ]
+  },
+  "nz.pavlova": {
+   "name": "Pavlova",
+   "aka": [
+    "pav"
+   ]
+  },
+  "au.chocolate_coated_biscuit": {
+   "name": "Biskuit krim berlapis cokelat",
+   "aka": [
+    "biskuit cokelat",
+    "biskuit ala tim tam"
+   ]
+  },
+  "cn.har_gow": {
+   "name": "Hakau (dimsum udang)",
+   "aka": [
+    "har gow",
+    "ha gau",
+    "xia jiao",
+    "蝦餃",
+    "crystal shrimp dumpling"
+   ]
+  },
+  "cn.siu_mai": {
+   "name": "Siomai babi dan udang",
+   "aka": [
+    "siu mai",
+    "shumai",
+    "shao mai",
+    "燒賣",
+    "siew mai"
+   ]
+  },
+  "cn.char_siu_bao": {
+   "name": "Bakpao char siu kukus",
+   "aka": [
+    "char siu bao",
+    "cha siu bao",
+    "叉燒包",
+    "char siew pau",
+    "bakpao babi panggang"
+   ]
+  },
+  "cn.cheung_fun_shrimp": {
+   "name": "Cheong fan udang (gulungan kwetiau)",
+   "aka": [
+    "cheung fun",
+    "chee cheong fun",
+    "腸粉",
+    "har cheung"
+   ]
+  },
+  "hk.egg_tart": {
+   "name": "Tart telur Hong Kong",
+   "aka": [
+    "dan tat",
+    "daan taat",
+    "蛋撻",
+    "egg tart"
+   ]
+  },
+  "cn.turnip_cake": {
+   "name": "Kue lobak goreng",
+   "aka": [
+    "lo bak go",
+    "luo bo gao",
+    "蘿蔔糕",
+    "kue lobak"
+   ]
+  },
+  "cn.chicken_feet_black_bean": {
+   "name": "Ceker ayam dimsum saus tausi",
+   "aka": [
+    "fung jao",
+    "phoenix claws",
+    "鳳爪",
+    "豉汁鳳爪",
+    "cakar ayam kukus",
+    "ceker ayam"
+   ]
+  },
+  "cn.lo_mai_gai": {
+   "name": "Nasi ketan ayam dalam daun teratai (lo mai gai)",
+   "aka": [
+    "lo mai gai",
+    "lor mai kai",
+    "糯米雞",
+    "nuo mi ji",
+    "nasi ketan daun teratai"
+   ]
+  },
+  "cn.spring_roll_dim_sum": {
+   "name": "Lumpia dimsum",
+   "aka": [
+    "chun juan",
+    "春卷",
+    "spring roll"
+   ]
+  },
+  "cn.char_siu_rice": {
+   "name": "Nasi char siu (babi panggang di atas nasi)",
+   "aka": [
+    "char siu fan",
+    "叉燒飯",
+    "char siew rice",
+    "nasi babi panggang"
+   ]
+  },
+  "cn.roast_duck_rice": {
+   "name": "Nasi bebek panggang",
+   "aka": [
+    "siu ngaap faan",
+    "燒鴨飯",
+    "nasi bebek"
+   ]
+  },
+  "hk.wonton_noodle_soup": {
+   "name": "Mi pangsit kuah (wonton mein)",
+   "aka": [
+    "wonton mein",
+    "wan tan mee",
+    "雲吞麵",
+    "mi wonton",
+    "sai yung"
+   ]
+  },
+  "cn.congee_century_egg_pork": {
+   "name": "Bubur telur pitan dan daging babi",
+   "aka": [
+    "pei dan sau yuk juk",
+    "皮蛋瘦肉粥",
+    "bubur telur pitan",
+    "jook"
+   ]
+  },
+  "cn.beef_chow_fun": {
+   "name": "Beef chow fun (kwetiau sapi goreng kering)",
+   "aka": [
+    "gon chow ngau ho",
+    "乾炒牛河",
+    "beef ho fun",
+    "kwetiau sapi goreng"
+   ]
+  },
+  "cn.yangzhou_fried_rice": {
+   "name": "Nasi goreng Yangzhou ala Hong Kong (porsi restoran)",
+   "aka": [
+    "yeung chow fried rice",
+    "揚州炒飯",
+    "yang chow fried rice"
+   ]
+  },
+  "cn.sweet_sour_pork": {
+   "name": "Babi asam manis (gu lou yuk)",
+   "aka": [
+    "gu lou yuk",
+    "咕嚕肉",
+    "sweet and sour pork",
+    "tang cu li ji"
+   ]
+  },
+  "cn.steamed_fish": {
+   "name": "Ikan kukus Kanton dengan jahe, daun bawang, dan kecap",
+   "aka": [
+    "ching jing yu",
+    "清蒸魚",
+    "ikan kukus",
+    "ikan kakap kukus"
+   ]
+  },
+  "cn.mapo_tofu": {
+   "name": "Mapo tahu",
+   "aka": [
+    "mapo doufu",
+    "麻婆豆腐",
+    "ma po tofu",
+    "mapo tofu"
+   ]
+  },
+  "cn.kung_pao_chicken": {
+   "name": "Ayam kung pao",
+   "aka": [
+    "gong bao ji ding",
+    "宮保雞丁",
+    "kung po chicken",
+    "kungpao"
+   ]
+  },
+  "cn.twice_cooked_pork": {
+   "name": "Babi masak dua kali (hui guo rou)",
+   "aka": [
+    "hui guo rou",
+    "回鍋肉",
+    "babi tumis dua kali"
+   ]
+  },
+  "cn.dan_dan_noodles": {
+   "name": "Mi dan dan",
+   "aka": [
+    "dan dan mian",
+    "擔擔麵",
+    "dandan noodles",
+    "mi sichuan"
+   ]
+  },
+  "cn.mala_hot_pot": {
+   "name": "Hot pot mala Sichuan, porsi perorangan",
+   "aka": [
+    "huo guo",
+    "火鍋",
+    "mala hotpot",
+    "hot pot chongqing"
+   ]
+  },
+  "cn.yu_xiang_eggplant": {
+   "name": "Terong yu xiang (yu xiang qie zi)",
+   "aka": [
+    "yu xiang qie zi",
+    "魚香茄子",
+    "terong sichuan",
+    "terong saus bawang putih"
+   ]
+  },
+  "cn.shui_zhu_yu": {
+   "name": "Ikan rebus minyak cabai Sichuan (shui zhu yu)",
+   "aka": [
+    "shui zhu yu",
+    "水煮魚",
+    "ikan rebus cabai"
+   ]
+  },
+  "cn.jiaozi_boiled": {
+   "name": "Pangsit rebus isi babi dan kol (jiaozi)",
+   "aka": [
+    "jiaozi",
+    "shui jiao",
+    "水餃",
+    "pangsit rebus"
+   ]
+  },
+  "cn.guotie": {
+   "name": "Kuotie babi (pangsit babi panggang, guotie)",
+   "aka": [
+    "guotie",
+    "鍋貼",
+    "potstickers",
+    "jian jiao",
+    "kuotie"
+   ]
+  },
+  "cn.baozi_pork": {
+   "name": "Bakpao babi kukus (baozi)",
+   "aka": [
+    "baozi",
+    "rou bao",
+    "包子",
+    "bakpao babi"
+   ]
+  },
+  "cn.peking_duck_roll": {
+   "name": "Gulungan bebek Peking",
+   "aka": [
+    "Peking duck",
+    "Beijing kao ya",
+    "北京烤鴨",
+    "bebek peking"
+   ]
+  },
+  "cn.zhajiangmian": {
+   "name": "Mi Beijing saus tauco goreng (zhajiangmian)",
+   "aka": [
+    "zha jiang mian",
+    "炸醬麵",
+    "mi zhajiang"
+   ]
+  },
+  "cn.lanzhou_beef_noodles": {
+   "name": "Mi sapi tarik Lanzhou kuah",
+   "aka": [
+    "Lanzhou lamian",
+    "蘭州牛肉麵",
+    "lanzhou niu rou mian",
+    "mi tarik sapi"
+   ]
+  },
+  "cn.jianbing": {
+   "name": "Jianbing (dadar tipis sarapan Tiongkok)",
+   "aka": [
+    "jianbing guozi",
+    "煎餅果子",
+    "jian bing"
+   ]
+  },
+  "cn.youtiao": {
+   "name": "Youtiao (cakwe)",
+   "aka": [
+    "youtiao",
+    "油條",
+    "yau ja gwai",
+    "cakwe"
+   ]
+  },
+  "cn.soy_milk_sweet": {
+   "name": "Susu kedelai manis Tiongkok (dou jiang)",
+   "aka": [
+    "dou jiang",
+    "豆漿",
+    "soybean milk",
+    "tau cheong"
+   ]
+  },
+  "cn.scallion_pancake": {
+   "name": "Pancake daun bawang (cong you bing)",
+   "aka": [
+    "cong you bing",
+    "蔥油餅",
+    "green onion pancake",
+    "spring onion pancake"
+   ]
+  },
+  "cn.xiaolongbao": {
+   "name": "Xiaolongbao (pangsit kuah)",
+   "aka": [
+    "xiao long bao",
+    "小籠包",
+    "soup dumplings",
+    "XLB"
+   ]
+  },
+  "cn.shengjian_bao": {
+   "name": "Bakpao babi goreng (shengjian bao)",
+   "aka": [
+    "sheng jian bao",
+    "生煎包",
+    "shengjian mantou"
+   ]
+  },
+  "cn.tomato_egg_stir_fry": {
+   "name": "Tumis tomat dan telur ala Tiongkok",
+   "aka": [
+    "xi hong shi chao ji dan",
+    "番茄炒蛋",
+    "西紅柿炒雞蛋",
+    "telur tomat"
+   ]
+  },
+  "cn.biang_biang_noodles": {
+   "name": "Mi tarik minyak cabai (biang biang, you po mian)",
+   "aka": [
+    "biang biang mian",
+    "油潑麵",
+    "you po mian",
+    "mi tarik",
+    "mi xi'an",
+    "lamian"
+   ]
+  },
+  "cn.malatang": {
+   "name": "Malatang (sup pedas kebas dengan bahan pilihan)",
+   "aka": [
+    "malatang",
+    "麻辣燙",
+    "mala tang",
+    "sup mala"
+   ]
+  },
+  "cn.hong_shao_rou": {
+   "name": "Babi samcan kecap (hong shao rou)",
+   "aka": [
+    "hong shao rou",
+    "紅燒肉",
+    "babi hong"
+   ]
+  },
+  "cn.wonton_soup": {
+   "name": "Sup pangsit Tiongkok",
+   "aka": [
+    "huntun",
+    "餛飩湯",
+    "云吞汤",
+    "sup wonton"
+   ]
+  },
+  "cn.hot_sour_soup": {
+   "name": "Sup asam pedas",
+   "aka": [
+    "suan la tang",
+    "酸辣湯",
+    "hot & sour soup"
+   ]
+  },
+  "cn.mantou": {
+   "name": "Mantou polos kukus",
+   "aka": [
+    "mantou",
+    "饅頭",
+    "roti kukus tiongkok",
+    "man tou",
+    "mantao"
+   ]
+  },
+  "cn.zongzi_pork": {
+   "name": "Zongzi babi (nasi ketan dalam daun bambu)",
+   "aka": [
+    "zongzi",
+    "粽子",
+    "joong",
+    "bak chang",
+    "bakcang"
+   ]
+  },
+  "cn.lamb_skewer": {
+   "name": "Sate kambing jintan Xinjiang",
+   "aka": [
+    "yang rou chuan",
+    "羊肉串",
+    "chuanr",
+    "sate kambing xinjiang"
+   ]
+  },
+  "cn.gai_lan_oyster_sauce": {
+   "name": "Kailan saus tiram",
+   "aka": [
+    "gai lan",
+    "芥蘭",
+    "kai lan",
+    "蠔油芥蘭"
+   ]
+  },
+  "cn.soy_sauce_chow_mein": {
+   "name": "Mi goreng kecap (si yau wong chow mein)",
+   "aka": [
+    "si yau wong chow min",
+    "豉油皇炒麵",
+    "soy sauce chow mein"
+   ]
+  },
+  "tw.beef_noodle_soup": {
+   "name": "Mi sapi kuah rebus Taiwan",
+   "aka": [
+    "niu rou mian",
+    "牛肉麵",
+    "mi sapi taiwan",
+    "hong shao niu rou mian"
+   ]
+  },
+  "tw.lu_rou_fan": {
+   "name": "Nasi babi rebus Taiwan (lu rou fan)",
+   "aka": [
+    "lu rou fan",
+    "滷肉飯",
+    "lor bak png"
+   ]
+  },
+  "tw.gua_bao": {
+   "name": "Bakpao babi samcan Taiwan (gua bao)",
+   "aka": [
+    "gua bao",
+    "割包",
+    "刈包",
+    "pork belly bao",
+    "kua pao"
+   ]
+  },
+  "tw.oyster_omelette": {
+   "name": "Telur dadar tiram Taiwan (o-a-chian)",
+   "aka": [
+    "o-a-tsian",
+    "蚵仔煎",
+    "oyster omelet",
+    "oh chien"
+   ]
+  },
+  "tw.popcorn_chicken": {
+   "name": "Ayam popcorn Taiwan (yan su ji)",
+   "aka": [
+    "yan su ji",
+    "鹽酥雞",
+    "ayam asin lada taiwan",
+    "popcorn chicken"
+   ]
+  },
+  "tw.bubble_milk_tea": {
+   "name": "Teh susu boba Taiwan (bubble tea)",
+   "aka": [
+    "boba tea",
+    "珍珠奶茶",
+    "zhen zhu nai cha",
+    "pearl milk tea",
+    "bubble tea",
+    "teh boba",
+    "boba milk tea"
+   ]
+  },
+  "tw.pineapple_cake": {
+   "name": "Kue nanas Taiwan",
+   "aka": [
+    "feng li su",
+    "鳳梨酥",
+    "pineapple pastry",
+    "nastar taiwan"
+   ]
+  },
+  "tw.fried_chicken_cutlet": {
+   "name": "Ayam goreng fillet Taiwan (ji pai)",
+   "aka": [
+    "ji pai",
+    "雞排",
+    "chicken steak taiwan",
+    "ayam goreng xxl"
+   ]
+  },
+  "tw.stinky_tofu": {
+   "name": "Tahu bau goreng dengan acar kol",
+   "aka": [
+    "chou doufu",
+    "臭豆腐",
+    "stinky tofu",
+    "tahu busuk"
+   ]
+  },
+  "hk.pineapple_bun": {
+   "name": "Roti nanas Hong Kong (bo lo bao)",
+   "aka": [
+    "bo lo bao",
+    "菠蘿包",
+    "pineapple bun",
+    "bolo bun"
+   ]
+  },
+  "hk.milk_tea": {
+   "name": "Teh susu Hong Kong",
+   "aka": [
+    "nai cha",
+    "港式奶茶",
+    "silk stocking milk tea",
+    "HK milk tea"
+   ]
+  },
+  "hk.egg_waffle": {
+   "name": "Wafel telur Hong Kong (gai daan zai)",
+   "aka": [
+    "gai daan zai",
+    "雞蛋仔",
+    "egg puffs",
+    "bubble waffle",
+    "eggette"
+   ]
+  },
+  "hk.curry_fish_balls": {
+   "name": "Bakso ikan kari Hong Kong",
+   "aka": [
+    "gaa lei yu daan",
+    "咖喱魚蛋",
+    "curry fishballs",
+    "bakso ikan saus kari"
+   ]
+  },
+  "hk.french_toast": {
+   "name": "French toast Hong Kong dengan selai kacang",
+   "aka": [
+    "sai do si",
+    "西多士",
+    "HK French toast",
+    "roti goreng telur hong kong"
+   ]
+  },
+  "cn.mooncake_lotus_yolk": {
+   "name": "Kue bulan Kanton (pasta biji teratai, kuning telur asin)",
+   "aka": [
+    "mooncake",
+    "月餅",
+    "yue bing",
+    "kue bulan",
+    "bánh trung thu"
+   ]
+  },
+  "it.pizza_margherita": {
+   "name": "Pizza Margherita, utuh (Napoli)",
+   "aka": [
+    "pizza margherita",
+    "pizza napoletana",
+    "pizza napoli"
+   ]
+  },
+  "it.pizza_margherita_slice": {
+   "name": "Pizza Margherita, per potong",
+   "aka": [
+    "potong pizza",
+    "potongan pizza",
+    "sepotong pizza",
+    "pizza al taglio"
+   ]
+  },
+  "it.pizza_salame": {
+   "name": "Pizza salami (diavola), utuh",
+   "aka": [
+    "pizza diavola",
+    "pizza salame piccante",
+    "pizza pepperoni utuh"
+   ]
+  },
+  "it.pizza_quattro_formaggi": {
+   "name": "Pizza quattro formaggi (empat keju), utuh",
+   "aka": [
+    "pizza quattro formaggi",
+    "pizza 4 fromages",
+    "pizza empat keju"
+   ]
+  },
+  "it.spaghetti_bolognese": {
+   "name": "Spageti bolognese",
+   "aka": [
+    "spaghetti bolognese",
+    "spaghetti al ragù",
+    "spag bol",
+    "tagliatelle al ragù",
+    "pasta bolognese"
+   ]
+  },
+  "it.spaghetti_carbonara": {
+   "name": "Spageti carbonara",
+   "aka": [
+    "spaghetti carbonara",
+    "pasta alla carbonara",
+    "carbonara"
+   ]
+  },
+  "it.lasagna": {
+   "name": "Lasagna bolognese",
+   "aka": [
+    "lasagne al forno",
+    "lasagne alla bolognese",
+    "lasagne"
+   ]
+  },
+  "it.risotto_funghi": {
+   "name": "Risotto jamur",
+   "aka": [
+    "risotto ai funghi",
+    "risotto ai porcini"
+   ]
+  },
+  "it.pasta_pesto": {
+   "name": "Pasta pesto genovese",
+   "aka": [
+    "trofie al pesto",
+    "linguine al pesto",
+    "pasta al pesto"
+   ]
+  },
+  "it.penne_arrabbiata": {
+   "name": "Penne arrabbiata",
+   "aka": [
+    "penne all'arrabbiata",
+    "pasta arrabbiata"
+   ]
+  },
+  "it.gnocchi_pomodoro": {
+   "name": "Gnocchi kentang saus tomat",
+   "aka": [
+    "gnocchi al pomodoro",
+    "gnocchi al sugo",
+    "gnocchi"
+   ]
+  },
+  "it.caprese": {
+   "name": "Salad caprese",
+   "aka": [
+    "insalata caprese",
+    "caprese"
+   ]
+  },
+  "it.bruschetta": {
+   "name": "Bruschetta tomat",
+   "aka": [
+    "bruschetta al pomodoro",
+    "bruschetta"
+   ]
+  },
+  "it.minestrone": {
+   "name": "Minestrone (sup sayur Italia)",
+   "aka": [
+    "minestrone",
+    "minestrone alla genovese"
+   ]
+  },
+  "it.tiramisu": {
+   "name": "Tiramisu",
+   "aka": [
+    "tiramisù"
+   ]
+  },
+  "it.panna_cotta": {
+   "name": "Panna cotta saus beri",
+   "aka": [
+    "panna cotta"
+   ]
+  },
+  "it.gelato": {
+   "name": "Gelato, per sendok",
+   "aka": [
+    "gelato",
+    "es krim italia"
+   ]
+  },
+  "it.espresso": {
+   "name": "Espresso",
+   "aka": [
+    "caffè",
+    "espresso shot"
+   ]
+  },
+  "it.cappuccino": {
+   "name": "Cappuccino (susu penuh lemak)",
+   "aka": [
+    "cappuccino"
+   ]
+  },
+  "it.focaccia": {
+   "name": "Focaccia",
+   "aka": [
+    "focaccia genovese",
+    "focaccia al rosmarino"
+   ]
+  },
+  "it.calzone": {
+   "name": "Calzone (ham, ricotta, mozzarella)",
+   "aka": [
+    "calzone"
+   ]
+  },
+  "it.arancini": {
+   "name": "Arancino (bola nasi isi ragù, digoreng)",
+   "aka": [
+    "arancino",
+    "arancina",
+    "arancini al ragù",
+    "supplì"
+   ]
+  },
+  "it.spaghetti_aglio_olio": {
+   "name": "Spageti aglio, olio e peperoncino",
+   "aka": [
+    "aglio e olio",
+    "spaghetti aglio olio"
+   ]
+  },
+  "it.spaghetti_frutti_di_mare": {
+   "name": "Spageti seafood (frutti di mare)",
+   "aka": [
+    "spaghetti ai frutti di mare",
+    "spaghetti allo scoglio",
+    "spaghetti alle vongole",
+    "pasta seafood"
+   ]
+  },
+  "it.ravioli_burro_salvia": {
+   "name": "Ravioli ricotta dan bayam dengan mentega dan sage",
+   "aka": [
+    "ravioli burro e salvia",
+    "ravioli ricotta e spinaci"
+   ]
+  },
+  "it.cannolo": {
+   "name": "Cannolo siciliano",
+   "aka": [
+    "cannoli",
+    "cannolo"
+   ]
+  },
+  "fr.croissant": {
+   "name": "Croissant (mentega)",
+   "aka": [
+    "croissant au beurre",
+    "croissant mentega"
+   ]
+  },
+  "fr.pain_au_chocolat": {
+   "name": "Pain au chocolat",
+   "aka": [
+    "chocolatine",
+    "croissant cokelat"
+   ]
+  },
+  "fr.tartine_beurre": {
+   "name": "Baguette dengan mentega (tartine), seperempat baguette",
+   "aka": [
+    "tartine beurrée",
+    "baguette dan mentega",
+    "tartine"
+   ]
+  },
+  "fr.jambon_beurre": {
+   "name": "Baguette ham dan mentega (jambon-beurre)",
+   "aka": [
+    "jambon-beurre",
+    "sandwich parisien",
+    "baguette ham"
+   ]
+  },
+  "fr.croque_monsieur": {
+   "name": "Croque monsieur",
+   "aka": [
+    "croque-monsieur"
+   ]
+  },
+  "fr.croque_madame": {
+   "name": "Croque madame (dengan telur mata sapi)",
+   "aka": [
+    "croque-madame"
+   ]
+  },
+  "fr.quiche_lorraine": {
+   "name": "Quiche lorraine",
+   "aka": [
+    "quiche"
+   ]
+  },
+  "fr.crepe_nutella": {
+   "name": "Krep manis dengan selai cokelat hazelnut",
+   "aka": [
+    "krep nutella",
+    "crêpe nutella"
+   ]
+  },
+  "fr.galette_complete": {
+   "name": "Galette buckwheat dengan ham, telur, dan keju (galette complète)",
+   "aka": [
+    "galette complète",
+    "galette bretonne",
+    "galette de sarrasin"
+   ]
+  },
+  "fr.ratatouille": {
+   "name": "Ratatouille",
+   "aka": [
+    "ratatouille niçoise"
+   ]
+  },
+  "fr.boeuf_bourguignon": {
+   "name": "Beef bourguignon",
+   "aka": [
+    "bœuf bourguignon",
+    "beef burgundy"
+   ]
+  },
+  "fr.coq_au_vin": {
+   "name": "Coq au vin",
+   "aka": [
+    "ayam anggur merah"
+   ]
+  },
+  "fr.soupe_oignon": {
+   "name": "Sup bawang Prancis (gratinée)",
+   "aka": [
+    "soupe à l'oignon gratinée",
+    "French onion soup",
+    "gratinée"
+   ]
+  },
+  "fr.steak_frites": {
+   "name": "Steak frites",
+   "aka": [
+    "bavette frites",
+    "steak kentang goreng"
+   ]
+  },
+  "fr.salade_nicoise": {
+   "name": "Salade niçoise",
+   "aka": [
+    "salad niçoise",
+    "niçoise salad"
+   ]
+  },
+  "fr.creme_brulee": {
+   "name": "Crème brûlée",
+   "aka": [
+    "creme brulee"
+   ]
+  },
+  "fr.macaron": {
+   "name": "Macaron",
+   "aka": [
+    "macaron parisien",
+    "French macaron"
+   ]
+  },
+  "fr.eclair": {
+   "name": "Eklair cokelat",
+   "aka": [
+    "éclair au chocolat",
+    "eclair"
+   ]
+  },
+  "fr.confit_de_canard": {
+   "name": "Confit paha bebek",
+   "aka": [
+    "confit de canard",
+    "duck confit",
+    "cuisse de canard confite"
+   ]
+  },
+  "fr.mousse_chocolat": {
+   "name": "Mousse cokelat",
+   "aka": [
+    "mousse au chocolat",
+    "chocolate mousse"
+   ]
+  },
+  "fr.madeleine": {
+   "name": "Madeleine",
+   "aka": [
+    "madeleine"
+   ]
+  },
+  "es.paella_valenciana": {
+   "name": "Paella valenciana (ayam dan kelinci)",
+   "aka": [
+    "paella valenciana",
+    "paella"
+   ]
+  },
+  "es.paella_marisco": {
+   "name": "Paella seafood",
+   "aka": [
+    "paella de marisco",
+    "seafood paella",
+    "paella de mariscos"
+   ]
+  },
+  "es.tortilla_espanola": {
+   "name": "Telur dadar Spanyol (tortilla de patatas), per potong",
+   "aka": [
+    "tortilla española",
+    "tortilla de patatas",
+    "Spanish omelette",
+    "pincho de tortilla"
+   ]
+  },
+  "es.patatas_bravas": {
+   "name": "Patatas bravas",
+   "aka": [
+    "bravas"
+   ]
+  },
+  "es.gazpacho": {
+   "name": "Gazpacho",
+   "aka": [
+    "gazpacho andaluz"
+   ]
+  },
+  "es.jamon_serrano": {
+   "name": "Ham Serrano (jamón)",
+   "aka": [
+    "jamón serrano",
+    "jamón",
+    "jamón ibérico"
+   ]
+  },
+  "es.churros_chocolate": {
+   "name": "Churros dengan cokelat panas (4 churros dan satu cangkir)",
+   "aka": [
+    "churros con chocolate",
+    "porras con chocolate"
+   ]
+  },
+  "pt.pastel_de_nata": {
+   "name": "Pastel de nata (tart krim Portugal)",
+   "aka": [
+    "pastel de nata",
+    "pastéis de nata",
+    "pastel de Belém"
+   ]
+  },
+  "pt.bacalhau_a_bras": {
+   "name": "Bacalhau à Brás (ikan kod asin dengan telur dan kentang goreng tipis)",
+   "aka": [
+    "bacalhau à Brás",
+    "bacalhau a bras"
+   ]
+  },
+  "pt.francesinha": {
+   "name": "Francesinha (sandwich daging Porto dengan saus)",
+   "aka": [
+    "francesinha"
+   ]
+  },
+  "es.croquetas_jamon": {
+   "name": "Kroket ham (croqueta de jamón)",
+   "aka": [
+    "croquetas de jamón",
+    "croqueta",
+    "croquetas"
+   ]
+  },
+  "es.gambas_al_ajillo": {
+   "name": "Udang bawang putih (gambas al ajillo)",
+   "aka": [
+    "gambas al ajillo",
+    "gambas al pil pil",
+    "udang bawang putih"
+   ]
+  },
+  "es.pan_con_tomate": {
+   "name": "Roti tomat dan minyak zaitun (pan con tomate)",
+   "aka": [
+    "pan con tomate",
+    "pa amb tomàquet",
+    "tostada con tomate"
+   ]
+  },
+  "es.flan": {
+   "name": "Flan (puding telur karamel)",
+   "aka": [
+    "flan de huevo",
+    "crème caramel",
+    "pudim flan"
+   ]
+  },
+  "gr.gyros_pita": {
+   "name": "Pita gyros babi",
+   "aka": [
+    "gyros pita",
+    "pita gyro",
+    "gyro"
+   ]
+  },
+  "gr.souvlaki": {
+   "name": "Souvlaki babi, per tusuk",
+   "aka": [
+    "souvlaki",
+    "kalamaki"
+   ]
+  },
+  "gr.moussaka": {
+   "name": "Moussaka",
+   "aka": [
+    "mousakas"
+   ]
+  },
+  "gr.greek_salad": {
+   "name": "Salad Yunani (horiatiki)",
+   "aka": [
+    "horiatiki",
+    "choriatiki",
+    "greek salad"
+   ]
+  },
+  "gr.spanakopita": {
+   "name": "Spanakopita (pai bayam dan feta)",
+   "aka": [
+    "spanakopita",
+    "pai bayam"
+   ]
+  },
+  "gr.tzatziki": {
+   "name": "Tzatziki",
+   "aka": [
+    "cacık"
+   ]
+  },
+  "gr.yogurt_honey_walnuts": {
+   "name": "Yoghurt Yunani dengan madu dan kenari",
+   "aka": [
+    "yiaourti me meli",
+    "yoghurt yunani madu kenari"
+   ]
+  },
+  "gb.full_english": {
+   "name": "Sarapan Full English",
+   "aka": [
+    "full English breakfast",
+    "fry-up",
+    "full breakfast",
+    "full Irish"
+   ]
+  },
+  "gb.fish_and_chips": {
+   "name": "Fish and chips (ikan kod tepung, kentang goreng)",
+   "aka": [
+    "fish and chips",
+    "fish 'n' chips",
+    "cod and chips"
+   ]
+  },
+  "gb.shepherds_pie": {
+   "name": "Shepherd's pie",
+   "aka": [
+    "cottage pie"
+   ]
+  },
+  "gb.sunday_roast": {
+   "name": "Sunday roast (daging sapi panggang)",
+   "aka": [
+    "Sunday roast",
+    "roast beef dinner",
+    "Sunday lunch",
+    "roast dinner"
+   ]
+  },
+  "gb.bangers_and_mash": {
+   "name": "Bangers and mash (sosis, kentang tumbuk, saus bawang)",
+   "aka": [
+    "sausage and mash",
+    "sosis kentang tumbuk"
+   ]
+  },
+  "gb.beans_on_toast": {
+   "name": "Kacang panggang di atas roti (2 lembar)",
+   "aka": [
+    "beans on toast"
+   ]
+  },
+  "gb.scone_jam_cream": {
+   "name": "Scone dengan selai dan clotted cream (cream tea)",
+   "aka": [
+    "cream tea",
+    "scone with clotted cream",
+    "scones jam and cream"
+   ]
+  },
+  "ie.irish_stew": {
+   "name": "Irish stew (kambing dan kentang)",
+   "aka": [
+    "stobhach"
+   ]
+  },
+  "gb.cornish_pasty": {
+   "name": "Cornish pasty",
+   "aka": [
+    "pasty"
+   ]
+  },
+  "gb.sausage_roll": {
+   "name": "Sausage roll Inggris",
+   "aka": [
+    "sausage roll"
+   ]
+  },
+  "gb.chicken_tikka_masala": {
+   "name": "Ayam tikka masala (kari restoran Inggris, hanya kari)",
+   "aka": [
+    "tikka masala"
+   ]
+  },
+  "gb.bacon_butty": {
+   "name": "Sandwich bacon (bacon butty)",
+   "aka": [
+    "bacon butty",
+    "bacon sandwich",
+    "bacon roll",
+    "bacon bap"
+   ]
+  },
+  "gb.jacket_potato_beans_cheese": {
+   "name": "Kentang panggang utuh dengan kacang dan keju",
+   "aka": [
+    "jacket potato",
+    "kentang panggang kacang keju"
+   ]
+  },
+  "gb.victoria_sponge": {
+   "name": "Kue Victoria sponge, per potong",
+   "aka": [
+    "Victoria sponge",
+    "Victoria sandwich"
+   ]
+  },
+  "gb.sticky_toffee_pudding": {
+   "name": "Sticky toffee pudding",
+   "aka": [
+    "STP"
+   ]
+  },
+  "at.wiener_schnitzel": {
+   "name": "Wiener Schnitzel (daging sapi muda lapis tepung)",
+   "aka": [
+    "schnitzel",
+    "escalope viennoise"
+   ]
+  },
+  "de.bratwurst_roll": {
+   "name": "Bratwurst dalam roti",
+   "aka": [
+    "Bratwurst im Brötchen",
+    "Rostbratwurst",
+    "Thüringer Rostbratwurst",
+    "brat"
+   ]
+  },
+  "de.currywurst": {
+   "name": "Currywurst",
+   "aka": [
+    "Currywurst"
+   ]
+  },
+  "de.brezel": {
+   "name": "Pretzel lunak (Brezel)",
+   "aka": [
+    "Brezel",
+    "Laugenbrezel",
+    "Brezn",
+    "soft pretzel"
+   ]
+  },
+  "de.sauerbraten": {
+   "name": "Sauerbraten dengan kol merah dan bola kentang",
+   "aka": [
+    "Sauerbraten",
+    "Rheinischer Sauerbraten"
+   ]
+  },
+  "de.kartoffelsalat": {
+   "name": "Salad kentang Jerman (saus cuka)",
+   "aka": [
+    "Kartoffelsalat",
+    "Schwäbischer Kartoffelsalat",
+    "German potato salad"
+   ]
+  },
+  "at.apfelstrudel": {
+   "name": "Strudel apel, per potong",
+   "aka": [
+    "Apfelstrudel",
+    "apple strudel",
+    "strudel"
+   ]
+  },
+  "de.black_forest_cake": {
+   "name": "Kue Black Forest, per potong",
+   "aka": [
+    "Schwarzwälder Kirschtorte",
+    "Black Forest gateau",
+    "black forest"
+   ]
+  },
+  "ch.rosti": {
+   "name": "Rösti (kue kentang goreng Swiss)",
+   "aka": [
+    "Rösti",
+    "Röschti",
+    "rosti"
+   ]
+  },
+  "ch.cheese_fondue": {
+   "name": "Fondue keju dengan roti (porsi perorangan)",
+   "aka": [
+    "fondue moitié-moitié",
+    "cheese fondue",
+    "fondue savoyarde",
+    "Käsefondue"
+   ]
+  },
+  "de.schweinshaxe": {
+   "name": "Kaki babi panggang (Schweinshaxe)",
+   "aka": [
+    "Schweinshaxe",
+    "Schweinshaxn",
+    "Haxe",
+    "pork knuckle"
+   ]
+  },
+  "de.kasespatzle": {
+   "name": "Käsespätzle (spätzle keju dengan bawang goreng)",
+   "aka": [
+    "Käsespätzle",
+    "Kässpätzle",
+    "Kasnocken",
+    "cheese spaetzle"
+   ]
+  },
+  "at.sachertorte": {
+   "name": "Sachertorte, per potong",
+   "aka": [
+    "Sachertorte",
+    "Sacher cake"
+   ]
+  },
+  "at.kaiserschmarrn": {
+   "name": "Kaiserschmarrn dengan kompot plum",
+   "aka": [
+    "Kaiserschmarrn",
+    "Kaiserschmarren"
+   ]
+  },
+  "de.berliner": {
+   "name": "Berliner (donat selai)",
+   "aka": [
+    "Berliner",
+    "Krapfen",
+    "Pfannkuchen",
+    "Kreppel",
+    "pączek"
+   ]
+  },
+  "at.gulasch": {
+   "name": "Goulash (semur daging sapi dan paprika)",
+   "aka": [
+    "Gulasch",
+    "Rindsgulasch",
+    "Saftgulasch",
+    "pörkölt",
+    "goulash"
+   ]
+  },
+  "hu.gulyas": {
+   "name": "Sup goulash Hungaria (gulyásleves)",
+   "aka": [
+    "gulyásleves",
+    "gulyás",
+    "goulash soup"
+   ]
+  },
+  "nl.stroopwafel": {
+   "name": "Stroopwafel",
+   "aka": [
+    "stroopwafel",
+    "wafel sirop"
+   ]
+  },
+  "be.liege_waffle": {
+   "name": "Wafel Belgia (Liège)",
+   "aka": [
+    "gaufre de Liège",
+    "Belgian waffle",
+    "Liège waffle",
+    "gaufre"
+   ]
+  },
+  "be.frites_mayo": {
+   "name": "Kentang goreng Belgia dengan mayones",
+   "aka": [
+    "frites mayo",
+    "frieten met mayonaise",
+    "patat met",
+    "Belgian fries"
+   ]
+  },
+  "nl.bitterballen": {
+   "name": "Bitterbal (bola ragout sapi goreng)",
+   "aka": [
+    "bitterballen",
+    "bitterbal",
+    "kroket"
+   ]
+  },
+  "be.moules_frites": {
+   "name": "Kerang hijau dan kentang goreng (moules-frites)",
+   "aka": [
+    "moules-frites",
+    "mosselen met friet",
+    "moules marinière",
+    "mussels and fries"
+   ]
+  },
+  "nl.poffertjes": {
+   "name": "Poffertjes dengan mentega dan gula bubuk (sekitar 12)",
+   "aka": [
+    "poffertjes"
+   ]
+  },
+  "pl.pierogi": {
+   "name": "Pierogi (kentang dan keju) dengan bawang goreng",
+   "aka": [
+    "pierogi ruskie",
+    "varenyky",
+    "vareniki",
+    "perogies"
+   ]
+  },
+  "ua.borscht": {
+   "name": "Borscht (sup bit dengan daging sapi dan krim asam)",
+   "aka": [
+    "borscht",
+    "borshch",
+    "barszcz",
+    "borsch"
+   ]
+  },
+  "ru.beef_stroganoff": {
+   "name": "Beef stroganoff",
+   "aka": [
+    "befstroganov",
+    "boeuf Stroganoff"
+   ]
+  },
+  "ru.pelmeni": {
+   "name": "Pelmeni dengan krim asam",
+   "aka": [
+    "pelmeni",
+    "pelmeny",
+    "pangsit rusia"
+   ]
+  },
+  "ru.blini": {
+   "name": "Blini (pancake tipis Rusia), polos",
+   "aka": [
+    "blini",
+    "blin",
+    "bliny"
+   ]
+  },
+  "ua.chicken_kiev": {
+   "name": "Ayam Kiev",
+   "aka": [
+    "chicken Kiev",
+    "chicken Kyiv",
+    "kotleta po-kyivsky"
+   ]
+  },
+  "ru.olivier_salad": {
+   "name": "Salad Olivier (salad Rusia)",
+   "aka": [
+    "Olivier salad",
+    "salat Olivye",
+    "Russian salad",
+    "ensaladilla rusa"
+   ]
+  },
+  "ru.syrniki": {
+   "name": "Syrniki (pancake keju kuark goreng)",
+   "aka": [
+    "syrniki",
+    "syrnyky",
+    "tvorog pancakes"
+   ]
+  },
+  "pl.kotlet_schabowy": {
+   "name": "Kotlet schabowy (daging babi lapis tepung)",
+   "aka": [
+    "kotlet schabowy",
+    "schabowy"
+   ]
+  },
+  "pl.golabki": {
+   "name": "Gołąbki (kol gulung dalam saus tomat)",
+   "aka": [
+    "gołąbki",
+    "holubtsi",
+    "golubtsy",
+    "kol gulung"
+   ]
+  },
+  "hu.langos": {
+   "name": "Lángos dengan krim asam dan keju",
+   "aka": [
+    "lángos",
+    "langos"
+   ]
+  },
+  "se.kottbullar": {
+   "name": "Bakso Swedia dengan kentang tumbuk, saus krim, dan lingonberry",
+   "aka": [
+    "köttbullar",
+    "bakso swedia",
+    "köttbullar med potatismos"
+   ]
+  },
+  "dk.smorrebrod_herring": {
+   "name": "Smørrebrød dengan ikan haring acar",
+   "aka": [
+    "smørrebrød med sild",
+    "sildemad"
+   ]
+  },
+  "dk.smorrebrod_roastbeef": {
+   "name": "Smørrebrød dengan roast beef dan remoulade",
+   "aka": [
+    "smørrebrød med roastbeef",
+    "roastbeefmad"
+   ]
+  },
+  "se.gravlax": {
+   "name": "Gravlax dengan saus mustard dan dill",
+   "aka": [
+    "gravlax",
+    "gravad lax",
+    "gravlaks"
+   ]
+  },
+  "se.kanelbulle": {
+   "name": "Roti kayu manis (kanelbulle)",
+   "aka": [
+    "kanelbulle",
+    "kanelsnurre",
+    "cinnamon bun",
+    "korvapuusti"
+   ]
+  },
+  "no.fiskesuppe": {
+   "name": "Sup ikan krim Norwegia (fiskesuppe)",
+   "aka": [
+    "fiskesuppe",
+    "Bergensk fiskesuppe",
+    "sup ikan norwegia"
+   ]
+  },
+  "dk.wienerbrod": {
+   "name": "Pastri Denmark (wienerbrød)",
+   "aka": [
+    "wienerbrød",
+    "spandauer",
+    "Danish pastry",
+    "danish"
+   ]
+  },
+  "it.fettuccine_alfredo": {
+   "name": "Fettuccine Alfredo (pasta saus krim)",
+   "aka": [
+    "fettuccine Alfredo",
+    "pasta Alfredo",
+    "fettuccine al burro"
+   ]
+  },
+  "apple": {
+   "name": "Apel",
+   "aka": [
+    "apel merah",
+    "apel hijau"
+   ]
+  },
+  "banana": {
+   "name": "Pisang",
+   "aka": [
+    "pisang ambon",
+    "pisang cavendish"
+   ]
+  },
+  "orange": {
+   "name": "Jeruk",
+   "aka": [
+    "jeruk manis",
+    "jeruk sunkist"
+   ]
+  },
+  "tangerine": {
+   "name": "Jeruk mandarin (keprok)",
+   "aka": [
+    "jeruk keprok",
+    "mandarin",
+    "jeruk santang"
+   ]
+  },
+  "mango": {
+   "name": "Mangga matang",
+   "aka": [
+    "mangga",
+    "mangga harum manis"
+   ]
+  },
+  "pear": {
+   "name": "Pir",
+   "aka": [
+    "buah pir"
+   ]
+  },
+  "asian_pear": {
+   "name": "Pir Asia (nashi)",
+   "aka": [
+    "nashi",
+    "pir korea",
+    "pir nashi"
+   ]
+  },
+  "kiwi": {
+   "name": "Kiwi",
+   "aka": [
+    "buah kiwi",
+    "kiwi hijau"
+   ]
+  },
+  "peach": {
+   "name": "Persik",
+   "aka": [
+    "buah persik",
+    "peach"
+   ]
+  },
+  "plum": {
+   "name": "Plum",
+   "aka": [
+    "buah plum",
+    "prem"
+   ]
+  },
+  "persimmon": {
+   "name": "Kesemek",
+   "aka": [
+    "buah kesemek",
+    "persimon"
+   ]
+  },
+  "guava": {
+   "name": "Jambu biji",
+   "aka": [
+    "jambu",
+    "jambu batu",
+    "jambu klutuk"
+   ]
+  },
+  "avocado": {
+   "name": "Alpukat",
+   "aka": [
+    "buah alpukat"
+   ]
+  },
+  "dragon_fruit": {
+   "name": "Buah naga",
+   "aka": [
+    "naga",
+    "pitaya"
+   ]
+  },
+  "rambutan": {
+   "name": "Rambutan",
+   "aka": [
+    "buah rambutan"
+   ]
+  },
+  "papaya": {
+   "name": "Pepaya matang",
+   "aka": [
+    "pepaya",
+    "papaya"
+   ]
+  },
+  "durian": {
+   "name": "Durian",
+   "aka": [
+    "buah durian"
+   ]
+  },
+  "jackfruit": {
+   "name": "Nangka",
+   "aka": [
+    "buah nangka"
+   ]
+  },
+  "longan": {
+   "name": "Kelengkeng",
+   "aka": [
+    "lengkeng",
+    "mata kucing"
+   ]
+  },
+  "lychee": {
+   "name": "Leci",
+   "aka": [
+    "lici",
+    "buah leci"
+   ]
+  },
+  "mangosteen": {
+   "name": "Manggis",
+   "aka": [
+    "buah manggis"
+   ]
+  },
+  "pomelo": {
+   "name": "Jeruk bali",
+   "aka": [
+    "pomelo",
+    "jeruk besar"
+   ]
+  },
+  "watermelon": {
+   "name": "Semangka",
+   "aka": [
+    "buah semangka"
+   ]
+  },
+  "grapes": {
+   "name": "Anggur",
+   "aka": [
+    "buah anggur",
+    "anggur hijau"
+   ]
+  },
+  "strawberries": {
+   "name": "Stroberi",
+   "aka": [
+    "strawberi",
+    "buah stroberi"
+   ]
+  },
+  "blueberries": {
+   "name": "Blueberi",
+   "aka": [
+    "bluberi",
+    "buah blueberi"
+   ]
+  },
+  "pineapple": {
+   "name": "Nanas",
+   "aka": [
+    "buah nanas",
+    "ananas"
+   ]
+  },
+  "cantaloupe": {
+   "name": "Melon oranye (rock melon)",
+   "aka": [
+    "rock melon",
+    "melon cantaloupe",
+    "cantaloupe"
+   ]
+  },
+  "honeydew": {
+   "name": "Melon hijau (honeydew)",
+   "aka": [
+    "melon honeydew",
+    "honeydew"
+   ]
+  },
+  "cherries": {
+   "name": "Ceri",
+   "aka": [
+    "buah ceri",
+    "cherry"
+   ]
+  },
+  "sapodilla": {
+   "name": "Sawo",
+   "aka": [
+    "buah sawo",
+    "sawo manila"
+   ]
+  },
+  "custard_apple": {
+   "name": "Srikaya",
+   "aka": [
+    "buah srikaya"
+   ]
+  },
+  "soursop": {
+   "name": "Sirsak",
+   "aka": [
+    "buah sirsak",
+    "nangka belanda"
+   ]
+  },
+  "rose_apple": {
+   "name": "Jambu air",
+   "aka": [
+    "jambu semarang",
+    "jambu mawar"
+   ]
+  },
+  "star_fruit": {
+   "name": "Belimbing",
+   "aka": [
+    "belimbing manis",
+    "carambola"
+   ]
+  },
+  "pomegranate": {
+   "name": "Biji delima",
+   "aka": [
+    "delima",
+    "buah delima"
+   ]
+  },
+  "star_apple": {
+   "name": "Kenitu (sawo duren)",
+   "aka": [
+    "kainito",
+    "caimito",
+    "sawo duren",
+    "sawo hijau"
+   ]
+  },
+  "broccoli_boiled": {
+   "name": "Brokoli rebus atau kukus",
+   "aka": [
+    "brokoli",
+    "brokoli rebus"
+   ]
+  },
+  "cauliflower_boiled": {
+   "name": "Kembang kol rebus",
+   "aka": [
+    "kembang kol",
+    "bunga kol"
+   ]
+  },
+  "cabbage_boiled": {
+   "name": "Kubis rebus",
+   "aka": [
+    "kol rebus",
+    "kubis"
+   ]
+  },
+  "cabbage_raw": {
+   "name": "Kubis mentah, diiris",
+   "aka": [
+    "kol mentah",
+    "kubis iris"
+   ]
+  },
+  "carrot_raw": {
+   "name": "Wortel mentah",
+   "aka": [
+    "wortel",
+    "wortel stik"
+   ]
+  },
+  "carrot_boiled": {
+   "name": "Wortel rebus",
+   "aka": [
+    "wortel kukus"
+   ]
+  },
+  "cucumber": {
+   "name": "Timun",
+   "aka": [
+    "mentimun",
+    "ketimun"
+   ]
+  },
+  "tomato": {
+   "name": "Tomat",
+   "aka": [
+    "buah tomat"
+   ]
+  },
+  "cherry_tomatoes": {
+   "name": "Tomat ceri",
+   "aka": [
+    "tomat cherry"
+   ]
+  },
+  "lettuce": {
+   "name": "Selada",
+   "aka": [
+    "selada hijau",
+    "daun selada"
+   ]
+  },
+  "side_salad": {
+   "name": "Salad hijau tanpa dressing",
+   "aka": [
+    "salad sayur",
+    "salad hijau"
+   ]
+  },
+  "side_salad_vinaigrette": {
+   "name": "Salad hijau dengan vinaigrette",
+   "aka": [
+    "salad sayur dengan dressing"
+   ]
+  },
+  "side_salad_sesame": {
+   "name": "Salad hijau dengan dressing wijen panggang",
+   "aka": [
+    "salad wijen",
+    "salad dengan dressing wijen"
+   ]
+  },
+  "spinach_boiled": {
+   "name": "Bayam rebus",
+   "aka": [
+    "bayam"
+   ]
+  },
+  "bok_choy_boiled": {
+   "name": "Pakcoy rebus",
+   "aka": [
+    "pakcoy",
+    "sawi sendok",
+    "bok choy"
+   ]
+  },
+  "mustard_greens_boiled": {
+   "name": "Sawi hijau rebus",
+   "aka": [
+    "sawi",
+    "caisim"
+   ]
+  },
+  "green_beans_boiled": {
+   "name": "Buncis rebus",
+   "aka": [
+    "buncis"
+   ]
+  },
+  "bean_sprouts": {
+   "name": "Tauge mentah",
+   "aka": [
+    "tauge",
+    "kecambah"
+   ]
+  },
+  "pumpkin_boiled": {
+   "name": "Labu kuning rebus",
+   "aka": [
+    "labu kuning",
+    "waluh",
+    "labu kabocha"
+   ]
+  },
+  "bottle_gourd_boiled": {
+   "name": "Labu air rebus",
+   "aka": [
+    "labu botol",
+    "labu putih"
+   ]
+  },
+  "eggplant_boiled": {
+   "name": "Terong rebus atau kukus",
+   "aka": [
+    "terong",
+    "terung"
+   ]
+  },
+  "okra_boiled": {
+   "name": "Okra rebus",
+   "aka": [
+    "okra"
+   ]
+  },
+  "amaranth_boiled": {
+   "name": "Bayam hijau rebus",
+   "aka": [
+    "bayam amaranth",
+    "daun bayam"
+   ]
+  },
+  "sweet_potato_leaves_boiled": {
+   "name": "Daun ubi jalar rebus",
+   "aka": [
+    "daun ubi",
+    "daun ubi rebus"
+   ]
+  },
+  "radish_boiled": {
+   "name": "Lobak putih rebus",
+   "aka": [
+    "lobak",
+    "lobak daikon",
+    "daikon"
+   ]
+  },
+  "corn_sweet_cob": {
+   "name": "Jagung manis rebus (tongkol)",
+   "aka": [
+    "jagung manis",
+    "jagung rebus"
+   ]
+  },
+  "corn_waxy_cob": {
+   "name": "Jagung pulut rebus (tongkol)",
+   "aka": [
+    "jagung ketan",
+    "jagung pulut"
+   ]
+  },
+  "potato_boiled": {
+   "name": "Kentang rebus",
+   "aka": [
+    "kentang"
+   ]
+  },
+  "potato_baked": {
+   "name": "Kentang panggang dengan kulit",
+   "aka": [
+    "kentang panggang",
+    "kentang bakar"
+   ]
+  },
+  "sweet_potato_boiled": {
+   "name": "Ubi jalar rebus",
+   "aka": [
+    "ubi",
+    "ubi ungu",
+    "ubi rebus"
+   ]
+  },
+  "taro_boiled": {
+   "name": "Talas rebus atau kukus",
+   "aka": [
+    "talas",
+    "keladi"
+   ]
+  },
+  "cassava_boiled": {
+   "name": "Singkong rebus",
+   "aka": [
+    "singkong",
+    "ubi kayu"
+   ]
+  },
+  "mushrooms_boiled": {
+   "name": "Jamur rebus",
+   "aka": [
+    "jamur",
+    "jamur kancing"
+   ]
+  },
+  "enoki": {
+   "name": "Jamur enoki",
+   "aka": [
+    "enoki",
+    "jamur enokitake"
+   ]
+  },
+  "bell_pepper": {
+   "name": "Paprika mentah",
+   "aka": [
+    "paprika",
+    "cabai paprika"
+   ]
+  },
+  "asparagus_boiled": {
+   "name": "Asparagus rebus",
+   "aka": [
+    "asparagus"
+   ]
+  },
+  "kale_raw": {
+   "name": "Kale mentah (kubis keriting)",
+   "aka": [
+    "kale",
+    "kale mentah",
+    "kubis keriting"
+   ]
+  },
+  "peas_boiled": {
+   "name": "Kacang polong rebus",
+   "aka": [
+    "kacang polong",
+    "ercis"
+   ]
+  },
+  "mixed_veg_boiled": {
+   "name": "Sayuran campur rebus (wortel, jagung, kacang polong)",
+   "aka": [
+    "sayur campur"
+   ]
+  },
+  "intl.stir_fried_vegetables": {
+   "name": "Tumis sayuran campur",
+   "aka": [
+    "tumis sayur",
+    "cah sayur",
+    "capcay",
+    "cap cay"
+   ]
+  },
+  "chayote_boiled": {
+   "name": "Labu siam rebus",
+   "aka": [
+    "labu siam"
+   ]
+  },
+  "kohlrabi_boiled": {
+   "name": "Kohlrabi rebus",
+   "aka": [
+    "kohlrabi"
+   ]
+  },
+  "gai_lan_boiled": {
+   "name": "Kailan rebus",
+   "aka": [
+    "kailan",
+    "brokoli cina"
+   ]
+  },
+  "rice_brown_cooked": {
+   "name": "Nasi merah",
+   "aka": [
+    "beras merah",
+    "nasi beras merah"
+   ]
+  },
+  "sticky_rice": {
+   "name": "Nasi ketan kukus",
+   "aka": [
+    "ketan",
+    "beras ketan",
+    "nasi ketan",
+    "ketan putih"
+   ]
+  },
+  "oatmeal_water": {
+   "name": "Oatmeal dengan air",
+   "aka": [
+    "oatmeal",
+    "bubur oat"
+   ]
+  },
+  "oats_dry": {
+   "name": "Oat gulung, kering",
+   "aka": [
+    "oat",
+    "rolled oats"
+   ]
+  },
+  "bread_white": {
+   "name": "Roti tawar putih",
+   "aka": [
+    "roti tawar",
+    "roti putih",
+    "roti panggang"
+   ]
+  },
+  "bread_wholewheat": {
+   "name": "Roti gandum utuh",
+   "aka": [
+    "roti gandum",
+    "roti whole wheat"
+   ]
+  },
+  "bread_multigrain": {
+   "name": "Roti multigrain",
+   "aka": [
+    "roti sereal"
+   ]
+  },
+  "baguette_slice": {
+   "name": "Baguette Prancis, irisan 3 cm",
+   "aka": [
+    "baguette",
+    "roti prancis"
+   ]
+  },
+  "tortilla_flour": {
+   "name": "Tortilla tepung (wrap 20 cm)",
+   "aka": [
+    "tortilla",
+    "wrap",
+    "tortilla tepung"
+   ]
+  },
+  "bagel": {
+   "name": "Bagel polos",
+   "aka": [
+    "bagel"
+   ]
+  },
+  "pasta_cooked": {
+   "name": "Pasta matang (spageti, makaroni)",
+   "aka": [
+    "spageti",
+    "spaghetti",
+    "pasta",
+    "makaroni"
+   ]
+  },
+  "pasta_wholewheat_cooked": {
+   "name": "Pasta gandum utuh matang",
+   "aka": [
+    "pasta whole wheat"
+   ]
+  },
+  "rice_noodles_cooked": {
+   "name": "Bihun polos",
+   "aka": [
+    "bihun",
+    "mi beras"
+   ]
+  },
+  "egg_noodles_cooked": {
+   "name": "Mi telur matang",
+   "aka": [
+    "mie telur",
+    "mi kuning",
+    "mie kuning"
+   ]
+  },
+  "instant_noodles": {
+   "name": "Mi instan, per bungkus (kering, dengan bumbu)",
+   "aka": [
+    "mie instan",
+    "indomie",
+    "mi instan",
+    "mi instan goreng",
+    "indomie goreng"
+   ]
+  },
+  "glass_noodles_cooked": {
+   "name": "Sohun matang",
+   "aka": [
+    "sohun",
+    "soun",
+    "mi kaca"
+   ]
+  },
+  "quinoa_cooked": {
+   "name": "Kinoa matang",
+   "aka": [
+    "quinoa"
+   ]
+  },
+  "granola": {
+   "name": "Granola",
+   "aka": []
+  },
+  "corn_flakes": {
+   "name": "Sereal jagung (corn flakes)",
+   "aka": [
+    "cornflakes",
+    "corn flakes"
+   ]
+  },
+  "cereal_with_milk": {
+   "name": "Sereal sarapan dengan susu",
+   "aka": [
+    "sereal susu",
+    "sereal"
+   ]
+  },
+  "rice_cake_puffed": {
+   "name": "Kue beras mengembang",
+   "aka": [
+    "rice cake",
+    "kue beras"
+   ]
+  },
+  "chicken_breast_grilled": {
+   "name": "Dada ayam panggang (tanpa kulit)",
+   "aka": [
+    "dada ayam",
+    "dada ayam bakar"
+   ]
+  },
+  "chicken_breast_boiled": {
+   "name": "Dada ayam rebus",
+   "aka": [
+    "dada ayam rebus tanpa kulit"
+   ]
+  },
+  "chicken_breast_pan_fried": {
+   "name": "Dada ayam panggang teflon, dengan minyak",
+   "aka": [
+    "dada ayam goreng teflon",
+    "dada ayam teflon"
+   ]
+  },
+  "chicken_thigh_roasted": {
+   "name": "Paha atas ayam panggang, dengan kulit",
+   "aka": [
+    "paha ayam panggang",
+    "paha ayam bakar"
+   ]
+  },
+  "chicken_thigh_skinless": {
+   "name": "Paha atas ayam matang, tanpa kulit",
+   "aka": [
+    "paha ayam tanpa kulit"
+   ]
+  },
+  "chicken_drumstick": {
+   "name": "Paha bawah ayam panggang, dengan kulit",
+   "aka": [
+    "paha bawah ayam",
+    "drumstick ayam"
+   ]
+  },
+  "chicken_wing": {
+   "name": "Sayap ayam panggang atau bakar",
+   "aka": [
+    "sayap ayam"
+   ]
+  },
+  "roast_chicken": {
+   "name": "Ayam panggang, daging dengan kulit",
+   "aka": [
+    "ayam panggang",
+    "ayam rotisserie"
+   ]
+  },
+  "chicken_liver": {
+   "name": "Hati ayam matang",
+   "aka": [
+    "hati ayam",
+    "ati ayam"
+   ]
+  },
+  "pork_loin": {
+   "name": "Pork chop panggang (has luar babi, tanpa lemak)",
+   "aka": [
+    "pork chop",
+    "loin babi",
+    "has luar babi"
+   ]
+  },
+  "pork_tenderloin": {
+   "name": "Daging has babi matang",
+   "aka": [
+    "tenderloin babi",
+    "has dalam babi"
+   ]
+  },
+  "pork_lean_boiled": {
+   "name": "Daging babi tanpa lemak rebus",
+   "aka": [
+    "daging babi rebus tanpa lemak"
+   ]
+  },
+  "pork_belly": {
+   "name": "Perut babi panggang atau bakar",
+   "aka": [
+    "sam cam",
+    "samcan",
+    "daging babi perut"
+   ]
+  },
+  "pork_ribs": {
+   "name": "Iga babi ungkep (daging saja)",
+   "aka": [
+    "iga babi",
+    "spare ribs babi"
+   ]
+  },
+  "ground_pork_cooked": {
+   "name": "Daging babi giling matang",
+   "aka": [
+    "babi giling"
+   ]
+  },
+  "ham": {
+   "name": "Ham iris",
+   "aka": [
+    "ham",
+    "daging ham"
+   ]
+  },
+  "bacon": {
+   "name": "Bacon goreng",
+   "aka": [
+    "bacon"
+   ]
+  },
+  "sausage": {
+   "name": "Sosis (tipe hot dog)",
+   "aka": [
+    "sosis",
+    "sosis sapi",
+    "sosis ayam"
+   ]
+  },
+  "beef_steak": {
+   "name": "Steak sapi panggang (sirloin)",
+   "aka": [
+    "steak",
+    "steak sirloin",
+    "bistik",
+    "steak sapi"
+   ]
+  },
+  "beef_lean_cooked": {
+   "name": "Daging sapi tanpa lemak matang",
+   "aka": [
+    "daging sapi has",
+    "sapi tanpa lemak"
+   ]
+  },
+  "beef_shank": {
+   "name": "Sengkel sapi rebus",
+   "aka": [
+    "sengkel"
+   ]
+  },
+  "beef_patty": {
+   "name": "Patty burger sapi panggang",
+   "aka": [
+    "patty sapi",
+    "patty burger"
+   ]
+  },
+  "ground_beef_lean": {
+   "name": "Daging sapi giling tanpa lemak (90%), matang",
+   "aka": [
+    "sapi giling",
+    "daging giling"
+   ]
+  },
+  "duck_with_skin": {
+   "name": "Daging bebek dengan kulit, matang",
+   "aka": [
+    "bebek",
+    "daging bebek"
+   ]
+  },
+  "liver_pate": {
+   "name": "Pate hati (kalengan)",
+   "aka": [
+    "pate",
+    "pate hati"
+   ]
+  },
+  "luncheon_meat": {
+   "name": "Luncheon meat babi (kalengan)",
+   "aka": [
+    "luncheon meat",
+    "daging kaleng"
+   ]
+  },
+  "salmon_cooked": {
+   "name": "Fillet salmon panggang (oven atau teflon)",
+   "aka": [
+    "salmon",
+    "ikan salmon"
+   ]
+  },
+  "tuna_canned_water": {
+   "name": "Tuna kalengan dalam air, ditiriskan",
+   "aka": [
+    "tuna kaleng",
+    "tuna dalam air"
+   ]
+  },
+  "tuna_canned_oil": {
+   "name": "Tuna kalengan dalam minyak, ditiriskan",
+   "aka": [
+    "tuna kaleng minyak"
+   ]
+  },
+  "tilapia_cooked": {
+   "name": "Ikan nila panggang atau kukus",
+   "aka": [
+    "nila",
+    "tilapia"
+   ]
+  },
+  "basa_cooked": {
+   "name": "Fillet ikan patin (basa) matang",
+   "aka": [
+    "patin",
+    "ikan patin",
+    "basa",
+    "pangasius"
+   ]
+  },
+  "mackerel_cooked": {
+   "name": "Ikan tenggiri bakar atau kukus",
+   "aka": [
+    "tenggiri",
+    "ikan tenggiri"
+   ]
+  },
+  "sardines_tomato": {
+   "name": "Sarden kalengan saus tomat",
+   "aka": [
+    "sarden",
+    "sarden kaleng"
+   ]
+  },
+  "shrimp_boiled": {
+   "name": "Udang rebus atau kukus (tanpa kulit)",
+   "aka": [
+    "udang",
+    "udang rebus"
+   ]
+  },
+  "squid_steamed": {
+   "name": "Cumi-cumi kukus atau bakar",
+   "aka": [
+    "cumi",
+    "cumi bakar",
+    "cumi-cumi"
+   ]
+  },
+  "squid_fried": {
+   "name": "Cumi goreng tepung (kalamari)",
+   "aka": [
+    "kalamari",
+    "calamari",
+    "cumi goreng"
+   ]
+  },
+  "crab_steamed": {
+   "name": "Daging kepiting kukus",
+   "aka": [
+    "kepiting",
+    "daging kepiting"
+   ]
+  },
+  "crab_sticks": {
+   "name": "Stik kepiting (surimi)",
+   "aka": [
+    "crab stick",
+    "kani",
+    "surimi"
+   ]
+  },
+  "egg_boiled": {
+   "name": "Telur rebus",
+   "aka": [
+    "telur",
+    "telur rebus matang"
+   ]
+  },
+  "egg_fried": {
+   "name": "Telur goreng",
+   "aka": [
+    "telur mata sapi",
+    "telur ceplok"
+   ]
+  },
+  "scrambled_eggs": {
+   "name": "Telur orak-arik (2 butir)",
+   "aka": [
+    "telur orak arik",
+    "scrambled egg"
+   ]
+  },
+  "egg_white": {
+   "name": "Putih telur matang",
+   "aka": [
+    "putih telur",
+    "telur putih"
+   ]
+  },
+  "duck_egg": {
+   "name": "Telur bebek rebus",
+   "aka": [
+    "telur bebek",
+    "telur itik"
+   ]
+  },
+  "quail_eggs": {
+   "name": "Telur puyuh rebus",
+   "aka": [
+    "telur puyuh"
+   ]
+  },
+  "tofu": {
+   "name": "Tahu polos",
+   "aka": [
+    "tahu",
+    "tahu putih"
+   ]
+  },
+  "tofu_silken": {
+   "name": "Tahu sutra",
+   "aka": [
+    "tahu lembut",
+    "tahu sutera"
+   ]
+  },
+  "milk_whole": {
+   "name": "Susu sapi murni",
+   "aka": [
+    "susu",
+    "susu full cream",
+    "susu segar"
+   ]
+  },
+  "milk_lowfat": {
+   "name": "Susu rendah lemak (2%)",
+   "aka": [
+    "susu low fat",
+    "susu 2%"
+   ]
+  },
+  "milk_skim": {
+   "name": "Susu skim",
+   "aka": [
+    "susu bebas lemak"
+   ]
+  },
+  "milk_sweetened_box": {
+   "name": "Susu UHT manis (kotak 180 ml)",
+   "aka": [
+    "susu kotak",
+    "susu uht"
+   ]
+  },
+  "chocolate_milk_box": {
+   "name": "Susu cokelat (kotak 180 ml)",
+   "aka": [
+    "susu cokelat",
+    "susu coklat"
+   ]
+  },
+  "condensed_milk": {
+   "name": "Susu kental manis",
+   "aka": [
+    "skm",
+    "kental manis"
+   ]
+  },
+  "yogurt_plain": {
+   "name": "Yoghurt tawar tanpa gula (kemasan 100 g)",
+   "aka": [
+    "yogurt plain",
+    "yoghurt tawar",
+    "yogurt tawar"
+   ]
+  },
+  "greek_yogurt_nonfat": {
+   "name": "Yoghurt Yunani tawar, tanpa lemak",
+   "aka": [
+    "yogurt yunani",
+    "greek yogurt"
+   ]
+  },
+  "greek_yogurt_whole": {
+   "name": "Yoghurt Yunani tawar, susu penuh lemak",
+   "aka": [
+    "greek yogurt full cream"
+   ]
+  },
+  "yogurt_fruit": {
+   "name": "Yoghurt buah (kemasan 100 g)",
+   "aka": [
+    "yogurt buah",
+    "yoghurt rasa buah"
+   ]
+  },
+  "drinking_yogurt": {
+   "name": "Yoghurt minum (kotak 180 ml)",
+   "aka": [
+    "yogurt minum",
+    "minuman yoghurt"
+   ]
+  },
+  "probiotic_drink": {
+   "name": "Minuman susu fermentasi probiotik (botol 65 ml)",
+   "aka": [
+    "yakult",
+    "minuman probiotik"
+   ]
+  },
+  "cheese_slice": {
+   "name": "Keju lembaran olahan",
+   "aka": [
+    "keju lembar",
+    "keju slice",
+    "keju kraft"
+   ]
+  },
+  "cheese_triangle": {
+   "name": "Keju oles segitiga",
+   "aka": [
+    "keju segitiga",
+    "keju oles",
+    "keju kemasan segitiga"
+   ]
+  },
+  "cheddar": {
+   "name": "Keju cheddar",
+   "aka": [
+    "cheddar"
+   ]
+  },
+  "mozzarella": {
+   "name": "Keju mozzarella",
+   "aka": [
+    "mozzarella",
+    "mozarela"
+   ]
+  },
+  "cream_cheese": {
+   "name": "Krim keju",
+   "aka": [
+    "cream cheese",
+    "keju krim"
+   ]
+  },
+  "cottage_cheese": {
+   "name": "Keju cottage (2%)",
+   "aka": [
+    "cottage cheese",
+    "keju cottage"
+   ]
+  },
+  "parmesan": {
+   "name": "Keju parmesan parut",
+   "aka": [
+    "parmesan",
+    "parmesan parut"
+   ]
+  },
+  "heavy_cream": {
+   "name": "Krim kental (whipping cream)",
+   "aka": [
+    "whipping cream",
+    "heavy cream"
+   ]
+  },
+  "whipped_cream": {
+   "name": "Krim kocok (semprot)",
+   "aka": [
+    "whipped cream",
+    "krim semprot"
+   ]
+  },
+  "ice_cream_vanilla": {
+   "name": "Es krim vanila",
+   "aka": [
+    "es krim",
+    "es krim vanilla"
+   ]
+  },
+  "ice_cream_chocolate": {
+   "name": "Es krim cokelat",
+   "aka": [
+    "es krim coklat"
+   ]
+  },
+  "peanuts_roasted": {
+   "name": "Kacang tanah sangrai",
+   "aka": [
+    "kacang sangrai",
+    "kacang tanah goreng"
+   ]
+  },
+  "peanuts_boiled": {
+   "name": "Kacang tanah rebus (tanpa kulit)",
+   "aka": [
+    "kacang rebus"
+   ]
+  },
+  "almonds": {
+   "name": "Almon",
+   "aka": [
+    "kacang almond",
+    "almond"
+   ]
+  },
+  "cashews": {
+   "name": "Kacang mete sangrai",
+   "aka": [
+    "kacang mete",
+    "mete",
+    "kacang kaju"
+   ]
+  },
+  "walnuts": {
+   "name": "Kenari",
+   "aka": [
+    "kacang walnut",
+    "walnut"
+   ]
+  },
+  "pistachios": {
+   "name": "Pistachio (tanpa kulit)",
+   "aka": [
+    "kacang pistachio",
+    "pistasio"
+   ]
+  },
+  "macadamia": {
+   "name": "Kacang makadamia",
+   "aka": [
+    "makadamia",
+    "macadamia"
+   ]
+  },
+  "sunflower_seeds": {
+   "name": "Biji bunga matahari (kuaci, tanpa kulit)",
+   "aka": [
+    "kuaci",
+    "biji matahari"
+   ]
+  },
+  "watermelon_seeds": {
+   "name": "Biji semangka (kuaci semangka, tanpa kulit)",
+   "aka": [
+    "kuaci semangka",
+    "biji semangka"
+   ]
+  },
+  "pumpkin_seeds": {
+   "name": "Biji labu (pepita)",
+   "aka": [
+    "pepitas",
+    "biji labu kuning"
+   ]
+  },
+  "chia_seeds": {
+   "name": "Biji chia",
+   "aka": [
+    "chia",
+    "chia seed"
+   ]
+  },
+  "flaxseed": {
+   "name": "Biji rami giling (flaxseed)",
+   "aka": [
+    "flaxseed",
+    "biji rami",
+    "biji flax"
+   ]
+  },
+  "sesame_seeds": {
+   "name": "Biji wijen sangrai",
+   "aka": [
+    "wijen",
+    "biji wijen"
+   ]
+  },
+  "mixed_nuts": {
+   "name": "Kacang campur sangrai",
+   "aka": [
+    "mixed nuts",
+    "kacang mix"
+   ]
+  },
+  "chestnuts_roasted": {
+   "name": "Kastanye panggang",
+   "aka": [
+    "kastanya",
+    "chestnut"
+   ]
+  },
+  "black_beans_cooked": {
+   "name": "Kacang hitam rebus",
+   "aka": [
+    "kacang hitam"
+   ]
+  },
+  "adzuki_beans_cooked": {
+   "name": "Kacang merah adzuki rebus",
+   "aka": [
+    "kacang azuki",
+    "kacang merah jepang"
+   ]
+  },
+  "mung_beans_cooked": {
+   "name": "Kacang hijau rebus",
+   "aka": [
+    "kacang hijau"
+   ]
+  },
+  "chickpeas_cooked": {
+   "name": "Kacang arab rebus (chickpea)",
+   "aka": [
+    "chickpeas",
+    "kacang arab",
+    "kacang garbanzo"
+   ]
+  },
+  "lentils_cooked": {
+   "name": "Lentil rebus",
+   "aka": [
+    "kacang lentil"
+   ]
+  },
+  "cooking_oil": {
+   "name": "Minyak goreng (nabati)",
+   "aka": [
+    "minyak sayur",
+    "minyak nabati"
+   ]
+  },
+  "olive_oil": {
+   "name": "Minyak zaitun",
+   "aka": [
+    "minyak olive",
+    "olive oil"
+   ]
+  },
+  "lard": {
+   "name": "Lemak babi (lard)",
+   "aka": [
+    "lard",
+    "minyak babi"
+   ]
+  },
+  "coconut_oil": {
+   "name": "Minyak kelapa",
+   "aka": [
+    "virgin coconut oil",
+    "vco"
+   ]
+  },
+  "sesame_oil": {
+   "name": "Minyak wijen",
+   "aka": [
+    "minyak biji wijen"
+   ]
+  },
+  "butter": {
+   "name": "Mentega",
+   "aka": [
+    "butter",
+    "mentega tawar"
+   ]
+  },
+  "margarine": {
+   "name": "Margarin",
+   "aka": [
+    "blue band",
+    "mentega margarin"
+   ]
+  },
+  "mayonnaise": {
+   "name": "Mayones",
+   "aka": [
+    "mayo",
+    "mayonaise"
+   ]
+  },
+  "ketchup": {
+   "name": "Saus tomat",
+   "aka": [
+    "kecap tomat",
+    "tomato ketchup"
+   ]
+  },
+  "soy_sauce": {
+   "name": "Kecap asin",
+   "aka": [
+    "saus kedelai",
+    "kecap"
+   ]
+  },
+  "fish_sauce": {
+   "name": "Kecap ikan",
+   "aka": [
+    "saus ikan",
+    "patis"
+   ]
+  },
+  "chili_sauce": {
+   "name": "Saus sambal (ala sriracha)",
+   "aka": [
+    "saus sambal",
+    "sambal botol",
+    "sriracha"
+   ]
+  },
+  "sweet_chili_sauce": {
+   "name": "Saus cabai manis",
+   "aka": [
+    "saus sambal manis",
+    "saus cabai thailand"
+   ]
+  },
+  "hoisin": {
+   "name": "Saus hoisin",
+   "aka": [
+    "hoisin"
+   ]
+  },
+  "oyster_sauce": {
+   "name": "Saus tiram",
+   "aka": [
+    "saus oyster"
+   ]
+  },
+  "bbq_sauce": {
+   "name": "Saus barbekyu",
+   "aka": [
+    "saus bbq",
+    "barbecue"
+   ]
+  },
+  "teriyaki_sauce": {
+   "name": "Saus teriyaki",
+   "aka": [
+    "teriyaki"
+   ]
+  },
+  "mustard": {
+   "name": "Mustard kuning",
+   "aka": [
+    "saus mustard",
+    "mustar"
+   ]
+  },
+  "peanut_butter": {
+   "name": "Selai kacang",
+   "aka": [
+    "peanut butter",
+    "mentega kacang"
+   ]
+  },
+  "chocolate_spread": {
+   "name": "Selai cokelat hazelnut",
+   "aka": [
+    "nutella",
+    "selai coklat"
+   ]
+  },
+  "honey": {
+   "name": "Madu",
+   "aka": [
+    "madu murni"
+   ]
+  },
+  "sugar": {
+   "name": "Gula pasir",
+   "aka": [
+    "gula",
+    "gula putih"
+   ]
+  },
+  "jam": {
+   "name": "Selai buah",
+   "aka": [
+    "selai",
+    "jam",
+    "selai stroberi"
+   ]
+  },
+  "maple_syrup": {
+   "name": "Sirop maple",
+   "aka": [
+    "sirup maple",
+    "sirup pancake"
+   ]
+  },
+  "coconut_milk": {
+   "name": "Santan (kalengan)",
+   "aka": [
+    "santan kental",
+    "santan kaleng",
+    "kara"
+   ]
+  },
+  "pasta_sauce": {
+   "name": "Saus tomat pasta (marinara)",
+   "aka": [
+    "saus pasta",
+    "marinara",
+    "saus spageti"
+   ]
+  },
+  "ranch_dressing": {
+   "name": "Dressing ranch",
+   "aka": [
+    "saus ranch"
+   ]
+  },
+  "vinaigrette": {
+   "name": "Dressing Italia (vinaigrette)",
+   "aka": [
+    "dressing italian",
+    "vinaigrette"
+   ]
+  },
+  "caesar_dressing": {
+   "name": "Dressing Caesar",
+   "aka": [
+    "saus caesar"
+   ]
+  },
+  "thousand_island": {
+   "name": "Dressing Thousand Island",
+   "aka": [
+    "saus thousand island"
+   ]
+  },
+  "sesame_dressing": {
+   "name": "Dressing wijen panggang",
+   "aka": [
+    "dressing wijen",
+    "saus wijen"
+   ]
+  },
+  "honey_mustard": {
+   "name": "Dressing madu mustard",
+   "aka": [
+    "honey mustard",
+    "saus madu mustard"
+   ]
+  },
+  "water": {
+   "name": "Air putih",
+   "aka": [
+    "air",
+    "air mineral",
+    "air minum"
+   ]
+  },
+  "black_coffee": {
+   "name": "Kopi hitam tanpa gula",
+   "aka": [
+    "kopi",
+    "kopi pahit",
+    "americano",
+    "kopi tubruk"
+   ]
+  },
+  "coffee_milk_sugar": {
+   "name": "Kopi susu dengan gula",
+   "aka": [
+    "kopi susu",
+    "kopsu"
+   ]
+  },
+  "latte": {
+   "name": "Caffe latte",
+   "aka": [
+    "latte",
+    "es kopi latte"
+   ]
+  },
+  "mocha": {
+   "name": "Caffe mocha",
+   "aka": [
+    "mocha",
+    "kafe mocha"
+   ]
+  },
+  "instant_coffee_3in1": {
+   "name": "Kopi instan 3 dalam 1 (per saset, diseduh)",
+   "aka": [
+    "kopi 3 in 1",
+    "kopi sachet",
+    "kopi saset"
+   ]
+  },
+  "black_tea": {
+   "name": "Teh tawar",
+   "aka": [
+    "teh",
+    "teh panas",
+    "teh pahit"
+   ]
+  },
+  "green_tea": {
+   "name": "Teh hijau tanpa gula",
+   "aka": [
+    "teh hijau",
+    "teh hijau panas"
+   ]
+  },
+  "bottled_lemon_tea": {
+   "name": "Teh lemon dingin dalam botol (455 ml)",
+   "aka": [
+    "teh botol",
+    "teh lemon botol"
+   ]
+  },
+  "bottled_green_tea": {
+   "name": "Teh hijau manis dalam botol (455 ml)",
+   "aka": [
+    "teh hijau botol",
+    "teh hijau kemasan"
+   ]
+  },
+  "cola": {
+   "name": "Cola (kaleng 330 ml)",
+   "aka": [
+    "kola",
+    "minuman bersoda",
+    "soda"
+   ]
+  },
+  "diet_cola": {
+   "name": "Cola diet (kaleng 330 ml)",
+   "aka": [
+    "cola zero",
+    "kola diet"
+   ]
+  },
+  "lemon_lime_soda": {
+   "name": "Soda lemon-lime (kaleng 330 ml)",
+   "aka": [
+    "soda lemon",
+    "sprite"
+   ]
+  },
+  "orange_soda": {
+   "name": "Soda jeruk (kaleng 330 ml)",
+   "aka": [
+    "fanta",
+    "soda oranye"
+   ]
+  },
+  "orange_juice": {
+   "name": "Jus jeruk segar tanpa gula",
+   "aka": [
+    "jus jeruk",
+    "air jeruk",
+    "jeruk peras"
+   ]
+  },
+  "apple_juice": {
+   "name": "Jus apel",
+   "aka": [
+    "jus apel kemasan"
+   ]
+  },
+  "sports_drink": {
+   "name": "Minuman olahraga (botol 500 ml)",
+   "aka": [
+    "minuman isotonik",
+    "pocari sweat",
+    "isotonik"
+   ]
+  },
+  "energy_drink": {
+   "name": "Minuman energi (kaleng 250 ml)",
+   "aka": [
+    "minuman berenergi",
+    "energy drink"
+   ]
+  },
+  "beer_can": {
+   "name": "Bir kaleng (330 ml)",
+   "aka": [
+    "bir"
+   ]
+  },
+  "beer_bottle": {
+   "name": "Bir botol (450 ml)",
+   "aka": []
+  },
+  "draft_beer": {
+   "name": "Bir draft ringan (bia hoi), per gelas",
+   "aka": [
+    "bir draft",
+    "bir tong"
+   ]
+  },
+  "light_beer_can": {
+   "name": "Bir ringan (kaleng 330 ml)",
+   "aka": [
+    "bir light",
+    "bir rendah kalori"
+   ]
+  },
+  "red_wine": {
+   "name": "Anggur merah",
+   "aka": [
+    "wine merah",
+    "red wine"
+   ]
+  },
+  "white_wine": {
+   "name": "Anggur putih",
+   "aka": [
+    "wine putih",
+    "white wine"
+   ]
+  },
+  "spirits_shot": {
+   "name": "Minuman keras, per sloki 30 ml (vodka, wiski, arak)",
+   "aka": [
+    "vodka",
+    "wiski",
+    "whisky"
+   ]
+  },
+  "soy_milk_unsweetened": {
+   "name": "Susu kedelai tanpa gula",
+   "aka": [
+    "susu kedelai",
+    "susu soya"
+   ]
+  },
+  "soy_milk_box": {
+   "name": "Susu kedelai manis kemasan (kotak 200 ml)",
+   "aka": [
+    "susu kedelai kotak",
+    "susu soya kemasan"
+   ]
+  },
+  "almond_milk": {
+   "name": "Susu almon tanpa gula",
+   "aka": [
+    "susu almond"
+   ]
+  },
+  "oat_milk": {
+   "name": "Susu oat",
+   "aka": [
+    "oat milk"
+   ]
+  },
+  "coconut_water_bottled": {
+   "name": "Air kelapa kemasan (botol atau kotak 330 ml)",
+   "aka": [
+    "air kelapa botol"
+   ]
+  },
+  "fruit_smoothie": {
+   "name": "Smoothie buah (mangga, pisang, stroberi)",
+   "aka": [
+    "smoothie",
+    "jus buah campur"
+   ]
+  },
+  "hot_chocolate": {
+   "name": "Cokelat panas dengan susu",
+   "aka": [
+    "coklat panas",
+    "susu cokelat panas"
+   ]
+  },
+  "malt_drink_box": {
+   "name": "Minuman malt cokelat (kotak 180 ml)",
+   "aka": [
+    "milo kotak",
+    "minuman malt"
+   ]
+  },
+  "potato_chips": {
+   "name": "Keripik kentang",
+   "aka": [
+    "kripik kentang",
+    "chitato"
+   ]
+  },
+  "corn_puffs": {
+   "name": "Camilan jagung keju",
+   "aka": [
+    "cheetos",
+    "keripik jagung keju",
+    "chiki"
+   ]
+  },
+  "saltine_crackers": {
+   "name": "Biskuit asin (saltine)",
+   "aka": [
+    "biskuit kraker",
+    "saltines",
+    "kraker asin"
+   ]
+  },
+  "butter_crackers": {
+   "name": "Kraker mentega",
+   "aka": [
+    "biskuit mentega asin"
+   ]
+  },
+  "butter_cookies": {
+   "name": "Kukis mentega",
+   "aka": [
+    "biskuit mentega",
+    "kue kering mentega"
+   ]
+  },
+  "sandwich_cookies": {
+   "name": "Biskuit sandwich cokelat (isi krim)",
+   "aka": [
+    "oreo",
+    "biskuit oreo",
+    "biskuit krim cokelat"
+   ]
+  },
+  "milk_chocolate": {
+   "name": "Cokelat susu batang (40 g)",
+   "aka": [
+    "cokelat batangan",
+    "cokelat susu",
+    "coklat batang"
+   ]
+  },
+  "dark_chocolate": {
+   "name": "Cokelat hitam",
+   "aka": [
+    "dark chocolate",
+    "cokelat pekat"
+   ]
+  },
+  "wafer_bar": {
+   "name": "Wafer berlapis cokelat (4 batang)",
+   "aka": [
+    "wafer cokelat",
+    "wafer coklat"
+   ]
+  },
+  "caramel_peanut_bar": {
+   "name": "Cokelat batang kacang karamel",
+   "aka": [
+    "snickers",
+    "cokelat kacang karamel"
+   ]
+  },
+  "hard_candy": {
+   "name": "Permen keras",
+   "aka": [
+    "permen",
+    "permen rasa buah"
+   ]
+  },
+  "gummy_candy": {
+   "name": "Permen jeli",
+   "aka": [
+    "permen gummy",
+    "gummy bear",
+    "jeli"
+   ]
+  },
+  "chocopie": {
+   "name": "Kue marshmallow berlapis cokelat (choco pie)",
+   "aka": [
+    "choco pie",
+    "chocopie",
+    "kue cokelat marshmallow"
+   ]
+  },
+  "peanut_brittle": {
+   "name": "Enting-enting kacang",
+   "aka": [
+    "brittle kacang",
+    "ting-ting kacang",
+    "gula kacang",
+    "kembang gula kacang"
+   ]
+  },
+  "sponge_cake": {
+   "name": "Bolu, per potong",
+   "aka": [
+    "bolu",
+    "kue bolu",
+    "sponge cake"
+   ]
+  },
+  "chocolate_cake": {
+   "name": "Kue cokelat dengan frosting, per potong",
+   "aka": [
+    "kue coklat",
+    "kue cokelat"
+   ]
+  },
+  "cream_cake": {
+   "name": "Kue krim (kue ulang tahun), per potong",
+   "aka": [
+    "kue tart",
+    "kue ulang tahun",
+    "kue krim"
+   ]
+  },
+  "sweet_bun": {
+   "name": "Roti manis",
+   "aka": [
+    "roti isi manis",
+    "roti sobek"
+   ]
+  },
+  "popcorn_butter": {
+   "name": "Berondong jagung mentega",
+   "aka": [
+    "popcorn mentega",
+    "popcorn"
+   ]
+  },
+  "popcorn_caramel": {
+   "name": "Berondong jagung karamel",
+   "aka": [
+    "popcorn karamel"
+   ]
+  },
+  "rice_crackers": {
+   "name": "Kerupuk beras (manis asin)",
+   "aka": [
+    "senbei",
+    "rengginang"
+   ]
+  },
+  "cup_noodles": {
+   "name": "Mi instan cup (65 g, kering)",
+   "aka": [
+    "mie cup",
+    "mi gelas",
+    "pop mie"
+   ]
+  },
+  "protein_bar": {
+   "name": "Protein bar",
+   "aka": [
+    "bar protein",
+    "batang protein"
+   ]
+  },
+  "granola_bar": {
+   "name": "Granola bar",
+   "aka": [
+    "bar sereal",
+    "granola batang"
+   ]
+  },
+  "raisins": {
+   "name": "Kismis",
+   "aka": [
+    "anggur kering"
+   ]
+  },
+  "dried_mango": {
+   "name": "Mangga kering (manis)",
+   "aka": [
+    "manisan mangga",
+    "mangga kering"
+   ]
+  },
+  "dates": {
+   "name": "Kurma",
+   "aka": [
+    "buah kurma"
+   ]
+  },
+  "banana_chips": {
+   "name": "Keripik pisang",
+   "aka": [
+    "kripik pisang"
+   ]
+  },
+  "beef_jerky": {
+   "name": "Dendeng sapi (beef jerky)",
+   "aka": [
+    "jerky",
+    "beef jerky",
+    "dendeng"
+   ]
+  },
+  "seaweed_snack": {
+   "name": "Camilan rumput laut panggang (kemasan 5 g)",
+   "aka": [
+    "snack rumput laut",
+    "nori snack",
+    "rumput laut"
+   ]
+  },
+  "cream_wafers": {
+   "name": "Wafer isi krim",
+   "aka": [
+    "wafer",
+    "wafer krim"
+   ]
+  },
+  "whey_scoop": {
+   "name": "Whey protein bubuk, per sendok takar",
+   "aka": [
+    "whey",
+    "whey protein",
+    "protein bubuk"
+   ]
+  },
+  "whey_shake_water": {
+   "name": "Shake whey protein dengan air",
+   "aka": [
+    "protein shake",
+    "shake whey"
+   ]
+  },
+  "whey_shake_milk": {
+   "name": "Shake whey protein dengan susu",
+   "aka": [
+    "protein shake susu",
+    "shake whey susu"
+   ]
+  },
+  "casein_shake": {
+   "name": "Shake protein kasein dengan air",
+   "aka": [
+    "kasein",
+    "casein"
+   ]
+  },
+  "mass_gainer_shake": {
+   "name": "Shake mass gainer (100 g bubuk, dengan air)",
+   "aka": [
+    "mass gainer",
+    "weight gainer"
+   ]
+  },
+  "protein_shake_rtd": {
+   "name": "Shake protein siap minum (330 ml)",
+   "aka": [
+    "shake protein rtd",
+    "protein siap minum"
+   ]
+  },
+  "plant_protein_shake": {
+   "name": "Shake protein nabati dengan air",
+   "aka": [
+    "protein kedelai",
+    "protein vegan",
+    "protein nabati"
+   ]
+  },
+  "protein_smoothie": {
+   "name": "Smoothie protein (whey, pisang, susu)",
+   "aka": [
+    "smoothie protein",
+    "shake protein pisang"
+   ]
+  },
+  "oatmeal_banana": {
+   "name": "Oatmeal dengan pisang",
+   "aka": [
+    "oat pisang",
+    "oatmeal pisang"
+   ]
+  },
+  "overnight_oats": {
+   "name": "Overnight oats (susu, yoghurt, chia, madu)",
+   "aka": [
+    "overnight oat",
+    "oat semalaman"
+   ]
+  },
+  "instant_oatmeal_flavored": {
+   "name": "Oatmeal instan berperasa (per saset, diseduh dengan air)",
+   "aka": [
+    "oat instan",
+    "oatmeal instan"
+   ]
+  },
+  "protein_oatmeal": {
+   "name": "Oatmeal protein (oat dengan whey)",
+   "aka": [
+    "proats",
+    "oat protein"
+   ]
+  },
+  "greek_yogurt_honey": {
+   "name": "Yoghurt Yunani dengan madu",
+   "aka": [
+    "yogurt yunani madu",
+    "greek yogurt madu"
+   ]
+  },
+  "yogurt_parfait": {
+   "name": "Yoghurt Yunani dengan granola dan beri",
+   "aka": [
+    "parfait",
+    "yogurt bowl",
+    "yoghurt granola"
+   ]
+  },
+  "pb_toast": {
+   "name": "Roti panggang selai kacang",
+   "aka": [
+    "roti selai kacang",
+    "toast selai kacang"
+   ]
+  },
+  "pb_banana_toast": {
+   "name": "Roti panggang selai kacang dan pisang",
+   "aka": [
+    "roti selai kacang pisang"
+   ]
+  },
+  "rice_cakes_pb": {
+   "name": "Kue beras dengan selai kacang",
+   "aka": [
+    "rice cake selai kacang"
+   ]
+  },
+  "egg_white_omelette": {
+   "name": "Omelet putih telur (4 putih telur)",
+   "aka": [
+    "omelet putih telur",
+    "omelette putih telur"
+   ]
+  },
+  "intl.chicken_rice_meal_prep": {
+   "name": "Dada ayam, nasi, dan brokoli (kotak bekal)",
+   "aka": [
+    "meal prep",
+    "nasi ayam brokoli"
+   ]
+  },
+  "intl.chicken_sweet_potato_meal_prep": {
+   "name": "Dada ayam, ubi jalar, dan sayuran (kotak bekal)",
+   "aka": [
+    "eat clean",
+    "ayam ubi jalar"
+   ]
+  },
+  "intl.beef_rice_meal_prep": {
+   "name": "Daging sapi tanpa lemak, nasi, dan buncis (kotak bekal)",
+   "aka": [
+    "nasi daging sapi meal prep"
+   ]
+  },
+  "intl.salmon_brown_rice_bowl": {
+   "name": "Salmon, nasi merah, dan asparagus (kotak bekal)",
+   "aka": [
+    "salmon bowl",
+    "nasi merah salmon"
+   ]
+  },
+  "intl.grilled_chicken_salad": {
+   "name": "Salad ayam panggang dengan saus vinaigrette",
+   "aka": [
+    "chicken salad",
+    "salad ayam"
+   ]
+  },
+  "tuna_salad": {
+   "name": "Salad tuna dengan mayones dan sayuran",
+   "aka": [
+    "salad tuna",
+    "tuna salad"
+   ]
+  },
+  "jp.salmon_nigiri": {
+   "name": "Nigiri salmon",
+   "aka": [
+    "sake nigiri",
+    "sushi salmon"
+   ]
+  },
+  "jp.tuna_nigiri": {
+   "name": "Nigiri tuna",
+   "aka": [
+    "maguro nigiri",
+    "sushi tuna"
+   ]
+  },
+  "jp.shrimp_nigiri": {
+   "name": "Nigiri udang",
+   "aka": [
+    "ebi nigiri",
+    "sushi udang"
+   ]
+  },
+  "jp.california_roll": {
+   "name": "California roll (stik kepiting, alpukat, mayones, telur ikan)",
+   "aka": [
+    "california maki",
+    "uramaki"
+   ]
+  },
+  "jp.kappa_maki": {
+   "name": "Maki timun (kappa maki)",
+   "aka": [
+    "kappamaki",
+    "cucumber maki"
+   ]
+  },
+  "jp.tekka_maki": {
+   "name": "Maki tuna (tekka maki)",
+   "aka": [
+    "tekkamaki",
+    "tuna maki"
+   ]
+  },
+  "jp.inari_sushi": {
+   "name": "Sushi inari (nasi dalam tahu goreng manis)",
+   "aka": [
+    "inarizushi"
+   ]
+  },
+  "jp.salmon_sashimi": {
+   "name": "Sashimi salmon",
+   "aka": [
+    "sake sashimi",
+    "salmon mentah"
+   ]
+  },
+  "jp.tuna_sashimi": {
+   "name": "Sashimi tuna (bagian tanpa lemak)",
+   "aka": [
+    "maguro sashimi",
+    "akami"
+   ]
+  },
+  "jp.tonkotsu_ramen": {
+   "name": "Ramen tonkotsu (kuah tulang babi)",
+   "aka": [
+    "hakata ramen",
+    "ramen tulang babi"
+   ]
+  },
+  "jp.shoyu_ramen": {
+   "name": "Ramen shoyu (kuah kecap)",
+   "aka": [
+    "shoyu ramen",
+    "ramen kecap",
+    "chuka soba"
+   ]
+  },
+  "jp.miso_ramen": {
+   "name": "Ramen miso",
+   "aka": [
+    "sapporo ramen",
+    "味噌ラーメン"
+   ]
+  },
+  "jp.kake_udon": {
+   "name": "Kake udon (udon dalam kuah panas)",
+   "aka": [
+    "kake udon",
+    "sup udon"
+   ]
+  },
+  "jp.tempura_udon": {
+   "name": "Udon tempura (dengan tempura udang)",
+   "aka": [
+    "tempura udon",
+    "ebi ten udon"
+   ]
+  },
+  "jp.zaru_soba": {
+   "name": "Zaru soba (soba dingin dengan saus celup)",
+   "aka": [
+    "zarusoba",
+    "mori soba",
+    "soba dingin"
+   ]
+  },
+  "jp.shrimp_tempura": {
+   "name": "Tempura udang",
+   "aka": [
+    "ebi tempura",
+    "ebiten"
+   ]
+  },
+  "jp.vegetable_tempura": {
+   "name": "Tempura sayuran (campur)",
+   "aka": [
+    "yasai tempura",
+    "tempura moriawase"
+   ]
+  },
+  "jp.tonkatsu": {
+   "name": "Tonkatsu (daging babi lapis tepung) dengan saus",
+   "aka": [
+    "tonkatsu",
+    "pork katsu",
+    "donkatsu"
+   ]
+  },
+  "jp.katsu_curry": {
+   "name": "Katsu kari (nasi, kari, daging babi lapis tepung)",
+   "aka": [
+    "katsu kare",
+    "nasi kari katsu"
+   ]
+  },
+  "jp.curry_rice": {
+   "name": "Nasi kari Jepang (daging babi)",
+   "aka": [
+    "kare raisu",
+    "nasi kari"
+   ]
+  },
+  "jp.gyudon": {
+   "name": "Gyudon (nasi mangkuk daging sapi)",
+   "aka": [
+    "gyudon",
+    "beef bowl",
+    "gyumeshi"
+   ]
+  },
+  "jp.oyakodon": {
+   "name": "Oyakodon (nasi mangkuk ayam dan telur)",
+   "aka": [
+    "oyakodon",
+    "nasi ayam telur"
+   ]
+  },
+  "jp.katsudon": {
+   "name": "Katsudon (nasi mangkuk babi katsu dan telur)",
+   "aka": [
+    "katsudon",
+    "nasi katsu telur"
+   ]
+  },
+  "jp.karaage": {
+   "name": "Karaage (ayam goreng Jepang, paha)",
+   "aka": [
+    "karaage",
+    "tori no karaage",
+    "ayam goreng jepang"
+   ]
+  },
+  "jp.gyoza": {
+   "name": "Gyoza (pangsit babi panggang)",
+   "aka": [
+    "gyoza",
+    "yaki gyoza"
+   ]
+  },
+  "jp.okonomiyaki": {
+   "name": "Okonomiyaki (babi, dengan saus dan mayones)",
+   "aka": [
+    "okonomiyaki",
+    "butatama",
+    "pancake gurih jepang"
+   ]
+  },
+  "jp.takoyaki": {
+   "name": "Takoyaki (bola gurita, dengan saus dan mayones)",
+   "aka": [
+    "takoyaki",
+    "bola gurita"
+   ]
+  },
+  "jp.yakitori": {
+   "name": "Yakitori (sate paha ayam dengan tare)",
+   "aka": [
+    "yakitori",
+    "negima",
+    "momo tare"
+   ]
+  },
+  "jp.onigiri_salmon": {
+   "name": "Onigiri salmon (nasi kepal)",
+   "aka": [
+    "onigiri shake",
+    "omusubi salmon"
+   ]
+  },
+  "jp.onigiri_tuna_mayo": {
+   "name": "Onigiri tuna mayo (nasi kepal)",
+   "aka": [
+    "tuna mayo onigiri",
+    "omusubi tuna mayo"
+   ]
+  },
+  "jp.miso_soup": {
+   "name": "Sup miso (tahu, wakame)",
+   "aka": [
+    "misoshiru",
+    "miso shiru",
+    "sup miso"
+   ]
+  },
+  "jp.edamame": {
+   "name": "Edamame (rebus, hanya biji dimakan)",
+   "aka": [
+    "edamame",
+    "kedelai hijau"
+   ]
+  },
+  "jp.chicken_teriyaki": {
+   "name": "Ayam teriyaki (paha dengan kulit)",
+   "aka": [
+    "teriyaki chicken",
+    "tori teriyaki"
+   ]
+  },
+  "jp.bento_karaage": {
+   "name": "Bento Jepang (nasi, karaage, telur gulung, sayuran)",
+   "aka": [
+    "bento",
+    "karaage bento",
+    "obento"
+   ]
+  },
+  "jp.tamagoyaki": {
+   "name": "Tamagoyaki (telur dadar gulung manis)",
+   "aka": [
+    "tamagoyaki",
+    "atsuyaki tamago",
+    "dashimaki"
+   ]
+  },
+  "jp.chawanmushi": {
+   "name": "Chawanmushi (telur kukus gurih)",
+   "aka": [
+    "chawanmushi",
+    "telur kukus jepang"
+   ]
+  },
+  "jp.natto_rice": {
+   "name": "Natto dengan nasi",
+   "aka": [
+    "natto gohan",
+    "nasi natto"
+   ]
+  },
+  "jp.daifuku": {
+   "name": "Mochi daifuku (isi kacang merah)",
+   "aka": [
+    "daifuku",
+    "mochi"
+   ]
+  },
+  "jp.dorayaki": {
+   "name": "Dorayaki (sandwich pancake kacang merah)",
+   "aka": [
+    "dorayaki"
+   ]
+  },
+  "jp.matcha_latte": {
+   "name": "Matcha latte (manis, susu penuh lemak)",
+   "aka": [
+    "matcha latte",
+    "green tea latte"
+   ]
+  },
+  "jp.yakisoba": {
+   "name": "Yakisoba (mi goreng dengan babi)",
+   "aka": [
+    "yakisoba",
+    "sosu yakisoba"
+   ]
+  },
+  "jp.unadon": {
+   "name": "Unadon (nasi mangkuk belut bakar)",
+   "aka": [
+    "unadon",
+    "unaju",
+    "unagi don"
+   ]
+  },
+  "jp.omurice": {
+   "name": "Omurice (telur dadar di atas nasi ayam saus tomat)",
+   "aka": [
+    "omurice",
+    "omuraisu"
+   ]
+  },
+  "jp.kaisendon": {
+   "name": "Kaisendon (nasi mangkuk sashimi)",
+   "aka": [
+    "kaisendon",
+    "chirashi",
+    "sashimi don"
+   ]
+  },
+  "jp.saba_shioyaki": {
+   "name": "Saba shioyaki (ikan saba bakar garam)",
+   "aka": [
+    "saba shioyaki",
+    "makarel bakar",
+    "ikan saba bakar"
+   ]
+  },
+  "jp.wakame_salad": {
+   "name": "Salad rumput laut (wakame berbumbu)",
+   "aka": [
+    "wakame salad",
+    "goma wakame",
+    "kaiso salad"
+   ]
+  },
+  "jp.taiyaki": {
+   "name": "Taiyaki (kue bentuk ikan isi kacang merah)",
+   "aka": [
+    "taiyaki",
+    "imagawayaki"
+   ]
+  },
+  "jp.sake": {
+   "name": "Sake (arak beras Jepang)",
+   "aka": [
+    "nihonshu",
+    "seishu"
+   ]
+  },
+  "kr.kimchi": {
+   "name": "Kimchi (sawi putih)",
+   "aka": [
+    "baechu kimchi",
+    "kimchi"
+   ]
+  },
+  "kr.bibimbap": {
+   "name": "Bibimbap (nasi aduk dengan sayuran, daging sapi, telur)",
+   "aka": [
+    "bibimbap",
+    "bibimbab"
+   ]
+  },
+  "kr.dolsot_bibimbap": {
+   "name": "Dolsot bibimbap (mangkuk batu panas)",
+   "aka": [
+    "dolsot bibimbap",
+    "stone pot bibimbap"
+   ]
+  },
+  "kr.bulgogi": {
+   "name": "Bulgogi (daging sapi marinasi)",
+   "aka": [
+    "bulgogi",
+    "so bulgogi"
+   ]
+  },
+  "kr.samgyeopsal": {
+   "name": "Samgyeopsal (perut babi panggang) dengan ssam, porsi perorangan",
+   "aka": [
+    "samgyeopsal",
+    "samgyupsal",
+    "perut babi panggang korea"
+   ]
+  },
+  "kr.yangnyeom_chicken": {
+   "name": "Ayam yangnyeom (ayam goreng Korea saus cabai manis)",
+   "aka": [
+    "yangnyeom chicken",
+    "ayam goreng pedas korea"
+   ]
+  },
+  "kr.fried_chicken": {
+   "name": "Ayam goreng Korea (polos)",
+   "aka": [
+    "huraideu chikin",
+    "korean fried chicken"
+   ]
+  },
+  "kr.tteokbokki": {
+   "name": "Tteokbokki (kue beras pedas dengan fish cake)",
+   "aka": [
+    "tteokbokki",
+    "topokki",
+    "ddeokbokki"
+   ]
+  },
+  "kr.kimbap": {
+   "name": "Kimbap (nasi gulung rumput laut Korea)",
+   "aka": [
+    "gimbap",
+    "kimbap"
+   ]
+  },
+  "kr.japchae": {
+   "name": "Japchae (tumis sohun)",
+   "aka": [
+    "japchae",
+    "chapchae"
+   ]
+  },
+  "kr.kimchi_jjigae": {
+   "name": "Kimchi jjigae (semur kimchi dengan babi dan tahu)",
+   "aka": [
+    "kimchi jjigae",
+    "kimchi stew",
+    "kimchi chigae"
+   ]
+  },
+  "kr.sundubu_jjigae": {
+   "name": "Sundubu jjigae (semur tahu lembut pedas dengan seafood dan telur)",
+   "aka": [
+    "sundubu jjigae",
+    "soft tofu stew",
+    "soondubu"
+   ]
+  },
+  "kr.doenjang_jjigae": {
+   "name": "Doenjang jjigae (semur pasta kedelai)",
+   "aka": [
+    "doenjang jjigae",
+    "semur pasta kedelai"
+   ]
+  },
+  "kr.budae_jjigae": {
+   "name": "Budae jjigae (semur tentara), porsi perorangan",
+   "aka": [
+    "budae jjigae",
+    "army stew",
+    "budaejjigae"
+   ]
+  },
+  "kr.samgyetang": {
+   "name": "Samgyetang (sup ayam ginseng), bagian yang dimakan",
+   "aka": [
+    "samgyetang",
+    "sup ayam ginseng"
+   ]
+  },
+  "kr.mul_naengmyeon": {
+   "name": "Mul naengmyeon (sup mi soba dingin)",
+   "aka": [
+    "naengmyeon",
+    "mul naengmyeon",
+    "naengmyun"
+   ]
+  },
+  "kr.jajangmyeon": {
+   "name": "Jajangmyeon (mi saus kacang hitam)",
+   "aka": [
+    "jjajangmyeon",
+    "jajangmyeon",
+    "mi kacang hitam"
+   ]
+  },
+  "kr.jjamppong": {
+   "name": "Jjamppong (sup mi seafood pedas)",
+   "aka": [
+    "jjamppong",
+    "champon",
+    "jjambbong"
+   ]
+  },
+  "kr.ramyeon": {
+   "name": "Ramyeon (mi instan Korea, dimasak dengan kuah)",
+   "aka": [
+    "ramyeon",
+    "ramyun",
+    "mi instan korea"
+   ]
+  },
+  "kr.buldak_bokkeum_myeon": {
+   "name": "Mi instan goreng pedas Korea (buldak), per bungkus, dimasak",
+   "aka": [
+    "buldak bokkeum myeon",
+    "buldak ramen",
+    "mi buldak",
+    "불닭볶음면"
+   ]
+  },
+  "kr.galbi": {
+   "name": "Galbi (iga sapi marinasi bakar)",
+   "aka": [
+    "galbi",
+    "kalbi",
+    "so galbi"
+   ]
+  },
+  "kr.kimchi_fried_rice": {
+   "name": "Nasi goreng kimchi dengan telur mata sapi",
+   "aka": [
+    "kimchi bokkeumbap",
+    "nasi goreng kimchi"
+   ]
+  },
+  "kr.haemul_pajeon": {
+   "name": "Haemul pajeon (pancake seafood daun bawang)",
+   "aka": [
+    "haemul pajeon",
+    "pajeon",
+    "pancake seafood korea"
+   ]
+  },
+  "kr.eomuk_skewer": {
+   "name": "Eomuk (sate fish cake dalam kuah)",
+   "aka": [
+    "eomuk",
+    "odeng",
+    "sate odeng"
+   ]
+  },
+  "kr.hotteok": {
+   "name": "Hotteok (pancake manis berisi)",
+   "aka": [
+    "hotteok",
+    "hoddeok",
+    "pancake manis korea"
+   ]
+  },
+  "kr.patbingsu": {
+   "name": "Patbingsu (es serut susu dengan kacang merah manis)",
+   "aka": [
+    "bingsu",
+    "patbingsu",
+    "es serut korea"
+   ]
+  },
+  "kr.soju": {
+   "name": "Soju (botol 360 ml, alkohol 16,5%)",
+   "aka": [
+    "soju",
+    "shochu korean"
+   ]
+  },
+  "kr.makgeolli": {
+   "name": "Makgeolli (arak beras Korea, 6%)",
+   "aka": [
+    "makgeolli",
+    "takju",
+    "makkoli"
+   ]
+  },
+  "kr.sigeumchi_namul": {
+   "name": "Sigeumchi namul (bayam berbumbu)",
+   "aka": [
+    "sigeumchi namul",
+    "namul bayam",
+    "banchan"
+   ]
+  },
+  "kr.corn_dog": {
+   "name": "Corn dog Korea (sosis dan mozzarella)",
+   "aka": [
+    "korean corn dog",
+    "gamja hotdog",
+    "mozzarella corn dog"
+   ]
+  },
+  "kr.dakgalbi": {
+   "name": "Dakgalbi (tumis ayam pedas)",
+   "aka": [
+    "dakgalbi",
+    "dak galbi"
+   ]
+  },
+  "kr.jeyuk_bokkeum": {
+   "name": "Jeyuk bokkeum (tumis babi pedas)",
+   "aka": [
+    "jeyuk bokkeum",
+    "dwaeji bulgogi",
+    "babi pedas"
+   ]
+  },
+  "kr.gyeranjjim": {
+   "name": "Gyeran jjim (telur kukus Korea)",
+   "aka": [
+    "gyeranjjim",
+    "telur kukus korea"
+   ]
+  },
+  "kr.kongnamul_muchim": {
+   "name": "Kongnamul muchim (tauge kedelai berbumbu)",
+   "aka": [
+    "kongnamul muchim",
+    "namul tauge"
+   ]
+  },
+  "kr.kkakdugi": {
+   "name": "Kkakdugi (kimchi lobak potong dadu)",
+   "aka": [
+    "kkakdugi",
+    "kimchi lobak"
+   ]
+  },
+  "kr.mandu": {
+   "name": "Mandu (pangsit Korea isi babi dan tahu, kukus)",
+   "aka": [
+    "mandu",
+    "gogi mandu",
+    "pangsit korea"
+   ]
+  },
+  "in.butter_chicken": {
+   "name": "Butter chicken",
+   "aka": [
+    "murgh makhani",
+    "chicken makhani",
+    "ayam mentega india"
+   ]
+  },
+  "in.chicken_tikka_masala": {
+   "name": "Chicken tikka masala",
+   "aka": [
+    "CTM",
+    "murgh tikka masala"
+   ]
+  },
+  "in.chicken_tikka": {
+   "name": "Chicken tikka (ayam tanpa tulang panggang, 6–8 potong)",
+   "aka": [
+    "murgh tikka",
+    "chicken tikka kebab"
+   ]
+  },
+  "in.tandoori_chicken": {
+   "name": "Ayam tandoori (setengah ekor, hanya daging)",
+   "aka": [
+    "murgh tandoori",
+    "tandoori murgh",
+    "tandoori chicken"
+   ]
+  },
+  "in.chicken_biryani": {
+   "name": "Nasi biryani ayam",
+   "aka": [
+    "chicken biryani",
+    "murgh biryani",
+    "biryani ayam hyderabad"
+   ]
+  },
+  "in.mutton_biryani": {
+   "name": "Nasi biryani kambing",
+   "aka": [
+    "mutton biryani",
+    "gosht biryani",
+    "mutton dum biryani"
+   ]
+  },
+  "in.dal_tadka": {
+   "name": "Dal tadka (lentil kuning berbumbu tumis)",
+   "aka": [
+    "dal fry",
+    "toor dal tadka",
+    "tadka dal"
+   ]
+  },
+  "in.dal_makhani": {
+   "name": "Dal makhani (lentil hitam dengan mentega dan krim)",
+   "aka": [
+    "maa ki dal",
+    "dal makhni"
+   ]
+  },
+  "in.chana_masala": {
+   "name": "Chana masala (kari kacang arab)",
+   "aka": [
+    "chole",
+    "chholay"
+   ]
+  },
+  "in.palak_paneer": {
+   "name": "Palak paneer (bayam dengan paneer)",
+   "aka": [
+    "saag paneer"
+   ]
+  },
+  "in.paneer_butter_masala": {
+   "name": "Paneer butter masala",
+   "aka": [
+    "paneer makhani",
+    "paneer makhanwala"
+   ]
+  },
+  "in.aloo_gobi": {
+   "name": "Aloo gobi (kentang dan kembang kol)",
+   "aka": [
+    "aloo gobhi"
+   ]
+  },
+  "in.rajma_chawal": {
+   "name": "Rajma chawal (kari kacang merah dengan nasi)",
+   "aka": [
+    "rajma rice",
+    "nasi rajma"
+   ]
+  },
+  "in.samosa": {
+   "name": "Samosa (kentang)",
+   "aka": [
+    "aloo samosa",
+    "singara"
+   ]
+  },
+  "in.onion_pakora": {
+   "name": "Pakora bawang bombai (onion bhaji)",
+   "aka": [
+    "onion bhaji",
+    "kanda bhaji",
+    "pyaz pakoda",
+    "bakwan bawang india"
+   ]
+  },
+  "in.naan": {
+   "name": "Naan (polos)",
+   "aka": [
+    "nan",
+    "tandoori naan"
+   ]
+  },
+  "in.butter_naan": {
+   "name": "Butter naan",
+   "aka": [
+    "makhani naan"
+   ]
+  },
+  "in.garlic_naan": {
+   "name": "Garlic naan",
+   "aka": [
+    "lehsun naan"
+   ]
+  },
+  "in.roti": {
+   "name": "Roti / chapati",
+   "aka": [
+    "chapati",
+    "phulka",
+    "chapatti"
+   ]
+  },
+  "in.paratha": {
+   "name": "Paratha (polos, berlapis)",
+   "aka": [
+    "parotta",
+    "lachha paratha"
+   ]
+  },
+  "in.aloo_paratha": {
+   "name": "Aloo paratha (roti pipih isi kentang)",
+   "aka": [
+    "alu paratha"
+   ]
+  },
+  "in.masala_dosa": {
+   "name": "Masala dosa",
+   "aka": [
+    "masala dose",
+    "masala thosai"
+   ]
+  },
+  "in.plain_dosa": {
+   "name": "Dosa polos",
+   "aka": [
+    "plain dosa",
+    "sada dosa",
+    "thosai"
+   ]
+  },
+  "in.idli": {
+   "name": "Idli (kue beras kukus)",
+   "aka": [
+    "idly",
+    "iddli"
+   ]
+  },
+  "in.sambar": {
+   "name": "Sambar (semur lentil dan sayuran)",
+   "aka": [
+    "sambhar",
+    "saaru"
+   ]
+  },
+  "in.idli_sambar": {
+   "name": "Idli dengan sambar (2 idli)",
+   "aka": [
+    "idli sambhar",
+    "idly sambar"
+   ]
+  },
+  "in.coconut_chutney": {
+   "name": "Chutney kelapa",
+   "aka": [
+    "thengai chutney",
+    "nariyal chutney"
+   ]
+  },
+  "in.medu_vada": {
+   "name": "Medu vada (donat lentil goreng)",
+   "aka": [
+    "vadai",
+    "uzhunnu vada",
+    "ulundu vadai"
+   ]
+  },
+  "in.upma": {
+   "name": "Upma (semolina gurih)",
+   "aka": [
+    "rava upma",
+    "uppittu"
+   ]
+  },
+  "in.poha": {
+   "name": "Poha (nasi pipih dengan kentang dan kacang tanah)",
+   "aka": [
+    "kanda poha",
+    "aval",
+    "pohe"
+   ]
+  },
+  "in.pav_bhaji": {
+   "name": "Pav bhaji (2 roti bermentega dengan pure sayuran)",
+   "aka": [
+    "pao bhaji"
+   ]
+  },
+  "in.vada_pav": {
+   "name": "Vada pav (perkedel kentang dalam roti)",
+   "aka": [
+    "wada pav",
+    "batata vada pav"
+   ]
+  },
+  "in.chole_bhature": {
+   "name": "Chole bhature (kari kacang arab dengan 2 roti goreng)",
+   "aka": [
+    "chhole bhature",
+    "chana bhatura"
+   ]
+  },
+  "in.pani_puri": {
+   "name": "Pani puri (per puri isi)",
+   "aka": [
+    "golgappa",
+    "puchka",
+    "gol gappa"
+   ]
+  },
+  "in.raita": {
+   "name": "Raita (yoghurt dengan timun)",
+   "aka": [
+    "kheera raita",
+    "boondi raita"
+   ]
+  },
+  "in.gulab_jamun": {
+   "name": "Gulab jamun",
+   "aka": [
+    "gulab jaman",
+    "kala jamun"
+   ]
+  },
+  "in.jalebi": {
+   "name": "Jalebi",
+   "aka": [
+    "jilapi",
+    "jalabi",
+    "zulbia"
+   ]
+  },
+  "in.kheer": {
+   "name": "Kheer (puding beras)",
+   "aka": [
+    "payasam",
+    "firni",
+    "chawal ki kheer"
+   ]
+  },
+  "in.masala_chai": {
+   "name": "Masala chai (teh susu dengan gula)",
+   "aka": [
+    "chai",
+    "cutting chai",
+    "doodh patti"
+   ]
+  },
+  "in.mango_lassi": {
+   "name": "Lassi mangga",
+   "aka": [
+    "mango lassi",
+    "aam lassi"
+   ]
+  },
+  "in.sweet_lassi": {
+   "name": "Lassi manis",
+   "aka": [
+    "sweet lassi",
+    "meethi lassi",
+    "Punjabi lassi"
+   ]
+  },
+  "pk.nihari": {
+   "name": "Nihari (semur daging sapi masak lama)",
+   "aka": [
+    "nahari",
+    "beef nihari"
+   ]
+  },
+  "pk.haleem": {
+   "name": "Haleem (semur daging, gandum, dan lentil)",
+   "aka": [
+    "daleem",
+    "khichra"
+   ]
+  },
+  "pk.chicken_karahi": {
+   "name": "Chicken karahi",
+   "aka": [
+    "kadai chicken",
+    "kadhai murgh"
+   ]
+  },
+  "pk.seekh_kebab": {
+   "name": "Seekh kebab",
+   "aka": [
+    "sheekh kabab",
+    "seekh kabab"
+   ]
+  },
+  "bd.shorshe_ilish": {
+   "name": "Ikan hilsa saus mustard (shorshe ilish)",
+   "aka": [
+    "ilish macher jhol",
+    "kari ikan hilsa",
+    "sorshe ilish"
+   ]
+  },
+  "bd.khichuri": {
+   "name": "Khichuri (nasi dan lentil dengan sayuran)",
+   "aka": [
+    "khichdi",
+    "bhuna khichuri",
+    "khichri"
+   ]
+  },
+  "lk.kottu_roti": {
+   "name": "Kottu roti ayam",
+   "aka": [
+    "kottu",
+    "koththu roti"
+   ]
+  },
+  "lk.egg_hopper": {
+   "name": "Hopper telur",
+   "aka": [
+    "egg hopper",
+    "bittara appa",
+    "egg appam"
+   ]
+  },
+  "lk.rice_and_curry": {
+   "name": "Nasi dan kari Sri Lanka",
+   "aka": [
+    "bath curry"
+   ]
+  },
+  "np.momo": {
+   "name": "Momo ayam kukus",
+   "aka": [
+    "momos",
+    "mo:mo",
+    "chicken momo"
+   ]
+  },
+  "np.dal_bhat": {
+   "name": "Dal bhat (nasi, sup lentil, kari sayuran)",
+   "aka": [
+    "dal bhat tarkari",
+    "daal bhaat"
+   ]
+  },
+  "lb.chicken_shawarma_wrap": {
+   "name": "Wrap shawarma ayam",
+   "aka": [
+    "shawarma djej",
+    "sandwich shawarma ayam",
+    "shawerma"
+   ]
+  },
+  "lb.beef_shawarma_plate": {
+   "name": "Shawarma sapi (dengan kentang goreng, tahini, acar)",
+   "aka": [
+    "shawarma lahme plate",
+    "sahn shawarma"
+   ]
+  },
+  "lb.falafel": {
+   "name": "Falafel",
+   "aka": [
+    "felafel",
+    "falafil"
+   ]
+  },
+  "lb.falafel_wrap": {
+   "name": "Wrap falafel",
+   "aka": [
+    "falafel sandwich",
+    "falafel pita"
+   ]
+  },
+  "lb.hummus": {
+   "name": "Hummus dengan minyak zaitun",
+   "aka": [
+    "hommos bi tahini",
+    "houmous",
+    "humus"
+   ]
+  },
+  "lb.baba_ganoush": {
+   "name": "Baba ganoush (saus terong bakar)",
+   "aka": [
+    "moutabal",
+    "mutabbal",
+    "baba ghanouj"
+   ]
+  },
+  "lb.tabbouleh": {
+   "name": "Tabbouleh",
+   "aka": [
+    "tabbouli",
+    "tabboula",
+    "tabule"
+   ]
+  },
+  "lb.fattoush": {
+   "name": "Fattoush",
+   "aka": [
+    "fattush",
+    "fatoush"
+   ]
+  },
+  "lb.manakish_zaatar": {
+   "name": "Manakish za'atar (roti pipih thyme)",
+   "aka": [
+    "man'oushe zaatar",
+    "manaeesh",
+    "manakeesh"
+   ]
+  },
+  "lb.khubz": {
+   "name": "Roti pipih Arab (pita, khubz)",
+   "aka": [
+    "pita",
+    "khobz",
+    "roti libanon"
+   ]
+  },
+  "lb.warak_enab": {
+   "name": "Daun anggur isi (vegetarian)",
+   "aka": [
+    "dolma",
+    "yaprak sarma",
+    "warak arish"
+   ]
+  },
+  "sy.kibbeh": {
+   "name": "Kibbeh (kroket bulgur dan daging goreng)",
+   "aka": [
+    "kibbe",
+    "kubba",
+    "içli köfte"
+   ]
+  },
+  "tr.shish_kebab": {
+   "name": "Shish kebab kambing",
+   "aka": [
+    "şiş kebap",
+    "kuzu şiş",
+    "shish kabob"
+   ]
+  },
+  "tr.adana_kebab": {
+   "name": "Adana kebab",
+   "aka": [
+    "Adana kebap",
+    "kıyma kebabı"
+   ]
+  },
+  "tr.doner_plate": {
+   "name": "Döner kebab di atas nasi (piring)",
+   "aka": [
+    "pilav üstü döner",
+    "doner kebab plate",
+    "porsiyon döner"
+   ]
+  },
+  "tr.iskender": {
+   "name": "İskender kebab",
+   "aka": [
+    "iskender kebap",
+    "Bursa kebabı"
+   ]
+  },
+  "tr.doner_kebab_sandwich": {
+   "name": "Döner kebab dalam roti pipih dengan salad dan saus",
+   "aka": [
+    "döner kebab",
+    "Döner im Brot",
+    "ekmek arası döner",
+    "doner kebab sandwich",
+    "kebab sandwich"
+   ]
+  },
+  "tr.lahmacun": {
+   "name": "Lahmacun",
+   "aka": [
+    "lahmajun",
+    "lahm bi ajeen",
+    "pizza turki"
+   ]
+  },
+  "tr.pide": {
+   "name": "Pide isi daging cincang (kıymalı pide)",
+   "aka": [
+    "kıymalı pide",
+    "pide turki"
+   ]
+  },
+  "tr.kofte": {
+   "name": "Köfte (bola daging panggang)",
+   "aka": [
+    "ızgara köfte",
+    "kofta",
+    "kafta"
+   ]
+  },
+  "tr.baklava": {
+   "name": "Baklava",
+   "aka": [
+    "baklawa",
+    "fıstıklı baklava"
+   ]
+  },
+  "tr.ayran": {
+   "name": "Ayran (minuman yoghurt asin)",
+   "aka": [
+    "ayran",
+    "doogh",
+    "laban"
+   ]
+  },
+  "tr.cay": {
+   "name": "Teh Turki dengan gula",
+   "aka": [
+    "çay",
+    "teh hitam turki"
+   ]
+  },
+  "tr.turkish_coffee": {
+   "name": "Kopi Turki (gula sedang)",
+   "aka": [
+    "Türk kahvesi",
+    "orta şekerli",
+    "turkish coffee"
+   ]
+  },
+  "tr.mercimek_corbasi": {
+   "name": "Sup lentil merah Turki",
+   "aka": [
+    "mercimek çorbası",
+    "shorbat adas"
+   ]
+  },
+  "tr.simit": {
+   "name": "Simit (roti cincin wijen)",
+   "aka": [
+    "gevrek",
+    "bagel turki"
+   ]
+  },
+  "tr.menemen": {
+   "name": "Menemen (telur dengan tomat dan paprika)",
+   "aka": [
+    "telur orak-arik turki"
+   ]
+  },
+  "jo.mansaf": {
+   "name": "Mansaf (daging kambing saus jameed di atas nasi)",
+   "aka": [
+    "mensaf"
+   ]
+  },
+  "jo.kunafa": {
+   "name": "Kunafa (kue keju dengan sirop)",
+   "aka": [
+    "knafeh",
+    "künefe",
+    "kanafeh nabulsieh"
+   ]
+  },
+  "sa.kabsa": {
+   "name": "Kabsa ayam",
+   "aka": [
+    "kabsah",
+    "machboos",
+    "majboos"
+   ]
+  },
+  "sa.mandi": {
+   "name": "Nasi mandi ayam",
+   "aka": [
+    "madhbi",
+    "mathbi",
+    "nasi mandi"
+   ]
+  },
+  "il.sabich": {
+   "name": "Sabich (pita dengan terong goreng dan telur)",
+   "aka": [
+    "sabih"
+   ]
+  },
+  "tn.shakshuka": {
+   "name": "Shakshuka (telur dalam saus tomat dan paprika)",
+   "aka": [
+    "shakshouka",
+    "chakchouka"
+   ]
+  },
+  "tn.brik": {
+   "name": "Brik dengan telur dan tuna",
+   "aka": [
+    "brik à l'oeuf",
+    "brick"
+   ]
+  },
+  "ir.chelow_kebab": {
+   "name": "Chelow kebab (koobideh dengan nasi saffron)",
+   "aka": [
+    "chelo kabab",
+    "kabab koobideh"
+   ]
+  },
+  "ir.ghormeh_sabzi": {
+   "name": "Ghormeh sabzi (semur herba dengan kacang dan daging)",
+   "aka": [
+    "khoresh ghormeh sabzi"
+   ]
+  },
+  "eg.koshari": {
+   "name": "Koshari (nasi, lentil, pasta, saus tomat, bawang goreng)",
+   "aka": [
+    "koshary",
+    "kushari"
+   ]
+  },
+  "eg.ful_medames": {
+   "name": "Ful medames (kacang fava rebus dengan minyak)",
+   "aka": [
+    "foul mudammas",
+    "ful",
+    "foul"
+   ]
+  },
+  "eg.taameya": {
+   "name": "Ta'ameya (falafel kacang fava Mesir)",
+   "aka": [
+    "taamiya",
+    "falafel mesir"
+   ]
+  },
+  "ma.chicken_tagine": {
+   "name": "Tajin ayam dengan lemon asin dan zaitun",
+   "aka": [
+    "djej mqualli",
+    "tajine de poulet",
+    "tagine ayam"
+   ]
+  },
+  "ma.lamb_tagine": {
+   "name": "Tajin kambing dengan prem kering",
+   "aka": [
+    "tajine aux pruneaux",
+    "lham bel barkouk",
+    "tagine kambing"
+   ]
+  },
+  "ma.couscous": {
+   "name": "Couscous dengan daging dan sayuran",
+   "aka": [
+    "seksu",
+    "couscous royal",
+    "kuskus"
+   ]
+  },
+  "ma.harira": {
+   "name": "Harira (sup tomat, lentil, dan kacang arab)",
+   "aka": [
+    "hrira"
+   ]
+  },
+  "ma.mint_tea": {
+   "name": "Teh mint Maroko",
+   "aka": [
+    "atay",
+    "thé à la menthe"
+   ]
+  },
+  "th.pad_thai_goong": {
+   "name": "Pad Thai udang",
+   "aka": [
+    "phat thai kung",
+    "pad thai goong",
+    "kwetiau goreng thailand"
+   ]
+  },
+  "th.tom_yum_goong": {
+   "name": "Tom yum goong (sup udang bening asam pedas)",
+   "aka": [
+    "tom yam kung",
+    "tom yum nam sai",
+    "tom yam"
+   ]
+  },
+  "th.tom_yum_nam_khon": {
+   "name": "Tom yum goong krim (dengan susu)",
+   "aka": [
+    "tom yum nam khon",
+    "tom yam kung creamy"
+   ]
+  },
+  "th.tom_kha_gai": {
+   "name": "Tom kha gai (sup ayam santan lengkuas)",
+   "aka": [
+    "tom kha kai",
+    "sup ayam santan thailand"
+   ]
+  },
+  "th.gaeng_keow_wan_gai": {
+   "name": "Kari hijau Thailand dengan ayam",
+   "aka": [
+    "kaeng khiao wan kai",
+    "gaeng keow wan gai",
+    "green curry ayam"
+   ]
+  },
+  "th.gaeng_phed_gai": {
+   "name": "Kari merah Thailand dengan ayam",
+   "aka": [
+    "kaeng phet kai",
+    "gaeng phed gai",
+    "red curry ayam"
+   ]
+  },
+  "th.massaman_gai": {
+   "name": "Kari massaman dengan ayam",
+   "aka": [
+    "kaeng matsaman kai",
+    "massaman curry",
+    "mussaman"
+   ]
+  },
+  "th.panang_moo": {
+   "name": "Kari panang dengan babi",
+   "aka": [
+    "phanaeng mu",
+    "panang curry",
+    "phanaeng"
+   ]
+  },
+  "th.pad_kra_pao_moo_khai_dao": {
+   "name": "Pad kra pao: babi cincang kemangi di atas nasi dengan telur mata sapi",
+   "aka": [
+    "phat kaphrao mu sap khai dao",
+    "pad krapow",
+    "kra pao moo",
+    "nasi babi kemangi"
+   ]
+  },
+  "th.khao_pad": {
+   "name": "Nasi goreng Thailand dengan ayam dan telur",
+   "aka": [
+    "khao phat",
+    "khao pad gai",
+    "nasi goreng thailand"
+   ]
+  },
+  "th.som_tam_thai": {
+   "name": "Som tam Thai (salad pepaya muda)",
+   "aka": [
+    "som tum",
+    "tam mak hoong",
+    "salad pepaya"
+   ]
+  },
+  "th.larb_moo": {
+   "name": "Larb moo (salad babi cincang pedas Isan)",
+   "aka": [
+    "laab moo",
+    "larb mu",
+    "lap moo"
+   ]
+  },
+  "th.khao_man_gai": {
+   "name": "Khao man gai (nasi ayam Hainan ala Thailand)",
+   "aka": [
+    "khao man kai",
+    "nasi ayam thailand"
+   ]
+  },
+  "th.khao_soi_gai": {
+   "name": "Khao soi gai (sup mi kari Thailand utara)",
+   "aka": [
+    "khao soi kai",
+    "khao soi"
+   ]
+  },
+  "th.pad_see_ew": {
+   "name": "Pad see ew (kwetiau lebar tumis kecap)",
+   "aka": [
+    "phat si-io",
+    "pad siew",
+    "pad see eiw"
+   ]
+  },
+  "th.kuay_teow_ruea": {
+   "name": "Mi perahu (kuay teow ruea)",
+   "aka": [
+    "kuai tiao ruea",
+    "boat noodle soup",
+    "boat noodles"
+   ]
+  },
+  "th.kuay_teow_moo_nam_sai": {
+   "name": "Sup mi babi Thailand (kuah bening)",
+   "aka": [
+    "kuay teow moo",
+    "kuai tiao mu nam sai",
+    "sup mi thailand"
+   ]
+  },
+  "th.moo_ping": {
+   "name": "Moo ping (sate babi marinasi panggang)",
+   "aka": [
+    "mu ping",
+    "sate babi thailand"
+   ]
+  },
+  "th.khao_niao_mamuang": {
+   "name": "Ketan mangga",
+   "aka": [
+    "khao niao mamuang",
+    "ข้าวเหนียวมะม่วง",
+    "mango sticky rice"
+   ]
+  },
+  "th.cha_yen": {
+   "name": "Es teh Thailand (cha yen)",
+   "aka": [
+    "cha yen",
+    "thai tea",
+    "teh susu thailand"
+   ]
+  },
+  "th.gai_yang": {
+   "name": "Gai yang (ayam bakar Isan)",
+   "aka": [
+    "kai yang",
+    "ayam bakar thailand"
+   ]
+  },
+  "th.pad_pak_bung": {
+   "name": "Tumis kangkung ala Thailand",
+   "aka": [
+    "pad pak boong fai daeng",
+    "phak bung fai daeng"
+   ]
+  },
+  "th.khai_jiao": {
+   "name": "Telur dadar Thailand dari 2 telur (khai jiao)",
+   "aka": [
+    "kai jeow",
+    "khai jiao",
+    "telur dadar thailand"
+   ]
+  },
+  "th.tod_mun_pla": {
+   "name": "Tod mun pla (perkedel ikan Thailand)",
+   "aka": [
+    "thot man pla",
+    "perkedel ikan thailand"
+   ]
+  },
+  "th.yam_woon_sen": {
+   "name": "Yum woon sen (salad sohun)",
+   "aka": [
+    "yam wun sen",
+    "salad sohun"
+   ]
+  },
+  "th.khao_kha_moo": {
+   "name": "Khao kha moo (kaki babi rebus di atas nasi)",
+   "aka": [
+    "khao kha mu",
+    "nasi kaki babi"
+   ]
+  },
+  "id.nasi_goreng": {
+   "name": "Nasi goreng (dengan telur mata sapi)",
+   "aka": [
+    "nasi goreng ayam",
+    "nasgor",
+    "nasi goreng spesial"
+   ]
+  },
+  "id.mie_goreng": {
+   "name": "Mie goreng",
+   "aka": [
+    "mi goreng",
+    "bakmi goreng",
+    "mie goreng jawa"
+   ]
+  },
+  "id.sate_ayam": {
+   "name": "Sate ayam (dengan bumbu kacang)",
+   "aka": [
+    "sate ayam madura",
+    "sate ayam bumbu kacang"
+   ]
+  },
+  "id.rendang_sapi": {
+   "name": "Rendang sapi",
+   "aka": [
+    "rendang daging",
+    "randang",
+    "rendang"
+   ]
+  },
+  "id.gado_gado": {
+   "name": "Gado-gado dengan lontong dan bumbu kacang",
+   "aka": [
+    "gado gado",
+    "lotek",
+    "pecel"
+   ]
+  },
+  "id.soto_ayam": {
+   "name": "Soto ayam (kuah kuning)",
+   "aka": [
+    "soto ayam kuning",
+    "soto"
+   ]
+  },
+  "id.bakso": {
+   "name": "Bakso (sup bakso sapi dengan mi)",
+   "aka": [
+    "bakso sapi",
+    "mie bakso",
+    "bakso kuah"
+   ]
+  },
+  "id.nasi_padang": {
+   "name": "Nasi Padang (nasi, rendang, gulai sayur, sambal)",
+   "aka": [
+    "nasi padang",
+    "nasi rames"
+   ]
+  },
+  "id.nasi_uduk": {
+   "name": "Nasi uduk (nasi gurih santan khas Betawi)",
+   "aka": [
+    "nasi uduk komplit",
+    "nasi gurih"
+   ]
+  },
+  "id.martabak_manis": {
+   "name": "Martabak manis (terang bulan), cokelat kacang",
+   "aka": [
+    "terang bulan",
+    "kue bandung",
+    "apam balik",
+    "martabak manis"
+   ]
+  },
+  "id.tempe_goreng": {
+   "name": "Tempe goreng",
+   "aka": [
+    "tempeh goreng",
+    "gorengan tempe"
+   ]
+  },
+  "id.ayam_penyet": {
+   "name": "Ayam penyet (ayam goreng geprek, nasi, sambal, tahu, tempe)",
+   "aka": [
+    "ayam geprek",
+    "ayam goreng penyet"
+   ]
+  },
+  "id.mie_ayam": {
+   "name": "Mie ayam",
+   "aka": [
+    "bakmi ayam",
+    "mi ayam"
+   ]
+  },
+  "id.bubur_ayam": {
+   "name": "Bubur ayam",
+   "aka": [
+    "bubur ayam jakarta"
+   ]
+  },
+  "id.es_teh_manis": {
+   "name": "Es teh manis",
+   "aka": [
+    "es teh",
+    "teh manis"
+   ]
+  },
+  "id.pisang_goreng": {
+   "name": "Pisang goreng",
+   "aka": [
+    "goreng pisang"
+   ]
+  },
+  "id.kerupuk_udang": {
+   "name": "Kerupuk udang",
+   "aka": [
+    "krupuk",
+    "keropok udang"
+   ]
+  },
+  "my.nasi_lemak": {
+   "name": "Nasi lemak (nasi santan dengan sambal, ikan teri, kacang, telur)",
+   "aka": [
+    "nasi lemak bungkus"
+   ]
+  },
+  "my.curry_laksa": {
+   "name": "Laksa kari (laksa lemak)",
+   "aka": [
+    "laksa lemak",
+    "Katong laksa",
+    "laksa singapura",
+    "curry mee"
+   ]
+  },
+  "my.assam_laksa": {
+   "name": "Assam laksa (sup mi ikan asam khas Penang)",
+   "aka": [
+    "Penang laksa",
+    "asam laksa"
+   ]
+  },
+  "my.char_kway_teow": {
+   "name": "Char kway teow",
+   "aka": [
+    "char koay teow",
+    "fried kway teow",
+    "CKT",
+    "kwetiau goreng"
+   ]
+  },
+  "sg.hainanese_chicken_rice": {
+   "name": "Nasi ayam Hainan",
+   "aka": [
+    "chicken rice",
+    "nasi ayam hainan",
+    "hainanese chicken rice"
+   ]
+  },
+  "my.roti_canai": {
+   "name": "Roti canai dengan dhal",
+   "aka": [
+    "roti prata",
+    "roti kosong",
+    "roti canai kosong",
+    "roti cane"
+   ]
+  },
+  "my.mee_goreng_mamak": {
+   "name": "Mee goreng mamak",
+   "aka": [
+    "mi goreng mamak",
+    "mee goreng india"
+   ]
+  },
+  "my.bak_kut_teh": {
+   "name": "Bak kut teh (sup iga babi rempah)",
+   "aka": [
+    "bak kut teh Klang",
+    "sup iga babi"
+   ]
+  },
+  "sg.chilli_crab": {
+   "name": "Kepiting saus cabai Singapura (daging dan saus)",
+   "aka": [
+    "chili crab",
+    "chilli crab"
+   ]
+  },
+  "sg.kaya_toast": {
+   "name": "Roti panggang kaya dengan mentega (2 lembar tipis)",
+   "aka": [
+    "kaya butter toast",
+    "roti bakar kaya"
+   ]
+  },
+  "sg.half_boiled_egg": {
+   "name": "Telur setengah matang dengan kecap",
+   "aka": [
+    "half-boiled eggs",
+    "telur separuh masak",
+    "telur setengah matang"
+   ]
+  },
+  "my.teh_tarik": {
+   "name": "Teh tarik",
+   "aka": [
+    "pulled tea"
+   ]
+  },
+  "sg.kopi": {
+   "name": "Kopi kopitiam (dengan susu kental manis)",
+   "aka": [
+    "kopi kopitiam",
+    "kopi susu kental manis"
+   ]
+  },
+  "sg.hokkien_mee": {
+   "name": "Hokkien mee udang goreng",
+   "aka": [
+    "Hokkien prawn mee",
+    "Hokkien mee"
+   ]
+  },
+  "my.wonton_mee": {
+   "name": "Wonton mee kering (dengan char siu)",
+   "aka": [
+    "wantan mee",
+    "wanton noodles"
+   ]
+  },
+  "my.satay": {
+   "name": "Satay (sate ayam Malaysia dengan bumbu kacang)",
+   "aka": [
+    "satay ayam",
+    "satay Kajang"
+   ]
+  },
+  "sg.carrot_cake": {
+   "name": "Chai tow kway (kue lobak tumis ala Singapura)",
+   "aka": [
+    "chye tow kway",
+    "fried radish cake",
+    "chai tow kueh"
+   ]
+  },
+  "my.cendol": {
+   "name": "Cendol",
+   "aka": [
+    "chendol",
+    "es cendol",
+    "es dawet"
+   ]
+  },
+  "my.curry_puff": {
+   "name": "Karipap (pastel isi kari)",
+   "aka": [
+    "curry puff",
+    "epok-epok"
+   ]
+  },
+  "my.murtabak": {
+   "name": "Murtabak (roti goreng isi daging kambing atau ayam)",
+   "aka": [
+    "martabak telur",
+    "murtabak daging",
+    "mutabbaq"
+   ]
+  },
+  "sg.fishball_noodles_dry": {
+   "name": "Mi bakso ikan kering (mee pok)",
+   "aka": [
+    "fishball mee pok",
+    "fish ball noodles"
+   ]
+  },
+  "sg.bak_chor_mee": {
+   "name": "Bak chor mee (mi babi cincang, kering)",
+   "aka": [
+    "minced pork noodles",
+    "mee pok tah"
+   ]
+  },
+  "my.ais_kacang": {
+   "name": "Ais kacang (es serut ABC)",
+   "aka": [
+    "ABC",
+    "ice kacang",
+    "ice kachang"
+   ]
+  },
+  "ph.chicken_adobo": {
+   "name": "Adobo ayam",
+   "aka": [
+    "adobong manok"
+   ]
+  },
+  "ph.pork_adobo": {
+   "name": "Adobo babi",
+   "aka": [
+    "adobong baboy"
+   ]
+  },
+  "ph.sinigang_na_baboy": {
+   "name": "Sinigang na baboy (sup babi asam dengan asam jawa)",
+   "aka": [
+    "sinigang",
+    "pork sinigang"
+   ]
+  },
+  "ph.lechon": {
+   "name": "Lechon (babi guling utuh, daging dan kulit)",
+   "aka": [
+    "lechon baboy",
+    "babi guling"
+   ]
+  },
+  "ph.lechon_kawali": {
+   "name": "Lechon kawali (perut babi goreng renyah)",
+   "aka": [
+    "crispy pork belly",
+    "lechon kawali goreng"
+   ]
+  },
+  "ph.pancit_canton": {
+   "name": "Pancit canton (mi telur tumis Filipina)",
+   "aka": [
+    "pansit canton",
+    "pancit"
+   ]
+  },
+  "ph.lumpia_shanghai": {
+   "name": "Lumpia shanghai (lumpia goreng isi babi)",
+   "aka": [
+    "lumpiang shanghai",
+    "lumpia"
+   ]
+  },
+  "ph.sisig": {
+   "name": "Sisig babi (sizzling)",
+   "aka": [
+    "sizzling sisig",
+    "sisig na baboy"
+   ]
+  },
+  "ph.sinangag": {
+   "name": "Sinangag (nasi goreng bawang putih)",
+   "aka": [
+    "garlic rice",
+    "nasi bawang putih"
+   ]
+  },
+  "ph.tapsilog": {
+   "name": "Tapsilog (tapa sapi, nasi bawang putih, telur mata sapi)",
+   "aka": [
+    "tapa silog",
+    "tapsi"
+   ]
+  },
+  "ph.longsilog": {
+   "name": "Longsilog (longganisa manis, nasi bawang putih, telur mata sapi)",
+   "aka": [
+    "longganisa silog",
+    "longsi"
+   ]
+  },
+  "ph.kare_kare": {
+   "name": "Kare-kare (semur buntut dan babat bumbu kacang) dengan bagoong",
+   "aka": [
+    "kare kare",
+    "kare-kareng buntot"
+   ]
+  },
+  "ph.halo_halo": {
+   "name": "Halo-halo",
+   "aka": [
+    "halo halo",
+    "haluhalo"
+   ]
+  },
+  "ph.pandesal": {
+   "name": "Pandesal (roti kecil Filipina)",
+   "aka": [
+    "pan de sal"
+   ]
+  },
+  "ph.tinola": {
+   "name": "Tinola (sup ayam jahe dengan pepaya muda)",
+   "aka": [
+    "tinolang manok",
+    "chicken tinola"
+   ]
+  },
+  "ph.arroz_caldo": {
+   "name": "Arroz caldo (bubur ayam jahe)",
+   "aka": [
+    "lugaw",
+    "arroz caldo"
+   ]
+  },
+  "ph.turon": {
+   "name": "Turon (lumpia pisang)",
+   "aka": [
+    "banana lumpia",
+    "lumpia pisang"
+   ]
+  },
+  "ph.chicken_inasal": {
+   "name": "Chicken inasal (paha ayam bakar Bacolod)",
+   "aka": [
+    "inasal na manok",
+    "chicken inasal paa"
+   ]
+  },
+  "kh.fish_amok": {
+   "name": "Amok ikan (kari ikan santan kukus)",
+   "aka": [
+    "amok trey",
+    "amok"
+   ]
+  },
+  "kh.beef_lok_lak": {
+   "name": "Lok lak sapi dengan nasi dan telur mata sapi",
+   "aka": [
+    "lok lak",
+    "beef lok lak",
+    "lok lak sach ko"
+   ]
+  },
+  "kh.kuy_teav": {
+   "name": "Kuy teav (sup mi babi Phnom Penh)",
+   "aka": [
+    "kuy teav",
+    "kuyteav"
+   ]
+  },
+  "kh.nom_banh_chok": {
+   "name": "Nom banh chok (mi Khmer dengan kari ikan)",
+   "aka": [
+    "num banh chok",
+    "mi khmer"
+   ]
+  },
+  "kh.bai_sach_chrouk": {
+   "name": "Bai sach chrouk (babi panggang dan nasi)",
+   "aka": [
+    "bai sach chrouk"
+   ]
+  },
+  "la.larb_gai": {
+   "name": "Larb ayam Laos",
+   "aka": [
+    "laap kai",
+    "larb gai",
+    "laab"
+   ]
+  },
+  "la.khao_niao": {
+   "name": "Ketan kukus (khao niao)",
+   "aka": [
+    "khao niaw"
+   ]
+  },
+  "la.khao_piak_sen": {
+   "name": "Khao piak sen (sup mi ayam Laos)",
+   "aka": [
+    "khao piak sen",
+    "sup mi laos"
+   ]
+  },
+  "mm.mohinga": {
+   "name": "Mohinga (sup mi ikan Myanmar)",
+   "aka": [
+    "mohinga",
+    "mont hin gar"
+   ]
+  },
+  "mm.lahpet_thoke": {
+   "name": "Lahpet thoke (salad daun teh Myanmar)",
+   "aka": [
+    "laphet thoke",
+    "salad daun teh"
+   ]
+  },
+  "mm.shan_noodles": {
+   "name": "Mi Shan (Shan khauk swe)",
+   "aka": [
+    "Shan khao swe",
+    "Shan noodle",
+    "mi shan"
+   ]
+  },
+  "vn.pho_bo_tai": {
+   "name": "Pho sapi dengan daging setengah matang",
+   "aka": [
+    "pho tai",
+    "pho bo tai",
+    "pho sapi mentah"
+   ]
+  },
+  "vn.pho_bo_chin": {
+   "name": "Pho sapi dengan sandung lamur matang",
+   "aka": [
+    "pho chin",
+    "pho sapi matang",
+    "pho brisket"
+   ]
+  },
+  "vn.pho_bo_tai_nam": {
+   "name": "Pho sapi dengan daging setengah matang dan flank",
+   "aka": [
+    "pho tai nam",
+    "pho tai dan flank"
+   ]
+  },
+  "vn.pho_bo_vien": {
+   "name": "Pho sapi dengan bakso sapi",
+   "aka": [
+    "pho bo vien",
+    "pho bakso"
+   ]
+  },
+  "vn.pho_bo_dac_biet": {
+   "name": "Pho sapi spesial komplet",
+   "aka": [
+    "pho dac biet",
+    "pho spesial",
+    "pho kombinasi"
+   ]
+  },
+  "vn.pho_bo_tai_lan": {
+   "name": "Pho sapi dengan daging tumis bawang putih (tái lăn)",
+   "aka": [
+    "pho tai lan",
+    "pho sapi tumis"
+   ]
+  },
+  "vn.pho_bo_sot_vang": {
+   "name": "Pho dengan semur sapi anggur merah",
+   "aka": [
+    "pho sot vang",
+    "pho semur sapi"
+   ]
+  },
+  "vn.pho_ga": {
+   "name": "Pho ayam",
+   "aka": [
+    "pho ga",
+    "sup mi ayam vietnam"
+   ]
+  },
+  "vn.pho_tron": {
+   "name": "Pho kering campur dengan sapi",
+   "aka": [
+    "pho tron",
+    "pho campur"
+   ]
+  },
+  "vn.bun_bo_hue": {
+   "name": "Sup mi sapi pedas khas Hue",
+   "aka": [
+    "bun bo hue",
+    "sup mi sapi hue",
+    "bún bò"
+   ]
+  },
+  "vn.bun_rieu_cua": {
+   "name": "Bun rieu (sup mi pasta kepiting)",
+   "aka": [
+    "bun rieu",
+    "sup mi kepiting"
+   ]
+  },
+  "vn.bun_moc": {
+   "name": "Bun moc (sup mi bola daging babi)",
+   "aka": [
+    "bun moc",
+    "sup mi bola babi"
+   ]
+  },
+  "vn.bun_ca": {
+   "name": "Bun ca (sup mi ikan goreng)",
+   "aka": [
+    "bun ca",
+    "sup mi ikan"
+   ]
+  },
+  "vn.bun_cha_ca": {
+   "name": "Sup bihun perkedel ikan (bun cha ca)",
+   "aka": [
+    "bun cha ca",
+    "sup bihun perkedel ikan"
+   ]
+  },
+  "vn.bun_mam": {
+   "name": "Bun mam (sup mi ikan fermentasi)",
+   "aka": [
+    "bun mam",
+    "sup mi ikan fermentasi mekong"
+   ]
+  },
+  "vn.bun_thang": {
+   "name": "Bun thang (sup mi ayam, telur, dan gulungan babi khas Hanoi)",
+   "aka": [
+    "bun thang",
+    "sup bihun ayam hanoi"
+   ]
+  },
+  "vn.bun_oc": {
+   "name": "Bun oc (sup mi siput)",
+   "aka": [
+    "bun oc",
+    "sup bihun siput"
+   ]
+  },
+  "vn.bun_mang_vit": {
+   "name": "Sup mi bebek dan rebung (bun mang vit)",
+   "aka": [
+    "bun mang vit",
+    "sup bihun bebek",
+    "bún ngan"
+   ]
+  },
+  "vn.bun_mam_nem": {
+   "name": "Bihun dengan babi panggang dan saus ikan teri fermentasi",
+   "aka": [
+    "bun mam nem",
+    "bihun saus ikan teri"
+   ]
+  },
+  "vn.hu_tieu_nam_vang": {
+   "name": "Hu tieu Nam Vang (sup mi babi dan seafood)",
+   "aka": [
+    "hu tieu nam vang",
+    "sup mi phnom penh",
+    "hu tieu"
+   ]
+  },
+  "vn.hu_tieu_nam_vang_kho": {
+   "name": "Hu tieu Nam Vang kering dengan kuah terpisah",
+   "aka": [
+    "hu tieu kho",
+    "hu tieu kering"
+   ]
+  },
+  "vn.hu_tieu_bo_kho": {
+   "name": "Mi beras dengan semur sapi serai (hu tieu bo kho)",
+   "aka": [
+    "hu tieu bo kho",
+    "sup mi semur sapi"
+   ]
+  },
+  "vn.hu_tieu_go": {
+   "name": "Hu tieu gerobak (sup mi babi)",
+   "aka": [
+    "hu tieu go",
+    "hu tieu babi",
+    "hu tieu kecil"
+   ]
+  },
+  "vn.hu_tieu_mi": {
+   "name": "Sup mi babi dengan mi beras dan mi telur (hu tieu mi)",
+   "aka": [
+    "hu tieu mi",
+    "sup mi campur"
+   ]
+  },
+  "vn.hu_tieu_xao": {
+   "name": "Mi beras tumis dengan sapi dan udang (hu tieu xao)",
+   "aka": [
+    "hu tieu xao",
+    "hu tieu tumis",
+    "kwetiau goreng vietnam"
+   ]
+  },
+  "vn.mi_quang_ga": {
+   "name": "Mi Quang kunyit dengan ayam",
+   "aka": [
+    "mi quang ga",
+    "mi quang ayam"
+   ]
+  },
+  "vn.mi_quang_tom_thit": {
+   "name": "Mi Quang kunyit dengan udang dan babi",
+   "aka": [
+    "mi quang",
+    "mi quang tom thit",
+    "mi quang udang babi"
+   ]
+  },
+  "vn.cao_lau": {
+   "name": "Cao lau Hoi An dengan babi char siu",
+   "aka": [
+    "cao lau",
+    "mi hoi an"
+   ]
+  },
+  "vn.banh_canh_cua": {
+   "name": "Banh canh kepiting (sup mi tebal)",
+   "aka": [
+    "banh canh cua",
+    "sup mi tapioka kepiting"
+   ]
+  },
+  "vn.banh_canh_cha_ca": {
+   "name": "Banh canh perkedel ikan (sup mi tebal)",
+   "aka": [
+    "banh canh cha ca",
+    "sup mi tebal perkedel ikan"
+   ]
+  },
+  "vn.banh_canh_gio_heo": {
+   "name": "Banh canh kaki babi (sup mi tebal)",
+   "aka": [
+    "banh canh gio heo",
+    "banh canh trang bang",
+    "sup mi kaki babi"
+   ]
+  },
+  "vn.banh_da_cua": {
+   "name": "Sup mi beras merah dengan kepiting (Hai Phong)",
+   "aka": [
+    "banh da cua",
+    "sup mi kepiting hai phong"
+   ]
+  },
+  "vn.mien_ga": {
+   "name": "Sup sohun ayam (mien ga)",
+   "aka": [
+    "mien ga",
+    "sohun ayam"
+   ]
+  },
+  "vn.mien_luon": {
+   "name": "Sup sohun belut goreng (mien luon)",
+   "aka": [
+    "mien luon",
+    "sohun belut"
+   ]
+  },
+  "vn.mien_luon_xao": {
+   "name": "Sohun tumis dengan belut goreng renyah",
+   "aka": [
+    "mien xao luon",
+    "tumis sohun belut"
+   ]
+  },
+  "vn.mi_van_than": {
+   "name": "Sup mi telur pangsit (mi van than)",
+   "aka": [
+    "mi hoanh thanh",
+    "sup mi wonton",
+    "mì hoành thánh"
+   ]
+  },
+  "vn.mi_sui_cao": {
+   "name": "Sup mi telur dengan pangsit udang (mi sui cao)",
+   "aka": [
+    "mi sui cao",
+    "sup mi pangsit"
+   ]
+  },
+  "vn.mi_vit_tiem": {
+   "name": "Sup mi telur dengan paha bebek rebus (mi vit tiem)",
+   "aka": [
+    "mi vit tiem",
+    "sup mi bebek rebus"
+   ]
+  },
+  "vn.mi_goi_nau": {
+   "name": "Mi instan rebus (per bungkus)",
+   "aka": [
+    "mi goi",
+    "indomie rebus"
+   ]
+  },
+  "vn.mi_goi_nau_trung": {
+   "name": "Mi instan rebus dengan telur dan sayuran hijau",
+   "aka": [
+    "mi tom trung",
+    "mi instan telur"
+   ]
+  },
+  "vn.bun_cha_ha_noi": {
+   "name": "Bun cha Hanoi (babi panggang dengan bihun)",
+   "aka": [
+    "bun cha",
+    "bihun babi panggang",
+    "bun cha ha noi"
+   ]
+  },
+  "vn.bun_cha_nem": {
+   "name": "Bun cha nem (bihun babi panggang dengan lumpia goreng)",
+   "aka": [
+    "bun cha nem",
+    "bihun babi panggang lumpia"
+   ]
+  },
+  "vn.bun_thit_nuong": {
+   "name": "Bihun dengan babi panggang serai",
+   "aka": [
+    "bun thit nuong",
+    "bihun babi panggang serai"
+   ]
+  },
+  "vn.bun_thit_nuong_cha_gio": {
+   "name": "Bihun dengan babi panggang dan lumpia goreng",
+   "aka": [
+    "bun thit nuong cha gio",
+    "bihun babi panggang lumpia goreng"
+   ]
+  },
+  "vn.bun_bo_nam_bo": {
+   "name": "Salad bihun sapi ala Vietnam Selatan (bun bo nam bo)",
+   "aka": [
+    "bun bo nam bo",
+    "bún bò xào",
+    "salad bihun sapi"
+   ]
+  },
+  "vn.bun_dau_mam_tom": {
+   "name": "Bihun dengan tahu goreng dan terasi (bun dau)",
+   "aka": [
+    "bun dau",
+    "bun dau mam tom"
+   ]
+  },
+  "vn.pho_cuon": {
+   "name": "Pho cuon (gulungan pho dengan sapi tumis)",
+   "aka": [
+    "pho cuon",
+    "gulungan pho"
+   ]
+  },
+  "vn.pho_xao": {
+   "name": "Pho tumis dengan sapi",
+   "aka": [
+    "pho xao",
+    "kwetiau tumis sapi"
+   ]
+  },
+  "vn.pho_chien_phong": {
+   "name": "Pho goreng mengembang dengan saus sapi",
+   "aka": [
+    "pho chien phong",
+    "pho goreng renyah"
+   ]
+  },
+  "vn.mi_xao_gion": {
+   "name": "Mi goreng renyah dengan saus seafood",
+   "aka": [
+    "mi xao gion",
+    "mi renyah",
+    "ifumie"
+   ]
+  },
+  "vn.mi_xao_mem": {
+   "name": "Mi telur tumis lembut dengan sapi",
+   "aka": [
+    "mi xao mem",
+    "mi telur tumis",
+    "mì xào bò"
+   ]
+  },
+  "vn.bun_xao": {
+   "name": "Bihun tumis dengan babi",
+   "aka": [
+    "bun xao",
+    "bihun goreng"
+   ]
+  },
+  "vn.mi_tron": {
+   "name": "Mi telur kering dengan char siu dan pangsit",
+   "aka": [
+    "mi tron",
+    "mi pangsit kering"
+   ]
+  },
+  "vn.mi_goi_tron": {
+   "name": "Mi instan campur dengan telur mata sapi dan sosis",
+   "aka": [
+    "mi goi tron"
+   ]
+  },
+  "vn.com_trang": {
+   "name": "Nasi putih kukus",
+   "aka": [
+    "com trang",
+    "nasi",
+    "nasi putih matang"
+   ]
+  },
+  "vn.com_tam_suon": {
+   "name": "Nasi pecah dengan iga babi panggang",
+   "aka": [
+    "com tam",
+    "nasi pecah iga babi"
+   ]
+  },
+  "vn.com_tam_suon_bi_cha": {
+   "name": "Nasi pecah dengan iga babi, kulit babi suwir, dan meatloaf telur",
+   "aka": [
+    "com tam suon bi cha",
+    "nasi pecah komplet"
+   ]
+  },
+  "vn.com_tam_suon_op_la": {
+   "name": "Nasi pecah dengan iga babi dan telur mata sapi",
+   "aka": [
+    "com tam suon trung",
+    "nasi pecah dengan telur"
+   ]
+  },
+  "vn.com_tam_dac_biet": {
+   "name": "Nasi pecah spesial (iga babi, kulit babi, meatloaf, telur mata sapi)",
+   "aka": [
+    "com tam dac biet",
+    "nasi pecah spesial"
+   ]
+  },
+  "vn.com_tam_bi_cha": {
+   "name": "Nasi pecah dengan kulit babi suwir dan meatloaf telur",
+   "aka": [
+    "com tam bi cha",
+    "nasi pecah kulit babi"
+   ]
+  },
+  "vn.com_ga_hoi_an": {
+   "name": "Nasi ayam Hoi An",
+   "aka": [
+    "com ga hoi an",
+    "nasi ayam hoian"
+   ]
+  },
+  "vn.com_ga_xoi_mo": {
+   "name": "Paha ayam goreng renyah dengan nasi goreng",
+   "aka": [
+    "com ga xoi mo",
+    "nasi ayam renyah"
+   ]
+  },
+  "vn.com_chien_duong_chau": {
+   "name": "Nasi goreng Yangzhou",
+   "aka": [
+    "com chien duong chau",
+    "nasi goreng yangzhou",
+    "nasi goreng spesial vietnam"
+   ]
+  },
+  "vn.com_chien_trung": {
+   "name": "Nasi goreng telur",
+   "aka": [
+    "com chien trung",
+    "nasi goreng polos telur"
+   ]
+  },
+  "vn.com_chien_hai_san": {
+   "name": "Nasi goreng seafood",
+   "aka": [
+    "com chien hai san",
+    "nasi goreng laut"
+   ]
+  },
+  "vn.com_rang_dua_bo": {
+   "name": "Nasi goreng sapi dengan sawi asin",
+   "aka": [
+    "com rang dua bo",
+    "nasi goreng sapi sawi asin"
+   ]
+  },
+  "vn.com_suon_chua_ngot": {
+   "name": "Nasi dengan iga babi asam manis",
+   "aka": [
+    "com suon chua ngot",
+    "nasi iga asam manis"
+   ]
+  },
+  "vn.com_hen": {
+   "name": "Nasi kerang kecil Hue",
+   "aka": [
+    "com hen",
+    "nasi kerang hue"
+   ]
+  },
+  "vn.com_nieu": {
+   "name": "Nasi kendil dengan kerak renyah",
+   "aka": [
+    "com nieu",
+    "nasi kendil"
+   ]
+  },
+  "vn.com_thit_kho_trung": {
+   "name": "Nasi dengan perut babi karamel dan telur",
+   "aka": [
+    "com thit kho",
+    "nasi babi rebus karamel"
+   ]
+  },
+  "vn.com_ca_kho": {
+   "name": "Nasi dengan ikan rebus karamel",
+   "aka": [
+    "com ca kho",
+    "nasi ikan karamel"
+   ]
+  },
+  "vn.com_ga_kho_gung": {
+   "name": "Nasi dengan ayam rebus jahe",
+   "aka": [
+    "com ga kho gung",
+    "nasi ayam jahe"
+   ]
+  },
+  "vn.com_dau_sot_ca": {
+   "name": "Nasi dengan tahu goreng saus tomat",
+   "aka": [
+    "com dau sot ca",
+    "nasi tahu saus tomat"
+   ]
+  },
+  "vn.com_rau_muong_xao": {
+   "name": "Nasi dengan tumis kangkung bawang putih",
+   "aka": [
+    "com rau xao",
+    "nasi tumis kangkung"
+   ]
+  },
+  "vn.com_van_phong": {
+   "name": "Nasi kotak kantor (nasi, babi rebus, tahu, sayuran)",
+   "aka": [
+    "com van phong",
+    "nasi kotak kantor"
+   ]
+  },
+  "vn.com_chay_cha_bong": {
+   "name": "Kerak nasi renyah dengan abon babi",
+   "aka": [
+    "com chay",
+    "kerak nasi abon"
+   ]
+  },
+  "vn.chao_trang": {
+   "name": "Bubur nasi polos",
+   "aka": [
+    "chao trang",
+    "bubur polos"
+   ]
+  },
+  "vn.chao_long": {
+   "name": "Bubur nasi jeroan babi",
+   "aka": [
+    "chao long",
+    "bubur jeroan babi",
+    "cháo lòng heo"
+   ]
+  },
+  "vn.chao_ga": {
+   "name": "Bubur nasi ayam",
+   "aka": [
+    "chao ga",
+    "bubur ayam vietnam",
+    "cháo gà xé"
+   ]
+  },
+  "vn.chao_vit": {
+   "name": "Bubur nasi bebek",
+   "aka": [
+    "chao vit",
+    "bubur bebek"
+   ]
+  },
+  "vn.chao_suon": {
+   "name": "Bubur nasi iga babi (Hanoi)",
+   "aka": [
+    "chao suon",
+    "bubur iga babi"
+   ]
+  },
+  "vn.chao_ca": {
+   "name": "Bubur nasi ikan",
+   "aka": [
+    "chao ca",
+    "bubur ikan",
+    "cháo cá lóc"
+   ]
+  },
+  "vn.chao_hen": {
+   "name": "Bubur nasi kerang kecil",
+   "aka": [
+    "chao hen",
+    "bubur kerang",
+    "cháo trai"
+   ]
+  },
+  "vn.chao_thit_bam": {
+   "name": "Bubur nasi babi cincang",
+   "aka": [
+    "chao thit bam",
+    "bubur babi cincang"
+   ]
+  },
+  "vn.chao_luon": {
+   "name": "Bubur nasi belut",
+   "aka": [
+    "chao luon",
+    "bubur belut"
+   ]
+  },
+  "vn.banh_mi_khong": {
+   "name": "Baguette Vietnam, polos",
+   "aka": [
+    "banh mi khong",
+    "baguette vietnam"
+   ]
+  },
+  "vn.banh_mi_thit": {
+   "name": "Banh mi dengan daging dingin dan pâté",
+   "aka": [
+    "banh mi",
+    "banh mi thit",
+    "sandwich vietnam"
+   ]
+  },
+  "vn.banh_mi_pate": {
+   "name": "Banh mi dengan pâté",
+   "aka": [
+    "banh mi pate",
+    "banh mi pâté"
+   ]
+  },
+  "vn.banh_mi_op_la": {
+   "name": "Banh mi telur mata sapi",
+   "aka": [
+    "banh mi op la",
+    "banh mi telur"
+   ]
+  },
+  "vn.banh_mi_xiu_mai": {
+   "name": "Banh mi bola daging",
+   "aka": [
+    "banh mi xiu mai",
+    "banh mi bakso"
+   ]
+  },
+  "vn.banh_mi_ga": {
+   "name": "Banh mi ayam",
+   "aka": [
+    "bánh mì gà xé",
+    "banh mi ga"
+   ]
+  },
+  "vn.banh_mi_cha_ca": {
+   "name": "Banh mi perkedel ikan",
+   "aka": [
+    "banh mi cha ca"
+   ]
+  },
+  "vn.banh_mi_heo_quay": {
+   "name": "Banh mi babi panggang",
+   "aka": [
+    "banh mi heo quay"
+   ]
+  },
+  "vn.banh_mi_chao": {
+   "name": "Banh mi wajan (telur, pâté, sosis, bola daging) dengan baguette",
+   "aka": [
+    "banh mi chao",
+    "sarapan wajan vietnam"
+   ]
+  },
+  "vn.banh_mi_bo_kho": {
+   "name": "Semur sapi dengan baguette (bo kho)",
+   "aka": [
+    "bánh mì bò kho",
+    "bo kho",
+    "semur sapi baguette"
+   ]
+  },
+  "vn.banh_mi_que": {
+   "name": "Banh mi stik dengan pâté",
+   "aka": [
+    "bánh mì que pate",
+    "bánh mì cay",
+    "banh mi que"
+   ]
+  },
+  "vn.banh_bao": {
+   "name": "Bakpao babi dan telur kukus",
+   "aka": [
+    "bánh bao",
+    "banh bao",
+    "bakpao vietnam",
+    "baozi vietnam"
+   ]
+  },
+  "vn.banh_cuon": {
+   "name": "Banh cuon (gulungan beras kukus)",
+   "aka": [
+    "banh cuon",
+    "gulungan beras kukus"
+   ]
+  },
+  "vn.banh_xeo": {
+   "name": "Banh xeo (pancake renyah Vietnam)",
+   "aka": [
+    "banh xeo",
+    "pancake vietnam"
+   ]
+  },
+  "vn.banh_khot": {
+   "name": "Banh khot (kue beras mini kelapa dengan udang)",
+   "aka": [
+    "banh khot",
+    "pancake mini vung tau"
+   ]
+  },
+  "vn.banh_beo": {
+   "name": "Banh beo (kue beras kukus dengan udang), per piring isi sekitar 10",
+   "aka": [
+    "bánh bèo chén",
+    "banh beo",
+    "kue pakis air"
+   ]
+  },
+  "vn.banh_bot_loc": {
+   "name": "Banh bot loc (pangsit tapioka dengan udang dan babi)",
+   "aka": [
+    "banh bot loc",
+    "pangsit tapioka"
+   ]
+  },
+  "vn.banh_can": {
+   "name": "Banh can (kue beras kendil dengan telur puyuh)",
+   "aka": [
+    "banh can"
+   ]
+  },
+  "vn.banh_uot": {
+   "name": "Banh uot (lembaran beras tipis dengan gulungan babi)",
+   "aka": [
+    "banh uot"
+   ]
+  },
+  "vn.banh_trang_tron": {
+   "name": "Salad kertas beras (banh trang tron)",
+   "aka": [
+    "banh trang tron",
+    "salad kertas beras"
+   ]
+  },
+  "vn.banh_trang_nuong": {
+   "name": "Kertas beras panggang dengan telur (pizza Vietnam)",
+   "aka": [
+    "banh trang nuong",
+    "pizza vietnam"
+   ]
+  },
+  "vn.banh_gio": {
+   "name": "Banh gio (pangsit beras piramida dengan babi)",
+   "aka": [
+    "banh gio",
+    "pangsit beras piramida"
+   ]
+  },
+  "vn.banh_chung": {
+   "name": "Banh chung (kue ketan persegi), 1/8 dari kue 1 kg",
+   "aka": [
+    "banh chung",
+    "kue ketan tet"
+   ]
+  },
+  "vn.banh_tet": {
+   "name": "Banh tet (kue ketan silinder)",
+   "aka": [
+    "banh tet",
+    "gulungan ketan tet"
+   ]
+  },
+  "vn.goi_cuon": {
+   "name": "Goi cuon (lumpia segar dengan udang dan babi)",
+   "aka": [
+    "goi cuon",
+    "lumpia segar",
+    "summer roll",
+    "salad roll"
+   ]
+  },
+  "vn.cha_gio": {
+   "name": "Cha gio (lumpia goreng)",
+   "aka": [
+    "nem rán",
+    "lumpia goreng",
+    "egg roll",
+    "cha gio"
+   ]
+  },
+  "vn.nem_nuong": {
+   "name": "Nem nuong (sosis babi panggang)",
+   "aka": [
+    "nem nuong",
+    "sosis babi panggang"
+   ]
+  },
+  "vn.nem_nuong_cuon": {
+   "name": "Gulungan kertas beras dengan sosis babi panggang",
+   "aka": [
+    "nem nuong cuon"
+   ]
+  },
+  "vn.bo_bia": {
+   "name": "Bo bia (gulungan kertas beras bengkuang dan sosis)",
+   "aka": [
+    "bo bia",
+    "popiah vietnam"
+   ]
+  },
+  "vn.goi_ngo_sen": {
+   "name": "Salad batang teratai dengan udang dan babi",
+   "aka": [
+    "goi ngo sen",
+    "salad batang teratai"
+   ]
+  },
+  "vn.goi_ga": {
+   "name": "Salad kol ayam",
+   "aka": [
+    "goi ga",
+    "salad ayam vietnam"
+   ]
+  },
+  "vn.nom_du_du": {
+   "name": "Salad pepaya muda dengan dendeng sapi",
+   "aka": [
+    "nom du du",
+    "salad pepaya muda vietnam"
+   ]
+  },
+  "vn.xoi_xeo": {
+   "name": "Ketan kacang hijau dengan bawang merah goreng (xoi xeo)",
+   "aka": [
+    "xoi xeo",
+    "ketan kacang hijau"
+   ]
+  },
+  "vn.xoi_ga": {
+   "name": "Ketan dengan ayam",
+   "aka": [
+    "xoi ga",
+    "ketan ayam"
+   ]
+  },
+  "vn.xoi_man": {
+   "name": "Ketan gurih dengan topping (xoi man)",
+   "aka": [
+    "xoi man",
+    "ketan gurih"
+   ]
+  },
+  "vn.xoi_lac": {
+   "name": "Ketan dengan kacang tanah",
+   "aka": [
+    "xoi lac",
+    "ketan kacang tanah"
+   ]
+  },
+  "vn.xoi_gac": {
+   "name": "Ketan gac merah",
+   "aka": [
+    "xoi gac",
+    "ketan merah"
+   ]
+  },
+  "vn.xoi_ngo": {
+   "name": "Ketan dengan jagung dan kacang hijau",
+   "aka": [
+    "xoi ngo",
+    "ketan jagung"
+   ]
+  },
+  "vn.thit_kho_trung": {
+   "name": "Perut babi karamel dan telur",
+   "aka": [
+    "thit kho",
+    "babi karamel dan telur"
+   ]
+  },
+  "vn.ca_kho_to": {
+   "name": "Ikan karamel dalam kendil",
+   "aka": [
+    "cá kho",
+    "ca kho to",
+    "ikan karamel"
+   ]
+  },
+  "vn.canh_chua_ca": {
+   "name": "Sup ikan asam Vietnam",
+   "aka": [
+    "canh chua",
+    "canh chua cá lóc",
+    "sup asam vietnam"
+   ]
+  },
+  "vn.canh_rau_ngot": {
+   "name": "Sup daun katuk dengan babi cincang",
+   "aka": [
+    "canh rau ngót",
+    "canh rau ngot",
+    "sup katuk"
+   ]
+  },
+  "vn.canh_bi": {
+   "name": "Sup labu putih",
+   "aka": [
+    "canh bí",
+    "canh bí xanh",
+    "sup kundur"
+   ]
+  },
+  "vn.canh_trung_ca_chua": {
+   "name": "Sup telur dan tomat",
+   "aka": [
+    "sup telur tomat"
+   ]
+  },
+  "vn.rau_muong_xao_toi": {
+   "name": "Tumis kangkung bawang putih",
+   "aka": [
+    "tumis kangkung",
+    "kangkung"
+   ]
+  },
+  "vn.rau_luoc": {
+   "name": "Sayuran rebus dengan kecap ikan",
+   "aka": [
+    "sayur rebus"
+   ]
+  },
+  "vn.dau_phu_sot_ca_chua": {
+   "name": "Tahu goreng saus tomat",
+   "aka": [
+    "tahu saus tomat"
+   ]
+  },
+  "vn.dau_hu_chien": {
+   "name": "Tahu goreng",
+   "aka": [
+    "tahu goreng polos"
+   ]
+  },
+  "vn.thit_luoc": {
+   "name": "Babi rebus",
+   "aka": [
+    "daging babi rebus"
+   ]
+  },
+  "vn.ga_luoc": {
+   "name": "Ayam rebus",
+   "aka": [
+    "ayam rebus polos"
+   ]
+  },
+  "vn.ga_kho_gung": {
+   "name": "Ayam rebus jahe",
+   "aka": [
+    "gà kho",
+    "ayam jahe"
+   ]
+  },
+  "vn.suon_xao_chua_ngot": {
+   "name": "Iga babi asam manis",
+   "aka": [
+    "iga asam manis"
+   ]
+  },
+  "vn.bo_xao": {
+   "name": "Sapi tumis bawang bombai",
+   "aka": [
+    "bò xào",
+    "tumis sapi"
+   ]
+  },
+  "vn.tom_rang": {
+   "name": "Udang tumis karamel",
+   "aka": [
+    "udang karamel"
+   ]
+  },
+  "vn.ca_ro_phi_chien": {
+   "name": "Ikan nila goreng",
+   "aka": [
+    "cá rán",
+    "ikan goreng"
+   ]
+  },
+  "vn.trung_chien": {
+   "name": "Telur dadar Vietnam (per telur)",
+   "aka": [
+    "dadar vietnam",
+    "telur dadar"
+   ]
+  },
+  "vn.cha_trung": {
+   "name": "Meatloaf telur dan babi kukus",
+   "aka": [
+    "cha trung",
+    "meatloaf telur kukus"
+   ]
+  },
+  "vn.bo_la_lot": {
+   "name": "Sapi dalam daun lolot",
+   "aka": [
+    "bo la lot",
+    "sapi daun lolot"
+   ]
+  },
+  "vn.cha_ca_la_vong": {
+   "name": "Ikan kunyit Hanoi dengan dill (cha ca)",
+   "aka": [
+    "cha ca",
+    "ikan kunyit dill"
+   ]
+  },
+  "vn.ga_nuong": {
+   "name": "Paha ayam bakar utuh",
+   "aka": [
+    "ga nuong",
+    "ayam bakar"
+   ]
+  },
+  "vn.thit_nuong_xien": {
+   "name": "Sate babi panggang",
+   "aka": [
+    "sate babi"
+   ]
+  },
+  "vn.lau_thai_hai_san": {
+   "name": "Hot pot seafood ala Thailand (porsi perorangan)",
+   "aka": [
+    "lau thai",
+    "hot pot tom yum"
+   ]
+  },
+  "vn.lau_bo": {
+   "name": "Hot pot sapi (porsi perorangan)",
+   "aka": [
+    "lau bo",
+    "hot pot daging sapi"
+   ]
+  },
+  "vn.oc_luoc": {
+   "name": "Siput rebus",
+   "aka": [
+    "oc luoc"
+   ]
+  },
+  "vn.hot_vit_lon": {
+   "name": "Balut (telur bebek berembrio)",
+   "aka": [
+    "balut",
+    "hot vit lon"
+   ]
+  },
+  "vn.nem_chua": {
+   "name": "Nem chua (gulungan babi fermentasi)",
+   "aka": [
+    "nem chua Thanh Hóa",
+    "babi fermentasi"
+   ]
+  },
+  "vn.gio_lua": {
+   "name": "Cha lua (gulungan babi Vietnam)",
+   "aka": [
+    "gio lua",
+    "ham vietnam",
+    "cha lua"
+   ]
+  },
+  "vn.bot_chien": {
+   "name": "Bot chien (kue tepung beras goreng dengan telur)",
+   "aka": [
+    "bot chien",
+    "kue beras goreng telur"
+   ]
+  },
+  "vn.bap_xao": {
+   "name": "Tumis jagung dengan mentega dan udang kering",
+   "aka": [
+    "bap xao",
+    "jagung tumis mentega"
+   ]
+  },
+  "vn.khoai_lang_nuong": {
+   "name": "Ubi jalar panggang",
+   "aka": [
+    "khoai lang",
+    "ubi bakar"
+   ]
+  },
+  "vn.trai_cay_dam": {
+   "name": "Buah dengan susu kental manis dan yoghurt",
+   "aka": [
+    "trai cay dam",
+    "fruit cocktail"
+   ]
+  },
+  "vn.che_ba_mau": {
+   "name": "Che ba mau (dessert kacang tiga warna)",
+   "aka": [
+    "che ba mau",
+    "dessert tiga warna"
+   ]
+  },
+  "vn.che_dau_xanh": {
+   "name": "Sup manis kacang hijau (che dau xanh)",
+   "aka": [
+    "che dau xanh",
+    "bubur kacang hijau vietnam"
+   ]
+  },
+  "vn.che_chuoi": {
+   "name": "Che chuoi (dessert pisang santan tapioka)",
+   "aka": [
+    "che chuoi",
+    "dessert pisang kelapa"
+   ]
+  },
+  "vn.che_buoi": {
+   "name": "Che buoi (dessert jeruk bali dan kacang hijau)",
+   "aka": [
+    "che buoi",
+    "dessert jeruk bali"
+   ]
+  },
+  "vn.che_khuc_bach": {
+   "name": "Che khuc bach (panna cotta susu dengan leci)",
+   "aka": [
+    "che khuc bach"
+   ]
+  },
+  "vn.che_thai": {
+   "name": "Che Thai (dessert buah ala Thailand)",
+   "aka": [
+    "che thai",
+    "dessert buah"
+   ]
+  },
+  "vn.che_troi_nuoc": {
+   "name": "Bola ketan dalam sirop jahe (4 bola)",
+   "aka": [
+    "bánh chay",
+    "che troi nuoc",
+    "wedang ronde vietnam"
+   ]
+  },
+  "vn.tao_pho": {
+   "name": "Tao pho (puding tahu sutra sirop jahe)",
+   "aka": [
+    "tao pho",
+    "puding tahu"
+   ]
+  },
+  "vn.sua_chua": {
+   "name": "Yoghurt manis Vietnam",
+   "aka": [
+    "sua chua",
+    "yaourt",
+    "da ua"
+   ]
+  },
+  "vn.sua_chua_nep_cam": {
+   "name": "Yoghurt dengan ketan hitam",
+   "aka": [
+    "sua chua nep cam",
+    "yoghurt ketan hitam"
+   ]
+  },
+  "vn.banh_flan": {
+   "name": "Flan karamel",
+   "aka": [
+    "bánh caramen",
+    "kem flan",
+    "puding karamel"
+   ]
+  },
+  "vn.kem_que": {
+   "name": "Es lilin susu kelapa",
+   "aka": [
+    "kem que",
+    "es lilin"
+   ]
+  },
+  "vn.kem_oc_que": {
+   "name": "Es krim contong",
+   "aka": [
+    "kem oc que",
+    "es krim cone"
+   ]
+  },
+  "vn.banh_da_lon": {
+   "name": "Kue lapis kukus kacang hijau dan pandan",
+   "aka": [
+    "banh da lon",
+    "kue lapis vietnam"
+   ]
+  },
+  "vn.banh_ran": {
+   "name": "Bola wijen isi kacang hijau",
+   "aka": [
+    "bánh cam",
+    "bánh rán",
+    "jian dui"
+   ]
+  },
+  "vn.ca_phe_sua_da": {
+   "name": "Kopi susu es Vietnam",
+   "aka": [
+    "ca phe sua da",
+    "kopi es vietnam"
+   ]
+  },
+  "vn.ca_phe_den_da": {
+   "name": "Kopi hitam es dengan gula",
+   "aka": [
+    "ca phe den da",
+    "kopi hitam es"
+   ]
+  },
+  "vn.bac_xiu": {
+   "name": "Bac xiu (kopi es susu)",
+   "aka": [
+    "bac xiu",
+    "kopi putih"
+   ]
+  },
+  "vn.ca_phe_muoi": {
+   "name": "Kopi krim asin",
+   "aka": [
+    "ca phe muoi",
+    "kopi garam"
+   ]
+  },
+  "vn.ca_phe_trung": {
+   "name": "Kopi telur",
+   "aka": [
+    "ca phe trung"
+   ]
+  },
+  "vn.tra_da": {
+   "name": "Es teh tawar",
+   "aka": [
+    "tra da",
+    "teh es tawar"
+   ]
+  },
+  "vn.tra_sua_tran_chau": {
+   "name": "Teh susu boba (ukuran M)",
+   "aka": [
+    "tra sua",
+    "boba"
+   ]
+  },
+  "vn.tra_chanh": {
+   "name": "Es teh jeruk nipis",
+   "aka": [
+    "tra chanh",
+    "es teh lemon",
+    "teh jeruk nipis"
+   ]
+  },
+  "vn.tra_dao": {
+   "name": "Es teh persik",
+   "aka": [
+    "tra dao",
+    "es teh peach"
+   ]
+  },
+  "vn.nuoc_chanh": {
+   "name": "Air jeruk nipis dengan gula",
+   "aka": [
+    "es jeruk nipis",
+    "limeade"
+   ]
+  },
+  "vn.nuoc_rau_ma": {
+   "name": "Jus pegagan",
+   "aka": [
+    "rau má",
+    "nuoc rau ma",
+    "air pegagan"
+   ]
+  },
+  "vn.sinh_to_bo": {
+   "name": "Smoothie alpukat",
+   "aka": [
+    "sinh to bo",
+    "jus alpukat"
+   ]
+  },
+  "vn.nuoc_mia": {
+   "name": "Air tebu",
+   "aka": [
+    "nuoc mia",
+    "es tebu"
+   ]
+  },
+  "vn.nuoc_dua": {
+   "name": "Air kelapa segar",
+   "aka": [
+    "air kelapa",
+    "es kelapa muda"
+   ]
+  },
+  "vn.sua_dau_nanh": {
+   "name": "Susu kedelai manis",
+   "aka": [
+    "sua dau nanh"
+   ]
+  },
+  "vn.banh_mi_tho_nhi_ky": {
+   "name": "Sandwich döner kebab ala Vietnam",
+   "aka": [
+    "bánh mì doner kebab",
+    "bánh mì kebab",
+    "banh mi tho nhi ky",
+    "kebab vietnam"
+   ]
+  },
+  "vn.banh_nuong_thap_cam": {
+   "name": "Kue bulan panggang Vietnam, isi kacang campur dan sosis",
+   "aka": [
+    "banh nuong thap cam",
+    "kue bulan vietnam"
+   ]
+  },
+  "vn.banh_deo_thap_cam": {
+   "name": "Kue bulan kulit salju (banh deo), isi campur",
+   "aka": [
+    "banh deo",
+    "snow skin mooncake",
+    "kue bulan ketan"
+   ]
+  }
+ }
+}

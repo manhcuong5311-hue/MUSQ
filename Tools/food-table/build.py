@@ -4,9 +4,12 @@ meal scan (server) and the app read.
 
   python3 -I build.py check src/vn-1.json [more files]   checks files, prints every item
   python3 -I build.py compile                            checks all of src/*.json, writes the outputs
+  python3 -I build.py names-template es [--out FILE]     writes FoodNames-es.json to translate
+  python3 -I build.py names-check es [FILE]              checks FoodNames-es.json
 
 Every number comes from USDA FoodData Central rows (usda/usda_index.tsv, public
 domain) or, rarely, an explicit per-100 g value with its source. See SPEC.md.
+The food names in a third language (app only) are in README.md.
 """
 import glob
 import hashlib
@@ -420,7 +423,263 @@ def run(paths, compile_outputs):
     return 1 if problems.errors else 0
 
 
+# MARK: Food names in a third language (2026-12-15)
+#
+# The table carries English and Vietnamese. Another app language gets an app-only
+# file, GymWorkout/Resources/FoodNames-<tag>.json (flat, not in an .lproj), read
+# by FoodNames.swift: each food's name and other names by table id, and the size
+# words by their English word in the plural forms the language needs. The format
+# and the steps are in README.md. FoodTable.json and its version don't change.
+
+NAMES_VERSION = 1
+NAMES_DIR = os.path.join(ROOT, "GymWorkout", "Resources")
+APP_TABLE = OUTPUTS[1]
+# What the template puts before every word still to translate; the app reads a
+# word with it as missing and shows the English one.
+UNTRANSLATED = "[translate]"
+LANGUAGE_TAG = re.compile(r"^[a-z]{2,3}(-[A-Z][a-z]{3})?(-([A-Z]{2}|[0-9]{3}))?$")
+
+
+def plural_categories(tag):
+    """The forms a size word needs, as the app picks them (FoodLanguage.pluralCategory):
+    none but "other" in Japanese, Korean and Chinese; "one" and "other" elsewhere
+    (Spanish "one" for exactly 1, Brazilian Portuguese below 2, others as English, up to 1)."""
+    code = tag.replace("_", "-").lower().split("-")[0]
+    return ("other",) if code in ("ja", "ko", "zh") else ("one", "other")
+
+
+def english_plural(word):
+    """An English size word in the plural, as FoodAmount.plural writes it in the app."""
+    head_end = len(word)
+    for marker in (" (", ",", " of ", " with ", " in "):
+        at = word.find(marker)
+        if 0 <= at < head_end:
+            head_end = at
+    head = word[:head_end]
+    noun_start = head.rfind(" ") + 1
+    noun = head[noun_start:]
+    if not noun:
+        return word
+    lower = noun.lower()
+    irregular = {"leaf": "leaves", "loaf": "loaves", "half": "halves", "knife": "knives",
+                 "potato": "potatoes", "tomato": "tomatoes", "mango": "mangoes",
+                 "fish": "fish", "sushi": "sushi", "mochi": "mochi", "tofu": "tofu"}
+    if lower in irregular:
+        plural = irregular[lower]
+        if noun[:1].isupper():
+            plural = plural[:1].upper() + plural[1:]
+    elif lower.endswith(("s", "x", "z", "ch", "sh")):
+        plural = noun + "es"
+    elif lower.endswith("y") and len(lower) > 1 and lower[-2] not in "aeiou":
+        plural = noun[:-1] + "ies"
+    else:
+        plural = noun + "s"
+    return head[:noun_start] + plural + word[head_end:]
+
+
+def names_tag(tag):
+    """The language tag as files name it, or exits with why it can't be one."""
+    if not LANGUAGE_TAG.match(tag):
+        sys.exit(f'"{tag}" is not a language tag like es, pt-BR, ja, ko or zh-Hant')
+    if tag in ("en", "vi"):
+        sys.exit(f"{tag} is in FoodTable.json itself: no FoodNames file")
+    return tag
+
+
+def names_path(tag, path=None):
+    return path or os.path.join(NAMES_DIR, f"FoodNames-{tag}.json")
+
+
+def app_table():
+    """The table the app reads: its foods by id, and its English size words in order."""
+    table = json.load(open(APP_TABLE, encoding="utf-8"))
+    foods = {item["id"]: item for item in table["items"]}
+    sizes = sorted({item["size"]["en"].strip() for item in table["items"] if item["size"]["en"].strip()},
+                   key=str.casefold)
+    return foods, sizes
+
+
+def is_marked(text):
+    return isinstance(text, str) and text.strip().startswith(UNTRANSLATED)
+
+
+def names_template(tag, out):
+    """Writes every food and size word, each in English after the mark. A file already
+    there keeps its translated words: the template adds what the table has added."""
+    foods, sizes = app_table()
+    old = {}
+    if os.path.exists(out):
+        try:
+            old = json.load(open(out, encoding="utf-8"))
+        except Exception as exc:  # noqa: BLE001
+            sys.exit(f"{out} is not valid JSON ({exc}): fix or move it first")
+    old_foods, old_sizes = old.get("foods") or {}, old.get("sizes") or {}
+    kept_foods = kept_sizes = 0
+    names = {}
+    for fid, item in foods.items():
+        before = old_foods.get(fid)
+        if isinstance(before, dict) and isinstance(before.get("name"), str) and not is_marked(before["name"]):
+            names[fid] = {"name": before["name"], "aka": [a for a in before.get("aka") or [] if isinstance(a, str)]}
+            kept_foods += 1
+        else:
+            names[fid] = {"name": f"{UNTRANSLATED} {item['en'].strip()}", "aka": []}
+    words = {}
+    categories = plural_categories(tag)
+    for english in sizes:
+        before = old_sizes.get(english)
+        forms = {}
+        for category in categories:
+            said = english_plural(english) if category == "other" and len(categories) > 1 else english
+            known = before.get(category) if isinstance(before, dict) else None
+            forms[category] = known if isinstance(known, str) and known.strip() and not is_marked(known) \
+                else f"{UNTRANSLATED} {said}"
+        if any(not is_marked(v) for v in forms.values()):
+            kept_sizes += 1
+        words[english] = forms
+    dropped = sorted(set(old_foods) - set(foods))
+    text = json.dumps({"version": NAMES_VERSION, "language": tag, "sizes": words, "foods": names},
+                      ensure_ascii=False, indent=1) + "\n"
+    os.makedirs(os.path.dirname(os.path.abspath(out)), exist_ok=True)
+    with open(out, "w", encoding="utf-8") as fh:
+        fh.write(text)
+    print(f"wrote {out}: {len(names)} foods ({kept_foods} kept), {len(words)} size words ({kept_sizes} kept), "
+          f"forms {'/'.join(categories)}")
+    if dropped:
+        print(f"left out {len(dropped)} foods the table no longer has: {', '.join(dropped[:10])}")
+    print(f'translate every word after "{UNTRANSLATED}" and remove the mark, then: build.py names-check {tag}')
+    return 0
+
+
+def names_check(tag, path):
+    """Checks a FoodNames file against the table. Errors stop it shipping; words still
+    marked or left out are warnings (the app shows English for them)."""
+    problems = Problems()
+    name = os.path.basename(path)
+    try:
+        data = json.load(open(path, encoding="utf-8"))
+    except Exception as exc:  # noqa: BLE001
+        print(f"ERROR {name}: not valid JSON: {exc}")
+        return 1
+    if not isinstance(data, dict):
+        print(f'ERROR {name}: needs {{"version": 1, "language": "{tag}", "sizes": {{...}}, "foods": {{...}}}}')
+        return 1
+    foods, sizes = app_table()
+    if data.get("version") != NAMES_VERSION:
+        problems.error(name, f'"version" is {data.get("version")!r}: the app reads {NAMES_VERSION} only')
+    if data.get("language") != tag:
+        problems.error(name, f'"language" is {data.get("language")!r}, the file is for "{tag}"')
+    for key in sorted(set(data) - {"version", "language", "sizes", "foods"}):
+        problems.warn(name, f'"{key}" is not read')
+
+    # Foods: ids the table has, names that fit and tell foods apart.
+    named, marked, seen = 0, 0, {}
+    file_foods = data.get("foods")
+    if not isinstance(file_foods, dict):
+        problems.error(name, '"foods" needs {"<food id>": {"name": "...", "aka": [...]}}')
+        file_foods = {}
+    for fid, food in file_foods.items():
+        where = f"foods.{fid}"
+        if fid not in foods:
+            problems.error(where, "the table has no food with this id")
+            continue
+        if not isinstance(food, dict) or not isinstance(food.get("name"), str):
+            problems.error(where, 'needs {"name": "...", "aka": [...]}')
+            continue
+        text = unicodedata.normalize("NFC", food["name"].strip())
+        if is_marked(text):
+            marked += 1
+        elif not text:
+            problems.error(where, "empty name (leave the food out to show its English name)")
+        else:
+            named += 1
+            if len(text) > NAME_MAX:
+                problems.error(where, f"name is {len(text)} characters, at most {NAME_MAX}")
+            folded = text.casefold()
+            if folded in seen:
+                problems.error(where, f'"{text}" is also the name of {seen[folded]}: names tell foods apart')
+            else:
+                seen[folded] = fid
+            if text.casefold() == foods[fid]["en"].strip().casefold():
+                problems.warn(where, f'"{text}" is the English name: leave it out if it stays English')
+        aka = food.get("aka", [])
+        if not isinstance(aka, list) or not all(isinstance(a, str) for a in aka):
+            problems.error(where, '"aka" needs a list of names')
+            continue
+        for other in aka:
+            other = other.strip()
+            if not other or is_marked(other):
+                problems.warn(where, f'other name "{other}" is empty or marked: it is not read')
+            elif len(other) > NAME_MAX:
+                problems.error(where, f'other name "{other[:30]}…" is {len(other)} characters, at most {NAME_MAX}')
+    missing = [fid for fid in foods if fid not in file_foods]
+
+    # Size words: the table's English words, every form the language needs.
+    categories = plural_categories(tag)
+    file_sizes = data.get("sizes")
+    if not isinstance(file_sizes, dict):
+        problems.error(name, '"sizes" needs {"<English size word>": {"one": "...", "other": "..."}}')
+        file_sizes = {}
+    words, words_marked, owner = 0, 0, {}
+    for english, forms in file_sizes.items():
+        where = f'sizes."{english}"'
+        if english not in sizes:
+            problems.error(where, "no table food has this English size word")
+            continue
+        if not isinstance(forms, dict) or not all(isinstance(v, str) for v in forms.values()):
+            problems.error(where, f'needs {{{", ".join(f"{c!r}: ..." for c in categories)}}}')
+            continue
+        for extra in sorted(set(forms) - set(categories)):
+            problems.error(where, f'"{extra}": {tag} needs {" and ".join(categories)} only')
+        done = {c: forms[c].strip() for c in categories if isinstance(forms.get(c), str)
+                and forms[c].strip() and not is_marked(forms[c])}
+        if not done:
+            words_marked += 1
+            continue
+        lacking = [c for c in categories if c not in done]
+        if lacking:
+            problems.error(where, f'needs its "{lacking[0]}" form too ({tag}: {" and ".join(categories)})')
+            continue
+        words += 1
+        for category, word in done.items():
+            why = size_word_problem(word)
+            if why:
+                problems.error(f"{where}.{category}", f'"{word}": {why}')
+            # The app finds a word's other forms by the word: one word, one set.
+            if word in owner and file_sizes[owner[word]] != forms:
+                problems.warn(f"{where}.{category}",
+                              f'"{word}" is also a form of "{owner[word]}" with other forms: amounts use the first')
+            owner.setdefault(word, english)
+    missing_sizes = [w for w in sizes if w not in file_sizes]
+
+    for text in problems.warnings + problems.errors:
+        print(text)
+    print(f"\n{name}: {named} of {len(foods)} foods named ({marked} still marked, {len(missing)} left out), "
+          f"{words} of {len(sizes)} size words ({words_marked} still marked, {len(missing_sizes)} left out), "
+          f"forms {'/'.join(categories)}")
+    print(f"{len(problems.errors)} errors, {len(problems.warnings)} warnings")
+    return 1 if problems.errors else 0
+
+
+def names_arguments(args):
+    """[tag, maybe a file] from `names-template es --out FILE` or `names-check es FILE`."""
+    if not args:
+        print(__doc__)
+        sys.exit(2)
+    tag = names_tag(args[0])
+    rest = args[1:]
+    if rest[:1] == ["--out"]:
+        rest = rest[1:]
+    if len(rest) > 1:
+        print(__doc__)
+        sys.exit(2)
+    return tag, names_path(tag, rest[0] if rest else None)
+
+
 if __name__ == "__main__":
+    if len(sys.argv) >= 3 and sys.argv[1] == "names-template":
+        sys.exit(names_template(*names_arguments(sys.argv[2:])))
+    if len(sys.argv) >= 3 and sys.argv[1] == "names-check":
+        sys.exit(names_check(*names_arguments(sys.argv[2:])))
     if len(sys.argv) >= 3 and sys.argv[1] == "check":
         sys.exit(run(sys.argv[2:], False))
     if len(sys.argv) == 2 and sys.argv[1] == "compile":

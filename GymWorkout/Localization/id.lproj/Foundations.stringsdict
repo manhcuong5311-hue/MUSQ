@@ -1,0 +1,193 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- Foundations course, Indonesian plural forms of the table "Foundations" (2026-12-20).
+     Keyed by the same English text as Foundations.strings beside it; the screens read
+     them with String.localizedStringWithFormat(FT(key), n). Same keys as
+     en.lproj/Foundations.stringsdict; Indonesian has one plural form, "other".
+     See Tools/localization/FOUNDATIONS_PLURALS.md. -->
+<plist version="1.0">
+<dict>
+	<key>%d PARTS · %@</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%1$#@parts@ · %2$@</string>
+		<key>parts</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>other</key>
+			<string>%1$d BAGIAN</string>
+		</dict>
+	</dict>
+	<key>%d exercises</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@exercises@</string>
+		<key>exercises</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>other</key>
+			<string>%d gerakan</string>
+		</dict>
+	</dict>
+	<key>%d exercises in the app use this move</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@exercises@</string>
+		<key>exercises</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>other</key>
+			<string>%d gerakan di aplikasi memakai gerakan ini</string>
+		</dict>
+	</dict>
+	<key>%d min · %d/%d lessons</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%1$d min · %2$d/%3$#@lessons@</string>
+		<key>lessons</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>other</key>
+			<string>%3$d pelajaran</string>
+		</dict>
+	</dict>
+	<key>%d sec</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@seconds@</string>
+		<key>seconds</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>other</key>
+			<string>%d dtk</string>
+		</dict>
+	</dict>
+	<key>%d/%d lessons</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%1$d/%2$#@lessons@</string>
+		<key>lessons</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>other</key>
+			<string>%2$d pelajaran</string>
+		</dict>
+	</dict>
+	<key>About %d min left</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>Sisa sekitar %#@minutes@</string>
+		<key>minutes</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>other</key>
+			<string>%d min</string>
+		</dict>
+	</dict>
+	<key>FREE · %d LESSONS · %d MIN</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>GRATIS · %1$#@lessons@ · %2$d MIN</string>
+		<key>lessons</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>other</key>
+			<string>%1$d PELAJARAN</string>
+		</dict>
+	</dict>
+	<key>Finish the %d free lessons to earn it. Tips don't count.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>Selesaikan %#@lessons@ untuk meraihnya. Tips tidak dihitung.</string>
+		<key>lessons</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>other</key>
+			<string>%d pelajaran gratis</string>
+		</dict>
+	</dict>
+	<key>LESSON %d · %d PARTS</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>PELAJARAN %1$d · %2$#@parts@</string>
+		<key>parts</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>other</key>
+			<string>%2$d BAGIAN</string>
+		</dict>
+	</dict>
+	<key>Learn it in %d seconds</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>Pelajari dalam %#@seconds@</string>
+		<key>seconds</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>other</key>
+			<string>%d detik</string>
+		</dict>
+	</dict>
+	<key>TIP · %d PARTS</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>TIPS · %#@parts@</string>
+		<key>parts</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>other</key>
+			<string>%d BAGIAN</string>
+		</dict>
+	</dict>
+	<key>Ten moves behind %d exercises.</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>Sepuluh gerakan dasar melandasi %#@exercises@.</string>
+		<key>exercises</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>other</key>
+			<string>%d gerakan</string>
+		</dict>
+	</dict>
+</dict>
+</plist>

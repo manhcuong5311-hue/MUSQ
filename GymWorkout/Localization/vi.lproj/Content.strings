@@ -546,6 +546,48 @@
 "Let the dumbbells hang straight down, palms facing in." = "Để tạ đơn buông thẳng xuống, lòng bàn tay hướng vào trong.";
 /* stancesByExercise · setup */
 "Keep the top edge of the pad at mid-chest, your head and shoulders above it." = "Giữ mép trên của đệm ngang giữa ngực, đầu và vai ở phía trên mép đệm.";
+/* stancesByExercise · note */
+"Palms turn up at shoulder height and face each other overhead" = "Lòng bàn tay ngửa lên khi ngang vai và hướng vào nhau trên đầu";
+/* stancesByExercise · label */
+"Palms Forward" = "Lòng tay hướng trước";
+/* stancesByExercise · note */
+"Palms face forward all the way round, the dumbbell ends touching overhead" = "Lòng bàn tay luôn hướng ra trước, hai đầu tạ chạm nhau trên đầu";
+/* stancesByExercise · note */
+"Hands on the hips; jump and switch feet on a low step" = "Tay chống hông; bật nhảy đổi chân trên một bục thấp";
+/* Alternating Step-Up Jump · setup */
+"Set a low step, 20 to 30 cm high, in front of you and check that it will not slide." = "Đặt một bục thấp, cao 20 đến 30 cm, ở phía trước và kiểm tra để bục không trượt.";
+/* Alternating Step-Up Jump · setup */
+"Put one whole foot on the step and the other foot on the floor behind it, hip-width apart." = "Đặt cả bàn một chân lên bục, chân kia trên sàn phía sau bục, hai chân rộng bằng hông.";
+/* stancesByExercise · setup */
+"Hold a light dumbbell in each hand at your sides, palms facing in, chest up." = "Mỗi tay cầm một tạ đơn nhẹ để hai bên người, lòng bàn tay hướng vào trong, ngực cao.";
+/* Alternating Step-Up Jump · setup */
+"Jump and switch feet in the air, landing with the other foot on the step." = "Bật nhảy và đổi chân trên không, tiếp đất với chân kia trên bục.";
+/* Alternating Step-Up Jump · setup */
+"Land on the forefoot with soft knees and go straight into the next switch." = "Tiếp đất bằng phần trước bàn chân, gối hơi chùng, rồi chuyển ngay sang lần đổi chân tiếp theo.";
+/* stancesByExercise · note */
+"Hands clasped in front of the chest" = "Chắp hai tay trước ngực";
+/* stancesByExercise · note */
+"One dumbbell held by its top end, arms hanging in front" = "Hai tay giữ đầu trên của một quả tạ đơn, tay buông phía trước";
+/* Cossack Squat · setup */
+"Stand with your feet about twice shoulder-width apart." = "Đứng với hai chân rộng khoảng gấp đôi vai.";
+/* Cossack Squat · setup */
+"Turn your toes out slightly." = "Xoay mũi chân hơi ra ngoài.";
+/* Dumbbell Sumo Squat · setup */
+"Hold one dumbbell upright by its top end with both hands." = "Hai tay giữ đầu trên của một quả tạ đơn dựng đứng.";
+/* Dumbbell Sumo Squat · setup */
+"Let it hang at arm's length between your legs." = "Để tạ treo giữa hai chân, tay duỗi thẳng.";
+/* Cossack Squat · setup */
+"Brace your core, chest up, before shifting to one side." = "Gồng chặt cơ lõi, ưỡn ngực, trước khi dồn người sang một bên.";
+/* stancesByExercise · note */
+"Straight legs rise and lower in front of you, the feet staying off the floor between reps" = "Hai chân thẳng nâng lên rồi hạ xuống trước mặt, bàn chân không chạm sàn giữa các lần";
+/* stancesByExercise · label */
+"Over Barbell" = "Qua thanh tạ";
+/* stancesByExercise · note */
+"An upright bar stands in front of you: the legs rise over its top, come down on the other side, then go back over" = "Thanh tạ dựng đứng trước mặt: chân nâng vượt qua đỉnh thanh, hạ xuống bên kia, rồi vượt trở lại";
+/* Plank · muscle */
+"Rectus Abdominis" = "Cơ thẳng bụng";
+/* Plank · muscle */
+"Obliques" = "Cơ chéo bụng";
 /* Barbell Bench Press · label */
 "Keep wrists stacked" = "Cổ tay thẳng trên khuỷu tay";
 /* Barbell Bench Press · label */
@@ -927,13 +969,13 @@
 /* Deadlift · label */
 "Neutral spine" = "Lưng trung lập";
 /* Deadlift · label */
-"Grip & lats tight" = "Siết tay & lưng rộng";
+"Grip & lats tight" = "Siết tay & cơ xô";
 /* Deadlift · title */
 "Spine Position" = "Vị trí cột sống";
 /* Deadlift · mistake */
 "The lower back rounding as the bar leaves the floor, usually because the hips shot up too early." = "Lưng dưới cong lại khi thanh rời sàn, thường do hông bật lên quá sớm.";
 /* Deadlift · title */
-"Grip & Lats" = "Nắm tạ & lưng rộng";
+"Grip & Lats" = "Nắm tạ & cơ xô";
 /* Deadlift · mistake */
 "Grabbing the bar with loose hands and relaxed shoulders, so the bar swings away from the legs and the upper back rounds as the weight comes up." = "Nắm thanh với bàn tay lỏng và vai thả lỏng, khiến thanh văng ra xa chân và lưng trên cong lại khi tạ được kéo lên.";
 /* Deadlift · title */
@@ -1469,9 +1511,9 @@
 /* Back Extension · mistakeNote */
 "Keeping the back flat and folding at the hips turns this into the glute and hamstring back extension, with the lower back working only to hold its shape." = "Giữ lưng phẳng và gập ở hông biến bài này thành phiên bản back extension tập cơ mông và cơ đùi sau, trong đó lưng dưới chỉ làm việc để giữ nguyên hình dạng.";
 /* Back Squat · label */
-"Bar on the traps" = "Thanh ở cơ thang";
+"Bar on the traps" = "Tạ trên cơ thang";
 /* Back Squat · label */
-"Grip tight, elbows down" = "Nắm chặt, khuỷu tay hạ";
+"Grip tight, elbows down" = "Nắm chặt, hạ khuỷu tay";
 /* Back Squat · label */
 "Brace your core" = "Gồng chặt cơ lõi";
 /* Back Squat · label */
@@ -3098,10 +3140,6 @@
 "Feet" = "Bàn chân";
 /* Plank · mistake */
 "Legs relaxed, with the weight sinking into the hips." = "Chân thả lỏng, trọng lượng dồn xuống hông.";
-/* Plank · muscle */
-"Rectus Abdominis" = "Cơ thẳng bụng";
-/* Plank · muscle */
-"Obliques" = "Cơ chéo bụng";
 /* Plank · stabilisers */
 "transverse abdominis" = "cơ ngang bụng";
 /* Plank · stabilisers */
@@ -7914,12 +7952,6 @@
 "The bent knee caving inward over the arch as you sink." = "Gối gập đổ vào trong, phía trên vòm bàn chân, khi bạn hạ xuống.";
 /* Cossack Squat · mistake */
 "The heel of the bent leg lifting off the floor at the bottom." = "Gót của chân gập nhấc khỏi sàn ở điểm thấp nhất.";
-/* Cossack Squat · setup */
-"Stand with your feet about twice shoulder-width apart." = "Đứng với hai chân rộng khoảng gấp đôi vai.";
-/* Cossack Squat · setup */
-"Turn your toes out slightly." = "Xoay mũi chân hơi ra ngoài.";
-/* Cossack Squat · setup */
-"Brace your core, chest up, before shifting to one side." = "Gồng chặt cơ lõi, ưỡn ngực, trước khi dồn người sang một bên.";
 /* Cossack Squat · mistakeBadge */
 "HEEL LIFTING" = "GÓT NHẤC LÊN";
 /* Cossack Squat · correctCue */
@@ -7948,10 +7980,6 @@
 "Stopping at a quarter or half squat, the hips staying high." = "Dừng ở mức squat một phần tư hoặc nửa biên độ, hông vẫn cao.";
 /* Dumbbell Sumo Squat · mistake */
 "The dumbbell swinging forward in front of the knees at the bottom." = "Tạ đơn đung đưa ra trước gối ở điểm thấp nhất.";
-/* Dumbbell Sumo Squat · setup */
-"Hold one dumbbell upright by its top end with both hands." = "Hai tay giữ đầu trên của một quả tạ đơn dựng đứng.";
-/* Dumbbell Sumo Squat · setup */
-"Let it hang at arm's length between your legs." = "Để tạ treo giữa hai chân, tay duỗi thẳng.";
 /* Dumbbell Sumo Squat · correctCue */
 "Thighs reach parallel" = "Đùi chạm mức song song";
 /* Dumbbell Sumo Squat · mistakeCue */
@@ -9291,7 +9319,7 @@
 /* Assisted Nordic Curl · label */
 "Band just strong enough" = "Dây vừa đủ lực";
 /* Assisted Nordic Curl · title */
-"Band Set-Up" = "Bố trí dây";
+"Band Setup" = "Bố trí dây";
 /* Assisted Nordic Curl · mistake */
 "Using a band so strong that you hang in it and barely lean, so the hamstrings are hardly loaded." = "Dùng dây quá khỏe đến mức bạn treo người vào dây và gần như không đổ người, khiến nhóm cơ đùi sau hầu như không chịu tải.";
 /* Assisted Nordic Curl · mistake */
@@ -13328,8 +13356,6 @@
 "Stopping each rep with the trunk still tipped forward, the hips never coming all the way through." = "Dừng mỗi lần khi thân vẫn còn nghiêng về trước, hông không bao giờ đẩy hết ra trước.";
 /* Cable Pull-Through · mistake */
 "Bending the elbows to row the rope up toward the stomach as you stand, the arms finishing the rep." = "Gập khuỷu tay kéo dây thừng lên về phía bụng khi đứng lên, để tay hoàn tất mỗi lần.";
-/* Cable Pull-Through · title */
-"Set-Up" = "Chuẩn bị";
 /* Cable Pull-Through · mistake */
 "Standing so close to the pulley that the weight settles back onto the stack at the bottom of each hinge." = "Đứng quá gần ròng rọc khiến tạ đặt trở lại cột tạ ở đáy mỗi lần gập hông.";
 /* Cable Pull-Through · setup */
@@ -14890,6 +14916,326 @@
 "Set a decline bench with its head end toward a low pulley." = "Đặt ghế dốc xuống, đầu ghế quay về phía một ròng rọc thấp.";
 /* Decline Cable Triceps Extension · setup */
 "Take the bar overhand and start with straight arms, tilted slightly back toward your head." = "Cầm sấp thanh, bắt đầu với tay thẳng, hơi ngả về phía đầu.";
+/* Dumbbell Around the World · mistake */
+"Shrugging the shoulders up before the arms pass shoulder height." = "Nhún vai lên trước khi tay qua khỏi ngang vai.";
+/* Dumbbell Around the World · setup */
+"Hold the dumbbells end to end in front of your thighs, palms facing forward." = "Cầm hai tạ đơn nối đầu nhau trước đùi, lòng bàn tay hướng ra trước.";
+/* Alternating Step-Up Jump · label */
+"Land on the forefoot" = "Tiếp đất bằng mũi chân";
+/* Alternating Step-Up Jump · mistake */
+"Folding forward at the waist and looking down at the step." = "Gập người về phía trước ở eo và cúi nhìn xuống bục.";
+/* Alternating Step-Up Jump · mistake */
+"Letting the knee on the step cave in toward the other leg as you land." = "Để gối của chân trên bục đổ vào trong về phía chân kia khi tiếp đất.";
+/* Alternating Step-Up Jump · mistake */
+"Landing on the toes with the heel hanging off the back of the step." = "Tiếp đất bằng mũi chân với gót thò ra ngoài mép sau của bục.";
+/* Alternating Step-Up Jump · mistake */
+"Landing on straight, stiff legs, so the jolt goes into the knees." = "Tiếp đất với hai chân thẳng cứng, nên lực dội dồn vào gối.";
+/* Alternating Step-Up Jump · mistake */
+"Landing heel first, so every switch lands with a thud." = "Tiếp đất bằng gót trước, nên mỗi lần đổi chân đều dậm nặng xuống.";
+/* Alternating Step-Up Jump · setup */
+"Rest your hands on your hips, chest up, leaning a little forward." = "Chống tay lên hông, ngực cao, người hơi nghiêng về phía trước.";
+/* Alternating Step-Up Jump · correctNote */
+"Land on the forefoot and let the knees and hips bend as the feet touch, so the step leg and the floor leg share the landing and each switch stays light." = "Tiếp đất bằng phần trước bàn chân và để gối, hông gập lại khi chân chạm, nhờ đó chân trên bục và chân dưới sàn cùng chia lực tiếp đất và mỗi lần đổi chân đều nhẹ nhàng.";
+/* Alternating Step-Up Jump · mistakeNote */
+"Landing on straight legs stops the drop at once, so the jolt goes into the knees and hips instead of being taken by the muscles." = "Tiếp đất với chân thẳng làm người dừng lại đột ngột, nên lực dội đi vào gối và hông thay vì được các cơ hấp thụ.";
+/* Lateral Step Shuffle · label */
+"Whole foot on the step" = "Cả bàn chân trên bục";
+/* Lateral Step Shuffle · label */
+"Light feet" = "Tiếp đất nhẹ";
+/* Lateral Step Shuffle · mistake */
+"Rounding the back and dropping the head to watch the step." = "Cong lưng và cúi đầu nhìn xuống bục.";
+/* Lateral Step Shuffle · mistake */
+"Letting the knees cave in toward each other as you land." = "Để hai gối đổ vào trong về phía nhau khi tiếp đất.";
+/* Lateral Step Shuffle · mistake */
+"Landing with part of the foot hanging over the side of the step." = "Tiếp đất với một phần bàn chân thò ra ngoài mép bên của bục.";
+/* Lateral Step Shuffle · setup */
+"Set a low step, 20 to 30 cm high, with its long side pointing forward, and check that it will not slide." = "Đặt một bục thấp, cao 20 đến 30 cm, theo chiều dọc (cạnh dài hướng về phía trước) và kiểm tra để bục không trượt.";
+/* Lateral Step Shuffle · setup */
+"Stand beside it with one whole foot on the step and the other on the floor, feet a little wider than the hips." = "Đứng cạnh bục, cả bàn một chân đặt trên bục, chân kia trên sàn, hai chân rộng hơn hông một chút.";
+/* Lateral Step Shuffle · setup */
+"Push the hips back and lean the chest forward a little, back flat." = "Đẩy hông ra sau và đổ ngực về trước một chút, lưng phẳng.";
+/* Lateral Step Shuffle · setup */
+"Hop sideways over the step: the step foot lands on the floor on the far side as the other foot lands on the step." = "Bật ngang qua bục: chân trên bục đáp xuống sàn ở phía bên kia, đồng thời chân kia đáp lên bục.";
+/* Lateral Step Shuffle · setup */
+"Land on the forefeet with soft knees, swing the arms in turn and hop straight back the other way." = "Tiếp đất bằng phần trước bàn chân, gối hơi chùng, đánh tay so le và bật ngay trở lại phía bên kia.";
+/* Landmine Hack Squat · label */
+"Lean back" = "Ngả ra sau";
+/* Landmine Hack Squat · label */
+"Feet out in front" = "Chân đặt ra trước";
+/* Landmine Hack Squat · label */
+"Both hands on the bar" = "Cả hai tay giữ thanh";
+/* Landmine Hack Squat · mistake */
+"Folding forward at the hips as you sink, so the back comes off the plate and the lower back takes the load." = "Gập người ra trước từ hông khi hạ xuống, khiến lưng rời khỏi bánh tạ và lưng dưới phải gánh tải.";
+/* Landmine Hack Squat · mistake */
+"Standing with the feet straight under the hips, so the knees travel far past the toes and the heels peel up at the bottom." = "Đứng với hai bàn chân ngay dưới hông, khiến gối tiến xa qua mũi chân và gót nhấc lên ở điểm thấp nhất.";
+/* Landmine Hack Squat · mistake */
+"Holding on with one hand, so the end of the bar can roll off the shoulder." = "Chỉ giữ bằng một tay, khiến đầu thanh có thể lăn khỏi vai.";
+/* Landmine Hack Squat · setup */
+"Lift the loaded end, turn your back to the landmine and rest the bar on one shoulder, the plate against your upper back." = "Nhấc đầu có tạ lên, quay lưng về phía landmine và đặt thanh lên một bên vai, bánh tạ áp vào lưng trên.";
+/* Landmine Hack Squat · setup */
+"Hold the end of the bar with both hands, close in front of your chin." = "Giữ đầu thanh bằng cả hai tay, sát ngay trước cằm.";
+/* Landmine Hack Squat · setup */
+"Walk your feet out in front of you, a little wider than your hips, toes slightly out, and lean back into the plate." = "Bước dần hai chân ra phía trước, rộng hơn hông một chút, mũi chân hơi xoay ra ngoài, và ngả người ra sau tựa vào bánh tạ.";
+/* Landmine Hack Squat · setup */
+"Brace with your legs almost straight; after the last rep, walk your feet back under you and lower the bar off your shoulder." = "Gồng chặt, chân gần thẳng; sau lần cuối, lùi dần hai chân về dưới người rồi hạ thanh từ vai xuống.";
+/* Landmine Hack Squat · mistakeBadge */
+"BACK OFF THE PLATE" = "LƯNG RỜI BÁNH TẠ";
+/* Landmine Hack Squat · correctCue */
+"Back leans into the plate" = "Lưng tựa vào bánh tạ";
+/* Landmine Hack Squat · mistakeCue */
+"Trunk folds forward off the plate" = "Thân gập về trước, lưng rời bánh tạ";
+/* Landmine Hack Squat · correctNote */
+"Leaning back into the plate lets the bar hold your trunk up, so your thighs do the lifting." = "Ngả người ra sau tựa vào bánh tạ giúp thanh đỡ thân người, nhờ vậy đùi đảm nhận việc nâng.";
+/* Landmine Hack Squat · mistakeNote */
+"Folding forward leaves the bar hanging on one shoulder, and the lower back has to hold the trunk up." = "Gập người ra trước khiến thanh treo trên một bên vai, và lưng dưới phải đỡ thân người.";
+/* Belt Squat Machine Sumo Squat · setup */
+"Load the belt squat machine and clip a double-D handle to its chain in place of the belt." = "Lắp tạ vào máy belt squat và móc một tay cầm chữ D đôi vào xích của máy thay cho đai.";
+/* Belt Squat Machine Sumo Squat · setup */
+"Stand on the platforms facing the machine, feet well wider than your shoulders, toes turned out." = "Đứng lên bục, mặt quay về máy, hai chân rộng hơn vai nhiều, mũi chân xoay ra ngoài.";
+/* Belt Squat Machine Sumo Squat · setup */
+"Take the handle with both hands, palms facing each other, and stand up with it, arms long." = "Nắm tay cầm bằng cả hai tay, lòng bàn tay hướng vào nhau, rồi đứng lên cùng tạ, hai tay duỗi dài.";
+/* Belt Squat Machine Sumo Squat · correctNote */
+"Knees pushed out over the toes keep the thighs open, so the glutes and inner thighs work through the whole squat." = "Gối đẩy ra theo hướng mũi chân giúp đùi luôn mở, nhờ đó cơ mông và mặt trong đùi làm việc suốt cả động tác squat.";
+/* Belt Squat Machine Sumo Squat · mistakeNote */
+"When the knees cave in, the inner thighs and glutes lose their stretch and the knee joints twist under the load." = "Khi gối đổ vào trong, mặt trong đùi và cơ mông mất độ căng giãn, và khớp gối bị vặn dưới tải.";
+/* Belt Squat Machine Split Squat · label */
+"Thigh to level" = "Đùi song song sàn";
+/* Belt Squat Machine Split Squat · mistake */
+"Pulling on the rail to get out of the bottom, so the arm does part of the leg's work." = "Kéo vào tay vịn để đứng lên từ điểm thấp nhất, khiến tay làm thay một phần việc của chân.";
+/* Belt Squat Machine Split Squat · setup */
+"Load the belt squat machine and fasten the belt around your hips." = "Lắp tạ vào máy belt squat và thắt đai quanh hông.";
+/* Belt Squat Machine Split Squat · setup */
+"Stand sideways on the platforms, the rail beside you, and clip the belt to the chain between your legs." = "Đứng quay ngang người trên bục, tay vịn ở bên cạnh, và móc đai vào dây xích nằm giữa hai chân.";
+/* Belt Squat Machine Split Squat · setup */
+"Set the foot farther from the rail flat on the platform in front and the ball of the other foot on the one behind." = "Đặt phẳng bàn chân ở phía xa tay vịn lên bục phía trước, và đặt phần trước bàn chân kia lên bục phía sau.";
+/* Belt Squat Machine Split Squat · setup */
+"Hold the rail lightly with the near hand and rest the other hand on your hip." = "Nắm nhẹ tay vịn bằng tay phía gần và đặt tay kia lên hông.";
+/* Belt Squat Machine Split Squat · setup */
+"Stand up to lift the weight and brace your trunk before you start down." = "Đứng lên để nâng tạ và gồng chặt thân người trước khi bắt đầu hạ xuống.";
+/* Belt Squat Machine Step-Up · mistake */
+"Bending the back knee to spring off the floor, which turns the step into a jump." = "Nhún gối chân sau để bật khỏi sàn, biến động tác bước lên thành cú nhảy.";
+/* Belt Squat Machine Step-Up · mistake */
+"Stopping with the working knee still well bent, so the hips never get all the way up." = "Dừng khi gối chân tập vẫn còn gập nhiều, khiến hông không lên được hết cỡ.";
+/* Belt Squat Machine Step-Up · setup */
+"Load the belt squat machine and clip a single D-handle to its chain in place of the belt." = "Lắp tạ vào máy belt squat và móc một tay cầm chữ D vào xích của máy thay cho đai.";
+/* Belt Squat Machine Step-Up · setup */
+"Lay a bumper plate flat on one of the platforms for extra height." = "Đặt phẳng một bánh tạ cao su lên một trong hai bục để tăng độ cao.";
+/* Belt Squat Machine Step-Up · setup */
+"Stand on the floor behind that platform, facing the rail, and set your whole working foot flat on the plate." = "Đứng dưới sàn phía sau bục đó, mặt hướng về tay vịn, và đặt cả bàn chân tập phẳng lên bánh tạ.";
+/* Belt Squat Machine Step-Up · setup */
+"Take the handle in the hand opposite the working leg and rest the other hand on the rail in front." = "Nắm tay cầm bằng tay đối bên với chân tập và đặt tay kia lên tay vịn phía trước.";
+/* Belt Squat Machine Step-Up · setup */
+"Lean forward over the working foot with a flat back, the loaded arm straight and the back foot on its toes." = "Nghiêng người ra trước với lưng phẳng, thân ở phía trên bàn chân tập, tay mang tạ duỗi thẳng và chân sau chống bằng mũi chân.";
+/* Belt Squat Machine Calf Raise · label */
+"Heels below the edge" = "Gót dưới mép bục";
+/* Belt Squat Machine Calf Raise · label */
+"Hips over the feet" = "Hông ngay trên bàn chân";
+/* Belt Squat Machine Calf Raise · mistake */
+"Turning each rep around with the heels level with the platform or higher." = "Đổi chiều mỗi lần khi gót ngang bằng hoặc cao hơn mặt bục.";
+/* Belt Squat Machine Calf Raise · mistake */
+"Pushing the hips back behind the feet, so you hang on the rail." = "Đẩy hông ra phía sau bàn chân, khiến bạn treo người vào tay vịn.";
+/* Belt Squat Machine Calf Raise · setup */
+"Load the belt squat machine, fasten the belt around your hips and clip it to the chain." = "Lắp tạ vào máy belt squat, thắt đai quanh hông và móc đai vào xích.";
+/* Belt Squat Machine Calf Raise · setup */
+"Hold the rail in front of you with both hands, arms almost straight." = "Nắm tay vịn phía trước bằng cả hai tay, cánh tay gần như duỗi thẳng.";
+/* Belt Squat Machine Calf Raise · setup */
+"Set the balls of your feet on the back edge of the platforms, hip-width apart, heels hanging off." = "Đặt phần trước bàn chân lên mép sau của bục, rộng bằng hông, gót để hẫng.";
+/* Belt Squat Machine Calf Raise · setup */
+"Lean forward from the hips with a flat back and let your heels sink below the edge." = "Nghiêng người ra trước từ hông với lưng phẳng và để gót hạ xuống dưới mép bục.";
+/* Belt Squat Machine B-Stance Romanian Deadlift · setup */
+"Load the belt squat machine and clip a short straight bar to its chain in place of the belt." = "Lắp tạ vào máy belt squat và móc một thanh thẳng ngắn vào xích của máy thay cho đai.";
+/* Belt Squat Machine B-Stance Romanian Deadlift · setup */
+"Stand on the platforms facing the machine, feet hip-width." = "Đứng lên bục, mặt quay về máy, hai chân rộng bằng hông.";
+/* Belt Squat Machine B-Stance Romanian Deadlift · setup */
+"Step one foot back until its toes are level with the front heel, then lift the back heel." = "Bước một chân ra sau đến khi mũi chân ngang gót chân trước, rồi nhấc gót chân sau.";
+/* Belt Squat Machine B-Stance Romanian Deadlift · setup */
+"Put your weight on the whole front foot, soften that knee and brace." = "Dồn trọng lượng lên cả bàn chân trước, hơi chùng gối chân đó và gồng chặt.";
+/* Landmine Romanian Deadlift · setup */
+"Stand facing the landmine, feet hip-width, with the end of the bar between your feet." = "Đứng đối diện landmine, hai chân rộng bằng hông, đầu thanh nằm giữa hai bàn chân.";
+/* Landmine Romanian Deadlift · setup */
+"Clasp the end of the bar, one hand over the other, and stand up with it, arms long." = "Nắm đầu thanh, hai bàn tay chồng lên nhau, rồi đứng lên cùng thanh, hai tay buông dài.";
+/* Landmine Romanian Deadlift · setup */
+"Unlock your knees, lean slightly forward from the hips and brace." = "Hơi chùng gối, nghiêng nhẹ người ra trước từ hông và gồng chặt.";
+/* Landmine Kickstand Romanian Deadlift · mistake */
+"Letting the bar pull the loaded shoulder down, so the trunk twists toward the bar." = "Để thanh kéo vai bên mang tạ xuống, khiến thân xoay về phía thanh.";
+/* Landmine Kickstand Romanian Deadlift · setup */
+"Stand side-on to the landmine, feet hip-width, and pick up the end of the bar with the hand nearest the landmine." = "Đứng quay ngang người với landmine, hai chân rộng bằng hông, và nhấc đầu thanh lên bằng tay phía gần landmine.";
+/* Landmine Kickstand Romanian Deadlift · setup */
+"Step the foot on the same side back until its toes are level with the front heel, then lift the back heel." = "Bước chân cùng bên ra sau đến khi mũi chân ngang gót chân trước, rồi nhấc gót chân sau.";
+/* Landmine Kickstand Romanian Deadlift · setup */
+"Rest the free hand on your hip and square your hips and shoulders." = "Đặt tay còn lại lên hông và giữ cho hông và vai hướng thẳng về trước.";
+/* Wall Romanian Deadlift · label */
+"Toes point down" = "Mũi chân chỉ đất";
+/* Wall Romanian Deadlift · mistake */
+"The hips staying over the standing foot as the chest tips forward, so they never reach back toward the wall." = "Hông vẫn nằm ngay phía trên bàn chân trụ khi ngực đổ về trước, không hề đẩy ra sau về phía tường.";
+/* Wall Romanian Deadlift · mistake */
+"Pushing off the wall with the back foot, so your weight rocks onto the toes of the standing foot." = "Dùng chân sau đạp vào tường, khiến trọng lượng dồn lên mũi chân trụ.";
+/* Wall Romanian Deadlift · mistake */
+"The hip of the back leg rolling open, the knee swinging out to the side and the toes turning out on the wall." = "Hông bên chân sau xoay mở, gối vung sang bên và mũi chân xoay ra ngoài trên tường.";
+/* Wall Romanian Deadlift · setup */
+"Stand with your back to a wall, about a step in front of it, a dumbbell in each hand." = "Đứng quay lưng vào tường, cách tường khoảng một bước chân, mỗi tay cầm một tạ đơn.";
+/* Wall Romanian Deadlift · setup */
+"Bend one knee and put the sole of that foot flat on the wall at knee height, toes pointing down." = "Gập một gối và áp phẳng lòng bàn chân đó lên tường ở ngang gối, mũi chân chỉ xuống đất.";
+/* Wall Romanian Deadlift · setup */
+"Put your weight on the whole standing foot; the wall only helps you balance." = "Dồn trọng lượng lên cả bàn chân trụ; tường chỉ giúp bạn giữ thăng bằng.";
+/* Wall Romanian Deadlift · setup */
+"Soften the standing knee, square your hips to the front and brace." = "Hơi chùng gối chân trụ, giữ hông hướng thẳng về trước và gồng chặt.";
+/* Wall Romanian Deadlift · correctCue */
+"Hips reach back toward the wall" = "Hông đẩy ra sau về phía tường";
+/* Wall Romanian Deadlift · correctNote */
+"Sending your hips back toward the wall with the standing knee only slightly bent stretches that leg's hamstrings and glute under load, which is the point of the lift." = "Đẩy hông ra sau về phía tường với gối chân trụ chỉ hơi gập giúp cơ đùi sau và cơ mông của chân đó giãn ra dưới tải, và đó chính là mục đích của bài tập.";
+/* Bench-Supported Dumbbell Romanian Deadlift · label */
+"Calves against the bench" = "Bắp chân áp sát ghế";
+/* Bench-Supported Dumbbell Romanian Deadlift · mistake */
+"The calves coming off the bench as the knees slide forward, which turns the hinge into a squat." = "Bắp chân rời khỏi ghế khi gối trượt ra trước, biến động tác gập hông thành squat.";
+/* Bench-Supported Dumbbell Romanian Deadlift · mistake */
+"Leaning back on the bench so it takes your weight, the toes lifting off the floor." = "Ngả người ra sau tì vào ghế khiến ghế gánh trọng lượng của bạn, mũi chân nhấc khỏi sàn.";
+/* Bench-Supported Dumbbell Romanian Deadlift · setup */
+"Set a flat bench behind you with its long side toward you, secured so it cannot slide." = "Đặt một ghế phẳng phía sau bạn, cạnh dài hướng về phía bạn, cố định chắc để ghế không trượt.";
+/* Bench-Supported Dumbbell Romanian Deadlift · setup */
+"Take a dumbbell in each hand and step back until both calves rest against the long side of the pad, feet hip-width." = "Mỗi tay cầm một tạ đơn và lùi lại đến khi cả hai bắp chân áp vào cạnh dài của đệm ghế, hai chân rộng bằng hông.";
+/* Smith Machine Deficit Stiff-Leg Deadlift · setup */
+"Place a low, stable step inside the Smith machine, under the bar." = "Đặt một bục kê thấp, vững chắc trong máy Smith, ngay dưới thanh.";
+/* Smith Machine Deficit Stiff-Leg Deadlift · setup */
+"Hook the bar just below hip height as you stand on the step, with the safety stops just below the lowest point of your rep." = "Gài thanh lên móc sao cho khi bạn đứng trên bục, thanh thấp hơn hông một chút, và đặt chốt an toàn ngay dưới điểm thấp nhất của mỗi lần.";
+/* Smith Machine Deficit Stiff-Leg Deadlift · setup */
+"Stand on the step with your feet hip-width apart and under the bar." = "Đứng lên bục, hai chân rộng bằng hông và nằm ngay dưới thanh.";
+/* Smith Machine Deficit Stiff-Leg Deadlift · setup */
+"Brace and twist the bar off the hooks; after the last rep, hook it again before you step down." = "Gồng chặt và xoay thanh ra khỏi móc; sau lần cuối, móc thanh lại trước khi bước xuống.";
+/* Smith Machine Deficit Deadlift · correctNote */
+"A braced, flat back lets the hips and legs carry the load through the extra depth the step gives." = "Lưng phẳng, gồng chặt giúp hông và chân gánh tải suốt phần độ sâu tăng thêm nhờ bục.";
+/* Smith Machine Deficit Sumo Deadlift · setup */
+"Stand on the step, feet wider than your shoulders and under the bar, toes turned out." = "Đứng lên bục, hai chân rộng hơn vai và nằm dưới thanh, mũi chân xoay ra ngoài.";
+/* Smith Machine Deficit Sumo Deadlift · setup */
+"Grip the bar overhand, hands closer together than your knees, and stand tall with the knees soft." = "Cầm sấp thanh, hai tay đặt hẹp hơn hai gối, và đứng thẳng, gối hơi chùng.";
+/* Smith Machine Deficit Sumo Deadlift · correctNote */
+"Knees pushed out over the toes keep the hips open, so the glutes and inner thighs help drive the bar up." = "Gối đẩy ra theo hướng mũi chân giúp hông luôn mở, nhờ đó cơ mông và mặt trong đùi góp sức đẩy thanh lên.";
+/* Bench-Supported Dumbbell Hip Abduction · label */
+"Torso steady" = "Thân giữ vững";
+/* Bench-Supported Dumbbell Hip Abduction · label */
+"Dumbbell on thigh" = "Tạ đơn tì lên đùi";
+/* Bench-Supported Dumbbell Hip Abduction · label */
+"Support arm firm" = "Tay chống vững";
+/* Bench-Supported Dumbbell Hip Abduction · mistake */
+"Stopping with the leg only halfway out, before the point where the glutes work hardest." = "Dừng khi chân mới đưa sang bên được nửa đường, chưa tới điểm cơ mông làm việc mạnh nhất.";
+/* Bench-Supported Dumbbell Hip Abduction · mistake */
+"Rocking the upper body far over toward the bench to swing the leg higher." = "Đổ hẳn thân trên về phía ghế để vung chân lên cao hơn.";
+/* Bench-Supported Dumbbell Hip Abduction · mistake */
+"Lifting the dumbbell off the thigh with the arm as the leg rises." = "Dùng tay nhấc tạ khỏi đùi khi chân nâng lên.";
+/* Bench-Supported Dumbbell Hip Abduction · mistake */
+"Letting the supporting arm give way and dropping your weight onto the bench." = "Để tay chống sụp xuống và đổ trọng lượng lên ghế.";
+/* Bench-Supported Dumbbell Hip Abduction · mistake */
+"Letting the leg drop back down instead of lowering it slowly." = "Để chân rơi trở xuống thay vì hạ từ từ.";
+/* Bench-Supported Dumbbell Hip Abduction · setup */
+"Stand alongside the bench, looking toward its raised end, the standing leg on the bench side." = "Đứng cạnh ghế, mặt hướng về phía đầu ghế dựng cao, chân trụ ở phía gần ghế.";
+/* Bench-Supported Dumbbell Hip Abduction · setup */
+"Rest the near hand on the top end of the back pad, elbow bent, and hold a dumbbell in the other hand." = "Chống tay gần ghế lên đầu trên của đệm lưng, khuỷu tay gập, tay kia cầm một tạ đơn.";
+/* Bench-Supported Dumbbell Hip Abduction · setup */
+"Hinge forward from the hips with a flat back and rest the dumbbell on the outside of the working thigh." = "Gập hông đổ người ra trước với lưng phẳng và tì tạ đơn lên mặt ngoài đùi của chân tập.";
+/* Bench-Supported Dumbbell Hip Abduction · setup */
+"Keep the standing knee soft, bend the working knee and set the working foot on its toes beside the standing foot." = "Giữ gối chân trụ hơi chùng, gập gối chân tập và chống mũi chân tập xuống sàn, cạnh bàn chân trụ.";
+/* Bench-Supported Dumbbell Hip Abduction · correctCue */
+"Steady trunk, leg lifts from the hip" = "Thân giữ vững, nâng chân từ hông";
+/* Bench-Supported Dumbbell Hip Abduction · mistakeCue */
+"Trunk rocks toward the bench, leg swings up" = "Thân đổ về phía ghế, chân vung lên";
+/* Bench-Supported Dumbbell Hip Abduction · correctNote */
+"With the trunk steady, the glutes lift the leg and the dumbbell on their own, and they work hardest as the thigh nears level." = "Khi thân giữ vững, cơ mông tự mình nâng cả chân lẫn tạ đơn, và làm việc mạnh nhất khi đùi gần nằm ngang.";
+/* Bench-Supported Dumbbell Hip Abduction · mistakeNote */
+"Rocking toward the bench lifts the foot higher, but the extra height comes from the waist and pelvis, not the hip." = "Đổ người về phía ghế giúp bàn chân lên cao hơn, nhưng phần cao thêm đến từ eo và khung chậu, không phải từ hông.";
+/* Seated Leg Raise · label */
+"Back on the pads" = "Lưng tựa vào đệm";
+/* Seated Leg Raise · label */
+"Feet to eye level" = "Chân lên ngang mắt";
+/* Seated Leg Raise · mistake */
+"Rocking forward off the pads and back again to swing the legs up." = "Đổ người ra trước rời khỏi đệm rồi ngả ngược lại để vung chân lên.";
+/* Seated Leg Raise · mistake */
+"Letting the lower back arch as the legs come down low." = "Để lưng dưới ưỡn khi chân hạ xuống thấp.";
+/* Seated Leg Raise · mistake */
+"Dropping the legs until the heels hit the floor, then bouncing them back up." = "Thả rơi chân đến khi gót đập xuống sàn, rồi nảy bật chân lên lại.";
+/* Seated Leg Raise · setup */
+"Sit on a lat pulldown seat with your back to the weight stack." = "Ngồi lên ghế của máy kéo xô, lưng quay về phía cột tạ.";
+/* Seated Leg Raise · setup */
+"Lean back against the thigh pads and hook your arms over and behind them." = "Ngả người ra sau tựa vào đệm đùi và quàng hai tay qua phía trên rồi ra sau đệm.";
+/* Seated Leg Raise · setup */
+"Bring your hands under the pads and grip the edge of the seat behind you." = "Đưa hai bàn tay xuống dưới đệm và nắm mép ghế phía sau bạn.";
+/* Seated Leg Raise · setup */
+"Straighten your legs, feet together, toes pointed, heels just off the floor." = "Duỗi thẳng chân, hai bàn chân khép sát, mũi chân duỗi, gót cách sàn một chút.";
+/* Seated Leg Raise · correctNote */
+"With the back held against the pads, the abs and hip flexors have to lift the legs on their own." = "Khi lưng tựa chắc vào đệm, cơ bụng và nhóm cơ gấp hông phải tự mình nâng chân lên.";
+/* Seated Leg Raise · mistakeNote */
+"Each rock of the trunk throws the legs up, so the abs and hip flexors do less of the lift." = "Mỗi lần lắc thân sẽ hất chân lên, nên cơ bụng và nhóm cơ gấp hông làm ít việc hơn.";
+/* Seated Leg Raise (Over Barbell) · label */
+"Legs over the bar" = "Chân vượt qua thanh";
+/* Seated Leg Raise (Over Barbell) · label */
+"Ribs down" = "Hạ sườn";
+/* Seated Leg Raise (Over Barbell) · mistake */
+"Letting the legs part to pass the bar one at a time instead of lifting both over it." = "Để hai chân tách ra, lần lượt từng chân qua thanh thay vì nâng cả hai cùng vượt qua.";
+/* Seated Leg Raise (Over Barbell) · mistake */
+"Rocking the trunk from side to side to swing the legs over the bar." = "Lắc thân sang hai bên để vung chân qua thanh.";
+/* Seated Leg Raise (Over Barbell) · setup */
+"Stand a fixed-weight EZ bar upright in front of a lat pulldown seat, as far out as your ankles will reach." = "Dựng đứng một thanh EZ liền tạ trước ghế máy kéo xô, xa vừa tầm cổ chân bạn với tới.";
+/* Seated Leg Raise (Over Barbell) · setup */
+"Sit with your back to the weight stack, lean back against the thigh pads and hook your arms over and behind them." = "Ngồi quay lưng về phía cột tạ, ngả người ra sau tựa vào đệm đùi và quàng hai tay qua phía trên rồi ra sau đệm.";
+/* Seated Leg Raise (Over Barbell) · setup */
+"Hold your straight legs together, low on one side of the bar, heels just off the floor." = "Khép hai chân duỗi thẳng sát nhau, giữ thấp ở một bên thanh, gót cách sàn một chút.";
+/* Seated Leg Raise (Over Barbell) · mistakeBadge */
+"ONE LEG AT A TIME" = "TỪNG CHÂN MỘT";
+/* Seated Leg Raise (Over Barbell) · correctCue */
+"Both legs over the bar together" = "Hai chân cùng vượt qua thanh";
+/* Seated Leg Raise (Over Barbell) · mistakeCue */
+"Legs part to get around the bar" = "Hai chân tách ra để lách qua thanh";
+/* Seated Leg Raise (Over Barbell) · correctNote */
+"Lifting both straight legs over the bar at once keeps their full weight on the abs and obliques." = "Nâng cả hai chân thẳng qua thanh cùng lúc giúp cơ bụng và cơ chéo bụng luôn gánh trọn sức nặng của hai chân.";
+/* Seated Leg Raise (Over Barbell) · mistakeNote */
+"When the legs cross one at a time, the abs and obliques never have to lift both of them over the bar at once." = "Khi từng chân lần lượt vượt qua, cơ bụng và cơ chéo bụng không lúc nào phải nâng cả hai chân qua thanh cùng lúc.";
+/* Bench-Supported Single-Arm Cable Pulldown · label */
+"No twist" = "Không vặn";
+/* Bench-Supported Single-Arm Cable Pulldown · label */
+"Ribs to the hip" = "Sườn về hông";
+/* Bench-Supported Single-Arm Cable Pulldown · mistake */
+"Leaning away from the working arm at the bottom, so the elbow stops short of the hip." = "Nghiêng người ra xa tay đang tập ở điểm thấp nhất, khiến khuỷu tay dừng lại khi chưa về tới hông.";
+/* Bench-Supported Single-Arm Cable Pulldown · mistake */
+"Curling the wrist in toward the forearm at the finish instead of turning the palm up." = "Gập cổ tay về phía cẳng tay ở cuối động tác thay vì xoay ngửa lòng bàn tay.";
+/* Bench-Supported Single-Arm Cable Pulldown · setup */
+"Set a bench to a steep incline and place it with the back pad on the high pulley side." = "Chỉnh ghế tập lên độ dốc cao và đặt ghế sao cho đầu có đệm lưng nằm về phía ròng rọc trên cao.";
+/* Bench-Supported Single-Arm Cable Pulldown · setup */
+"Take the handle in one hand and straddle the seat facing the back pad, trunk upright, feet wide and flat on the floor." = "Một tay nắm tay cầm, ngồi dạng chân hai bên ghế, mặt quay về đệm lưng, thân thẳng đứng, hai bàn chân mở rộng và đặt phẳng trên sàn.";
+/* Bench-Supported Single-Arm Cable Pulldown · setup */
+"Lay your free arm across the back pad and hold its edge on the working side." = "Gác tay không tập ngang qua đệm lưng và bám vào mép đệm ở phía tay đang tập.";
+/* Bench-Supported Single-Arm Cable Pulldown · setup */
+"Let the cable draw the working arm long toward the pulley, palm facing in and slightly down." = "Để dây cáp kéo cánh tay đang tập duỗi dài về phía ròng rọc, lòng bàn tay hướng vào trong và hơi úp xuống.";
+/* Bench-Supported Single-Arm Cable Pulldown · correctCue */
+"Free arm holds on, elbow to hip" = "Tay còn lại bám chắc, khuỷu tay về hông";
+/* Bench-Supported Single-Arm Cable Pulldown · correctNote */
+"Holding the pad with the free arm keeps your trunk from twisting, so one lat pulls the handle all the way down." = "Tay còn lại bám đệm giữ cho thân không xoay, nên cơ lưng rộng một bên kéo tay cầm xuống hết biên độ.";
+/* Floor-Seated Rope Lat Pulldown · mistake */
+"Hips lifting off the pad as the weight gets heavy." = "Hông bị nhấc khỏi đệm khi tạ nặng dần.";
+/* Floor-Seated Rope Lat Pulldown · setup */
+"Lay a low pad on the floor in front of the cable station." = "Đặt một tấm đệm thấp xuống sàn, phía trước máy cáp.";
+/* Floor-Seated Rope Lat Pulldown · setup */
+"Sit down on the pad facing the station, knees bent, feet flat on the floor." = "Ngồi xuống đệm, mặt quay về máy cáp, gối gập, bàn chân đặt phẳng trên sàn.";
+/* Floor-Seated Rope Lat Pulldown · setup */
+"Start with the rope drawing your arms long overhead, your trunk tipped slightly forward and your core braced." = "Bắt đầu với hai tay được dây thừng kéo duỗi dài lên qua đầu, thân hơi nghiêng ra trước và cơ lõi gồng chặt.";
+/* Floor-Seated Rope Lat Pulldown · correctCue */
+"Slight lean back, elbows drive down" = "Hơi ngả người ra sau, khuỷu tay kéo xuống";
+/* Floor-Seated Rope Lat Pulldown · correctNote */
+"A slight lean back gives the rope a clear path to the chest, and the lats draw the elbows down to the ribs." = "Hơi ngả người ra sau mở đường cho dây thừng về ngực, và cơ lưng rộng kéo khuỷu tay xuống tới sườn.";
+/* Floor-Seated Rope High Row · label */
+"Elbows out" = "Khuỷu mở rộng";
+/* Floor-Seated Rope High Row · mistake */
+"Sitting up as the arms straighten, then rocking back to swing the rope in." = "Ngồi thẳng dậy khi tay duỗi ra, rồi ngả người ra sau lấy đà kéo dây về.";
+/* Floor-Seated Rope High Row · mistake */
+"Pulling the rope down to the stomach, so the lats take over from the upper back." = "Kéo dây thừng xuống tới bụng, khiến cơ lưng rộng làm thay phần việc của lưng trên.";
+/* Floor-Seated Rope High Row · setup */
+"Lean your trunk well back with the spine straight, arms long toward the pulley, and brace to hold that lean." = "Ngả người hẳn ra sau, cột sống thẳng, hai tay duỗi dài về phía ròng rọc, rồi gồng chặt để giữ nguyên độ ngả đó.";
+/* Floor-Seated Rope High Row · correctCue */
+"Steady lean, upper back pulls" = "Giữ vững độ ngả, lưng trên kéo";
+/* Floor-Seated Rope High Row · mistakeCue */
+"Sitting up, then rocking back" = "Ngồi thẳng dậy rồi ngả ra sau";
+/* Floor-Seated Rope High Row · correctNote */
+"With the lean held still, the upper back has to pull the rope in on its own." = "Khi độ ngả được giữ yên, lưng trên phải tự mình kéo dây về.";
+/* Floor-Seated Rope High Row · mistakeNote */
+"Sitting up and rocking back swings the rope in with your body weight, so the upper back does less of the work." = "Ngồi thẳng dậy rồi ngả ra sau là lấy trọng lượng cơ thể làm đà kéo dây về, nên lưng trên làm ít việc hơn.";
 /* benchScapula · title */
 "Shoulder Blades in X-Ray" = "Xương bả vai (X-quang)";
 /* benchScapula · summary */
@@ -14919,7 +15265,7 @@
 /* benchScapula · muscleLabel */
 "Mid & lower traps, rhomboids" = "Cơ thang giữa & dưới, cơ trám";
 /* backBarSetup · title */
-"Back-Bar Set-Up in X-Ray" = "Đặt thanh trên lưng (X-quang)";
+"Back-Bar Setup in X-Ray" = "Đặt thanh trên lưng (X-quang)";
 /* backBarSetup · summary */
 "Grip the bar tight, lock the shoulder blades, brace, then pull the elbows down and back." = "Cầm chặt thanh, khóa xương bả vai, gồng chặt, rồi kéo khuỷu tay xuống và ra sau.";
 /* backBarSetup · chip */
@@ -14947,11 +15293,11 @@
 /* backBarSetup · caption */
 "Ready: grip tight, shoulder blades locked, core braced" = "Sẵn sàng: cầm chặt, xương bả vai khóa, cơ lõi gồng chặt";
 /* backBarSetup · boneLabel */
-"Spine, shoulder blades & hands" = "Cột sống, xương bả vai & bàn tay";
+"Spine, shoulder blades & hands" = "Cột sống, bả vai & bàn tay";
 /* backBarSetup · muscleLabel */
 "Upper back, forearms & core" = "Lưng trên, cẳng tay & cơ lõi";
 /* deadliftSetup · title */
-"Deadlift Set-Up in X-Ray" = "Chuẩn bị Deadlift (X-quang)";
+"Deadlift Setup in X-Ray" = "Chuẩn bị Deadlift (X-quang)";
 /* deadliftSetup · summary */
 "Grip the bar, pull the shoulders down to tighten the lats, brace the back flat, then push the floor away." = "Cầm thanh, kéo vai xuống để siết cơ lưng rộng, gồng chặt giữ lưng phẳng, rồi đạp sàn ra xa.";
 /* deadliftSetup · caption */
@@ -14961,7 +15307,7 @@
 /* deadliftSetup · caption */
 "Hands in from the front: close all five fingers round the bar" = "Đưa tay vào từ phía trước: khép cả năm ngón quanh thanh";
 /* deadliftSetup · chip */
-"Lats" = "Lưng rộng";
+"Lats" = "Cơ xô";
 /* deadliftSetup · caption */
 "Pull the shoulders down: the lats tie the bar to the legs" = "Kéo vai xuống: cơ lưng rộng giữ thanh áp sát chân";
 /* deadliftSetup · caption */
@@ -14973,7 +15319,7 @@
 /* deadliftSetup · caption */
 "Lock out: hips through, shoulders still down" = "Duỗi thẳng: đẩy hông tới, vai vẫn hạ";
 /* deadliftSetup · muscleLabel */
-"Lats, forearms, core & lower back" = "Cơ lưng rộng, cẳng tay, cơ lõi & thắt lưng";
+"Lats, forearms, core & lower back" = "Cơ xô, cẳng tay, cơ lõi & thắt lưng";
 /* benchGrip · title */
 "Bench Grip in X-Ray" = "Cách cầm thanh (X-quang)";
 /* benchGrip · summary */
