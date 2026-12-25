@@ -10,13 +10,13 @@ redirects home; the hand-written support page is `/support/`, next to
 turned the old pages into redirects (run once, done). The app repo is named
 `MUSQ`, so the site repo can't be `musq` (GitHub names ignore case).
 
-What it holds, in English and six more languages:
+What it holds, in English and the app's ten other languages:
 
 | Page | What | Made by |
 | --- | --- | --- |
 | `/` | the app inside phones, then the guides by muscle | `build_site.py`, `pages.tour` |
 | `/exercises/<slug>/` | 30 lifts in 3D | `build_site.py`, `page_copy*.py` |
-| `/exercises/library/` | every exercise of the live app | `build_site.py` |
+| `/exercises/library/` | every exercise of the live app; its search box also knows a guide's local name (the page title up to its first break), equipment, level, muscle and what people call the movement in their language (`search_words.py`, never shown: Kniebeugen, sentadilla, 深蹲) | `build_site.py` |
 | `/foundations/`, `/foundations/<move>/` | the x-ray course, ten moves | `pages.py`, `course.py` |
 | `/stretches/`, `/stretches/<group>/` | 58 stretches in nine groups | `pages.py`, `course.py` |
 | `/stretches/<stretch>/` | one stretch each, English only (57) | `pages.py` |
@@ -24,7 +24,7 @@ What it holds, in English and six more languages:
 ## Building and publishing
 
 ```
-python3 build_site.py            # every page, sitemap.xml, robots.txt (~7 s)
+python3 build_site.py            # every page, the sitemaps, robots.txt (~10 s)
 python3 check_site.py            # links, structured data, sitemap, hreflang, titles
 python3 check_site.py --texts    # the translations of page_text/
 ```
@@ -122,12 +122,26 @@ single stretch pages.
 
 ## Languages
 
-`/vi/ /es/ /pt/ /ja/ /ko/ /zh/` (`/zh/` is Traditional Chinese, `zh-Hant`).
+The app's eleven: English at the root, `/es/ /pt/ /fr/ /de/ /it/ /id/ /vi/ /ja/
+/ko/ /zh/` (`/pt/` is Brazilian Portuguese, `/zh/` Traditional Chinese,
+`zh-Hant`). German, French, Italian and Indonesian came on 2026-12-25.
 `T()` looks a sentence up by its English in `page_text/<lang>.py`, then in
-`site_<lang>.py`; the build names every sentence without a translation.
-Exercise and stretch names stay English. A new language needs `site_xx.py`,
-`page_copy_xx_*.py`, `page_text/xx.py` and its row in `LANGS`, `LANG_NAMES`
-and `OG_LOCALE`.
+`site_<lang>.py`; the build names every sentence without a translation. Cue
+titles, mistakes, muscles and lesson lines come from the app itself
+(`app_strings.py`), so the site follows the style guides in
+`Tools/localization/<lang>_glossary.md`. Exercise and stretch names stay
+English; page titles start with the name people search for in their language.
+
+A lesson name, film line or interface line of the app can have its own words
+on the web: `NAMES` in `page_text/xx.py` (Lunge is the German word for a lung,
+so the page says Ausfallschritt). A cue title or mistake of the app that reads badly is
+replaced the same way in `xx_src/cues_xx_2.json`, keyed by its English.
+
+A new language needs `site_xx.py`, `xx_src/`, `page_copy_xx_*.py`,
+`page_text/xx.py`, its row in `LANGS`, `LANG_NAMES` and `OG_LOCALE`, its
+screens (`LANGS` in `app_screens.py`), its words in `search_words.py` and the
+words of the play button in the site's `app.js`. “3D · drag to turn” shares its
+line with the logo and may have 25 characters.
 
 `wordmark.py` (Blender) made `assets/musq-wordmark.svg` and `wordmark.json`
 from the same text as the models' print; rerun only to change the logo.
@@ -168,11 +182,12 @@ grey studio (`DS.modelGroundInner`/`Outer`/`Spot`). Stills in `lab/`.
 - Preview: `capture/server.py <site> 4174` (the `musq-capture` config) also
   sends parts of a file, which films need to jump to a moment.
 - Search engines: Google Search Console has the Domain property
-  `sc-domain:musq.app` (verified by a DNS TXT record at Namecheap; the
-  sitemap is submitted). Bing and the other IndexNow engines read the key
-  file `ebb0140d03154f7d807e47e6b9133f88.txt` at the site root: after
-  pushing a rebuild, POST `{"host": "musq.app", "key": …, "keyLocation":
-  "https://musq.app/<key>.txt", "urlList": [the sitemap URLs]}` to
-  `https://api.indexnow.org/indexnow` (202 = accepted). Google has no such
-  API for normal pages: resubmit the sitemap in Search Console, then URL
-  inspection → Request indexing for the main new pages (11 a day).
+  `sc-domain:musq.app` (verified by a DNS TXT record at Namecheap).
+  `sitemap.xml` is submitted there; it names one sitemap per language, so that
+  the page report can be read language by language. After pushing a rebuild:
+  `python3 indexnow.py` tells Bing and the other IndexNow engines (key file
+  `ebb0140d03154f7d807e47e6b9133f88.txt` at the site root); Google has no such
+  door for normal pages: resubmit the sitemap in Search Console, then URL
+  inspection → Request indexing for the main new pages (11 a day). Google finds
+  the rest by itself: on 2026-12-21 all 227 pages of the first seven languages
+  were indexed.

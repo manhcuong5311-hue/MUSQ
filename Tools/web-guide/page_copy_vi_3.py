@@ -54,7 +54,7 @@ COPY_VI = {
     "Face Pull": dict(
         title="Face Pull: Cách Tập Vai Sau Với Máy Cáp Đúng (3D) | MUSQ",
         description="Cách tập Face Pull trên máy cáp cho vai sau và vai khỏe: độ cao dây, vị trí khuỷu tay và xoay vai ra ngoài, minh họa 3D.",
-        intro="Face Pull tập cơ delta sau, cơ thang giữa và nhóm cơ chóp xoay với dây thừng gắn trên ròng rọc cao. Bạn kéo dây về phía mặt, tách hai đầu dây ra và xoay vai ra ngoài. Bài này cân bằng lại các bài đẩy mà hầu hết mọi người tập, và là một trong những bài tốt nhất cho vai khỏe và tư thế đẹp.",
+        intro="Face Pull tập cơ delta sau, cơ thang giữa và nhóm cơ chóp xoay với dây thừng gắn trên ròng rọc đặt ngang tầm mặt. Bạn kéo dây về phía mặt, tách hai đầu dây ra và xoay vai ra ngoài. Bài này cân bằng lại các bài đẩy mà hầu hết mọi người tập, và là một trong những bài tốt nhất cho vai khỏe và tư thế đẹp.",
         steps=[
             "Chỉnh ròng rọc cao từ ngực trên đến ngang mặt, gắn dây thừng và mỗi tay cầm một đầu dây, lòng bàn tay hướng ra ngoài, ngón cái chỉ xuống.",
             "Lùi lại đến khi cáp căng và khuỷu tay còn hơi gập, đứng thẳng người, hai chân song song bám chắc sàn.",
@@ -220,7 +220,7 @@ COPY_VI = {
             "Treo người trên xà đơn với cách cầm sấp, tay duỗi thẳng và vai kéo xuống.",
             "Gồng chặt cơ bụng, giữ hai chân khép và thẳng.",
             "Nâng chân lên phía trước mà không lấy đà.",
-            "Khi chân lên đến ngang hông, cuộn khung chậu lên để thắt lưng hơi cong về phía xà.",
+            "Khi chân lên đến ngang hông, cuộn khung chậu lên về phía xà để thắt lưng hơi cong lại.",
             "Dừng một nhịp, rồi hạ chân chậm đến khi chân buông thẳng bên dưới.",
             "Đợi người hết đung đưa trước lần tiếp theo; co gối để bài tập dễ hơn.",
         ],

@@ -71,6 +71,9 @@ def site():
             for url in re.findall(r'"https://musq\.app(/[^"]*)"', block):
                 if not exists(url):
                     bad(p, 'structured data names a missing', url)
+            for lang in re.findall(r'"inLanguage": "([^"]+)"', block):
+                if f'<html lang="{lang}"' not in t:
+                    bad(p, 'structured data says the page is in', lang)
         words = re.sub(r'<script.*?</script>|<style.*?</style>', '', t, flags=re.S)
         if FIELD.search(words):
             bad(p, 'left-over field', FIELD.search(words)[0])
@@ -86,13 +89,22 @@ def site():
         abouts[about and about[1]].append(p)
         if len(re.findall('<h1', t)) != 1:
             bad(p, 'does not have exactly one h1')
+        if p.startswith('fr/'):  # French puts a no-break space before : ? ! ;
+            shown = re.findall(r'\b(?:aria-label|alt|content)="([^"]*)"', t) + re.split('<[^>]+>', words)
+            for line in {html.unescape(x).strip() for x in shown}:
+                if re.search(r'[^\u00a0\u202f][:?!;](?=\s|$)', line):
+                    bad(p, 'no no-break space before the mark:', line[:80])
 
-    root = ET.parse(SITE / 'sitemap.xml').getroot()
-    listed = [u.find('s:loc', NS).text for u in root.findall('s:url', NS)]
+    # sitemap.xml names one sitemap per language.
+    maps = [m.find('s:loc', NS).text for m in ET.parse(SITE / 'sitemap.xml').getroot().findall('s:sitemap', NS)]
+    roots = [ET.parse(SITE / m.replace(ORIGIN, '').lstrip('/')).getroot() for m in maps]
+    listed = [u.find('s:loc', NS).text for root in roots for u in root.findall('s:url', NS)]
+    if len(set(listed)) != len(listed):
+        bad('sitemaps list twice', [u for u, n in collections.Counter(listed).items() if n > 1][:5])
     for url in listed:
         if not exists(url):
             bad('sitemap lists a missing', url)
-    videos = root.findall('.//v:video', NS)
+    videos = [v for root in roots for v in root.findall('.//v:video', NS)]
     for v in videos:
         get = lambda k: v.find(f'v:{k}', NS).text
         if not (exists(get('thumbnail_loc')) and exists(get('content_loc'))):
@@ -115,14 +127,14 @@ def site():
         for text, on in found.items():
             if len(on) > 1:
                 bad('the same', what, 'on', *on)
-    print(len(pages), 'files,', len(listed), 'in the sitemap with', len(videos), 'videos; structured data:', dict(kinds))
+    print(len(pages), 'files,', len(listed), 'in', len(maps), 'sitemaps with', len(videos), 'videos; structured data:', dict(kinds))
 
 
 def texts():
     import page_text
     from page_text import vi
     wide = lambda s: sum(2 if ord(c) > 0x2e80 else 1 for c in s)  # Japanese and Chinese letters take two places
-    for lang in ('vi', 'es', 'pt', 'ja', 'ko', 'zh'):
+    for lang in sorted(p.stem for p in (HERE / 'page_text').glob('??.py') if p.stem != 'en'):
         m = page_text.text(lang)
         for key, x in [*m.LESSONS.items(), *m.ZONES.items()]:
             if wide(x['title']) > 66 or wide(x['desc']) > 165:

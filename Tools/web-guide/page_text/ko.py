@@ -1,5 +1,8 @@
 """Korean for page_text/en.py, and the other new sentences of the pages (UI). Exercise names stay English."""
 
+# Lines of the app that read better with words of their own.
+NAMES = {'Heels up, back straight': '뒤꿈치를 받치고, 등은 곧게'}
+
 LESSONS = {
     'squat': dict(
         title='스쿼트 자세: 엑스레이로 보는 올바른 예와 잘못된 예 | MUSQ',
@@ -96,7 +99,7 @@ LESSONS = {
         faqs=[('바를 목 뒤로 당겨도 되나요?',
                '몸 앞쪽, 윗가슴으로 당기세요. 목 뒤로 당기면 어깨가 무리한 자세가 되고 얻는 것도 없어요.'),
               ('랫풀다운에서 얼마나 뒤로 기대나요?',
-               '고관절에서 10~30도 정도, 등은 곧게 두세요. 각도는 한 번 정하면 세트 내내 유지합니다.'),
+               '고관절에서 10~30도 정도, 등은 곧게 두세요. 바가 내려올 때 조금 더 기울여도 되지만, 시작할 때 반동을 쓰지는 마세요.'),
               ('아직 풀업을 못 해요. 뭘 하면 되나요?',
                'Lat Pulldown은 체중보다 가벼운 무게로 같은 궤적을 익히게 해 줘요. 여기서도 매 반복을 견갑골부터 시작하고 무게는 천천히 늘리세요.')]),
     'lunge': dict(
@@ -258,9 +261,11 @@ UI = {
     'Chest and arms': '가슴과 팔',
     'Drag the lifter to turn it.': '리프터를 드래그하면 돌아가요.',
     'Easier ways into the moves. They come with MUSQ Premium and Pro.': '동작을 더 쉽게 익히는 방법이에요. MUSQ Premium과 Pro에 들어 있어요.',
+    'Exercise names stay in English.': '운동 이름은 영어 그대로예요.',
     'Exercises': '종목',
     'Exercises built on this move': '이 동작을 쓰는 운동',
     'Find the muscle that feels tight and watch the stretch on a moving 3D body. The orange muscle is the one you should feel.': '뻣뻣한 근육을 찾아 움직이는 3D 몸으로 스트레칭을 보세요. 주황색 근육이 당기는 느낌이 나야 할 곳이에요.',
+    'Footer': '바닥글',
     'Foundations': '기초 과정',
     'Foundations · free x-ray course': '기초 과정 · 무료 엑스레이 강좌',
     'Foundations · move {n} of {all}': '기초 과정 · 동작 {n}/{all}',
@@ -276,10 +281,13 @@ UI = {
     'How to stretch': '스트레칭하는 법',
     'In a squat the knees and hips bend together and you sit down between your feet. In a hip hinge the hips travel back, the knees stay soft and the shins stay close to upright. The Back Squat is the first, the Romanian Deadlift the second.': '스쿼트는 무릎과 고관절이 함께 굽고 두 발 사이로 앉아요. 힙힌지는 엉덩이가 뒤로 가고, 무릎은 살짝만 굽고, 정강이는 거의 수직이에요. Back Squat이 앞의 경우, Romanian Deadlift가 뒤의 경우예요.',
     'In the MUSQ app each lesson plays on a 3D body you can turn and zoom, and it opens the exercises built on the move. The course has {n} free lessons there.': 'MUSQ 앱에서는 돌리고 확대할 수 있는 3D 몸으로 각 레슨이 재생되고, 그 동작을 쓰는 운동으로 이어져요. 앱의 기초 과정에는 무료 레슨이 {n}개 있어요.',
+    'In {n} languages': '{n}개 언어 지원',
     'Inner thighs': '안쪽 허벅지',
     'Learn the base move first': '기본 동작부터 배우기',
     'Learn them in this order. Each has its own film, with the right form, the common mistake and a way to practice it.': '이 순서대로 배우세요. 동작마다 영상이 있고, 올바른 자세와 흔한 실수, 연습 방법을 알려줘요.',
     'MUSQ for iPhone and iPad': 'iPhone과 iPad용 MUSQ',
+    'MUSQ on {name}': '{name}의 MUSQ',
+    'Main': '주 메뉴',
     'Most holds in MUSQ last 30 seconds a side. Common guidelines for adults are 10 to 30 seconds, two to four times, on two or three days a week.': 'MUSQ의 버티는 스트레칭은 대부분 한쪽에 30초예요. 성인에게 흔히 권하는 기준은 10~30초씩 2~4회, 일주일에 2~3일입니다.',
     'MUSQ is a free iPhone app with {n} gym exercises on a 3D lifter, x-ray lessons, stretches and a daily plan. Try {g} free 3D form guides here.': 'MUSQ는 무료 iPhone 앱이에요. 3D 리프터로 보는 헬스 운동 {n}가지, 엑스레이 레슨, 스트레칭, 하루 계획이 들어 있어요. 무료 3D 가이드 {g}개도 여기서 보세요.',
     'MUSQ on iPhone: {what}': 'iPhone의 MUSQ: {what}',

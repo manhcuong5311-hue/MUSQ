@@ -107,7 +107,7 @@ COPY_PT = {
         rest="60–90 s",
         faqs=[
             ("Crucifixo no cabo ou com halteres?",
-             "Os cabos mantêm a tensão no peitoral no topo do movimento, onde os halteres perdem carga, e facilitam mudar o ângulo. Os halteres carregam mais a posição alongada."),
+             "Os cabos mantêm a tensão no peitoral mesmo quando as mãos se encontram, justamente onde os halteres perdem carga, e facilitam mudar o ângulo. Os halteres carregam mais a posição alongada."),
             ("Qual a altura da polia no crossover?",
              "Na altura dos ombros, você trabalha a parte média do peitoral. Com as polias embaixo e o movimento de baixo para cima, o trabalho vai mais para o peitoral superior."),
             ("Os braços ficam esticados no crucifixo no cabo?",

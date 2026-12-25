@@ -29,14 +29,22 @@ WORDS = C.REPO / 'Tools/store-screenshots/words'
 FOUNDATIONS, STRETCHES = '/foundations/', '/stretches/'
 
 
+def app_line(s, app):
+    """A line of the app in the page language. A few have words of the site's own (NAMES in page_text/<lang>.py):
+    in German a Lunge is a lung."""
+    if not B.L:
+        return s
+    return getattr(page_text.text(B.LANG), 'NAMES', {}).get(s) or app(B.LANG).get(s, s)
+
+
 def F(s):
-    """A line of the x-ray course in the page language."""
-    return A.lessons(B.LANG).get(s, s) if B.L else s
+    """A line of the x-ray course."""
+    return app_line(s, A.lessons)
 
 
 def I(s):
     """A string of the app's interface (stretch cues and muscles too)."""
-    return A.interface(B.LANG).get(s, s) if B.L else s
+    return app_line(s, A.interface)
 
 
 def own(kind):
@@ -190,7 +198,7 @@ def tour(app_count):
     coming = '' if B.LIVE_REV == B.WEB_REV else f'<p class="fine">{T("The pictures show version {v}, which is on its way to the App Store.", v=B.WEB_VERSION)}</p>'
     langs = C.languages(B.LIVE_REV)
     if len(langs) > 2:
-        more.append(('globe', T('In {n} languages', n=len(langs)), ', '.join(langs) + '. ' + T('Exercise names stay in English, as in the gym.')))
+        more.append(('globe', T('In {n} languages', n=len(langs)), ', '.join(langs) + '. ' + T('Exercise names stay in English.')))
     extra = ''.join(f'<div class="feature"><span class="ico">{ICON.get(i) or B.ICON[i]}</span><h3>{e(t)}</h3><p>{e(d)}</p></div>' for i, t, d in more)
     return f'''<section class="tour" id="app" aria-labelledby="app-title">
   <div class="demos-head">
@@ -238,7 +246,7 @@ def film(slug, title, parts, eager=False):
       <img src="{media(FOUNDATIONS, slug)}.webp" alt="{B.e(alt)}" width="640" height="800"{'' if eager else ' loading="lazy"'} decoding="async">
       <video src="{media(FOUNDATIONS, slug)}.mp4" muted loop playsinline preload="none" tabindex="-1" aria-hidden="true"></video>
       <span class="verdict" data-verdict hidden></span>
-      <button class="film-btn" type="button" aria-label="{B.e(F('Play'))}: {B.e(title)}" data-play="{B.e(F('Play'))}" data-pause="{B.e(F('Pause'))}">{PLAY}</button>
+      <button class="film-btn" type="button" aria-label="{B.e(F('Play'))}{B.colon()}{B.e(title)}" data-play="{B.e(F('Play'))}" data-pause="{B.e(F('Pause'))}">{PLAY}</button>
       <div class="segs" aria-hidden="true">{segs}</div>
     </div>'''
 
@@ -354,7 +362,7 @@ def move_card(m, number):
     return f'''
     <a class="move-card" href="{lesson_path(m)}">
       <span class="clip"><img src="{clip}.webp" alt="{B.e(alt)}" width="480" height="600" loading="lazy" decoding="async"><video src="{clip}.mp4" muted loop playsinline preload="none" data-inview tabindex="-1" aria-hidden="true"></video></span>
-      <small>{number} · {B.e(B.T(C.GROUPS[m['group']]))}</small><h3>{B.e(title)}</h3><p>{B.e(F(m['daily']))}</p>
+      <small>{number} · {B.e(B.T(C.GROUPS[m['group']]))}</small><h3>{B.soft(title)}</h3><p>{B.e(F(m['daily']))}</p>
     </a>'''
 
 
@@ -574,7 +582,7 @@ def seconds_of(s):
 
 
 def stretch_alt(s):
-    return B.T('{name} on a 3D body, stretching the {target}', name=s['name'], target=I(s['target']).lower())
+    return B.T('{name} on a 3D body, stretching the {target}', name=s['name'], target=B.inside(I(s['target'])))
 
 
 def loop(s, eager=False):
@@ -586,7 +594,7 @@ def loop(s, eager=False):
 def wall(stretches, cls=''):
     """Pictures of stretches, each a link to where it is explained."""
     tiles = ''.join(f'<li><a href="{stretch_path(s)}"><span class="still"><img src="{media(STRETCHES, s["id"])}.webp" alt="{B.e(stretch_alt(s))}" width="270" height="270" loading="lazy" decoding="async"></span>'
-                    f'<strong>{B.e(s["name"])}</strong><small>{B.e(I(s["target"]))}</small></a></li>' for s in stretches)
+                    f'<strong>{B.e(s["name"])}</strong><small>{B.soft(I(s["target"]))}</small></a></li>' for s in stretches)
     return f'<ul class="wall{cls and " " + cls}">{tiles}</ul>'
 
 

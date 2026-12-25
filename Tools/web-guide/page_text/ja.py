@@ -1,5 +1,8 @@
 """Japanese for page_text/en.py, and the other new sentences of the pages (UI). Exercise names stay English."""
 
+# Lines of the app that read better with words of their own.
+NAMES = {'Heels up, back straight': 'かかとを高くして、背中はまっすぐ'}
+
 LESSONS = {
     'squat': dict(
         title='スクワットの正しいフォーム：X線で見る良い例と悪い例 | MUSQ',
@@ -96,7 +99,7 @@ LESSONS = {
         faqs=[('バーを首の後ろに引いてもいい？',
                '体の前で、胸の上部に引きましょう。首の後ろに引くと肩に無理がかかり、得るものはありません。'),
               ('ラットプルダウンではどのくらい後ろに倒す？',
-               '股関節から10〜30度くらい、背中はまっすぐです。角度は最初に決めて、セット中は変えません。'),
+               '股関節から10〜30度くらい、背中はまっすぐです。バーを下ろしながらもう少し倒してもかまいませんが、反動をつけて引き始めないようにします。'),
               ('まだ懸垂ができません。何をすればいい？',
                'Lat Pulldownなら、体重より軽い重さで同じ軌道を覚えられます。こちらも毎レップ肩甲骨から始め、少しずつ重くしましょう。')]),
     'lunge': dict(
@@ -258,9 +261,11 @@ UI = {
     'Chest and arms': '胸と腕',
     'Drag the lifter to turn it.': 'モデルをドラッグすると回せます。',
     'Easier ways into the moves. They come with MUSQ Premium and Pro.': '動きを覚えやすくする方法です。MUSQ PremiumとProで見られます。',
+    'Exercise names stay in English.': '種目名は英語のままです。',
     'Exercises': '種目',
     'Exercises built on this move': 'この動きを使う種目',
     'Find the muscle that feels tight and watch the stretch on a moving 3D body. The orange muscle is the one you should feel.': '張っている筋肉を選び、動く3Dの体でストレッチを確認。オレンジ色の筋肉が、伸びを感じる場所です。',
+    'Footer': 'フッター',
     'Foundations': '基礎コース',
     'Foundations · free x-ray course': '基礎コース · 無料のX線レッスン',
     'Foundations · move {n} of {all}': '基礎コース · 動き {n}/{all}',
@@ -276,10 +281,13 @@ UI = {
     'How to stretch': 'ストレッチのしかた',
     'In a squat the knees and hips bend together and you sit down between your feet. In a hip hinge the hips travel back, the knees stay soft and the shins stay close to upright. The Back Squat is the first, the Romanian Deadlift the second.': 'スクワットでは膝と股関節が一緒に曲がり、両足の間に腰を下ろします。ヒップヒンジではお尻が後ろに動き、膝は軽くゆるめるだけで、すねはほぼ垂直です。Back Squatが前者、Romanian Deadliftが後者です。',
     'In the MUSQ app each lesson plays on a 3D body you can turn and zoom, and it opens the exercises built on the move. The course has {n} free lessons there.': 'MUSQアプリでは、回転も拡大もできる3Dの体で各レッスンが再生され、その動きを使う種目へ進めます。アプリのコースには無料レッスンが{n}本あります。',
+    'In {n} languages': '{n}言語に対応',
     'Inner thighs': '内もも',
     'Learn the base move first': 'まず基本の動きから',
     'Learn them in this order. Each has its own film, with the right form, the common mistake and a way to practice it.': 'この順番で覚えましょう。それぞれに動画があり、正しいフォーム、よくある間違い、練習方法がわかります。',
     'MUSQ for iPhone and iPad': 'iPhoneとiPadのためのMUSQ',
+    'MUSQ on {name}': '{name}のMUSQ',
+    'Main': 'メインメニュー',
     'Most holds in MUSQ last 30 seconds a side. Common guidelines for adults are 10 to 30 seconds, two to four times, on two or three days a week.': 'MUSQのストレッチの多くは左右30秒ずつです。成人の一般的な目安は、1回10〜30秒を2〜4回、週2〜3日です。',
     'MUSQ is a free iPhone app with {n} gym exercises on a 3D lifter, x-ray lessons, stretches and a daily plan. Try {g} free 3D form guides here.': 'MUSQは無料のiPhoneアプリ。{n}種目の3Dモデル、X線レッスン、ストレッチ、毎日のプランを収録。ここでは{g}種目の3Dガイドを無料で見られます。',
     'MUSQ on iPhone: {what}': 'iPhoneのMUSQ：{what}',

@@ -101,7 +101,7 @@ LESSONS = {
         faqs=[('Should I pull the bar behind my neck?',
                'Pull it to your upper chest, in front of you. Behind the neck, the shoulders end up in a strained position and gain nothing from it.'),
               ('How far should I lean back in a lat pulldown?',
-               'About 10 to 30 degrees, from the hips, with a straight back. Set the angle once and keep it for the whole set.'),
+               'About 10 to 30 degrees, from the hips, with a straight back. You can lean a little further as the bar comes down, but don’t swing to start the rep.'),
               ('I can’t do a pull-up yet. What should I train?',
                'The Lat Pulldown teaches the same path with less than your body weight. Start every rep with the shoulder blades there too, and add weight slowly.')]),
     'lunge': dict(

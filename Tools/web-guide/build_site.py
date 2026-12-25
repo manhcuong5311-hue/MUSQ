@@ -7,8 +7,8 @@ Reads exercises.tsv (one row per guide page), the app's SampleData.swift
 page_copy.py (the web-only copy), and writes the hub as the home page
 (index.html), exercises/ (the guides and library/, which lists every exercise
 in the app by muscle), foundations/ and stretches/ (pages.py), waitlist/,
-sitemap.xml and robots.txt, English at the root and six more languages in
-their own folders. support/, privacy.html and terms.html are hand-written.
+a sitemap per language and robots.txt, English at the root and ten more
+languages in their own folders. support/, privacy.html and terms.html are hand-written.
 check_site.py looks over what was built. Models (build_models.sh) and
 pictures (capture/) must be made first; a page without its pictures still
 builds, just without a poster.
@@ -20,15 +20,20 @@ HERE = Path(__file__).resolve().parent
 REPO = HERE.parent.parent
 SITE = Path(sys.argv[sys.argv.index('--site') + 1]) if '--site' in sys.argv else REPO.parent / 'musq-site'
 sys.path.insert(0, str(HERE))
-from cue_fixes import FIXES  # noqa: E402
+from cue_fixes import FIXES, TITLES  # noqa: E402
 from page_copy import COPY  # noqa: E402
-import site_vi as VI  # noqa: E402
 import site_es as ES  # noqa: E402
 import site_pt as PT  # noqa: E402
+import site_fr as FR  # noqa: E402
+import site_de as DE  # noqa: E402
+import site_it as IT  # noqa: E402
+import site_id as ID  # noqa: E402
+import site_vi as VI  # noqa: E402
 import site_ja as JA  # noqa: E402
 import site_ko as KO  # noqa: E402
 import site_zh as ZH  # noqa: E402
 import pages as P  # noqa: E402
+import search_words  # noqa: E402
 import phrases  # noqa: E402
 
 P.B = sys.modules[__name__]
@@ -57,7 +62,7 @@ FILMED = '2026-12-25'  # the lesson films (lessons/)
 MODIFIED = '2026-12-25'
 HAND_WRITTEN = {'/support/': 'support/index.html', '/privacy.html': 'privacy.html', '/terms.html': 'terms.html'}
 GROUPS = {'chest': 'Chest', 'legs': 'Legs', 'back': 'Back', 'shoulders': 'Shoulders', 'arms': 'Arms', 'core': 'Abs'}
-VERSION = '15'
+VERSION = '16'
 # Also pasted into the hand-written support/, privacy.html and terms.html.
 ICON_LINKS = ['<link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48">',
               f'<link rel="icon" href="{GUIDE}assets/icon-192.png" sizes="192x192" type="image/png">',
@@ -70,10 +75,13 @@ LANG = 'en'
 PRE = ''
 PG = GUIDE
 # Languages besides English: code -> module with UI, LEVEL, RANK, GROUPS, SHORT,
-# SECTION_HEADINGS, EQUIP_CHIPS, content(s, rev) and COPY (the page copy).
-LANGS = {'vi': VI, 'es': ES, 'pt': PT, 'ja': JA, 'ko': KO, 'zh': ZH}
-LANG_NAMES = {'en': 'English', 'vi': 'Tiếng Việt', 'es': 'Español', 'pt': 'Português', 'ja': '日本語', 'ko': '한국어', 'zh': '繁體中文'}
-OG_LOCALE = {'en': 'en_US', 'vi': 'vi_VN', 'es': 'es_ES', 'pt': 'pt_BR', 'ja': 'ja_JP', 'ko': 'ko_KR', 'zh': 'zh_TW'}
+# SECTION_HEADINGS, EQUIP_CHIPS, content(s, rev) and copy() (the page copy). The
+# app's languages, in the order the app lists them.
+LANGS = {'es': ES, 'pt': PT, 'fr': FR, 'de': DE, 'it': IT, 'id': ID, 'vi': VI, 'ja': JA, 'ko': KO, 'zh': ZH}
+LANG_NAMES = {'en': 'English', 'es': 'Español', 'pt': 'Português', 'fr': 'Français', 'de': 'Deutsch', 'it': 'Italiano',
+              'id': 'Bahasa Indonesia', 'vi': 'Tiếng Việt', 'ja': '日本語', 'ko': '한국어', 'zh': '繁體中文'}
+OG_LOCALE = {'en': 'en_US', 'es': 'es_ES', 'pt': 'pt_BR', 'fr': 'fr_FR', 'de': 'de_DE', 'it': 'it_IT', 'id': 'id_ID',
+             'vi': 'vi_VN', 'ja': 'ja_JP', 'ko': 'ko_KR', 'zh': 'zh_TW'}
 # Codes in paths and menus are short; html lang and hreflang need the script.
 HREFLANG = {'zh': 'zh-Hant'}
 L = None  # the module of the page language, None for English
@@ -107,6 +115,29 @@ def eq(equipment):
 
 def grp(key):
     return L.GROUPS[key] if L else GROUPS[key]
+
+
+def inside(words):
+    """A label inside a sentence: in small letters, but German nouns keep their capital."""
+    return words if LANG == 'de' else words.lower()
+
+
+def soft(words):
+    """Text of a small card. The two German words that are wider than one may break where they are joined."""
+    if LANG == 'de':
+        for a, b in (('Rotatoren', 'manschette'), ('Rumpf', 'spannung')):
+            words = words.replace(a + b, a + '\u00ad' + b)
+    return e(words)
+
+
+def dec(number):
+    """A decimal as the page language writes it (0.5 or 0,5)."""
+    return number.replace('.', ',') if LANG in ('es', 'pt', 'fr', 'de', 'it', 'id', 'vi') else number
+
+
+def colon():
+    """The colon between two labels: French puts a no-break space in front of it."""
+    return '\u00a0: ' if LANG == 'fr' else ': '
 
 
 def lang_path(lang, path):
@@ -363,7 +394,7 @@ def header():
         (HUB + '#app', 'The app'), (LIBRARY, 'Exercises'), (PRE + P.FOUNDATIONS, 'Foundations'), (PRE + P.STRETCHES, 'Stretches')])
     return f'''<header class="site-head"><div class="wrap">
   <a class="brand" href="{HUB}" aria-label="{T('MUSQ exercise guide home')}"><img src="{GUIDE}assets/icon-64.png" alt="" width="30" height="30"><span class="wordmark" aria-hidden="true"></span></a>
-  <nav class="site-nav" aria-label="Main">{links}{lang_switch()}<span class="social head-social">{social_links()}</span>{cta}</nav>
+  <nav class="site-nav" aria-label="{e(T('Main'))}">{links}{lang_switch()}<span class="social head-social">{social_links()}</span>{cta}</nav>
 </div></header>
 <nav class="sub-nav" aria-label="MUSQ"><div class="wrap">{links}</div></nav>'''
 
@@ -386,9 +417,11 @@ SOCIAL = [
 
 
 def social_links():
-    return ''.join(f'<a class="s-{name.lower()}" href="{e(url)}" target="_blank" rel="noopener me" aria-label="MUSQ on {name}" title="{name}">'
-                   f'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">{svg}</svg></a>'
-                   for name, url, svg in SOCIAL)
+    def one(name, url, svg):
+        label = e(T('MUSQ on {name}', name=name))
+        return (f'<a class="s-{name.lower()}" href="{e(url)}" target="_blank" rel="noopener me" aria-label="{label}" title="{name}">'
+                f'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">{svg}</svg></a>')
+    return ''.join(one(*s) for s in SOCIAL)
 
 
 def lang_switch():
@@ -406,7 +439,7 @@ def lang_switch():
 def footer():
     return f'''<footer class="site-foot"><div class="wrap">
   <div class="foot-top"><span class="wordmark" aria-hidden="true"></span><div class="social" aria-label="{T('Follow MUSQ')}"><span>{T('Follow MUSQ')}</span>{social_links()}</div></div>
-  <nav aria-label="Footer"><a href="{HUB}">{T('3D exercise guide')}</a><a href="{LIBRARY}">{T('All exercises')}</a><a href="{PRE}{P.FOUNDATIONS}">{T('Foundations')}</a><a href="{PRE}{P.STRETCHES}">{T('Stretches')}</a><a href="/support/">{T('Support')}</a><a href="/privacy.html">{T('Privacy')}</a><a href="/terms.html">{T('Terms')}</a></nav>
+  <nav aria-label="{e(T('Footer'))}"><a href="{HUB}">{T('3D exercise guide')}</a><a href="{LIBRARY}">{T('All exercises')}</a><a href="{PRE}{P.FOUNDATIONS}">{T('Foundations')}</a><a href="{PRE}{P.STRETCHES}">{T('Stretches')}</a><a href="/support/">{T('Support')}</a><a href="/privacy.html">{T('Privacy')}</a><a href="/terms.html">{T('Terms')}</a></nav>
   <p>{T('© 2026 MUSQ by Cuong Sam Manh. 3D models, animations and form content are the property of MUSQ and may not be reused or redistributed.')}</p>
 </div></footer>
 {ANALYTICS}
@@ -448,7 +481,7 @@ def viewer(x, eager=False):
   <span class="wordmark mark" aria-hidden="true"></span>
   <div class="ctls">
     <button class="ctl" type="button" data-act="play" aria-pressed="false">{ICON["play"]}<span>{T('Pause')}</span></button>
-    <button class="ctl" type="button" data-act="slow" aria-pressed="false">{ICON["slow"]}0.5×</button>
+    <button class="ctl" type="button" data-act="slow" aria-pressed="false">{ICON["slow"]}{dec("0.5")}×</button>
     <button class="ctl" type="button" data-act="reset" aria-label="{T('Reset view')}">{ICON["reset"]}</button>
     <span class="ctl legend">{T('Worked')}</span>
   </div>
@@ -518,9 +551,9 @@ def exercise_page(x, rows, app_count):
     jsonld = [
         {'@context': 'https://schema.org', '@type': 'BreadcrumbList', 'itemListElement': [
             {'@type': 'ListItem', 'position': 1, 'name': T('3D Exercise Guide'), 'item': ORIGIN + HUB},
-            {'@type': 'ListItem', 'position': 2, 'name': T('{group} exercises', group=group.lower() if L else group), 'item': ORIGIN + HUB + '#' + x['group']},
+            {'@type': 'ListItem', 'position': 2, 'name': T('{group} exercises', group=inside(group) if L else group), 'item': ORIGIN + HUB + '#' + x['group']},
             {'@type': 'ListItem', 'position': 3, 'name': x['name'], 'item': ORIGIN + path}]},
-        {'@context': 'https://schema.org', '@type': 'Article', 'headline': T('How to do the {name}', name=low), 'inLanguage': LANG,
+        {'@context': 'https://schema.org', '@type': 'Article', 'headline': T('How to do the {name}', name=low), 'inLanguage': HREFLANG.get(LANG, LANG),
          'description': x['description'], 'image': [ORIGIN + og], 'datePublished': PUBLISHED, 'dateModified': MODIFIED,
          'author': {'@type': 'Organization', 'name': 'MUSQ', 'url': ORIGIN + HUB},
          'publisher': {'@type': 'Organization', 'name': 'MUSQ', 'logo': {'@type': 'ImageObject', 'url': ORIGIN + GUIDE + 'assets/icon-512.png'}},
@@ -594,7 +627,7 @@ def exercise_page(x, rows, app_count):
   </div>
   {P.strip(app_count)}
   <section class="section" aria-labelledby="more">
-    <div class="group-head"><h2 id="more">{T('More {group} exercises', group=group.lower())}</h2><a href="{HUB}#{x["group"]}" class="btn small ghost">{T('All {group}', group=group.lower())}</a></div>
+    <div class="group-head"><h2 id="more">{T('More {group} exercises', group=inside(group))}</h2><a href="{HUB}#{x["group"]}" class="btn small ghost">{T('All {group}', group=inside(group))}</a></div>
     <div class="cards">{"".join(card(r) for r in related)}</div>
     <p class="lib-more">{T('More 3D form guides:')} {more_links}</p>
     <p class="lib-more"><a href="{LIBRARY}">{T('Browse all {n} exercises in the app →', n=app_count)}</a></p>
@@ -630,7 +663,10 @@ def library_page(sections, app_count):
         items = ''
         for it in sections[sid]:
             meta = f'{eq(it["equipment"]) if L else equip_label(it["equipment"])} · {lv(it["level"])}'
-            data = (f'data-search="{e((it["name"] + " " + it["equipment"]).lower())}" '
+            # What people call the lift in their language: the page title up to its first break.
+            local = re.split(r'[:：|｜(（]', L.copy()[it['name']]['title'])[0].strip() + ' ' if L and it['slug'] else ''
+            typed = search_words.words(it['name'], sid, LANG)  # hidden: Kniebeugen, sentadilla, 深蹲 …
+            data = (f'data-search="{e((it["name"] + " " + local + it["equipment"] + " " + typed).lower())}" '
                     f'data-equip="{EQUIP_FAMILY.get(it["equipment"], "other")}"')
             inner = f'<span class="nm">{e(it["name"])}</span><span class="mt">{e(meta)}</span>'
             if it['slug']:
@@ -660,7 +696,7 @@ def library_page(sections, app_count):
   <nav class="chips jump wrapchips" aria-label="{T('Muscle groups')}">{section_links(sections)}</nav>
   <div class="lib-tools" data-library>
     <label class="lib-search">{ICON["search"]}<span class="visually-hidden">{T('Search exercises')}</span><input type="search" placeholder="{T('Search {n} exercises', n=app_count)}" autocomplete="off" enterkeyhint="search"></label>
-    <div class="chips" role="group" aria-label="Equipment">{chips}</div>
+    <div class="chips" role="group" aria-label="{e(T('Equipment'))}">{chips}</div>
   </div>
   {groups}
   <p class="lib-empty" hidden>{T('No exercise matches. Try another name or equipment.')}</p>
@@ -678,7 +714,7 @@ def hub_page(rows, app_count, sections):
     title = T('3D Exercise Guide: Proper Form for Every Muscle Group | MUSQ')
     desc = T('MUSQ is a free iPhone app with {n} gym exercises on a 3D lifter, x-ray lessons, stretches and a daily plan. Try {g} free 3D form guides here.', n=app_count, g=len(rows))
     jsonld = [
-        {'@context': 'https://schema.org', '@type': 'CollectionPage', 'name': T('3D Exercise Guide'), 'description': desc, 'inLanguage': LANG,
+        {'@context': 'https://schema.org', '@type': 'CollectionPage', 'name': T('3D Exercise Guide'), 'description': desc, 'inLanguage': HREFLANG.get(LANG, LANG),
          'url': ORIGIN + path, 'publisher': {'@type': 'Organization', 'name': 'MUSQ'},
          'mainEntity': {'@type': 'ItemList', 'itemListElement': [
              {'@type': 'ListItem', 'position': i + 1, 'url': ORIGIN + PG + r['slug'] + '/', 'name': r['name']}
@@ -762,16 +798,17 @@ def icons():
 
 def moved(path):
     """A page that sends visitors and search engines on to path."""
+    name = e(T('3D Exercise Guide'))
     return f'''<!doctype html>
-<html lang="en">
+<html lang="{HREFLANG.get(LANG, LANG)}">
 <head>
 <meta charset="utf-8">
-<title>MUSQ 3D exercise guide</title>
+<title>{name} | MUSQ</title>
 <link rel="canonical" href="{e(ORIGIN + path)}">
 <meta http-equiv="refresh" content="0; url={e(path)}">
 <script>location.replace({json.dumps(path)} + location.hash)</script>
 </head>
-<body><p>The MUSQ 3D exercise guide is at <a href="{e(path)}">{e((ORIGIN + path)[8:])}</a>.</p></body>
+<body><p>{name}{colon()}<a href="{e(path)}">{e((ORIGIN + path)[8:])}</a></p></body>
 </html>
 '''
 
@@ -791,7 +828,8 @@ def loc_rows(rows, mod):
     for x in rows:
         y = dict(x, **copy[x['name']])
         y['muscles'] = [dict(m, name=mod.content(m['name']), rank_label=mod.RANK[m['rank']]) for m in x['muscles']]
-        y['cues'] = [{k: mod.content(v, CUE_REV) if v else v for k, v in c.items()} for c in x['cues']]
+        own = {en: t[mod.__name__[-2:]] for en, t in TITLES.get(x['name'], {}).items() if mod.__name__[-2:] in t}
+        y['cues'] = [{k: own.get(v) or mod.content(v, CUE_REV) if v else v for k, v in c.items()} for c in x['cues']]
         out.append(y)
     return out
 
@@ -812,6 +850,19 @@ def sitemap_row(path):
                  f'<video:description>{e(about)}</video:description><video:content_loc>{film}</video:content_loc>'
                  f'<video:duration>{seconds}</video:duration><video:publication_date>{FILMED}</video:publication_date></video:video>')
     return f'  <url><loc>{ORIGIN}{path}</loc><lastmod>{changed(path)}</lastmod>{video}</url>\n'
+
+
+def sitemaps(urls, langs):
+    """sitemap.xml names one sitemap per language: Search Console then counts what is indexed language by language."""
+    head, space = '<?xml version="1.0" encoding="UTF-8"?>\n', 'xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"'
+    of = lambda url: next((k for k in langs if url.startswith(f'/{k}/')), 'en')
+    rows = ''
+    for k in langs:
+        own = [u for u in urls if of(u) == k]
+        write(f'sitemap-{k}.xml', f'{head}<urlset {space} xmlns:video="http://www.google.com/schemas/sitemap-video/1.1">\n'
+              + ''.join(map(sitemap_row, own)) + '</urlset>\n')
+        rows += f'  <sitemap><loc>{ORIGIN}/sitemap-{k}.xml</loc><lastmod>{max(map(changed, own))}</lastmod></sitemap>\n'
+    write('sitemap.xml', f'{head}<sitemapindex {space}>\n{rows}</sitemapindex>\n')
 
 
 def main():
@@ -873,8 +924,7 @@ def main():
         print('STILL IN ENGLISH', sorted(P.page_text.WAITING))
     print('library', {sid: len(items) for sid, items in sections.items()})
     urls = pages[:4] + [*HAND_WRITTEN] + pages[4:]
-    write('sitemap.xml', '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" '
-          'xmlns:video="http://www.google.com/schemas/sitemap-video/1.1">\n' + ''.join(map(sitemap_row, urls)) + '</urlset>\n')
+    sitemaps(urls, langs)
     write('robots.txt', f'User-agent: *\nAllow: /\n\nSitemap: {ORIGIN}/sitemap.xml\n')
     print('built', len(urls), 'pages,', app_count, 'exercises in the live app')
 

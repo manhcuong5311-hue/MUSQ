@@ -110,7 +110,7 @@ COPY_ES = {
         rest="60–90 s",
         faqs=[
             ("¿Aperturas en polea o con mancuernas?",
-             "Los cables mantienen la tensión en el pecho en la parte alta del movimiento, donde las mancuernas pierden carga, y facilitan cambiar el ángulo. Las mancuernas cargan más la posición de estiramiento."),
+             "Los cables mantienen la tensión en el pecho incluso cuando las manos se juntan, justo donde las mancuernas pierden carga, y facilitan cambiar el ángulo. Las mancuernas cargan más la posición de estiramiento."),
             ("¿A qué altura pongo las poleas para las aperturas?",
              "A la altura de los hombros trabajas la parte media del pecho. Si pones las poleas abajo y haces el arco hacia arriba, llevas más trabajo a la parte superior del pecho."),
             ("¿Los brazos van rectos en las aperturas en polea?",

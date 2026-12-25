@@ -111,7 +111,7 @@ COPY_VI = {
         rest="60–90 giây",
         faqs=[
             ("Ép ngực với cáp hay tạ đơn tốt hơn?",
-             "Cáp giữ lực căng lên cơ ngực ở đỉnh động tác, nơi tạ đơn bị mất tải, và dễ đổi góc tập. Tạ đơn tải nặng hơn ở vị trí giãn."),
+             "Cáp giữ lực căng lên cơ ngực cả khi hai tay chạm nhau, lúc mà tạ đơn bị mất tải, và dễ đổi góc tập. Tạ đơn tải nặng hơn ở vị trí giãn."),
             ("Cable fly nên đặt ròng rọc cao bao nhiêu?",
              "Ngang vai tập phần giữa cơ ngực. Đặt ròng rọc thấp và kéo hướng lên sẽ dồn thêm phần việc cho cơ ngực trên."),
             ("Ép ngực với cáp có nên duỗi thẳng tay không?",

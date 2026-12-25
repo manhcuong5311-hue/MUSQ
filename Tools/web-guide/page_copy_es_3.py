@@ -51,7 +51,7 @@ COPY_ES = {
     "Face Pull": dict(
         title="Face Pull en Polea: Técnica y Músculos (3D) | MUSQ",
         description="Cómo hacer face pull en polea para deltoides posterior y hombros sanos: altura de la cuerda, codos y rotación externa, en 3D.",
-        intro="El Face Pull (jalón a la cara) trabaja el deltoides posterior, el trapecio medio y el manguito rotador con una cuerda en la polea alta. Jalas la cuerda hacia la cara, separas los extremos y rotas los hombros hacia afuera. Equilibra todos los empujes que hace la mayoría de la gente y es uno de los mejores ejercicios para tener hombros sanos y buena postura.",
+        intro="El Face Pull (jalón a la cara) trabaja el deltoides posterior, el trapecio medio y el manguito rotador con una cuerda en una polea a la altura de la cara. Jalas la cuerda hacia la cara, separas los extremos y rotas los hombros hacia afuera. Equilibra todos los empujes que hace la mayoría de la gente y es uno de los mejores ejercicios para tener hombros sanos y buena postura.",
         steps=[
             "Coloca la polea entre la parte alta del pecho y la altura de la cara, con una cuerda, y toma un extremo con cada mano, con las palmas hacia afuera y los pulgares apuntando hacia abajo.",
             "Da unos pasos atrás hasta que el cable quede tenso y los codos ligeramente flexionados, y párate derecho con los dos pies a la par y bien apoyados.",
@@ -217,7 +217,7 @@ COPY_ES = {
             "Cuélgate de una barra de dominadas con agarre prono, los brazos estirados y los hombros hacia abajo.",
             "Aprieta el abdomen y mantén las piernas juntas y estiradas.",
             "Sube las piernas frente a ti sin balancearte.",
-            "Cuando las piernas lleguen a la altura de la cadera, enrolla la pelvis hacia arriba para que la zona lumbar se redondee un poco hacia la barra.",
+            "Cuando las piernas lleguen a la altura de la cadera, enrolla la pelvis hacia la barra para que la zona lumbar se redondee un poco.",
             "Haz una pausa y luego baja las piernas despacio hasta que cuelguen rectas debajo de ti.",
             "Deja que se calme cualquier balanceo antes de la siguiente repetición; flexiona las rodillas para hacerlo más fácil.",
         ],

@@ -7,6 +7,12 @@ Every line describes what the 3D model on the page does. The translations are
 in <lang>_src/cue_fixes_<lang>.json, keyed by the English.
 """
 
+# The app has one "Bar Path" for all lifts. In these languages it names a
+# barbell, and the bar of the pulldown has a word of its own.
+TITLES = {
+    "Lat Pulldown": {"Bar Path": {"vi": "Quỹ đạo thanh kéo", "zh": "橫槓軌跡", "it": "Traiettoria della barra", "id": "Lintasan palang"}},
+}
+
 FIXES = {
     "Back Squat": {
         "depth": dict(
@@ -16,6 +22,10 @@ FIXES = {
     "Deadlift": {
         "grip": dict(
             correct="Grip overhand just outside the knees with all fingers closed; once the load gets heavy, switch to a hook or alternating grip."),
+    },
+    "Barbell Bent-Over Row": {
+        "grip": dict(
+            why="A shoulder-width overhand grip keeps the forearms vertical above the bar for an efficient pulling line."),
     },
     "Barbell Hip Thrust": {
         "bench": dict(
@@ -36,6 +46,12 @@ FIXES = {
             intro="Sit down until the hips reach knee level.",
             why="Reaching knee level works the quads and glutes through a full, useful range and builds the squat pattern the barbell versions rely on.",
             correct="Sit down until your hips are about level with your knees, then stand back up through the whole foot."),
+    },
+    "Walking Lunge": {
+        "drive": dict(
+            intro="Each step ends the same way: you drive forward off the front leg."),
+        "balance": dict(
+            why="Letting the back knee just graze the floor, instead of dropping onto it, keeps tension on the legs from one step to the next."),
     },
     "Pull-Up": {
         "barpath": dict(
@@ -81,6 +97,12 @@ FIXES = {
         "stance": dict(
             why="Planted feet and a braced trunk stop you leaning back and using body weight to move the stack.",
             correct="Stand with the feet side by side about shoulder width apart, brace the core and keep the torso still."),
+    },
+    "Rope Pushdown": {
+        "shoulder": dict(
+            why="Rolling the shoulders forward and leaning over the rope lets body weight push it down."),
+        "torso": dict(
+            why="Hinging a little forward from the hips lets the rope travel straight down past the body without catching on the torso."),
     },
     "Skull Crusher": {
         "bar": dict(

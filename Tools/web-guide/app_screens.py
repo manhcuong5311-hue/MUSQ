@@ -19,7 +19,7 @@ import compose  # noqa: E402
 
 SITE = Path(sys.argv[sys.argv.index('--site') + 1]) if '--site' in sys.argv else HERE.parent.parent.parent / 'musq-site'
 OUT = SITE / 'exercises/assets/app'
-LANGS = {'en': 'en', 'vi': 'vi', 'es': 'es', 'pt': 'pt-BR', 'ja': 'ja', 'ko': 'ko', 'zh': 'zh-Hant'}
+LANGS = {'en': 'en', 'es': 'es', 'pt': 'pt-BR', 'fr': 'fr', 'de': 'de', 'it': 'it', 'id': 'id', 'vi': 'vi', 'ja': 'ja', 'ko': 'ko', 'zh': 'zh-Hant'}
 # Screen -> where its raw picture is. The words use the same names.
 SCREENS = {'stretch': 'raw5/iphone_{}_8', 'lesson': 'raw5/iphone_{}_9', 'today': 'raw5/iphone_{}_1', 'player': 'raw5/iphone_{}_10',
            'scan': 'raw5/iphone_{}_2', 'progress': 'raw/iphone_{}_6', 'coach': 'raw/iphone_{}_3', 'xray': 'raw/iphone_{}_7',

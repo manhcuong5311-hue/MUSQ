@@ -1,5 +1,8 @@
 """Spanish for page_text/en.py, and the other new sentences of the pages (UI). Exercise names stay English."""
 
+# Lines of the app that read better with words of their own.
+NAMES = {'Heels up, back straight': 'Talones elevados, espalda recta'}
+
 LESSONS = {
     'squat': dict(
         title='Cómo hacer sentadillas bien: técnica en rayos X | MUSQ',
@@ -96,7 +99,7 @@ LESSONS = {
         faqs=[('¿Se puede llevar la barra detrás de la nuca?',
                'Llévala a la parte alta del pecho, por delante. Detrás de la nuca, los hombros quedan en una posición forzada y no ganan nada con ello.'),
               ('¿Cuánto me inclino hacia atrás en el jalón al pecho?',
-               'Unos 10 a 30 grados, desde la cadera y con la espalda recta. Fija el ángulo una vez y mantenlo toda la serie.'),
+               'Unos 10 a 30 grados, desde la cadera y con la espalda recta. Puedes inclinarte un poco más mientras baja la barra, pero no te balancees para empezar la repetición.'),
               ('Aún no puedo hacer una dominada. ¿Qué entreno?',
                'El Lat Pulldown enseña el mismo recorrido con menos que tu peso corporal. Empieza también ahí cada repetición con las escápulas y sube el peso poco a poco.')]),
     'lunge': dict(
@@ -258,9 +261,11 @@ UI = {
     'Chest and arms': 'Pecho y brazos',
     'Drag the lifter to turn it.': 'Arrastra al atleta para girarlo.',
     'Easier ways into the moves. They come with MUSQ Premium and Pro.': 'Formas más fáciles de empezar con los movimientos. Vienen con MUSQ Premium y Pro.',
+    'Exercise names stay in English.': 'Los nombres de los ejercicios siguen en inglés.',
     'Exercises': 'Ejercicios',
     'Exercises built on this move': 'Ejercicios que usan este movimiento',
     'Find the muscle that feels tight and watch the stretch on a moving 3D body. The orange muscle is the one you should feel.': 'Busca el músculo que sientes tenso y mira el estiramiento en un cuerpo 3D en movimiento. El músculo naranja es el que debes sentir.',
+    'Footer': 'Pie de página',
     'Foundations': 'Fundamentos',
     'Foundations · free x-ray course': 'Fundamentos · curso gratis en rayos X',
     'Foundations · move {n} of {all}': 'Fundamentos · movimiento {n} de {all}',
@@ -276,10 +281,13 @@ UI = {
     'How to stretch': 'Cómo estirar',
     'In a squat the knees and hips bend together and you sit down between your feet. In a hip hinge the hips travel back, the knees stay soft and the shins stay close to upright. The Back Squat is the first, the Romanian Deadlift the second.': 'En la sentadilla, las rodillas y la cadera se doblan juntas y te sientas entre los pies. En la bisagra de cadera, la cadera va hacia atrás, las rodillas quedan sueltas y las tibias casi verticales. El Back Squat es lo primero; el Romanian Deadlift, lo segundo.',
     'In the MUSQ app each lesson plays on a 3D body you can turn and zoom, and it opens the exercises built on the move. The course has {n} free lessons there.': 'En la app MUSQ cada lección se ve en un cuerpo 3D que puedes girar y acercar, y abre los ejercicios que usan ese movimiento. Allí el curso tiene {n} lecciones gratis.',
+    'In {n} languages': 'En {n} idiomas',
     'Inner thighs': 'Aductores',
     'Learn the base move first': 'Aprende primero el movimiento base',
     'Learn them in this order. Each has its own film, with the right form, the common mistake and a way to practice it.': 'Apréndelos en este orden. Cada uno tiene su video, con la técnica correcta, el error común y una forma de practicarlo.',
     'MUSQ for iPhone and iPad': 'MUSQ para iPhone y iPad',
+    'MUSQ on {name}': 'MUSQ en {name}',
+    'Main': 'Menú principal',
     'Most holds in MUSQ last 30 seconds a side. Common guidelines for adults are 10 to 30 seconds, two to four times, on two or three days a week.': 'La mayoría de las posturas en MUSQ duran 30 segundos por lado. Las pautas habituales para adultos son de 10 a 30 segundos, de dos a cuatro veces, dos o tres días por semana.',
     'MUSQ is a free iPhone app with {n} gym exercises on a 3D lifter, x-ray lessons, stretches and a daily plan. Try {g} free 3D form guides here.': 'MUSQ es una app gratis para iPhone con {n} ejercicios en un atleta 3D, lecciones en rayos X, estiramientos y un plan diario. Prueba aquí {g} guías 3D gratis.',
     'MUSQ on iPhone: {what}': 'MUSQ en iPhone: {what}',

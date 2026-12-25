@@ -51,7 +51,7 @@ COPY_PT = {
     "Face Pull": dict(
         title="Face Pull: Como Fazer, Músculos e Erros (3D) | MUSQ",
         description="Como fazer o face pull na polia para deltoide posterior e saúde dos ombros: altura da corda, cotovelos e rotação externa, em 3D.",
-        intro="O Face Pull trabalha o deltoide posterior, o trapézio médio e o manguito rotador com uma corda na polia alta. Você puxa a corda em direção ao rosto, abre as pontas e gira os ombros para fora. Ele equilibra todo o volume de empurrar que a maioria das pessoas faz e é um dos melhores exercícios para ombros saudáveis e boa postura.",
+        intro="O Face Pull trabalha o deltoide posterior, o trapézio médio e o manguito rotador com uma corda na polia à altura do rosto. Você puxa a corda em direção ao rosto, abre as pontas e gira os ombros para fora. Ele equilibra todo o volume de empurrar que a maioria das pessoas faz e é um dos melhores exercícios para ombros saudáveis e boa postura.",
         steps=[
             "Ajuste a polia entre a parte alta do peito e a altura do rosto, com a corda, e segure uma ponta em cada mão, palmas voltadas para fora e polegares apontando para baixo.",
             "Dê alguns passos para trás até o cabo ficar esticado e os cotovelos levemente flexionados, e fique em pé, com os dois pés lado a lado e bem firmes no chão.",
@@ -217,7 +217,7 @@ COPY_PT = {
             "Pendure-se na barra fixa com pegada pronada, braços estendidos e ombros puxados para baixo.",
             "Contraia o abdômen e mantenha as pernas juntas e estendidas.",
             "Eleve as pernas à sua frente sem balançar.",
-            "Quando as pernas chegarem à altura do quadril, enrole a pelve para cima para a lombar arredondar levemente em direção à barra.",
+            "Quando as pernas chegarem à altura do quadril, enrole a pelve para cima, em direção à barra, para a lombar arredondar levemente.",
             "Faça uma pausa e desça as pernas devagar até ficarem penduradas e retas abaixo de você.",
             "Espere o balanço parar antes da próxima repetição; flexione os joelhos para facilitar.",
         ],

@@ -108,7 +108,7 @@ COPY = {
         rest="60–90 s",
         faqs=[
             ("Cable fly or dumbbell fly?",
-             "Cables keep tension on the chest at the top of the movement, where dumbbells go slack, and make it easy to change the angle. Dumbbells load the stretched position harder."),
+             "Cables keep tension on the chest even as the hands meet, where dumbbells go slack, and make it easy to change the angle. Dumbbells load the stretched position harder."),
             ("What pulley height should I use?",
              "Shoulder height works the middle of the chest. Setting the pulleys low and sweeping upward shifts more work to the upper chest."),
             ("Should my arms be straight on cable flys?",
@@ -482,7 +482,7 @@ COPY = {
     ),
     "Face Pull": dict(
         description="How to do the cable face pull for rear delts and shoulder health: rope height, elbow position and external rotation, shown in 3D.",
-        intro="The face pull trains the rear delts, middle traps and the rotator cuff with a rope on a high cable. You pull the rope toward your face, split it apart and rotate your shoulders outward. It balances all the pressing most people do and is one of the best exercises for healthy shoulders and posture.",
+        intro="The face pull trains the rear delts, middle traps and the rotator cuff with a rope on a cable set at about face height. You pull the rope toward your face, split it apart and rotate your shoulders outward. It balances all the pressing most people do and is one of the best exercises for healthy shoulders and posture.",
         steps=[
             "Set a cable pulley at upper-chest to face height with a rope attachment and hold one end in each hand, palms facing out and thumbs pointing down.",
             "Step back until the cable is tight and your elbows are slightly bent, and stand tall with your feet planted side by side.",
@@ -643,7 +643,7 @@ COPY = {
             "Hang from a pull-up bar with an overhand grip, arms straight and shoulders pulled down.",
             "Brace your abs and keep your legs together and straight.",
             "Raise your legs in front of you without swinging.",
-            "As your legs reach hip height, curl your pelvis up so your lower back rounds slightly toward the bar.",
+            "As your legs reach hip height, curl your pelvis up toward the bar so your lower back rounds slightly.",
             "Pause, then lower your legs slowly until they hang straight below you.",
             "Let any swing settle before the next rep; bend your knees to make it easier.",
         ],
