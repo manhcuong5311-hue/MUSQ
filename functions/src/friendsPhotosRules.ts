@@ -6,7 +6,7 @@
 import { randomBytes } from "node:crypto";
 import { HttpsError } from "firebase-functions/v2/https";
 import { image, imageSize } from "./input.js";
-import { isObjectionable } from "./friendsRules.js";
+import { graphemes, isObjectionable, stripInvisible } from "./friendsRules.js";
 import { Reason } from "./reasons.js";
 
 export const POST_TTL_DAYS = 30;
@@ -113,26 +113,6 @@ export function readPhoto(value: unknown): Photo {
 
 // MARK: - Text
 
-/** Control and invisible characters (zero-width, bidi overrides, word
- *  joiners, BOM). The zero-width joiner U+200D is handled apart: kept inside
- *  emoji (🏋️‍♂️, ❤️‍🔥, 👩‍👩‍👧), dropped anywhere else (it could split a banned
- *  word). */
-const INVISIBLE = /[\u0000-\u0009\u000B-\u001F\u007F-\u009F\u200B\u200C\u200E\u200F\u202A-\u202E\u2060-\u206F\uFEFF]/g;
-const STRAY_JOINER = /(?<!\p{Extended_Pictographic}[\uFE0F\u{1F3FB}-\u{1F3FF}]?)\u200D|\u200D(?!\p{Extended_Pictographic})/gu;
-
-const segmenter = new Intl.Segmenter("en", { granularity: "grapheme" });
-
-/** The characters as a person (and the app's Swift String.count) counts
- *  them: grapheme clusters, so 💪🏽 or 🇻🇳 is one. */
-export function graphemes(text: string): string[] {
-  return Array.from(segmenter.segment(text), (s) => s.segment);
-}
-
-/** Text with control and invisible characters taken out (see INVISIBLE). */
-export function stripInvisible(text: string): string {
-  return text.replace(INVISIBLE, "").replace(STRAY_JOINER, "");
-}
-
 /** Trimmed text with control and invisible characters taken out, spaces
  *  collapsed and at most one blank line in a row (newlines kept only when
  *  `lines`). Undefined when empty; refused when longer than `max`
@@ -147,7 +127,7 @@ function readText(value: unknown, max: number, lines: boolean, field: string): s
     : t.replace(/\s+/g, " ").trim();
   if (!t) return undefined;
   if (graphemes(t).length > max) throw new HttpsError("invalid-argument", `${field} too long`);
-  if (isObjectionable(t)) throw new HttpsError("failed-precondition", Reason.friendTextRejected);
+  if (isObjectionable(t, true)) throw new HttpsError("failed-precondition", Reason.friendTextRejected);
   return t;
 }
 

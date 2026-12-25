@@ -2,9 +2,10 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { HttpsError } from "firebase-functions/v2/https";
 import {
-  COMMENT_MAX, CAPTION_MAX, counted, counterAfter, graphemes, newId, photoPath, readCaption, readComment, readPhoto, readPhotoReportReason, readTag,
+  COMMENT_MAX, CAPTION_MAX, counted, counterAfter, newId, photoPath, readCaption, readComment, readPhoto, readPhotoReportReason, readTag,
   stripJpegMetadata,
 } from "../friendsPhotosRules.js";
+import { graphemes } from "../friendsRules.js";
 import { fakeJpeg } from "./jpegFixture.js";
 
 const code = (fn: () => unknown) => {
@@ -57,6 +58,10 @@ test("captions, tags and comments", () => {
   assert.equal(code(() => readComment("")), "invalid-argument:text missing");
   assert.equal(code(() => readComment("z".repeat(COMMENT_MAX + 1))), "invalid-argument:text too long");
   assert.equal(code(() => readComment("call 0901234567")), "failed-precondition:friends-text-not-allowed");
+  // Everyday text and a workout's numbers (2026-12-24).
+  assert.equal(readComment("¡Por nada! 5x5@140kg, 3x5 150 kg"), "¡Por nada! 5x5@140kg, 3x5 150 kg");
+  assert.equal(readCaption("Orecchiette con cime di rape"), "Orecchiette con cime di rape");
+  assert.equal(readCaption("Sữa chua với hạt óc chó"), "Sữa chua với hạt óc chó");
 });
 
 test("text counts grapheme clusters, as the app does, and keeps emoji joiners", () => {
@@ -69,6 +74,8 @@ test("text counts grapheme clusters, as the app does, and keeps emoji joiners", 
   assert.equal(readCaption("Leg day 🏋️‍♂️❤️‍🔥 🧑🏽‍💻 🏳️‍🌈"), "Leg day 🏋️‍♂️❤️‍🔥 🧑🏽‍💻 🏳️‍🌈");
   assert.equal(readCaption("go\u200Dod\u200B job\u202E"), "good job");
   assert.equal(code(() => readComment("f\u200Duck")), "failed-precondition:friends-text-not-allowed");
+  assert.equal(readCaption("Food porn 😍 #foodporn"), "Food porn 😍 #foodporn");
+  assert.equal(code(() => readCaption("#foodporn #porn")), "failed-precondition:friends-text-not-allowed");
   assert.equal(readTag("Chest · 💪🏽".padEnd(80, "x"))!.length <= 61 + 2, true);
   assert.equal(graphemes(readTag("💪🏽".repeat(100))!).length, 60);
 });

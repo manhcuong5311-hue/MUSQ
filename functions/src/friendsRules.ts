@@ -15,6 +15,7 @@
  */
 import { createHash, randomInt } from "node:crypto";
 import { HttpsError } from "firebase-functions/v2/https";
+import { holdsPhoneNumber } from "./phoneNumbers.js";
 import { Reason } from "./reasons.js";
 
 // MARK: - Ids
@@ -127,41 +128,107 @@ export function readShare(value: unknown, current: Share = DEFAULT_SHARE): Share
 }
 
 /** Words a display name (or a shared workout title) may not contain.
- *  English ones are matched after folding look-alike digits (f4ck); the
- *  Vietnamese ones with their tones, as whole words, since without tones
- *  they collide with everyday words (lồn / lớn). Kept short on purpose:
- *  reports catch the rest. */
-const BANNED_EN_ANYWHERE = ["fuck", "cunt", "nigger", "nigga", "faggot", "porn", "rapist", "hitler", "pedo"];
-const BANNED_EN_WORDS = ["shit", "bitch", "dick", "pussy", "whore", "slut", "rape", "nazi", "cock", "fag", "sex", "xxx", "kys"];
-const BANNED_VI_WORDS = ["địt", "đụ", "lồn", "cặc", "buồi", "đéo", "đĩ", "dcm", "đcm", "đm", "dmm", "đmm", "vcl", "vkl", "vl", "clgt", "cmm", "óc chó", "mẹ mày", "con chó", "thằng chó"];
+ *  English ones are matched after folding look-alike digits (sh1t), inside
+ *  one word at a time (2026-12-24): never across two, where ordinary text
+ *  in the app's other languages spells them ("por nada", "Felipe dos
+ *  Santos", "wenig Geräte", "avec un thé"), nor inside "therapist",
+ *  "pedometer" or the name "D'Acunto". The Vietnamese ones with their
+ *  tones, as whole words, since without tones they collide with everyday
+ *  words (lồn / lớn). Kept short on purpose: reports catch the rest. */
+const BANNED_EN_INSIDE = new RegExp([
+  "fuck", "(?<!^s)nigger|nigga", "faggot", "hitler", "(?<!tor)pedo(?:ph|f)",
+  // Not Scunthorpe, nor the Italian names Cuntrera, Cuntò, D'Acunto.
+  "cunt(?!r[eoòuù]|[aeoòóuùìíz]|i(?!e|ng|sh)|horpe)",
+  // Not German "Ansporn", Italian "proporne", Indonesian "rapornya", nor the towns Pornic and Pornichet.
+  "(?<!s)porn(?!ic|(?:e|ya)(?!\\p{L}))",
+].join("|"), "u");
+/** The same words cut once by a space ("fu ck", "ni gger"): only whole on
+ *  both sides, so not "avec un thé". */
+const BANNED_EN_SPLIT = /(?<!\p{L})(?:f ?u ?c ?k|c ?u ?n ?t|n ?i ?g ?g ?(?:e ?r|a)|f ?a ?g ?g ?o ?t|h ?i ?t ?l ?e ?r)(?!\p{L})/u;
+const BANNED_EN_WORDS = [
+  "shit", "bitch", "dick", "pussy", "whore", "slut", "rape", "nazi", "cock", "fag", "sex", "xxx", "kys", "cunt", "rapist", "rapists", "pedo", "pedos",
+];
+const BANNED_VI_WORDS = ["địt", "đụ", "lồn", "cặc", "buồi", "đéo", "đĩ", "dcm", "đcm", "đm", "dmm", "đmm", "vcl", "vkl", "vl", "clgt", "cmm", "óc chó", "mẹ mày", "con chó", "thằng chó", "đồ óc chó", "thằng óc chó", "bọn óc chó", "lũ óc chó", "đồ con chó"];
+/** Of both lists, everyday words too: German "dick" (fat), Italian "cime
+ *  di rape" (turnip tops), Spanish "rape" (monkfish), "hạt óc chó"
+ *  (walnuts), "con chó nhà mình" (my dog), Mexican "no hay pedo" (no
+ *  problem), Brazilian "seg, qua e sex" (Friday), kisses ("proud of you
+ *  xxx"). In a caption or a comment OpenAI's moderation, which reads it
+ *  next, tells the insult apart. */
+const EVERYDAY_TOO = ["dick", "rape", "óc chó", "con chó", "pedo", "pedos", "sex", "xxx"];
 
-function fold(text: string): string {
-  return text.toLowerCase()
-    .replace(/[0]/g, "o").replace(/[1!|]/g, "i").replace(/[3]/g, "e").replace(/[4@]/g, "a").replace(/[5$]/g, "s").replace(/[7]/g, "t");
+/** Look-alike characters as the letters they stand for, in lowercase text:
+ *  only in a word with two real letters ("53x" is a count), and "!" only
+ *  before a letter ("sh!t", not "wow!"). */
+function fold(lower: string): string {
+  return lower.replace(/[\p{L}\p{N}@$!|]+/gu, (word) => (word.match(/\p{L}/gu) ?? []).length < 2 ? word : word
+    .replace(/0/g, "o").replace(/1|[!|](?=\p{L})/gu, "i").replace(/3/g, "e").replace(/[4@]/g, "a").replace(/[5$]/g, "s").replace(/7/g, "t"));
 }
 
-/** True when `text` holds a link, an email, a phone number or a banned word. */
-export function isObjectionable(text: string): boolean {
-  const lower = text.normalize("NFC").toLowerCase();
+/** A word spelled out letter by letter ("f.u.c.k", "f u c k") as one word;
+ *  never three, a person's initials ("K.Y.S"), nor a set scheme ("5 3 1 x"). */
+function joinSpelledOut(lower: string): string {
+  return lower.replace(/(?<![\p{L}\p{N}])[a-z0-9@$!](?:[^\p{L}\p{N}]{1,3}[a-z0-9@$!](?![\p{L}\p{N}])){3,}/gu,
+    (run) => (new Set(run.match(/[a-z]/g)).size < 3 ? run : run.replace(/[^a-z0-9@$!]/g, "")));
+}
+
+/** "sam@mail.example"; not "5x5@100kg.Then", a set and the next sentence. */
+const EMAIL = /\S@(?!\d+(?:kg|lbs?)?\.)[a-z0-9-]+\.[a-z]/;
+/** A name at a service: "sam@gmail", "123@qq", "ig:@sam". Not "@sam" to a
+ *  friend, nor what a diary writes the same way: "5x5@bw", "bench@RPE8",
+ *  "10k@threshold", "gym@home". */
+const NAME_AT = /(?=@)(?<=[a-z0-9._%+:：-])(?<!(?<![\p{L}\p{N}])\d+(?:x\d+|km?|mi?))@(?!(?:rpe|rir|bw|bodyweight|max|home|gym|work)(?![a-z]))[a-z]/u;
+
+/** True when `text` holds a link, an email, a phone number or a banned
+ *  word. `moderated`: OpenAI's moderation reads the text next. */
+export function isObjectionable(text: string, moderated = false): boolean {
+  // A space forgotten after a full stop makes no link: "Listo.Me duele todo".
+  const lower = text.normalize("NFC").replace(/(?<=\p{L}{2})\.(?=(?:Me|Io|Co|App|Info|Link)\s)/gu, ". ").toLowerCase();
   if (/https?:|www\.|[a-z0-9-]\.(com|net|org|io|app|me|vn|co|ly|gg|xyz|link|info|biz|tk)\b/i.test(lower)) return true;
-  if (/\S@\S/.test(lower)) return true;
-  if ((lower.match(/\d/g) ?? []).length >= 7) return true;
-  const folded = fold(lower);
-  const lettersOnly = folded.replace(/[^a-z]/g, "");
-  if (BANNED_EN_ANYWHERE.some((w) => lettersOnly.includes(w))) return true;
-  const words = folded.split(/[^a-z]+/).filter(Boolean);
-  if (BANNED_EN_WORDS.some((w) => words.includes(w))) return true;
+  if (EMAIL.test(lower) || NAME_AT.test(lower)) return true;
+  if (holdsPhoneNumber(lower)) return true;
+  // Two words by their capitals: "TheRapist", "PedoSam"; not "Therapist", "Torpedo".
+  if (/\p{L}Rapist|\p{L}Pedo(?!\p{Ll})|(?<!\p{L})[Pp]edo(?=\p{Lu}\p{Ll}|[Bb]ear)/u.test(text)) return true;
+  // "Food porn", "#foodporn": what people write under a picture of a meal.
+  const read = moderated ? lower.replace(/(?<!\p{L})food[ -]?porn(?!\p{L})/gu, "food") : lower;
+  const folded = fold(joinSpelledOut(read));
+  // Letter runs without a space count as one word: "f-u-ck", "fuckyou".
+  if (folded.split(/\s+/).some((chunk) => BANNED_EN_INSIDE.test(chunk.replace(/\P{L}/gu, "")))) return true;
+  if (BANNED_EN_SPLIT.test(folded)) return true;
+  const banned = (w: string) => !(moderated && EVERYDAY_TOO.includes(w));
+  const words = folded.split(/\P{Script=Latin}+/u);
+  if (BANNED_EN_WORDS.some((w) => banned(w) && words.includes(w))) return true;
   const viText = ` ${lower.replace(/[^\p{L}\p{N}]+/gu, " ").trim()} `;
-  return BANNED_VI_WORDS.some((w) => viText.includes(` ${w} `));
+  return BANNED_VI_WORDS.some((w) => banned(w) && viText.includes(` ${w} `));
+}
+
+/** Control and invisible characters (zero-width, bidi overrides, word
+ *  joiners, BOM). The zero-width joiner U+200D is handled apart: kept inside
+ *  emoji (🏋️‍♂️, ❤️‍🔥, 👩‍👩‍👧), dropped anywhere else (it could split a banned
+ *  word). */
+const INVISIBLE = /[\u0000-\u0009\u000B-\u001F\u007F-\u009F\u200B\u200C\u200E\u200F\u202A-\u202E\u2060-\u206F\uFEFF]/g;
+const STRAY_JOINER = /(?<!\p{Extended_Pictographic}[\uFE0F\u{1F3FB}-\u{1F3FF}]?)\u200D|\u200D(?!\p{Extended_Pictographic})/gu;
+
+const segmenter = new Intl.Segmenter("en", { granularity: "grapheme" });
+
+/** The characters as a person (and the app's Swift String.count) counts
+ *  them: grapheme clusters, so 💪🏽 or 🇻🇳 is one. */
+export function graphemes(text: string): string[] {
+  return Array.from(segmenter.segment(text), (s) => s.segment);
+}
+
+/** Text with control and invisible characters taken out (see INVISIBLE), and
+ *  at most four marks on a letter: a pile of them paints over other lines. */
+export function stripInvisible(text: string): string {
+  return text.replace(INVISIBLE, "").replace(STRAY_JOINER, "").replace(/(?<=\p{M}{4})\p{M}+/gu, "");
 }
 
 /** A display name: trimmed, inner whitespace collapsed, 1–24 characters,
  *  no control or invisible characters, nothing objectionable. */
 export function readDisplayName(value: unknown): string {
   if (typeof value !== "string" || value.length > 200) throw new HttpsError("invalid-argument", Reason.friendName);
-  const name = value.normalize("NFC").replace(/[\u0000-\u001F\u007F-\u009F​-‏‪-‮⁠-⁯﻿]/g, "")
-    .replace(/\s+/g, " ").trim();
-  const length = [...name].length;
+  const name = stripInvisible(value.normalize("NFC")).replace(/\s+/g, " ").trim();
+  const { length } = graphemes(name);
   if (length < 1 || length > 24 || isObjectionable(name)) throw new HttpsError("invalid-argument", Reason.friendName);
   return name;
 }
@@ -206,7 +273,7 @@ function int(value: unknown, min: number, max: number): number | undefined {
 
 export function shortText(value: unknown, max: number): string | undefined {
   if (typeof value !== "string") return undefined;
-  const t = value.normalize("NFC").replace(/[\u0000-\u001F\u007F-\u009F​-‏‪-‮⁠-⁯﻿]/g, "").replace(/\s+/g, " ").trim();
+  const t = stripInvisible(value.normalize("NFC")).replace(/\s+/g, " ").trim();
   if (!t) return undefined;
   return [...t].slice(0, max).join("");
 }
