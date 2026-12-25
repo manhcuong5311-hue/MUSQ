@@ -320,7 +320,7 @@ def video_data(path, name, about, file, seconds, clips=()):
     film, still = B.ORIGIN + file + '.mp4', B.ORIGIN + file + '.webp'
     B.VIDEOS[path] = (still, name, about, film, max(1, round(seconds)))
     data = {'@context': 'https://schema.org', '@type': 'VideoObject', 'name': name, 'description': about, 'inLanguage': lang_code(),
-            'thumbnailUrl': [still], 'uploadDate': f'{B.FILMED}T08:00:00+07:00', 'duration': f'PT{max(1, round(seconds))}S',
+            'thumbnailUrl': [still], 'uploadDate': B.MOMENT(B.FILMED), 'duration': f'PT{max(1, round(seconds))}S',
             'contentUrl': film, 'url': B.ORIGIN + path}
     if clips:
         data['hasPart'] = [{'@type': 'Clip', 'name': words, 'startOffset': round(a), 'endOffset': round(b),
@@ -330,7 +330,7 @@ def video_data(path, name, about, file, seconds, clips=()):
 
 def article_data(path, headline, about, image):
     return {'@context': 'https://schema.org', '@type': 'Article', 'headline': headline, 'description': about, 'inLanguage': lang_code(),
-            'image': [B.ORIGIN + image], 'datePublished': B.FILMED, 'dateModified': B.MODIFIED,
+            'image': [B.ORIGIN + image], 'datePublished': B.MOMENT(B.FILMED), 'dateModified': B.MOMENT(B.MODIFIED),
             'author': {'@type': 'Organization', 'name': 'MUSQ', 'url': B.ORIGIN + B.HUB},
             'publisher': {'@type': 'Organization', 'name': 'MUSQ', 'logo': {'@type': 'ImageObject', 'url': B.ORIGIN + B.GUIDE + 'assets/icon-512.png'}},
             'mainEntityOfPage': B.ORIGIN + path}

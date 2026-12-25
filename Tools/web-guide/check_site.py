@@ -74,6 +74,9 @@ def site():
             for lang in re.findall(r'"inLanguage": "([^"]+)"', block):
                 if f'<html lang="{lang}"' not in t:
                     bad(p, 'structured data says the page is in', lang)
+            for date in re.findall(r'"(?:datePublished|dateModified|uploadDate)": "([^"]+)"', block):
+                if not re.fullmatch(r'\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d[+-]\d\d:\d\d', date):
+                    bad(p, 'structured data: a date without time and zone', date)
         words = re.sub(r'<script.*?</script>|<style.*?</style>', '', t, flags=re.S)
         if FIELD.search(words):
             bad(p, 'left-over field', FIELD.search(words)[0])

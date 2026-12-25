@@ -187,7 +187,10 @@ grey studio (`DS.modelGroundInner`/`Outer`/`Spot`). Stills in `lab/`.
   the page report can be read language by language. After pushing a rebuild:
   `python3 indexnow.py` tells Bing and the other IndexNow engines (key file
   `ebb0140d03154f7d807e47e6b9133f88.txt` at the site root); Google has no such
-  door for normal pages: resubmit the sitemap in Search Console, then URL
-  inspection → Request indexing for the main new pages (11 a day). Google finds
+  door for normal pages: all eleven `sitemap-<lang>.xml` are submitted in
+  Search Console by themselves too (Google reads a sitemap at once when it is
+  sent directly, and only later when the index names it), so send a new
+  language's own; then URL inspection → Request indexing for the main new pages
+  (about 11 in any 24 hours). Google finds
   the rest by itself: on 2026-12-21 all 227 pages of the first seven languages
   were indexed.

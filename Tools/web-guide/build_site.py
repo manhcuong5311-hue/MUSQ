@@ -60,6 +60,7 @@ WEB_REV, WEB_VERSION = 'f244f48', '1.8'
 PUBLISHED = '2026-10-22'
 FILMED = '2026-12-25'  # the lesson films (lessons/)
 MODIFIED = '2026-12-25'
+MOMENT = '{}T08:00:00+07:00'.format  # structured data: Google objects to a day without time and zone
 HAND_WRITTEN = {'/support/': 'support/index.html', '/privacy.html': 'privacy.html', '/terms.html': 'terms.html'}
 GROUPS = {'chest': 'Chest', 'legs': 'Legs', 'back': 'Back', 'shoulders': 'Shoulders', 'arms': 'Arms', 'core': 'Abs'}
 VERSION = '16'
@@ -554,7 +555,7 @@ def exercise_page(x, rows, app_count):
             {'@type': 'ListItem', 'position': 2, 'name': T('{group} exercises', group=inside(group) if L else group), 'item': ORIGIN + HUB + '#' + x['group']},
             {'@type': 'ListItem', 'position': 3, 'name': x['name'], 'item': ORIGIN + path}]},
         {'@context': 'https://schema.org', '@type': 'Article', 'headline': T('How to do the {name}', name=low), 'inLanguage': HREFLANG.get(LANG, LANG),
-         'description': x['description'], 'image': [ORIGIN + og], 'datePublished': PUBLISHED, 'dateModified': MODIFIED,
+         'description': x['description'], 'image': [ORIGIN + og], 'datePublished': MOMENT(PUBLISHED), 'dateModified': MOMENT(MODIFIED),
          'author': {'@type': 'Organization', 'name': 'MUSQ', 'url': ORIGIN + HUB},
          'publisher': {'@type': 'Organization', 'name': 'MUSQ', 'logo': {'@type': 'ImageObject', 'url': ORIGIN + GUIDE + 'assets/icon-512.png'}},
          'mainEntityOfPage': ORIGIN + path},
